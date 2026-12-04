@@ -1,0 +1,17 @@
+# Moves any pull request opened against `main` to `dev`. `main` only moves through release.yml.
+name: retarget
+on:
+  pull_request_target:
+    types: [opened, reopened, edited]
+    branches: [main]
+permissions:
+  pull-requests: write
+jobs:
+  to-dev:
+    runs-on: ubuntu-latest
+    steps:
+      # Never check out PR code here: this token can write.
+      - run: gh pr edit "$PR" --repo "$GITHUB_REPOSITORY" --base dev
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
