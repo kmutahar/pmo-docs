@@ -59,6 +59,25 @@ class ExportXlsx(unittest.TestCase):
             texts = [t.text or "" for t in tasks.iter(NS + "t")]
             self.assertTrue(any("Set up staging server" in t for t in texts))
 
+    def test_inline_string_cells_declare_type(self):
+        # A third-party reader silently shows empty cells when the required
+        # t="inlineStr" attribute is missing, even though <is><t> is present.
+        code, out = run(self.root, "--xlsx")
+        self.assertEqual(code, 0, out)
+        checked = 0
+        with self.workbook() as z:
+            for part in z.namelist():
+                if not part.startswith("xl/worksheets/sheet"):
+                    continue
+                ws = ET.fromstring(z.read(part))
+                for c in ws.iter(NS + "c"):
+                    if c.find(NS + "is") is not None:
+                        self.assertEqual(c.get("t"), "inlineStr", c.attrib)
+                        checked += 1
+                    elif c.find(NS + "f") is not None:
+                        self.assertEqual(c.get("t"), "n", c.attrib)
+        self.assertGreater(checked, 0)
+
     def test_frozen_header_and_autofilter(self):
         code, out = run(self.root, "--xlsx")
         self.assertEqual(code, 0, out)

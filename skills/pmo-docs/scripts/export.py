@@ -68,6 +68,12 @@ def cell_xml(row_no, col_no, value, formula=None, style=None):
     """An inline-string or formula cell. `inlineStr` needs no sharedStrings part."""
     ref = f"{col_letter(col_no)}{row_no}"
     attrs = {"r": ref}
+    if formula is not None:
+        attrs["t"] = "n"
+    else:
+        # OOXML requires t="inlineStr"; without it a reader treats <is> as a
+        # numeric cell and silently shows an empty cell.
+        attrs["t"] = "inlineStr"
     if style:
         attrs["s"] = str(style)
     c = ET.Element("c", attrs)
