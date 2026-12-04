@@ -101,7 +101,7 @@ Fixing duplicate ids after a merge with `renumber.py` (`renumber.py --pad` inste
 _Avoid_: re-id, reassign, relabel
 
 **View**:
-A read-only summary rendered from registers, never edited by hand.
+A read-only summary rendered from registers, never edited by hand: a Markdown view in `paths.views`, or a CSV view in `paths.exports` written by `export.py`. A CSV view is not a publish.
 _Avoid_: report, dashboard
 
 **Catalogue**:

@@ -19,6 +19,8 @@ paths:
   documents: pmo/documents
   # snapshots of register hashes and entry statuses, written by Finish for where.py --delta
   snapshots: pmo/snapshots
+  # read-only CSV and workbook views written by export.py
+  exports: pmo/exports
   house_rules: pmo/house-rules.md
   # project playbooks that replace the skill playbook of the same path
   playbooks: pmo/playbooks
