@@ -1,0 +1,227 @@
+# Keeps GitHub's native issue status in sync with PRs and `dev`:
+# - Open PR linking an issue -> "In progress" (reverted to "Backlog" if closed unmerged)
+# - PR merged into `dev`, or closing commit on `dev` ahead of `main` -> "In review"
+# - Release fast-forward to `main` (release.yml) -> GitHub closes the issue as "Done",
+#   only for closing keywords in commit messages ("Implements #N" does not close)
+# GitHub also moves statuses itself for closing-keyword PR links (a ready PR -> "In review"),
+# so for those the first rule may not hold. PR events run only once this file is on `main`.
+name: issue-status
+on:
+  push:
+    branches: [dev]
+  pull_request_target:
+    types: [opened, reopened, edited, closed]
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+  pull-requests: read
+concurrency:
+  group: issue-status-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref_name }}
+  cancel-in-progress: false
+jobs:
+  mark-in-review:
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Mark dev-closed issues as In review
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET_STATUS: In review
+        run: |
+          git fetch origin main dev
+          python3 - <<'PY'
+          import json, os, re, subprocess, sys
+
+          repo = os.environ["GITHUB_REPOSITORY"]
+          target = os.environ["TARGET_STATUS"]
+          log = subprocess.check_output(
+              ["git", "log", "--format=%B", "origin/main..origin/dev"],
+              text=True,
+              encoding="utf-8",
+          )
+          pattern = re.compile(
+              rf"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?):?\s+(?:{re.escape(repo)})?#(\d+)\b",
+              re.IGNORECASE,
+          )
+          numbers = sorted({int(m.group(1)) for m in pattern.finditer(log)})
+          if not numbers:
+              print("No unreleased closing references on dev.")
+              sys.exit(0)
+
+          for num in numbers:
+              res = subprocess.run(
+                  ["gh", "api", f"repos/{repo}/issues/{num}"],
+                  capture_output=True,
+                  text=True,
+                  encoding="utf-8",
+              )
+              if res.returncode != 0:
+                  print(f"#{num}: skipped (lookup failed: {res.stderr.strip()})")
+                  continue
+              issue = json.loads(res.stdout)
+              if "pull_request" in issue:
+                  print(f"#{num}: skipped (pull request)")
+                  continue
+              if issue.get("state") != "open":
+                  print(f"#{num}: skipped (state is {issue.get('state')})")
+                  continue
+              current = (issue.get("status") or {}).get("name")
+              if current == target:
+                  print(f"#{num}: already {target}")
+                  continue
+              out = subprocess.check_output(
+                  [
+                      "gh", "api", "--method", "PATCH",
+                      f"repos/{repo}/issues/{num}",
+                      "-f", f"status={target}",
+                  ],
+                  text=True,
+                  encoding="utf-8",
+              )
+              if (json.loads(out).get("status") or {}).get("name") != target:
+                  sys.exit(f"#{num}: status was not changed to {target}")
+              print(f"#{num}: {current or 'unset'} -> {target}")
+          PY
+
+  sync-pr-issues:
+    if: github.event_name == 'pull_request_target' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      # Never check out PR code here: this token can write issues.
+      - name: Sync issue status for linked PRs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re, subprocess, sys
+
+          repo = os.environ["GITHUB_REPOSITORY"]
+          event_name = os.environ["EVENT_NAME"]
+          pattern = re.compile(
+              rf"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?|implement(?:s|ed)?):?\s+(?:{re.escape(repo)})?#(\d+)\b",
+              re.IGNORECASE,
+          )
+
+          def linked_issues(pr):
+              text = f"{pr.get('title') or ''}\n{pr.get('body') or ''}"
+              return {int(m.group(1)) for m in pattern.finditer(text)}
+
+          def get_issue(num):
+              res = subprocess.run(
+                  ["gh", "api", f"repos/{repo}/issues/{num}"],
+                  capture_output=True,
+                  text=True,
+                  encoding="utf-8",
+              )
+              if res.returncode != 0:
+                  print(f"#{num}: skipped (lookup failed: {res.stderr.strip()})")
+                  return None
+              issue = json.loads(res.stdout)
+              if "pull_request" in issue:
+                  print(f"#{num}: skipped (pull request)")
+                  return None
+              if issue.get("state") != "open":
+                  print(f"#{num}: skipped (state is {issue.get('state')})")
+                  return None
+              return issue
+
+          def set_status(num, current, target):
+              out = subprocess.check_output(
+                  [
+                      "gh", "api", "--method", "PATCH",
+                      f"repos/{repo}/issues/{num}",
+                      "-f", f"status={target}",
+                  ],
+                  text=True,
+                  encoding="utf-8",
+              )
+              if (json.loads(out).get("status") or {}).get("name") != target:
+                  sys.exit(f"#{num}: status was not changed to {target}")
+              print(f"#{num}: {current or 'unset'} -> {target}")
+
+          def list_open_prs():
+              out = subprocess.check_output(
+                  ["gh", "api", "--paginate", "--slurp", f"repos/{repo}/pulls?state=open&per_page=100"],
+                  text=True,
+                  encoding="utf-8",
+              )
+              return [pr for page in json.loads(out) for pr in page]
+
+          if event_name == "workflow_dispatch":
+              numbers = sorted({n for pr in list_open_prs() for n in linked_issues(pr)})
+              if not numbers:
+                  print("No open PRs linking issues.")
+                  sys.exit(0)
+              for num in numbers:
+                  issue = get_issue(num)
+                  if not issue:
+                      continue
+                  current = (issue.get("status") or {}).get("name")
+                  if current in (None, "Backlog", "Todo"):
+                      set_status(num, current, "In progress")
+                  else:
+                      print(f"#{num}: kept as {current}")
+              sys.exit(0)
+
+          with open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8") as fh:
+              event = json.load(fh)
+          action = event.get("action")
+          pr = event.get("pull_request") or {}
+          numbers = sorted(linked_issues(pr))
+          if not numbers:
+              print("No linked issues in PR.")
+              sys.exit(0)
+
+          if action in ("opened", "reopened", "edited"):
+              if pr.get("state") != "open":
+                  print("PR is not open; skipping.")
+                  sys.exit(0)
+              for num in numbers:
+                  issue = get_issue(num)
+                  if not issue:
+                      continue
+                  current = (issue.get("status") or {}).get("name")
+                  if current in (None, "Backlog", "Todo"):
+                      set_status(num, current, "In progress")
+                  else:
+                      print(f"#{num}: kept as {current}")
+          elif action == "closed":
+              if pr.get("merged"):
+                  if (pr.get("base") or {}).get("ref") != "dev":
+                      print("PR merged outside dev; leaving status.")
+                      sys.exit(0)
+                  # the squash message may drop the PR body, so the push job can miss these
+                  for num in numbers:
+                      issue = get_issue(num)
+                      if not issue:
+                          continue
+                      current = (issue.get("status") or {}).get("name")
+                      if current in (None, "Backlog", "Todo", "In progress"):
+                          set_status(num, current, "In review")
+                      else:
+                          print(f"#{num}: kept as {current}")
+                  sys.exit(0)
+              still_linked = {
+                  n
+                  for open_pr in list_open_prs()
+                  if open_pr.get("number") != pr.get("number")
+                  for n in linked_issues(open_pr)
+              }
+              for num in numbers:
+                  if num in still_linked:
+                      print(f"#{num}: kept (another open PR still links it)")
+                      continue
+                  issue = get_issue(num)
+                  if not issue:
+                      continue
+                  current = (issue.get("status") or {}).get("name")
+                  if current == "In progress":
+                      set_status(num, current, "Backlog")
+                  else:
+                      print(f"#{num}: kept as {current}")
+          PY
