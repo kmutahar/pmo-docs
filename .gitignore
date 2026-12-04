@@ -18,12 +18,10 @@ venv/
 pmo/inbox/
 
 # Maintainer and agent local files
-.claude/settings.local.json
-.trail/
-claude-tests/
-.eval-runs/runs/
 .agy/
 .eval-runs/
-tmp/
-lessons.md
-memory.md
+# Keeps run output ignored while .eval-runs/ is commented out to watch status.md
+.eval-runs/runs/
+.trail/
+claude-tests/
+
