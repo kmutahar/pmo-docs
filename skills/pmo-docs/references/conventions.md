@@ -21,6 +21,7 @@ All paths come from the config (`paths`), relative to the project root. Defaults
 | `documents` | `pmo/documents` | drafts and finished documents |
 | `house_rules` | `pmo/house-rules.md` | the project's own rules |
 | `snapshots` | `pmo/snapshots` | one JSON file per Finish run (`<YYYY-MM-DD>.json`): each register's hash, and the id and status of every task, risk, issue and action (no text); written by `snapshot.py` |
+| `exports` | `pmo/exports` | read-only CSV views (`<register>.csv`) and their `.generated` manifest; written by `export.py`, never edited by hand |
 
 Templates and playbooks follow the lookup rule: the project's file in `paths.templates` or `paths.playbooks` wins over the skill's default. Playbook lookup includes subfolders such as `stacks/`: `<paths.playbooks>/stacks/<stack>.md` overrides `references/stacks/<stack>.md`.
 
@@ -81,7 +82,7 @@ A translation is a file next to its original, named `<name>.<lang>.md` (for exam
 
 - `project.name`, `project.manager`: the project's name and its project manager (default `null`; asked at setup).
 - `project.currency`: the project's currency as 3 uppercase letters (default `null`). `project.exchange_rates`: map of a foreign currency code to a positive number, the project currency units per 1 unit of it (`EUR: 1.08`; default `{}`). A budget row's optional `currency` is empty for the project currency; any other code needs a rate here, and a rate for the project currency itself is an error.
-- `paths.registers`, `paths.views`, `paths.house_rules`, `paths.snapshots`: folders and file as in the Folders table (defaults `pmo/registers`, `pmo/views`, `pmo/house-rules.md`, `pmo/snapshots`).
+- `paths.registers`, `paths.views`, `paths.house_rules`, `paths.snapshots`, `paths.exports`: folders and file as in the Folders table (defaults `pmo/registers`, `pmo/views`, `pmo/house-rules.md`, `pmo/snapshots`, `pmo/exports`). `paths.exports` is the folder for the read-only CSV views written by `export.py --csv`.
 - `registers.<name>.file`, `registers.<name>.view`: the register's YAML file and its view file in the views folder (for example `tasks.yaml`, `tasks.md`).
 - `registers.<name>.fields`: the list of fields an entry may hold; any other field is a validation error. `registers.<name>.enums`: field name to the `vocab` list that field's values come from (or `{from: <list>, extra: [values]}` to add values to that list).
 - `registers.<name>.dates`: fields that hold a date (`YYYY-MM-DD`). `registers.<name>.months`: fields that hold a month (`YYYY-MM`).
