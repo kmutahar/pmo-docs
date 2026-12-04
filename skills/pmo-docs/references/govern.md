@@ -6,7 +6,7 @@ Reads: pmo/config.yaml (registers, vocab), `changes`, `decisions`, `actions`, `m
 
 # Govern
 
-Change control, sign-off, definition of done, minutes, retrospectives, the decision log. Consent and status rules are in `SKILL.md`; register edits follow `references/track.md`; documents are drafted by `references/draft.md`.
+Change control, sign-off, definition of done, minutes, retrospectives, project closure, the decision log. Consent and status rules are in `SKILL.md`; register edits follow `references/track.md`; documents are drafted by `references/draft.md`.
 
 ## Change request
 
@@ -41,6 +41,15 @@ A goal's acceptance criteria are in `goals` (`acceptance`, `accepted_by`, `accep
 1. Start from facts. Offer to draft `delivery-report` first.
 2. Ask what went well, what did not and what was learned, unless the user has given it. Write it blameless.
 3. Add each improvement as an `ACT-` entry with an owner and a due date, then draft `retrospective`.
+
+## Project closure
+
+Trigger: the user says the project is ending or asks for the end report.
+
+1. List what is still open: tasks, actions, changes and decisions not in a closed status, goals without `accepted_on`, open risks and issues. Show the counts and ask, per group, whether each item is done, dropped or deferred. Never change an entry unasked (`references/track.md`).
+2. Ask for what the registers do not hold, one group at a time: final dates for the milestones, final spend per budget item, contract and vendor close-out, who takes over each residual risk or issue, which people are released and which environments are retired. Anything not given is written as `not recorded`.
+3. Draft `project-closure` (`references/draft.md`; `where.py project-closure --title "Project closure"` gives the path). Results for objectives and goals come from the registers; a goal is met only when `accepted_on` is set. Compute a variance only from two given figures.
+4. Leave Sign-off blank (`SKILL.md`, Working rules: never sign for a person). Offer a `retrospective` next.
 
 ## Decision log
 

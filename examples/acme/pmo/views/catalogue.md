@@ -9,6 +9,7 @@
 | docs-audit-report | Documentation audit | agent | monthly before project review | after fixing reported issues | not set | no |
 | project-plan | Project plan | generator | at project start and monthly refresh | when goals or teams change | 30 days | yes |
 | project-charter | Project charter | agent | at project kickoff | never; edit the finished document | 90 days | yes |
+| project-closure | Project closure | agent | when the project ends, before handover | never; edit the finished document | not set | yes |
 | change-request | Change request | agent | whenever a scope or schedule change is proposed | never; edit the finished document | not set | yes |
 | meeting-minutes | Meeting minutes | agent | after governance and sync meetings | never; edit the finished document | not set | yes |
 | team-checklist | Team checklist | generator | start of each period | when period tasks change | 14 days | yes |

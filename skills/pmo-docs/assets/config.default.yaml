@@ -304,6 +304,13 @@ doc_types:
     stale_days: 90
     when: at project kickoff
     regenerate: never; edit the finished document
+  project-closure:
+    title: Project closure
+    template: project-closure.md
+    name: "{title}.md"
+    generated_from: [objectives, goals, milestones, budget, changes, tasks, requirements, risks, issues, roster, environments]
+    when: when the project ends, before handover
+    regenerate: never; edit the finished document
   change-request:
     title: Change request
     template: change-request.md
