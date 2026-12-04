@@ -1,0 +1,5 @@
+schema_version: "1.0"
+name: draft-project-closure
+description: Draft the project closure report from the Acme registers when the project ends; the draft must match the registers, invent no final dates, spend, hand-over or release, and leave the sign-off blank.
+context:
+  scaffold_script: scaffold.sh
