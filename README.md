@@ -334,6 +334,8 @@ See the Layout section of [`AGENTS.md`](AGENTS.md).
 
 ## Contributing
 
+Pull requests are welcome — open them against `dev` (PRs targeting `main` are retargeted to `dev`; `main` moves on release). Check an issue's status before starting: `Backlog` is open to pick up, `In progress` has an open PR, and `In review` is already built on `dev` waiting for the next release. Reference the issue in your PR description with `Closes #N` or `Implements #N` so its status can be tracked. Only a closing keyword such as `Closes #N` in a commit message closes the issue at release; `Implements #N` does not.
+
 Run the tests with `python3 -m unittest discover tests`. CI runs them and a privacy scrub on every push and pull request. The local commit gate (`.githooks/`) needs a list of names that only the maintainer has, so contributors leave it off and rely on CI. Rules for working on this repo and the maintainer's procedures (evals, security scan, releases) are in [`AGENTS.md`](AGENTS.md) and [`dev/maintaining.md`](dev/maintaining.md).
 
 ## License
