@@ -2,11 +2,11 @@
 playbook_version: 1
 ---
 
-Reads: pmo/config.yaml (registers, vocab), `changes`, `decisions`, `actions`, `meetings`, `where.py` output for the document being drafted.
+Reads: pmo/config.yaml (registers, vocab), `changes`, `decisions`, `actions`, `meetings`, `lessons`, `where.py` output for the document being drafted.
 
 # Govern
 
-Change control, sign-off, definition of done, minutes, retrospectives, project closure, the decision log. Consent and status rules are in `SKILL.md`; register edits follow `references/track.md`; documents are drafted by `references/draft.md`.
+Change control, sign-off, definition of done, minutes, retrospectives, project closure, lessons learned, the decision log. Consent and status rules are in `SKILL.md`; register edits follow `references/track.md`; documents are drafted by `references/draft.md`.
 
 ## Change request
 
@@ -49,7 +49,15 @@ Trigger: the user says the project is ending or asks for the end report.
 1. List what is still open: tasks, actions, changes and decisions not in a closed status, goals without `accepted_on`, open risks and issues. Show the counts and ask, per group, whether each item is done, dropped or deferred. Never change an entry unasked (`references/track.md`).
 2. Ask for what the registers do not hold, one group at a time: final dates for the milestones, final spend per budget item, contract and vendor close-out, who takes over each residual risk or issue, which people are released and which environments are retired. Anything not given is written as `not recorded`.
 3. Draft `project-closure` (`references/draft.md`; `where.py project-closure --title "Project closure"` gives the path). Results for objectives and goals come from the registers; a goal is met only when `accepted_on` is set. Compute a variance only from two given figures.
-4. Leave Sign-off blank (`SKILL.md`, Working rules: never sign for a person). Offer a `retrospective` next.
+4. Leave Sign-off blank (`SKILL.md`, Working rules: never sign for a person). Offer a `retrospective` or `lessons-learned` next.
+
+## Lessons learned
+
+Trigger: the project is ending or the user asks for the lessons learned document. Pairs with `project-closure`.
+
+1. Check the lessons register. If it does not exist or has no entries, say so, offer to capture lessons first (`references/track.md`) and stop; draft only if the user still asks (the document then says no lessons are recorded). Never invent lessons.
+2. Draft `lessons-learned` (`references/draft.md`): `generate.py lessons-learned` pre-fills the counts, `## Lessons by category` (grouped in `vocab.lesson_category` order) and `## Follow-ups still open` (non-closed lessons). If `Lessons learned.md` already exists, follow `references/draft.md` step 6 (`--stdout`, show differences, replace only generated sections after a yes).
+3. Fill the synthesis sections (`## What went well`, `## What to change next time`, `## Patterns that repeated`) for someone who was not on the project, citing lesson ids from the register and, when present, reading existing `retrospective` documents, `issues` and `changes`. Put any `note:` lines from `generate.py` into `## Open questions`.
 
 ## Decision log
 

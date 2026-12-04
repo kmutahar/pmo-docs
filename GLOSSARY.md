@@ -133,7 +133,7 @@ An entry of the `facts` register (`FACT-`): one key/value row that fits no other
 _Avoid_: setting, note, parameter
 
 **Lesson**:
-An entry of the `lessons` register (`LL-`): one lesson learned, with its root cause and a recommendation for later work. A retrospective is a document about one period; a lesson is kept for the whole project.
+An entry of the `lessons` register (`LL-`): one lesson learned, with its root cause and a recommendation for later work. A retrospective is a document about one period; a lesson is kept for the whole project and synthesized in a `lessons-learned` document at closing.
 _Avoid_: learning, takeaway, insight
 
 **Team**:

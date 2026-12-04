@@ -15,6 +15,7 @@
 | team-checklist | Team checklist | generator | start of each period | when period tasks change | 14 days | yes |
 | roadmap | Roadmap | agent | quarterly or upon milestone reviews | when milestones or goals shift | 30 days | yes |
 | retrospective | Retrospective | agent | end of each period or major delivery phase | never; edit the finished document | not set | yes |
+| lessons-learned | Lessons learned | generator | when the project ends, alongside project closure | when lessons are added or updated | not set | yes |
 | delivery-report | Delivery report | generator | at milestone completion or release cutoff | when release tasks or issues close | 30 days | yes |
 | capacity-plan | Capacity plan | agent | monthly during resource planning | when leave or staffing changes | 30 days | yes |
 | weekly-plan | Weekly plan | agent | on the first day of each week | when weekly commitments shift | 7 days | yes |

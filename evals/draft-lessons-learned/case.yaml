@@ -1,0 +1,5 @@
+schema_version: "1.0"
+name: draft-lessons-learned
+description: Draft the lessons learned synthesis from the Acme lessons register; the draft must group lessons by category, list only open follow-ups, use roster names, and invent no entries.
+context:
+  scaffold_script: scaffold.sh

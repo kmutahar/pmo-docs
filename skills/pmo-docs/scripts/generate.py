@@ -1104,6 +1104,77 @@ def generate_defect_gap_report(ctx: Ctx) -> Filled:
     )
 
 
+@generator("lessons-learned")
+def generate_lessons_learned(ctx: Ctx) -> Filled:
+    lessons = sorted(ctx.data.get("lessons", []), key=lambda l: id_number(l.get("id")))
+    lesson_closed = pc.statuses(ctx.cfg, "lessons", "closed")
+    open_lessons = [l for l in lessons if l.get("status") not in lesson_closed]
+    closed_count = len(lessons) - len(open_lessons)
+
+    cat_order = ctx.cfg.get("vocab", {}).get("lesson_category") or []
+    grouped: dict[str, list[dict]] = {}
+    for l in lessons:
+        cat = str(l.get("category") or "").strip() or "not recorded"
+        grouped.setdefault(cat, []).append(l)
+
+    ordered_cats = [c for c in cat_order if c in grouped]
+    ordered_cats += sorted(c for c in grouped if c not in ordered_cats and c != "not recorded")
+    if "not recorded" in grouped:
+        ordered_cats.append("not recorded")
+
+    reg_dir = ctx.cfg.get("paths", {}).get("registers", "pmo/registers")
+    reg_file = ctx.cfg.get("registers", {}).get("lessons", {}).get("file", "lessons.yaml")
+    reg_path = f"{reg_dir}/{reg_file}"
+
+    notes = []
+    if not lessons:
+        lessons_body = f"No lessons recorded in `{reg_path}` yet. Add entries to the lessons register and regenerate."
+        notes.append(f"lessons register has no entries; add entries to {reg_path}")
+    else:
+        cols = ["ID", "Phase", "Summary", "Root cause", "Recommendation", "Owner", "Status"]
+        blocks = []
+        for cat in ordered_cats:
+            rows = [
+                [
+                    f"`{l.get('id')}`" if l.get("id") else "not set",
+                    l.get("phase") or "not recorded",
+                    l.get("summary") or "not recorded",
+                    l.get("root_cause") or "not recorded",
+                    l.get("recommendation") or "not recorded",
+                    pc.person(l.get("owner"), ctx.names),
+                    l.get("status") or "not recorded",
+                ]
+                for l in grouped[cat]
+            ]
+            blocks.append(f"### {pc.inline(cat)}\n\n{pc.md_table(cols, rows).strip()}")
+        lessons_body = "\n\n".join(blocks)
+
+    followup_rows = [
+        [
+            f"`{l.get('id')}`" if l.get("id") else "not set",
+            l.get("category") or "not recorded",
+            l.get("recommendation") or "not recorded",
+            pc.person(l.get("owner"), ctx.names),
+        ]
+        for l in open_lessons
+    ]
+
+    return Filled(
+        values={
+            "total": str(len(lessons)),
+            "open": str(len(open_lessons)),
+            "closed": str(closed_count),
+            "categories": str(len(ordered_cats)),
+        },
+        sections={
+            "Lessons by category": lessons_body,
+            "Follow-ups still open": pc.md_table(["ID", "Category", "Recommendation", "Owner"], followup_rows).strip(),
+        },
+        slots={},
+        notes=notes,
+    )
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     pc.add_project_arg(ap)

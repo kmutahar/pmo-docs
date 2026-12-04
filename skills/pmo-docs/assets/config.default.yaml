@@ -360,6 +360,14 @@ doc_types:
     generated_from: [tasks, issues, changes, actions]
     when: end of each period or major delivery phase
     regenerate: never; edit the finished document
+  lessons-learned:
+    title: Lessons learned
+    template: lessons-learned.md
+    name: "{title}.md"
+    generated_from: [lessons, issues, changes]
+    generator: true
+    when: when the project ends, alongside project closure
+    regenerate: when lessons are added or updated
   delivery-report:
     title: Delivery report
     template: delivery-report.md
