@@ -6,8 +6,9 @@
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)
 ![Platform: Linux, macOS](https://img.shields.io/badge/platform-linux%20%7C%20macOS-lightgrey)
 ![Agent Skill](https://img.shields.io/badge/agent%20skill-claude%20code%20%7C%20codex%20%7C%20agy-informational)
+[![Website](https://img.shields.io/badge/website-pmo--docs.mutahar.me-0f766e)](https://pmo-docs.mutahar.me)
 
-An Agent Skill that keeps a project's tasks, risks and decisions in plain YAML files and drafts project documents from them, so the agent does not invent facts. Release history is in [`CHANGELOG.md`](CHANGELOG.md).
+An Agent Skill that keeps a project's tasks, risks and decisions in plain YAML files and drafts project documents from them, so the agent does not invent facts. Website: [pmo-docs.mutahar.me](https://pmo-docs.mutahar.me). Release history is in [`CHANGELOG.md`](CHANGELOG.md).
 
 **Start here:** [install](#installation) (2 commands for Claude Code) → [quick start](#quick-start) (3 steps) → [see it on a fake project](docs/walkthrough.md).
 
