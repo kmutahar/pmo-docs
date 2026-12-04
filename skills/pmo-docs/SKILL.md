@@ -5,7 +5,7 @@ license: MIT
 compatibility: Needs Python 3.10 or newer on Linux or macOS (Windows through WSL). PyYAML is bundled; nothing to install. Works on the project in the current folder.
 metadata:
   version: "1.0.0"
-allowed-tools: Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/setup.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/where.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/render_views.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/renumber.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/migrate/*) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/generate.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/structure_check.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/parity_check.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/docs_audit.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/overdue.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/team_review.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/snapshot.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/finish.py *) Bash(git status *) Bash(git log *) Bash(git diff *) Bash(git show *) Bash(git rev-parse *) Bash(git tag --list *)
+allowed-tools: Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/setup.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/where.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/render_views.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/renumber.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/migrate/*) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/generate.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/structure_check.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/parity_check.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/docs_audit.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/overdue.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/team_review.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/snapshot.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/finish.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/export.py *) Bash(git status *) Bash(git log *) Bash(git diff *) Bash(git show *) Bash(git rev-parse *) Bash(git tag --list *)
 
 ---
 
@@ -115,7 +115,7 @@ A template is the contract: its front matter declares the checks, `structure_che
 - Show register ids in backticks where the template does. Ids are unique within a table.
 - Content the template has no section for goes into the nearest section or `## Open questions`. When a section is `## Open questions` and nothing is open, write `- None`.
 - Dates are `YYYY-MM-DD`, months `YYYY-MM`, weeks `YYYY-Www`. A week starts on `project.week_start` (default Monday) and is named by the ISO week of its fourth day; `where.py` prints its `window`. Give `where.py` the flag `--week` for weekly documents (a weekly `status-report`, `weekly-plan`) and `--as-of DATE` for types named by `{date}` (change request, meeting minutes). When the user names a date as today, pass it as `--as-of` to every script that takes it (`where.py`, `generate.py`, `docs_audit.py`, `overdue.py`), so ages, lateness and dates are measured at that date. Short sentences, concrete nouns, no filler.
-- Plain Markdown that any converter reads: headings, pipe tables, `- ` lists, `- [ ]` task lists, fenced code. No HTML except the template's comments. You never export to Word, PDF, spreadsheets or other formats.
+- Plain Markdown that any converter reads: headings, pipe tables, `- ` lists, `- [ ]` task lists, fenced code. No HTML except the template's comments. You never convert a document to Word, PDF, spreadsheets or other formats; read-only register views written by `export.py` are not documents.
 - Changing a template's headings or columns raises its `template_version` by one. Older documents then warn.
 
 ## Translations
@@ -178,6 +178,8 @@ The scripts are in this skill's own folder, `scripts/` next to this file. Playbo
 | `scripts/overdue.py` | open tasks and actions past due, milestones overdue or due soon, open issues and risks |
 | `scripts/publish.py [--apply] [--only invalid]` | list finished documents not yet published, or copy them to the configured target (`references/publish.md`); `--apply` and flags always ask |
 | `scripts/team_review.py [--csv] [--lang CODE] [--import FILE.csv]` | open entries per roster person, and Proposed glossary rows, as a Markdown checklist or CSV; `--import` shows proposed changes from a reviewer's CSV |
+| `scripts/export.py --csv [--register NAME] [--out DIR]` | write one read-only CSV view per register to `paths.exports` (default `pmo/exports`); only files in the `.generated` manifest are overwritten or removed |
+| `scripts/export.py --xlsx [--out DIR]` | write one read-only multi-tab workbook (`workbook.xlsx`) from the registers: Summary with COUNTIF/SUM, Tasks, Milestones, RAID, Budget and optional registers; built with the standard library only |
 
 ## How to reply
 
