@@ -86,7 +86,7 @@ class ExportCsv(unittest.TestCase):
         self.assertIn("--csv", out)
         code, out = run(self.root)
         self.assertEqual(code, 2, out)
-        self.assertIn("--csv is required", out)
+        self.assertIn("exactly one mode", out)
         self.assertFalse(self.folder.exists())
 
     def test_nothing_written_outside_temp(self):

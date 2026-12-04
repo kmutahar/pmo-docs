@@ -21,7 +21,7 @@ All paths come from the config (`paths`), relative to the project root. Defaults
 | `documents` | `pmo/documents` | drafts and finished documents |
 | `house_rules` | `pmo/house-rules.md` | the project's own rules |
 | `snapshots` | `pmo/snapshots` | one JSON file per Finish run (`<YYYY-MM-DD>.json`): each register's hash, and the id and status of every task, risk, issue and action (no text); written by `snapshot.py` |
-| `exports` | `pmo/exports` | read-only CSV views (`<register>.csv`) and their `.generated` manifest; written by `export.py`, never edited by hand |
+| `exports` | `pmo/exports` | read-only views written by `export.py`, never edited by hand: one CSV per register (`<register>.csv`), an optional `workbook.xlsx`, and their `.generated` manifest |
 
 Templates and playbooks follow the lookup rule: the project's file in `paths.templates` or `paths.playbooks` wins over the skill's default. Playbook lookup includes subfolders such as `stacks/`: `<paths.playbooks>/stacks/<stack>.md` overrides `references/stacks/<stack>.md`.
 
