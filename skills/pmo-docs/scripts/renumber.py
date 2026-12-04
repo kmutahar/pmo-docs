@@ -54,7 +54,7 @@ def field_contains_id(val, rx):
 
 
 def get_label(entry):
-    for k in ("title", "text", "name", "item"):
+    for k in pc.LABEL_FIELDS:
         val = entry.get(k)
         if val is not None and str(val).strip():
             return str(val).strip()

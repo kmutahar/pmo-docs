@@ -561,7 +561,7 @@ def validate(data, cfg, root=None):
                         id_order.append(key)
                     pos = entry_pos(name, i)
                     label_val = None
-                    for k in ("title", "text", "name", "item"):
+                    for k in pc.LABEL_FIELDS:
                         if r.get(k) is not None and str(r.get(k)).strip():
                             label_val = r[k]
                             break

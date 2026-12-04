@@ -1,0 +1,4 @@
+lessons:
+  - {id: LL-001, phase: build, category: process, summary: Scope changes were agreed in chat and never logged, root_cause: No rule for where a change request is recorded, recommendation: Log every scope change as a change entry the same day, owner: sam, status: applied, origin: stated}
+  - {id: LL-002, phase: test, category: technical, summary: Staging data drifted from production, root_cause: The seed script was replaced without updating the test data facts, recommendation: Review the facts register when a seed or fixture script changes, owner: alice, status: open, origin: stated}
+  - {id: LL-003, phase: design, category: communication, summary: Web and platform teams named the same screen differently, root_cause: No shared glossary for screen names, recommendation: Add screen names to the project glossary before design review, owner: bob, status: open, origin: proposed}

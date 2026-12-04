@@ -1,0 +1,4 @@
+# lessons: one entry per line, e.g.
+#   - {id: ..., phase: ..., category: ..., summary: ..., root_cause: ..., recommendation: ..., owner: ..., status: ..., origin: ...}
+# ids look like LL-001; phase is free text (design, build, test); status is open, applied or dropped
+lessons: []

@@ -43,6 +43,12 @@ class TestRenumber(unittest.TestCase):
     def task(self, id, title):
         return f"{{id: {id}, title: {title}, team: web, group: ui, priority: low, owner: alice, status: not-started, due: 2026-03-28, period: 2026-03, notes: ''}}"
 
+    def test_lesson_duplicate_shows_its_summary(self):
+        self.append_entry("lessons", "{id: LL-001, phase: close, category: process, summary: Duplicate summary text, root_cause: y, recommendation: z, owner: alice, status: open, origin: stated}")
+        code, out, err = self.run_tool()
+        self.assertEqual(code, 1, out + err)
+        self.assertRegex(out, r'gets\s+LL-004\s.*"Duplicate summary text"')
+
     def test_01_no_arguments_on_clean_acme(self):
         tasks_before = (self.reg / "tasks.yaml").read_bytes()
         code, out, err = self.run_tool()

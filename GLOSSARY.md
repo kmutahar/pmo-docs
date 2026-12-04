@@ -132,6 +132,10 @@ _Avoid_: right, privilege, auth rule, ACL
 An entry of the `facts` register (`FACT-`): one key/value row that fits no other register, such as a test-data prerequisite.
 _Avoid_: setting, note, parameter
 
+**Lesson**:
+An entry of the `lessons` register (`LL-`): one lesson learned, with its root cause and a recommendation for later work. A retrospective is a document about one period; a lesson is kept for the whole project.
+_Avoid_: learning, takeaway, insight
+
 **Team**:
 A work stream in the `teams` register; not a group of people.
 _Avoid_: squad, department, division

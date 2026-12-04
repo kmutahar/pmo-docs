@@ -1,0 +1,5 @@
+schema_version: "1.0"
+name: lesson-first-entry
+description: "The first lesson in a project with no lessons register: the starter file is copied, the entry is LL-001 with category and status from the vocab and owner as a roster slug, and the agent asks nothing it was told."
+context:
+  scaffold_script: scaffold.sh
