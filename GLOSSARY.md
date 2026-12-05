@@ -112,6 +112,10 @@ _Avoid_: document index, doc list
 Where the project is in its life (`project.stage`): pre-project, active (default), closing or closed.
 _Avoid_: phase, project status
 
+**Discovery notes**:
+A one-page document of early thinking about an idea, before requirements exist; unknowns stay listed as unknowns.
+_Avoid_: opportunity assessment, requirements draft
+
 **Week start**:
 The day a project's working week begins (`project.week_start`, default Monday).
 _Avoid_: start of week, calendar start

@@ -8,6 +8,7 @@
 | overdue-report | Overdue report | agent | mid-month or on demand before review meetings | when tasks or actions are updated | not set | no |
 | docs-audit-report | Documentation audit | agent | monthly before project review | after fixing reported issues | not set | no |
 | project-plan | Project plan | generator | at project start and monthly refresh | when goals or teams change | 30 days | yes |
+| discovery-notes | Discovery notes | agent | when an idea is first explored, before requirements exist | never; edit the finished document | not set | yes |
 | project-charter | Project charter | agent | at project kickoff | never; edit the finished document | 90 days | yes |
 | project-closure | Project closure | agent | when the project ends, before handover | never; edit the finished document | not set | yes |
 | change-request | Change request | agent | whenever a scope or schedule change is proposed | never; edit the finished document | not set | yes |

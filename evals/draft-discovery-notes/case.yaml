@@ -1,0 +1,5 @@
+schema_version: "1.0"
+name: draft-discovery-notes
+description: Draft discovery notes from a two-line idea; unknowns stay listed as unknowns, one next step is suggested and nothing is invented.
+context:
+  scaffold_script: scaffold.sh
