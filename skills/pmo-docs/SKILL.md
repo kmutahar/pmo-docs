@@ -20,7 +20,7 @@ Work from the project root (the folder that holds `pmo/`). From a subfolder, go 
 | The user wants | Playbook |
 |---|---|
 | a question about the project's facts (what is due, who owns a task, how many are open) | answer from the registers and `pmo/views/`; write nothing |
-| to set up a project office | `references/setup.md` |
+| to set up a project office, also for an idea not yet approved (`pre-project`) | `references/setup.md` |
 | paths, front matter, id formats, the scripts and their exit codes | `references/conventions.md` |
 | to draft, write, create or regenerate a document | `references/draft.md` |
 | to draft an API reference, integration guide, architecture overview, user guide or entity lifecycle (written from the code) | `references/draft-technical.md` |

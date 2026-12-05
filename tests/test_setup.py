@@ -85,6 +85,22 @@ class Setup(unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertFalse((self.root / "pmo").exists())
 
+    def test_stage_flag(self):
+        tool("setup.py", self.root, "--stage", "pre-project")
+        self.assertEqual(pc.load_config(self.root)["project"]["stage"], "pre-project")
+        self.assertEqual(tool("render_views.py", self.root, "--check")[0], 0)
+
+    def test_default_stage_omitted_from_sparse_config(self):
+        tool("setup.py", self.root, "--stage", "active")
+        self.assertNotIn("stage:", (self.root / "pmo/config.yaml").read_text(encoding="utf-8"))
+        self.assertEqual(pc.load_config(self.root)["project"]["stage"], "active")
+
+    def test_bad_stage_exits_2_and_writes_nothing(self):
+        code, _, err = tool("setup.py", self.root, "--stage", "someday")
+        self.assertEqual(code, 2)
+        self.assertIn("pre-project", err)
+        self.assertFalse((self.root / "pmo").exists())
+
     def test_never_overwrites(self):
         tool("setup.py", self.root, "--name", "First")
         reg = self.root / "pmo/registers/tasks.yaml"

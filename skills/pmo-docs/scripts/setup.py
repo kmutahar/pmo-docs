@@ -63,6 +63,8 @@ def main(argv=None):
                     help="comma-separated priority order (most urgent first)")
     ap.add_argument("--week-start", choices=pc.WEEKDAYS, default="monday",
                     help="first day of the week (default monday)")
+    ap.add_argument("--stage", choices=pc.STAGES, default="active",
+                    help="project stage (default active); pre-project needs no manager or team yet")
     ap.add_argument("--launcher", action="store_true",
                     help="write or replace only pmo/bin/pmo")
     ap.add_argument("--permissions", action="store_true",
@@ -218,6 +220,8 @@ def main(argv=None):
     }
     if args.week_start != "monday":
         mine["project"]["week_start"] = args.week_start
+    if args.stage != "active":
+        mine["project"]["stage"] = args.stage
     if priority_order is not None:
         mine["vocab"] = {"priority_order": priority_order}
 

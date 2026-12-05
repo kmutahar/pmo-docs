@@ -5,6 +5,7 @@ schema_version: 2
 project:
   name: null          # asked by setup
   manager: null       # the project manager, asked by setup
+  stage: active       # pre-project, active, closing or closed
   week_start: monday  # first day of a week: monday to sunday; a week is named by the ISO week of its fourth day
   id_width: 3         # minimum digits of an id number: T-001 (0 to 9; 0 = not padded; a longer number such as T-1000 is fine)
   currency: null      # the project currency as a 3-letter code (USD); a budget row with no currency uses it

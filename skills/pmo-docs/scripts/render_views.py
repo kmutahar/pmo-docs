@@ -146,6 +146,9 @@ def config_errors(cfg, root=None):
     if ws is not None and (not isinstance(ws, str) or ws.lower() not in pc.WEEKDAYS):
         errors.append(f"config: project.week_start `{ws}` not in {list(pc.WEEKDAYS)}")
     proj = cfg.get("project") if isinstance(cfg.get("project"), dict) else {}
+    stage = proj.get("stage")
+    if stage is not None and stage not in pc.STAGES:
+        errors.append(f"config: project.stage `{stage}` not in {list(pc.STAGES)}")
     cur, rates = proj.get("currency"), proj.get("exchange_rates")
     if cur is not None and not is_currency(cur):
         errors.append(f"config: project.currency `{cur}` must be 3 uppercase letters, like USD")

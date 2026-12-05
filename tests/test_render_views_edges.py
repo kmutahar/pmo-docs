@@ -77,6 +77,10 @@ class ConfigErrors(Base):
         for mode in ("none", "folder", "repo", None):
             self.assertEqual(self.errors({"publish": {"mode": mode}}), [])
 
+    def test_stage_must_be_known(self):
+        self.has({"project": {"stage": "someday"}}, "project.stage")
+        self.assertEqual(self.errors({"project": {"stage": "closing"}}), [])
+
     def test_week_start_must_be_a_weekday(self):
         self.has({"project": {"week_start": "funday"}}, "project.week_start")
         self.has({"project": {"week_start": 1}}, "project.week_start")

@@ -108,6 +108,10 @@ _Avoid_: report, dashboard
 The generated view (`pmo/views/catalogue.md`) listing every doc type, when to make it, and its publish settings.
 _Avoid_: document index, doc list
 
+**Project stage**:
+Where the project is in its life (`project.stage`): pre-project, active (default), closing or closed.
+_Avoid_: phase, project status
+
 **Week start**:
 The day a project's working week begins (`project.week_start`, default Monday).
 _Avoid_: start of week, calendar start
@@ -122,7 +126,7 @@ _Avoid_: check, test spec
 
 **Environment**:
 An entry of the `environments` register (`ENV-`): a runtime context (e.g. dev, staging, prod) where the product runs.
-_Avoid_: stage, tier, deployment
+_Avoid_: stage (for an environment), tier, deployment
 
 **Permission**:
 An entry of the `permissions` register (`PERM-`): an access rule mapping a role or action to an entity or operation; its `roles` map each role to a condition.

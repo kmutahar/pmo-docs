@@ -19,7 +19,7 @@ Set up a project's `pmo/` folder and starter registers.
    If a launcher refresh was requested, go to step 3 with `--launcher`. Otherwise stop after reporting the status.
 
 2. **Gather configuration and confirm**
-   Ask the user for initial project details (project name, project manager; priority order and week start use defaults unless mentioned). Ask for any missing name in its own question that takes free text, before the consent question, so the consent question is a plain yes or no. Unknown answers stay null and become open questions. Display the tree of files to be created and wait for one yes before running `setup.py` or writing any file (`SKILL.md`, Safety rule 3: ask before writing beyond the request):
+   Ask the user for initial project details (project name, project manager; priority order and week start use defaults unless mentioned). Ask for any missing name in its own question that takes free text, before the consent question, so the consent question is a plain yes or no. Unknown answers stay null and become open questions. For an idea that is not yet approved, use `--stage pre-project`: do not ask for a manager or team. Display the tree of files to be created and wait for one yes before running `setup.py` or writing any file (`SKILL.md`, Safety rule 3: ask before writing beyond the request):
    ```
    pmo/
    ├── bin/
@@ -42,8 +42,8 @@ Set up a project's `pmo/` folder and starter registers.
 
 3. **Run setup script**
    Execute `scripts/setup.py` with the chosen flags:
-   `python3 ${CLAUDE_SKILL_DIR}/scripts/setup.py [--name TEXT] [--manager TEXT] [--priority-order LIST] [--week-start DAY] [--launcher]`
-   Pass `--week-start` when it is not Monday. Pass `--launcher` on an existing project to write or replace only `pmo/bin/pmo`.
+   `python3 ${CLAUDE_SKILL_DIR}/scripts/setup.py [--name TEXT] [--manager TEXT] [--priority-order LIST] [--week-start DAY] [--stage STAGE] [--launcher]`
+   Pass `--week-start` when it is not Monday, and `--stage` when it is not `active`. Pass `--launcher` on an existing project to write or replace only `pmo/bin/pmo`.
 
    **Script approvals (Claude Code).** The skill's pre-approval of its scripts lasts only for the turn that loads it; later messages prompt for every script call. After setup, offer to fix that: run `python3 ${CLAUDE_SKILL_DIR}/scripts/setup.py --permissions` (writes nothing), show the user the file (`.claude/settings.json` in this project, never the global settings) and the rules it prints, and ask one yes/no. Only on yes run it again with `--yes`. It adds rules and keeps everything else in the file. Offer it again after a skill update, because the rules name the skill's folder. Claude Code applies project rules only after the user has trusted the folder; if prompts continue, say so.
 
