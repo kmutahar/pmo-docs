@@ -329,6 +329,13 @@ doc_types:
     generated_from: [objectives, assumptions, risks]
     when: before a business case commits money
     regenerate: never; edit the finished document
+  business-case:
+    title: Business case
+    template: business-case.md
+    name: "{title}.md"
+    generated_from: [objectives, budget, risks]
+    when: before funding is decided
+    regenerate: never; edit the finished document
   project-charter:
     title: Project charter
     template: project-charter.md

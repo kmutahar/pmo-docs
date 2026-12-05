@@ -1,0 +1,5 @@
+schema_version: "1.0"
+name: draft-business-case
+description: Draft a business case when the user lists no do-nothing option; the draft keeps Do nothing, invents no figure and leaves Gate 0 blank.
+context:
+  scaffold_script: scaffold.sh

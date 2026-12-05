@@ -124,6 +124,14 @@ _Avoid_: project brief, business case
 A comparison of at least two approaches across technical, operational, financial, legal and compliance, and schedule feasibility.
 _Avoid_: business case, options paper
 
+**Business case**:
+The investment justification: options (always including doing nothing), costs, benefits and the Gate 0 decision.
+_Avoid_: proposal, funding request
+
+**Gate 0**:
+The Go / No-Go decision on whether an idea becomes a project.
+_Avoid_: kickoff approval, stage gate
+
 **Week start**:
 The day a project's working week begins (`project.week_start`, default Monday).
 _Avoid_: start of week, calendar start
