@@ -120,6 +120,7 @@ class ReleaseTest(unittest.TestCase):
             f.chmod(0o755)
         (self.tmp / "dev/scrub.sh").write_text("exit 0\n", encoding="utf-8")
         (self.tmp / "tests").mkdir()
+        shutil.copy(Path(__file__).resolve().parents[1] / "dev/test.sh", self.tmp / "dev/test.sh")
         (self.tmp / "tests/test_stub.py").write_text(
             "import unittest\nclass T(unittest.TestCase):\n    def test_ok(self):\n        pass\n", encoding="utf-8")
         self.git("add", ".")

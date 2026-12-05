@@ -47,7 +47,7 @@ Rules in [`AGENTS.md`](../AGENTS.md) apply in full.
 ## Release checklist
 
 1. All packages committed on `dev` in order, with approval; any cleanup (stale files, local-only index entries) in its own commit before `dev/release`.
-2. `python3 -m unittest discover tests` and `bash dev/scrub.sh` pass; CI is green on `dev`.
+2. `bash dev/test.sh` and `bash dev/scrub.sh` pass; CI is green on `dev`.
 3. Heavy checks (the maintainer runs them): the evals and SkillSpector above, the walkthrough check, and the install check Parts 1 to 3 (local marketplace). Update the README agent table from the latest agent trial.
 4. `claude plugin validate .` and `claude plugin validate skills/pmo-docs` exit 0 (`dev/release` prints warnings and stops only on failure; read warnings); plugin listing shows each skill once.
 5. Dry runs: `dev/release --bump --dry-run`, then `dev/release --dry-run X.Y.Z` (`--bump` follows SemVer via `cliff.toml`: major for breaking, minor for `feat`, patch otherwise). Verify the changelog reads well and has no private names or machine paths.

@@ -101,7 +101,7 @@ if [ "$dry" = 1 ] && [ "${RELEASE_SKIP_CHECKS:-0}" = 1 ]; then
   echo "dry run: checks skipped"
 else
   echo "== dev/scrub.sh"; bash dev/scrub.sh || die "scrub failed"
-  echo "== tests"; python3 -m unittest discover tests || die "tests failed"
+  echo "== tests"; bash dev/test.sh || die "tests failed"
   if command -v claude >/dev/null; then
     echo "== claude plugin validate"; claude plugin validate . || die "marketplace validation failed"; claude plugin validate skills/pmo-docs || die "plugin validation failed"
   else
