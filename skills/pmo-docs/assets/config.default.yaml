@@ -80,6 +80,8 @@ vocab:
   fact_status: [active, outdated]
   lesson_category: [process, technical, communication, budget, vendor]
   lesson_status: [open, applied, dropped]
+  benefit_kind: [cost, revenue, time, quality, risk]
+  benefit_status: [planned, tracking, realised, missed, dropped]
 
 # Registers: file and view name, id prefix, fields, which fields are checked
 # against a vocab, which are dates, and which statuses mean the entry is closed.
@@ -266,6 +268,15 @@ registers:
     enums: {category: lesson_category, status: lesson_status, origin: origin}
     defaults: {status: open}
     closed: [applied, dropped]
+  benefits:
+    file: benefits.yaml
+    view: benefits.md
+    prefix: BEN
+    fields: [id, title, kind, metric, baseline, target, actual, owner, review_date, status, origin]
+    enums: {kind: benefit_kind, status: benefit_status, origin: origin}
+    defaults: {status: planned}
+    dates: [review_date]
+    closed: [realised, missed, dropped]
 
 # Doc types. name is the file name; {period} is the month (YYYY-MM) or the week.
 # generated_from lists every register the template reads (checked for staleness).

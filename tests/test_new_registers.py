@@ -1,4 +1,4 @@
-"""Tests for the requirements, tests, environments, permissions, facts and lessons registers on a temp copy of examples/acme.
+"""Tests for the requirements, tests, environments, permissions, facts, lessons and benefits registers on a temp copy of examples/acme.
 Run from repo root: python3 -m unittest tests.test_new_registers
 """
 import shutil
@@ -51,12 +51,12 @@ class NewRegisters(unittest.TestCase):
     def test_acme_validates_with_the_optional_registers(self):
         code, out, _ = run_render(self.root, "--check")
         self.assertEqual(code, 0, out)
-        for v in ("requirements.md", "tests.md", "environments.md", "permissions.md", "facts.md", "lessons.md"):
+        for v in ("requirements.md", "tests.md", "environments.md", "permissions.md", "facts.md", "lessons.md", "benefits.md"):
             self.assertTrue((self.views / v).exists(), f"missing view {v}")
 
     def test_ids_use_the_prefixes(self):
         # every Acme entry matches its register's prefix; an entry with a bad id gives an error naming the expected form
-        for name, prefix in (("requirements", "REQ"), ("tests", "TST"), ("environments", "ENV"), ("permissions", "PERM"), ("facts", "FACT"), ("lessons", "LL")):
+        for name, prefix in (("requirements", "REQ"), ("tests", "TST"), ("environments", "ENV"), ("permissions", "PERM"), ("facts", "FACT"), ("lessons", "LL"), ("benefits", "BEN")):
             path = self.reg / f"{name}.yaml"
             original = path.read_text(encoding="utf-8")
             entries = pc.yaml.safe_load(original)[name]
@@ -73,7 +73,7 @@ class NewRegisters(unittest.TestCase):
         empty_dir.mkdir()
         try:
             self.assertEqual(run_setup(empty_dir, "--name", "Demo")[0], 0)
-            for f in ("requirements", "tests", "environments", "permissions", "facts", "lessons"):
+            for f in ("requirements", "tests", "environments", "permissions", "facts", "lessons", "benefits"):
                 shutil.copy(pc.SKILL / "assets/starter/optional-registers" / f"{f}.yaml", empty_dir / "pmo/registers" / f"{f}.yaml")
             code, out, _ = run_render(empty_dir)
             self.assertEqual(code, 0, out)
@@ -143,6 +143,19 @@ class NewRegisters(unittest.TestCase):
                       (self.views / "lessons.md").read_text(encoding="utf-8"))
         self.assertEqual(pc.load_config(self.root)["registers"]["lessons"]["closed"], ["applied", "dropped"])
 
+    def test_benefit_kind_is_checked_and_status_defaults_to_planned(self):
+        path = self.reg / "benefits.yaml"
+        original = path.read_text(encoding="utf-8")
+        self.append("benefits", "  - {id: BEN-099, title: x, kind: tim, owner: alice, origin: stated}")
+        code, out, _ = run_render(self.root)
+        self.assertEqual(code, 1)
+        self.assertIn("kind 'tim' not in", out)
+        path.write_text(original, encoding="utf-8")
+        self.append("benefits", "  - {id: BEN-099, title: Defaulted, kind: time, owner: alice, origin: stated}")
+        code, out, _ = run_render(self.root)
+        self.assertEqual(code, 0, out)
+        self.assertIn("| planned |", (self.views / "benefits.md").read_text(encoding="utf-8").split("BEN-099", 1)[1].splitlines()[0])
+
     def test_lesson_owner_must_be_in_the_roster(self):
         self.append("lessons", '  - {id: LL-099, phase: build, category: process, summary: x, root_cause: y, recommendation: z, owner: carol, status: open, origin: stated}')
         code, out, _ = run_render(self.root)
@@ -203,7 +216,7 @@ class NewRegisters(unittest.TestCase):
             code, out, err = run_setup(empty_dir, "--name", "Demo")
             self.assertEqual(code, 0, err)
             reg_dir = empty_dir / "pmo/registers"
-            for f in ("requirements.yaml", "tests.yaml", "environments.yaml", "permissions.yaml", "facts.yaml", "lessons.yaml"):
+            for f in ("requirements.yaml", "tests.yaml", "environments.yaml", "permissions.yaml", "facts.yaml", "lessons.yaml", "benefits.yaml"):
                 self.assertFalse((reg_dir / f).exists(), f"{f} should not be created by setup")
             code, out, _ = run_render(empty_dir, "--check")
             self.assertEqual(code, 0, out)
@@ -211,11 +224,11 @@ class NewRegisters(unittest.TestCase):
             shutil.rmtree(empty_dir.parent)
 
     def test_project_without_the_new_files_still_validates(self):
-        for f in ("requirements.yaml", "tests.yaml", "environments.yaml", "permissions.yaml", "facts.yaml", "lessons.yaml"):
+        for f in ("requirements.yaml", "tests.yaml", "environments.yaml", "permissions.yaml", "facts.yaml", "lessons.yaml", "benefits.yaml"):
             p = self.reg / f
             if p.exists():
                 p.unlink()
-        for v in ("requirements.md", "tests.md", "environments.md", "permissions.md", "facts.md", "lessons.md"):
+        for v in ("requirements.md", "tests.md", "environments.md", "permissions.md", "facts.md", "lessons.md", "benefits.md"):
             p = self.views / v
             if p.exists():
                 p.unlink()
