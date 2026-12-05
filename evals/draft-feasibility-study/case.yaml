@@ -1,0 +1,5 @@
+schema_version: "1.0"
+name: draft-feasibility-study
+description: Draft a feasibility study with two approaches; every approach has a row, unknown ratings are not assessed and nothing is invented.
+context:
+  scaffold_script: scaffold.sh

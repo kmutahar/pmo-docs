@@ -30,6 +30,7 @@ Where each planning document gets its content and what to ask. Producing the doc
 |---|---|---|
 | discovery-notes | the user's brief; no registers | the problem or opportunity |
 | project-proposal | the discovery notes or the user's brief; no registers | purpose, recommendation |
+| feasibility-study | `objectives`, `assumptions`, `risks`, the proposal or notes; at least two approaches (one may be do nothing); a rating nobody gave is `not assessed` | the question, the approaches |
 | project-charter | `objectives`, `goals`, `budget`, `assumptions`, `roster` | purpose, in and out of scope, who approves |
 | project-plan | generated (`generate.py` pre-fills tables from registers); `tasks`, `milestones`, `goals`, `teams`, `risks`, `assumptions`, `dependencies`, `changes`, `roster` | the objective of the period |
 | roadmap | `milestones`, `goals`, `dependencies`; Now is the current period | what is Next and Later, target months |

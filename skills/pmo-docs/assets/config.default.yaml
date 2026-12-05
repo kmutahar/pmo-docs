@@ -322,6 +322,13 @@ doc_types:
     generated_from: []
     when: when an idea needs a decision on spending time on a feasibility study or business case
     regenerate: never; edit the finished document
+  feasibility-study:
+    title: Feasibility study
+    template: feasibility-study.md
+    name: "{title}.md"
+    generated_from: [objectives, assumptions, risks]
+    when: before a business case commits money
+    regenerate: never; edit the finished document
   project-charter:
     title: Project charter
     template: project-charter.md

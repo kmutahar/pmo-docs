@@ -120,6 +120,10 @@ _Avoid_: opportunity assessment, requirements draft
 A short pitch asking whether to invest in a feasibility study or business case; its size figures are estimates.
 _Avoid_: project brief, business case
 
+**Feasibility study**:
+A comparison of at least two approaches across technical, operational, financial, legal and compliance, and schedule feasibility.
+_Avoid_: business case, options paper
+
 **Week start**:
 The day a project's working week begins (`project.week_start`, default Monday).
 _Avoid_: start of week, calendar start
