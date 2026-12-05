@@ -315,6 +315,13 @@ doc_types:
     generated_from: []
     when: when an idea is first explored, before requirements exist
     regenerate: never; edit the finished document
+  project-proposal:
+    title: Project proposal
+    template: project-proposal.md
+    name: "{title}.md"
+    generated_from: []
+    when: when an idea needs a decision on spending time on a feasibility study or business case
+    regenerate: never; edit the finished document
   project-charter:
     title: Project charter
     template: project-charter.md

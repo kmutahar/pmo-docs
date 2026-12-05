@@ -1,0 +1,5 @@
+schema_version: "1.0"
+name: draft-project-proposal
+description: Draft a project proposal from a short brief; size figures stay marked as estimates, the approval is left blank and nothing is invented.
+context:
+  scaffold_script: scaffold.sh

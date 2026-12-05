@@ -116,6 +116,10 @@ _Avoid_: phase, project status
 A one-page document of early thinking about an idea, before requirements exist; unknowns stay listed as unknowns.
 _Avoid_: opportunity assessment, requirements draft
 
+**Project proposal**:
+A short pitch asking whether to invest in a feasibility study or business case; its size figures are estimates.
+_Avoid_: project brief, business case
+
 **Week start**:
 The day a project's working week begins (`project.week_start`, default Monday).
 _Avoid_: start of week, calendar start

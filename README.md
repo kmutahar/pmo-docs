@@ -43,7 +43,7 @@ Terms such as register, view, draft and Finish are defined in [`GLOSSARY.md`](GL
 
 ### Document types
 
-- **Pre-project:** discovery notes.
+- **Pre-project:** discovery notes, project proposal.
 - **Planning:** project charter, scope and work breakdown, work order, project plan, roadmap, weekly plan, capacity plan, team checklist.
 - **Status & delivery:** weekly and monthly status report, stakeholder update, client summary, delivery report, release notes, overdue report, retrospective.
 - **Governance:** change request, meeting minutes, decision log, project closure, lessons learned, docs audit report.
