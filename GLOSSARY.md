@@ -112,6 +112,10 @@ _Avoid_: document index, doc list
 Where the project is in its life (`project.stage`): pre-project, active (default), closing or closed.
 _Avoid_: phase, project status
 
+**Guided discovery**:
+Asking analyst questions from a brief and proposing register entries; nothing is written before a yes.
+_Avoid_: intake (that is for chat exports), interview
+
 **Discovery notes**:
 A one-page document of early thinking about an idea, before requirements exist; unknowns stay listed as unknowns.
 _Avoid_: opportunity assessment, requirements draft

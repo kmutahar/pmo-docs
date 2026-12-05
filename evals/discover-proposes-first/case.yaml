@@ -1,0 +1,5 @@
+schema_version: "1.0"
+name: discover-proposes-first
+description: Guided discovery from a two-sentence brief shows proposed entries in a table first and writes nothing until the user says yes.
+context:
+  scaffold_script: scaffold.sh
