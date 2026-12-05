@@ -34,7 +34,7 @@ Work from the project root (the folder that holds `pmo/`). From a subfolder, go 
 | to take tasks, finished work or decisions from a chat export or a long pasted conversation | `references/intake.md` |
 | to add a language | `references/extend.md` |
 | discovery notes, a project proposal, a feasibility study, a business case, a project plan, charter, roadmap, weekly plan, capacity plan or team checklist | `references/plan.md` |
-| a change request, decision, sign-off, definition of done, minutes, retrospective, project closure or lessons learned document | `references/govern.md` |
+| a change request, decision, sign-off, definition of done, minutes, retrospective, project closure or lessons learned document, or to promote a pre-project after a Go decision | `references/govern.md` |
 | a new doc type, register, recipe, template override or config change | `references/extend.md` |
 | `weekly-status` | `references/weekly-status.md` |
 | `monthly-status` | `references/monthly-status.md` |

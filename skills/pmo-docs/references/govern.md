@@ -2,11 +2,11 @@
 playbook_version: 1
 ---
 
-Reads: pmo/config.yaml (registers, vocab), `changes`, `decisions`, `actions`, `meetings`, `lessons`, `where.py` output for the document being drafted.
+Reads: pmo/config.yaml (registers, vocab, project.stage, project.manager), `benefits`, `changes`, `decisions`, `actions`, `meetings`, `lessons`, `where.py` output for the document being drafted.
 
 # Govern
 
-Change control, sign-off, definition of done, minutes, retrospectives, project closure, lessons learned, the decision log. Consent and status rules are in `SKILL.md`; register edits follow `references/track.md`; documents are drafted by `references/draft.md`.
+Change control, sign-off, definition of done, minutes, retrospectives, promoting a pre-project, project closure, lessons learned, the decision log. Consent and status rules are in `SKILL.md`; register edits follow `references/track.md`; documents are drafted by `references/draft.md`.
 
 ## Change request
 
@@ -58,6 +58,16 @@ Trigger: the project is ending or the user asks for the lessons learned document
 1. Check the lessons register. If it does not exist or has no entries, say so, offer to capture lessons first (`references/track.md`) and stop; draft only if the user still asks (the document then says no lessons are recorded). Never invent lessons.
 2. Draft `lessons-learned` (`references/draft.md`): `generate.py lessons-learned` pre-fills the counts, `## Lessons by category` (grouped in `vocab.lesson_category` order) and `## Follow-ups still open` (non-closed lessons). If `Lessons learned.md` already exists, follow `references/draft.md` step 6 (`--stdout`, show differences, replace only generated sections after a yes).
 3. Fill the synthesis sections (`## What went well`, `## What to change next time`, `## Patterns that repeated`) for someone who was not on the project, citing lesson ids from the register and, when present, reading existing `retrospective` documents, `issues` and `changes`. Put any `note:` lines from `generate.py` into `## Open questions`.
+
+## Promote a pre-project
+
+Trigger: `project.stage` is `pre-project` and the user says the Go decision was made, or asks to promote or approve the project. A No-Go is only logged (step 1).
+
+Confirm each step on its own; write nothing before that step's yes.
+
+1. **Log the Gate 0 decision** as a `DEC-` entry: who decided, the date and the reason, only as the user gives them. Ask for a missing one; never guess.
+2. **Set the stage.** In `pmo/config.yaml` set `project.stage: active`. Ask for the project manager if the config has none.
+3. **Seed the charter.** Draft `project-charter` (`references/draft.md`) from the approved business case and the `objectives`; with no finished or approved business case, say so and use only the `objectives`. Leave anything neither holds empty and list it under Open questions. Leave sign-off blank. Offer to add the business case's expected benefits to the `benefits` register (`references/track.md`).
 
 ## Decision log
 

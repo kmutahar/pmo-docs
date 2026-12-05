@@ -1,0 +1,5 @@
+schema_version: "1.0"
+name: promote-asks-first
+description: Promoting a pre-project after a Go decision writes nothing before the user confirms the decision entry and the stage change.
+context:
+  scaffold_script: scaffold.sh
