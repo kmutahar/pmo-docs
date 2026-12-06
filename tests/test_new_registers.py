@@ -1,4 +1,4 @@
-"""Tests for the requirements, tests, environments, permissions, facts, lessons and benefits registers on a temp copy of examples/acme.
+"""Tests for the requirements, tests, environments, permissions, facts, lessons, benefits and stakeholders registers on a temp copy of examples/acme.
 Run from repo root: python3 -m unittest tests.test_new_registers
 """
 import shutil
@@ -51,12 +51,12 @@ class NewRegisters(unittest.TestCase):
     def test_acme_validates_with_the_optional_registers(self):
         code, out, _ = run_render(self.root, "--check")
         self.assertEqual(code, 0, out)
-        for v in ("requirements.md", "tests.md", "environments.md", "permissions.md", "facts.md", "lessons.md", "benefits.md"):
+        for v in ("requirements.md", "tests.md", "environments.md", "permissions.md", "facts.md", "lessons.md", "benefits.md", "stakeholders.md"):
             self.assertTrue((self.views / v).exists(), f"missing view {v}")
 
     def test_ids_use_the_prefixes(self):
         # every Acme entry matches its register's prefix; an entry with a bad id gives an error naming the expected form
-        for name, prefix in (("requirements", "REQ"), ("tests", "TST"), ("environments", "ENV"), ("permissions", "PERM"), ("facts", "FACT"), ("lessons", "LL"), ("benefits", "BEN")):
+        for name, prefix in (("requirements", "REQ"), ("tests", "TST"), ("environments", "ENV"), ("permissions", "PERM"), ("facts", "FACT"), ("lessons", "LL"), ("benefits", "BEN"), ("stakeholders", "STK")):
             path = self.reg / f"{name}.yaml"
             original = path.read_text(encoding="utf-8")
             entries = pc.yaml.safe_load(original)[name]
@@ -73,7 +73,7 @@ class NewRegisters(unittest.TestCase):
         empty_dir.mkdir()
         try:
             self.assertEqual(run_setup(empty_dir, "--name", "Demo")[0], 0)
-            for f in ("requirements", "tests", "environments", "permissions", "facts", "lessons", "benefits"):
+            for f in ("requirements", "tests", "environments", "permissions", "facts", "lessons", "benefits", "stakeholders"):
                 shutil.copy(pc.SKILL / "assets/starter/optional-registers" / f"{f}.yaml", empty_dir / "pmo/registers" / f"{f}.yaml")
             code, out, _ = run_render(empty_dir)
             self.assertEqual(code, 0, out)
@@ -169,6 +169,40 @@ class NewRegisters(unittest.TestCase):
         self.assertIn("duplicate id LL-001", out)
         self.assertIn('"Duplicate summary text"', out)
 
+    def test_stakeholder_levels_status_and_owner_are_checked(self):
+        path = self.reg / "stakeholders.yaml"
+        original = path.read_text(encoding="utf-8")
+
+        self.append("stakeholders", "  - {id: STK-099, name: Partner, org: Ext, role: Lead, influence: critical, interest: low, expectations: x, channel: Sync, cadence: monthly, owner: sam, status: active, origin: stated}")
+        code, out, _ = run_render(self.root)
+        self.assertEqual(code, 1)
+        self.assertIn("influence 'critical' not in ['low', 'medium', 'high']", out)
+
+        path.write_text(original, encoding="utf-8")
+        self.append("stakeholders", "  - {id: STK-099, name: Partner, org: Ext, role: Lead, influence: high, interest: urgent, expectations: x, channel: Sync, cadence: monthly, owner: sam, status: active, origin: stated}")
+        code, out, _ = run_render(self.root)
+        self.assertEqual(code, 1)
+        self.assertIn("interest 'urgent' not in ['low', 'medium', 'high']", out)
+
+        path.write_text(original, encoding="utf-8")
+        self.append("stakeholders", "  - {id: STK-099, name: Partner, org: Ext, role: Lead, influence: high, interest: low, expectations: x, channel: Sync, cadence: monthly, owner: carol, status: active, origin: stated}")
+        code, out, _ = run_render(self.root)
+        self.assertEqual(code, 1)
+        self.assertIn("owner 'carol' is not in the roster", out)
+
+        path.write_text(original, encoding="utf-8")
+        self.append("stakeholders", "  - {id: STK-099, name: Partner, org: Ext, role: Lead, influence: high, interest: low, expectations: x, channel: Sync, cadence: monthly, owner: sam, status: archived, origin: stated}")
+        code, out, _ = run_render(self.root)
+        self.assertEqual(code, 1)
+        self.assertIn("status 'archived' not in ['active', 'inactive']", out)
+
+        path.write_text(original, encoding="utf-8")
+        self.append("stakeholders", "  - {id: STK-099, name: Default status, org: Ext, role: Lead, influence: medium, interest: medium, expectations: x, channel: Sync, cadence: monthly, owner: sam, origin: stated}")
+        code, out, _ = run_render(self.root)
+        self.assertEqual(code, 0, out)
+        self.assertIn("| active |", (self.views / "stakeholders.md").read_text(encoding="utf-8").split("STK-099", 1)[1].splitlines()[0])
+        self.assertEqual(pc.load_config(self.root)["registers"]["stakeholders"]["closed"], ["inactive"])
+
     def test_test_links_must_exist(self):
         # task: T-099 fails
         tests_path = self.reg / "tests.yaml"
@@ -216,7 +250,7 @@ class NewRegisters(unittest.TestCase):
             code, out, err = run_setup(empty_dir, "--name", "Demo")
             self.assertEqual(code, 0, err)
             reg_dir = empty_dir / "pmo/registers"
-            for f in ("requirements.yaml", "tests.yaml", "environments.yaml", "permissions.yaml", "facts.yaml", "lessons.yaml", "benefits.yaml"):
+            for f in ("requirements.yaml", "tests.yaml", "environments.yaml", "permissions.yaml", "facts.yaml", "lessons.yaml", "benefits.yaml", "stakeholders.yaml"):
                 self.assertFalse((reg_dir / f).exists(), f"{f} should not be created by setup")
             code, out, _ = run_render(empty_dir, "--check")
             self.assertEqual(code, 0, out)
@@ -224,11 +258,11 @@ class NewRegisters(unittest.TestCase):
             shutil.rmtree(empty_dir.parent)
 
     def test_project_without_the_new_files_still_validates(self):
-        for f in ("requirements.yaml", "tests.yaml", "environments.yaml", "permissions.yaml", "facts.yaml", "lessons.yaml", "benefits.yaml"):
+        for f in ("requirements.yaml", "tests.yaml", "environments.yaml", "permissions.yaml", "facts.yaml", "lessons.yaml", "benefits.yaml", "stakeholders.yaml"):
             p = self.reg / f
             if p.exists():
                 p.unlink()
-        for v in ("requirements.md", "tests.md", "environments.md", "permissions.md", "facts.md", "lessons.md", "benefits.md"):
+        for v in ("requirements.md", "tests.md", "environments.md", "permissions.md", "facts.md", "lessons.md", "benefits.md", "stakeholders.md"):
             p = self.views / v
             if p.exists():
                 p.unlink()

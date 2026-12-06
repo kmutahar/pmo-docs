@@ -29,7 +29,7 @@ The skill's behaviour rules are in [`SKILL.md`](../skills/pmo-docs/SKILL.md); th
 pmo/
   config.yaml      project name, manager, domain, stack and the Arabic translation setting
   data/            the Arabic glossary
-  registers/       23 registers, one entry per line
+  registers/       24 registers, one entry per line
   views/           one view per register plus the catalogue, rendered from them
   documents/       a draft status report, a finished decision log and its Arabic translation
 ```
@@ -63,7 +63,7 @@ registers valid, views current
 
 ## 2. Change a register, then render
 
-**Do:** edit one task, check, render, check again. **You should see:** `ERROR stale view`, then `wrote 24 views`, then `views current`.
+**Do:** edit one task, check, render, check again. **You should see:** `ERROR stale view`, then `wrote 25 views`, then `views current`.
 
 Mark the login page design (`T-002`) done by editing its entry in `pmo/registers/tasks.yaml`: change `status: not-started` to `status: done`. The view still shows the old state, so the check fails:
 
@@ -78,7 +78,7 @@ Render the views again. Views are never edited by hand:
 
 ```
 $ python3 "$SKILL/scripts/render_views.py"
-registers valid; wrote 24 views to pmo/views
+registers valid; wrote 25 views to pmo/views
 [exit 0]
 
 $ python3 "$SKILL/scripts/render_views.py" --check

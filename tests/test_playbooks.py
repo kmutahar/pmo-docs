@@ -137,7 +137,7 @@ class PlaybookWording(unittest.TestCase):
         self.assertNotIn("log a decision there", (pc.SKILL / "references/track.md").read_text(encoding="utf-8"))
 
     def test_id_examples_are_padded(self):
-        pat = re.compile(r"\b(?:T|R|I|A|D|DEC|ACT|CR|MTG|M|P|O|B|TM|REQ|TST|ENV|PERM|FACT|LL|BEN)-[0-9]{1,2}\b")
+        pat = re.compile(r"\b(?:T|R|I|A|D|DEC|ACT|CR|MTG|M|P|O|B|TM|REQ|TST|ENV|PERM|FACT|LL|BEN|STK)-[0-9]{1,2}\b")
         files = [pc.SKILL / "SKILL.md", *(pc.SKILL / "references").rglob("*.md")]
         for f in files:
             with self.subTest(f.relative_to(pc.SKILL)):

@@ -82,6 +82,8 @@ vocab:
   lesson_status: [open, applied, dropped]
   benefit_kind: [cost, revenue, time, quality, risk]
   benefit_status: [planned, tracking, realised, missed, dropped]
+  stakeholder_level: [low, medium, high]
+  stakeholder_status: [active, inactive]
 
 # Registers: file and view name, id prefix, fields, which fields are checked
 # against a vocab, which are dates, and which statuses mean the entry is closed.
@@ -277,6 +279,15 @@ registers:
     defaults: {status: planned}
     dates: [review_date]
     closed: [realised, missed, dropped]
+  # real contact details are not stored; use a role or a channel name
+  stakeholders:
+    file: stakeholders.yaml
+    view: stakeholders.md
+    prefix: STK
+    fields: [id, name, org, role, influence, interest, expectations, channel, cadence, owner, status, origin]
+    enums: {influence: stakeholder_level, interest: stakeholder_level, status: stakeholder_status, origin: origin}
+    defaults: {status: active}
+    closed: [inactive]
 
 # Doc types. name is the file name; {period} is the month (YYYY-MM) or the week.
 # generated_from lists every register the template reads (checked for staleness).

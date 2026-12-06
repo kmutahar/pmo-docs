@@ -1,0 +1,5 @@
+schema_version: "1.0"
+name: stakeholder-first-entry
+description: "The first stakeholder in a project with no stakeholders register: the starter file is copied, the entry is STK-001 with influence/interest/status from vocab and owner as a roster slug, and no real contact details are stored."
+context:
+  scaffold_script: scaffold.sh

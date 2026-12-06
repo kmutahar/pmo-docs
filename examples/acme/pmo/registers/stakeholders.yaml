@@ -1,0 +1,4 @@
+stakeholders:
+  - {id: STK-001, name: Executive Sponsor, org: Acme Corp, role: Sponsor, influence: high, interest: high, expectations: On-time launch and budget discipline, channel: Steering committee, cadence: monthly, owner: sam, status: active, origin: stated}
+  - {id: STK-002, name: Operations Lead, org: Acme Operations, role: Operations lead, influence: high, interest: low, expectations: Runbooks and support handover before launch, channel: Ops sync, cadence: bi-weekly, owner: alice, status: active, origin: stated}
+  - {id: STK-003, name: Support Desk, org: Acme Support, role: Support team, influence: low, interest: high, expectations: Early release notes and known issues list, channel: Support channel, cadence: weekly, owner: bob, status: active, origin: stated}

@@ -1,0 +1,4 @@
+# stakeholders: one entry per line, e.g.
+#   - {id: ..., name: ..., org: ..., role: ..., influence: ..., interest: ..., expectations: ..., channel: ..., cadence: ..., owner: ..., status: ..., origin: ...}
+# ids look like STK-001; influence and interest are low, medium or high; status is active or inactive; no real contact details
+stakeholders: []

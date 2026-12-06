@@ -184,6 +184,10 @@ _Avoid_: outcome, value item
 An entry of the `lessons` register (`LL-`): one lesson learned, with its root cause and a recommendation for later work. A retrospective is a document about one period; a lesson is kept for the whole project and synthesized in a `lessons-learned` document at closing.
 _Avoid_: learning, takeaway, insight
 
+**Stakeholder**:
+An entry of the optional `stakeholders` register (`STK-`): a person or group outside the delivery team with their influence, interest, expectations, channel and cadence. Kept separate from the roster, with roles or channel names rather than real contact details.
+_Avoid_: contact, external member
+
 **Team**:
 A work stream in the `teams` register; not a group of people.
 _Avoid_: squad, department, division
