@@ -1,0 +1,116 @@
+#!/usr/bin/env bash
+# Automates dev/test-install.md Parts 1, 2, 3 (steps 4 to 10) and 5 in a throwaway Claude Code home: no login, no usage.
+# Run before the tag (default: your committed HEAD as a local marketplace). Part 4 (release zip) runs only with --zip, after the tag.
+# Not covered (needs a login, do them by hand): steps 11 to 13 and Part 3a.
+# Usage: bash dev/test-install [--zip] [--keep] [--help]
+#   --zip   also check the published release zip for the version in plugin.json (needs gh and the pushed tag)
+#   --keep  keep the throwaway folder (the log folder is always kept)
+set -uo pipefail
+
+case "${1:-}" in -h|--help) sed -n '2,7p' "$0" | sed 's/^# \{0,1\}//'; exit 0;; esac
+ZIP=0; KEEP=0
+for a in "$@"; do case "$a" in --zip) ZIP=1;; --keep) KEEP=1;; *) echo "unknown option: $a" >&2; exit 2;; esac; done
+for c in claude git python3 tar; do command -v "$c" >/dev/null || { echo "missing: $c" >&2; exit 2; }; done
+python3 -c 'import sys; sys.exit(sys.version_info < (3, 10))' || { echo "Python 3.10 or newer is required." >&2; exit 2; }
+
+REPO=$(cd "$(dirname "$0")/.." && pwd)
+V=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["version"])' "$REPO/skills/pmo-docs/.claude-plugin/plugin.json")
+TRY=$(mktemp -d -t pmo-install-XXXXXX)
+LOG=~/pmo-release-logs/install-$(date -u +%Y%m%dT%H%M%SZ)
+mkdir -p "$TRY/claude-home" "$TRY/project" "$LOG"
+export CLAUDE_CONFIG_DIR="$TRY/claude-home"   # the real ~/.claude is never touched
+T="$LOG/transcript.txt"
+FAILS=0
+ok()   { echo "PASS  $1" | tee -a "$T"; }
+bad()  { echo "FAIL  $1" | tee -a "$T"; FAILS=$((FAILS + 1)); }
+run()  { echo "\$ $*" >> "$T"; "$@" >> "$T" 2>&1; }          # output to the transcript only
+cleanup() { cd ~; [ "$KEEP" = 1 ] && echo "kept: $TRY" || rm -rf "$TRY"; echo "log: $LOG"; }
+trap cleanup EXIT
+
+echo "version under test: $V (committed HEAD, local marketplace)" | tee -a "$T"
+{ date; uname -a; claude --version; python3 --version; git --version; } >> "$T" 2>&1
+git -C "$REPO" status --porcelain | grep -q . && echo "note: uncommitted changes are NOT tested (only committed HEAD is)" | tee -a "$T"
+
+# Part 1 step 3: the home really is clean
+out=$(claude plugin list 2>&1); echo "$out" >> "$T"
+! echo "$out" | grep -E '^ +❯ ' | grep -vq '@builtin' && ok "1. clean throwaway home" || bad "1. throwaway home is not clean (CLAUDE_CONFIG_DIR not picked up)"
+
+# Part 2 step 4: add the marketplace from a clone of HEAD (no __pycache__, no uncommitted files)
+git clone -q "$REPO" "$TRY/repo" >> "$T" 2>&1
+cd "$TRY/project" || exit 2
+if claude --debug-file "$LOG/04-marketplace-add.log" plugin marketplace add "$TRY/repo" >> "$T" 2>&1; then
+  out=$(claude plugin marketplace list 2>&1); echo "$out" >> "$T"
+  echo "$out" | grep -q "pmo-docs" && ok "4. marketplace added" || bad "4. marketplace not listed after add"
+else bad "4. marketplace add failed"; fi
+
+# step 5: install (project scope)
+claude --debug-file "$LOG/05-install.log" plugin install pmo-docs@pmo-docs --scope project >> "$T" 2>&1 \
+  && ok "5. plugin installed" || bad "5. install failed"
+
+# step 6: listed, enabled, right version
+claude plugin list --json > "$LOG/list.json" 2>> "$T"; cat "$LOG/list.json" >> "$T"
+python3 - "$LOG/list.json" "$V" <<'PY' && ok "6. listed at version $V" || bad "6. not listed at version $V (see $LOG/list.json)"
+import json, sys
+data = json.load(open(sys.argv[1]))
+items = data if isinstance(data, list) else data.get("plugins", [])
+hit = [p for p in items if "pmo-docs@pmo-docs" in str(p.get("id", p.get("name", "")))]
+sys.exit(0 if hit and all(str(p.get("version")) == sys.argv[2] for p in hit) and all(p.get("enabled", True) for p in hit) else 1)
+PY
+run claude plugin details pmo-docs
+
+# step 8: the installed copy holds only the skill folder
+SKILLDIR="$CLAUDE_CONFIG_DIR/plugins/cache/pmo-docs/pmo-docs/$V"
+if [ -d "$SKILLDIR" ]; then
+  extra=$(ls -A "$SKILLDIR" | grep -E '^(dev|tests|docs|evals|examples)$' || true)
+  [ -z "$extra" ] && ok "8. no dev/tests/docs/evals/examples in the install" || bad "8. unexpected folders in the install: $extra"
+  diff -rq -x __pycache__ "$SKILLDIR" "$REPO/skills/pmo-docs" >> "$T" 2>&1 \
+    && ok "8. installed files equal skills/pmo-docs at HEAD" || bad "8. installed files differ from skills/pmo-docs (see transcript)"
+else
+  bad "8. install folder not found: $SKILLDIR"
+fi
+
+# step 9: scripts from the install, system Python, vendored PyYAML only
+if [ -d "$SKILLDIR" ]; then
+  python3 "$SKILLDIR/scripts/setup.py" --name Demo --manager "Pat Example" >> "$T" 2>&1 \
+    && ok "9. setup.py runs from the install" || bad "9. setup.py failed (ImportError for yaml is a release blocker)"
+  python3 "$SKILLDIR/scripts/render_views.py" >> "$T" 2>&1 && python3 "$SKILLDIR/scripts/render_views.py" --check >> "$T" 2>&1 \
+    && ok "9. render_views.py and --check pass" || bad "9. render_views.py failed"
+  python3 "$SKILLDIR/scripts/setup.py" >> "$T" 2>&1; # second run: the setup check must still work on an existing project
+  python3 "$SKILLDIR/scripts/register.py" requote >> "$T" 2>&1 && ok "9. register.py requote dry run runs" || bad "9. register.py requote failed"
+fi
+
+# step 10: update says up to date
+out=$(claude --debug-file "$LOG/10-update.log" plugin update pmo-docs@pmo-docs --scope project 2>&1); echo "$out" >> "$T"
+echo "$out" | grep -qi "already at the latest" \
+  && ok "10. update: already at the latest" || bad "10. update did not say 'already at the latest'"
+
+# Part 4 (after the tag only)
+if [ "$ZIP" = 1 ]; then
+  command -v gh >/dev/null && command -v unzip >/dev/null || { bad "4. gh and unzip are needed for --zip"; }
+  if gh release download "v$V" --repo kmutahar/pmo-docs --pattern "pmo-docs-$V.zip" --dir "$TRY/zip" >> "$T" 2>&1 \
+     && unzip -q "$TRY/zip/pmo-docs-$V.zip" -d "$TRY/zip/unpacked"; then
+    ok "14. release zip downloaded"
+    zipn=$(unzip -Z1 "$TRY/zip/pmo-docs-$V.zip" | grep -vc '/$'); gitn=$(git -C "$REPO" archive --prefix=pmo-docs/ "v${V}:skills/pmo-docs" 2>> "$T" | tar -t | grep -vc '/$')
+    [ "$zipn" = "$gitn" ] && ok "14. zip has $zipn files, same as the tag" || bad "14. zip has $zipn files, the tag has $gitn"
+    mkdir -p "$TRY/zip/project" && (cd "$TRY/zip/project" \
+      && python3 "$TRY/zip/unpacked/pmo-docs/scripts/setup.py" --name Demo --manager "Pat Example" >> "$T" 2>&1 \
+      && python3 "$TRY/zip/unpacked/pmo-docs/scripts/render_views.py" --check >> "$T" 2>&1) \
+      && ok "15. scripts run from the unzipped copy" || bad "15. scripts failed from the unzipped copy"
+    grep -q "version: \"\?$V" "$TRY/zip/unpacked/pmo-docs/SKILL.md" && ok "15. SKILL.md metadata.version is $V" || bad "15. SKILL.md metadata.version is not $V"
+    gh run list --repo kmutahar/pmo-docs --limit 5 >> "$T" 2>&1
+    echo "16. check by eye: ci and release runs for v$V are 'success' (see transcript)" | tee -a "$T"
+  else
+    bad "14. could not download or unpack the release zip for v$V (is the tag pushed and the release published?)"
+  fi
+fi
+
+# Part 5: clean up
+if claude plugin uninstall pmo-docs@pmo-docs --scope project >> "$T" 2>&1 && claude plugin marketplace remove pmo-docs >> "$T" 2>&1; then
+  out=$(claude plugin list 2>&1); echo "$out" >> "$T"
+  echo "$out" | grep -q "pmo-docs@" && bad "17. pmo-docs still listed after uninstall" || ok "17. uninstalled and removed"
+else bad "17. uninstall or marketplace remove failed"; fi
+
+echo | tee -a "$T"
+[ "$FAILS" = 0 ] && echo "ALL PASS. By hand still: steps 11 to 13 and Part 3a (need a login)." | tee -a "$T" || echo "$FAILS FAILED. Read $T" | tee -a "$T"
+echo "Read the transcript once for private data before sharing it."
+[ "$FAILS" = 0 ]

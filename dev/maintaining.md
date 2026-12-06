@@ -27,7 +27,7 @@ Not shipped. Linked from [`AGENTS.md`](../AGENTS.md) (which holds the standing r
 - The LLM scan (about 450 `claude` calls) runs only after a big change to scripts, `SKILL.md` safety rules or `allowed-tools`, not in the routine.
 
 ### Install, walkthrough and agent checklists
-- **Install check:** [`dev/test-install.md`](test-install.md) — Parts 1–3 before a tag (local marketplace), Part 4 on the published release zip; uses a throwaway `CLAUDE_CONFIG_DIR`.
+- **Install check:** `bash dev/test-install` runs the no-login steps of [`dev/test-install.md`](test-install.md) in a throwaway `CLAUDE_CONFIG_DIR` (committed `HEAD`, before a tag); `--zip` adds Part 4 on the published release zip. The live-session steps (11 to 13, Part 3a) stay manual; the guide holds them and the failure table.
 - **Walkthrough check:** [`dev/test-walkthrough.md`](test-walkthrough.md) — runs [`docs/walkthrough.md`](../docs/walkthrough.md) commands and prompts in a throwaway `CLAUDE_CONFIG_DIR`; keep both files in step.
 - **Other-agent trials:** [`dev/agent-trial.md`](agent-trial.md) — trials Codex, Gemini CLI, Cursor and Copilot.
 
@@ -48,13 +48,13 @@ Rules in [`AGENTS.md`](../AGENTS.md) apply in full.
 
 1. All packages committed on `dev` in order, with approval; any cleanup (stale files, local-only index entries) in its own commit before `dev/release`.
 2. `bash dev/test.sh` and `bash dev/scrub.sh` pass; CI is green on `dev`.
-3. Heavy checks (the maintainer runs them): the evals and SkillSpector above, the walkthrough check, and the install check Parts 1 to 3 (local marketplace). Update the README agent table from the latest agent trial.
+3. Heavy checks (the maintainer runs them): the evals and SkillSpector above, the walkthrough check, and `bash dev/test-install` (run it again after `dev/release` writes the version). Update the README agent table from the latest agent trial.
 4. `claude plugin validate .` and `claude plugin validate skills/pmo-docs` exit 0 (`dev/release` prints warnings and stops only on failure; read warnings); plugin listing shows each skill once.
 5. Dry runs: `dev/release --bump --dry-run`, then `dev/release --dry-run X.Y.Z` (`--bump` follows SemVer via `cliff.toml`: major for breaking, minor for `feat`, patch otherwise). Verify the changelog reads well and has no private names or machine paths.
 6. Release (maintainer only): `dev/release X.Y.Z` (asks twice at the terminal; steps in `dev/release --help`).
    - The release commit holds only `CHANGELOG.md` and the four version files (`skills/pmo-docs/SKILL.md`, `skills/pmo-docs/.claude-plugin/plugin.json`, `README.md`, `docs/INSTALL_FOR_AGENTS.md`).
    - It pushes `dev` and the `v*` tag. `.github/workflows/release.yml` builds the release (fails if the changelog section is missing), then its `fast-forward-main` job moves `main` to the tag. Never commit to `main` directly or that job fails.
-7. After the push: install check Part 4 (the release zip), last.
+7. After the push: `bash dev/test-install --zip` (Part 4, the release zip), last, once the `ci` and `release` runs have finished.
 
 ## Script and format notes
 

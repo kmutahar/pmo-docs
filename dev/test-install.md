@@ -2,6 +2,37 @@
 
 A maintainer checklist, not shipped to users. It checks that a stranger can follow the README's **Installation** section: add the marketplace, install the plugin (latest and pinned to a tag), get a working skill, and install from the release zip. Nothing here touches your real Claude Code setup if you follow Part 1. Run Parts 1 to 3 before the tag against a local marketplace (and after any change to the manifests or layout); run Part 4 against the published zip after the tag. Record results in your `tmp/` notes or the current plan.
 
+## Automated run
+
+`bash dev/test-install` does the steps that need no login, in a throwaway `CLAUDE_CONFIG_DIR`, and prints one `PASS` or `FAIL` line per check. It exits 0 only when every check passed. It takes about a minute and spends no Claude usage.
+
+| Command | When | What it checks |
+|---|---|---|
+| `bash dev/test-install` | Before the tag | Parts 1, 2, 3 (steps 4 to 10) and 5, against a clone of your **committed** `HEAD` used as a local marketplace |
+| `bash dev/test-install --zip` | After the tag is pushed | The same, plus Part 4 (steps 14 to 16): downloads the release zip for the version in `plugin.json` |
+| `bash dev/test-install --keep` | When a check fails | Keeps the throwaway folder so you can look inside (the log folder is always kept) |
+
+The checks, by step:
+- **1 (step 3):** the throwaway home lists only built-in plugins.
+- **4:** the marketplace adds and is listed.
+- **5, 6:** the plugin installs at project scope and is listed, enabled, at the version in `skills/pmo-docs/.claude-plugin/plugin.json`.
+- **8:** the installed copy holds none of `dev/`, `tests/`, `docs/`, `evals/`, `examples/`, and its files equal `skills/pmo-docs` at `HEAD`.
+- **9:** `setup.py`, `render_views.py` (and `--check`) and `register.py requote` run from the installed copy with the system Python and the vendored PyYAML.
+- **10:** `plugin update` says it is already at the latest version.
+- **14, 15 (`--zip`):** the zip downloads, holds the same number of files as the tag, runs the scripts, and its `SKILL.md` carries the same version.
+- **17:** uninstall and marketplace removal leave no `pmo-docs` plugin.
+
+Output: the transcript and the debug logs go to `~/pmo-release-logs/install-<UTC time>/` (`transcript.txt` first). Read the transcript once for private data before you share it.
+
+Good to know:
+- **The version is the old one before the release.** `dev/release` writes the new version, so a run before it reports the current `plugin.json` version. Run it again after `dev/release` (the tag then exists locally), and with `--zip` after the push.
+- **Only committed files are tested.** It clones `HEAD`; an uncommitted change is not in the install and the script prints a note. This also keeps `__pycache__` out of the installed copy.
+- **Not automated, run by hand when behaviour changed:** the live session (steps 11 to 13) and Part 3a, because they need a login and use your usage. Step 16 (CI and release runs are `success`) is printed for you to read; wait until the `ci` run has finished.
+- **The README's HTTPS form and a pinned tag** (`#v$V`, step 4) are not run by the script; use the manual steps.
+- **A failure:** read the matching row of "If a step fails" below, fix the repo, commit, and run again.
+
+The parts below are the manual reference for what the script checks, and the only description of the steps it leaves out.
+
 You need: Claude Code (`claude --version` prints a version), `git`, `python3` 3.10 or newer, `unzip` and `gh` (for the zip, Part 4) and an internet connection (for the live GitHub check and zip). Time: about 20 minutes.
 
 Set `V` to the version under test (without the `v`) and use it in the steps below, for example `export V=0.9.0`. It must equal `version` in `skills/pmo-docs/.claude-plugin/plugin.json` (in the local clone before the tag, or at the tag for the live check).
