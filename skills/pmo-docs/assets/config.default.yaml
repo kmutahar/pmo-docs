@@ -492,6 +492,15 @@ doc_types:
     generator: true
     when: at project initiation, and when stakeholders or reporting channels change
     regenerate: when the stakeholders register is updated
+  raci-matrix:
+    title: RACI matrix
+    template: raci-matrix.md
+    name: "{title}.md"
+    generated_from: [raci, roster, goals, milestones, stakeholders]
+    stale_days: 90
+    generator: true
+    when: at project initiation, and when deliverables or roles change
+    regenerate: when the raci register is updated
   release-notes:
     title: Release notes
     template: release-notes.md

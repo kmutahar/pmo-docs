@@ -2,7 +2,7 @@
 playbook_version: 1
 ---
 
-Reads: pmo/config.yaml (registers, vocab, project.stage, project.manager), `benefits`, `changes`, `decisions`, `actions`, `meetings`, `lessons`, `where.py` output for the document being drafted.
+Reads: pmo/config.yaml (registers, vocab, project.stage, project.manager), `benefits`, `changes`, `decisions`, `actions`, `meetings`, `lessons`, `raci`, `roster`, `stakeholders` (when present), `where.py` output for the document being drafted.
 
 # Govern
 
@@ -86,6 +86,14 @@ Confirm each step on its own; write nothing before that step's yes.
 1. **Log the Gate 0 decision** as a `DEC-` entry: who decided, the date and the reason, only as the user gives them. Ask for a missing one; never guess.
 2. **Set the stage.** In `pmo/config.yaml` set `project.stage: active`. Ask for the project manager if the config has none.
 3. **Seed the charter.** Draft `project-charter` (`references/draft.md`) from the approved business case and the `objectives`; with no finished or approved business case, say so and use only the `objectives`. Leave anything neither holds empty and list it under Open questions. Leave sign-off blank. Offer to add the business case's expected benefits to the `benefits` register (`references/track.md`).
+
+## RACI matrix
+
+Trigger: the user asks for a RACI matrix.
+
+1. **Check the `raci` register.** If the register file does not exist or has no entries, read `goals`, `milestones`, `roster` and `stakeholders` (when present), propose a RACI table (every row has at least one `R` and exactly one `A`), show it and wait for a yes before creating `raci` and writing entries (`references/track.md`).
+2. **Draft `raci-matrix`** (`references/draft.md`): `generate.py raci-matrix` pre-fills `## Matrix` and `## Notes`. If `RACI matrix.md` already exists, follow `references/draft.md` step 6.
+3. **Check and reply.** Run `structure_check.py` (verifies valid `R`, `A`, `C`, `I` cells, one `A` and at least one `R` per row) and copy any `note:` lines into `## Open questions`.
 
 ## Decision log
 

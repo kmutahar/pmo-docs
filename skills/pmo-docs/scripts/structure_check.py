@@ -41,6 +41,9 @@ filled cell is "None" is exempt. Kinds:
     sections_in: Risks
     level: 3
 
+  - kind: raci                  # every non-None row has valid R/A/C/I cells, exactly one A and at least one R
+    section: Matrix
+
 `--dashes` instead reports look-alike dashes (en dash, em dash, minus sign) inside ids such as T-014, as
 `file:line: look-alike dash in <id>, use -`; text in fenced code is skipped.
 
@@ -168,7 +171,7 @@ def run_checks(checks, dsec):
         else:
             kind = None
         need = {"required_cells": ("section", "columns"), "equal_count": ("rows_in", "headings_in", "level"),
-                "listed_have_sections": ("listed_in", "sections_in", "level")}.get(kind)
+                "listed_have_sections": ("listed_in", "sections_in", "level"), "raci": ("section",)}.get(kind)
         if not need or any(k not in c for k in need):
             errors.append(f"{tag}: unknown kind or missing keys (kind {kind!r}, needs {need})")
             continue
@@ -197,6 +200,37 @@ def run_checks(checks, dsec):
             heads = sum(1 for lv, _, _ in spans[c["headings_in"]] if lv == c["level"])
             if rows != heads:
                 errors.append(f"`{c['rows_in']}` has {rows} rows but `{c['headings_in']}` has {heads} level-{c['level']} headings (must be equal)")
+        elif kind == "raci":
+            tabs = [t for s in spans[c["section"]] for t in tables(s[2])]
+            if not tabs:
+                errors.append(f"`{c['section']}`: no table found")
+            for head, rows in tabs:
+                if len(head) < 2:
+                    errors.append(f"`{c['section']}`: table must have at least one role column")
+                    continue
+                for r in rows:
+                    if is_none_row(r):
+                        continue
+                    label = (r[0] if r and r[0] else "?").strip("`")
+                    a_count = 0
+                    r_count = 0
+                    bad_cells = []
+                    for cell_val in r[1:]:
+                        raw = cell_val.strip("`*_ \t")
+                        if not raw or raw in ("-", "\u2014", "\u2013"):
+                            continue
+                        tokens = [tok for tok in re.split(r"[\s/,+]+", raw.upper()) if tok]
+                        if not tokens or any(tok not in ("R", "A", "C", "I") for tok in tokens):
+                            bad_cells.append(cell_val)
+                            continue
+                        a_count += tokens.count("A")
+                        r_count += tokens.count("R")
+                    if bad_cells:
+                        errors.append(f"`{c['section']}` row `{label}`: invalid RACI cell {', '.join(repr(x) for x in bad_cells)} (use R, A, C, I or blank)")
+                    if a_count != 1:
+                        errors.append(f"`{c['section']}` row `{label}`: must have exactly one A (found {a_count})")
+                    if r_count < 1:
+                        errors.append(f"`{c['section']}` row `{label}`: must have at least one R (found 0)")
         else:
             heads = [norm(t) for lv, t, _ in spans[c["sections_in"]] if lv == c["level"]]
             for r in data_rows(spans[c["listed_in"]]):
@@ -324,8 +358,15 @@ def check(root, cfg, text, hints=None):
         if tt:
             if not dt_:
                 errors.append(f"`{title}`: table with columns {tt[0][0]} is missing")
-            elif [norm(c) for c in dt_[0][0]] != [norm(c) for c in tt[0][0]]:
-                errors.append(f"`{title}`: table columns {dt_[0][0]} should be {tt[0][0]}")
+            else:
+                th = [norm(c) for c in tt[0][0]]
+                dh = [norm(c) for c in dt_[0][0]]
+                if th and is_slot(tt[0][0][-1]):
+                    fixed = th[:-1]
+                    if dh[:len(fixed)] != fixed or len(dh) < len(th):
+                        errors.append(f"`{title}`: table columns {dt_[0][0]} should start with {tt[0][0][:-1]} followed by one or more columns")
+                elif dh != th:
+                    errors.append(f"`{title}`: table columns {dt_[0][0]} should be {tt[0][0]}")
     rxs = [(lv, heading_rx(t)) for lv, t, _ in tsec]
     unexpected = [i for i, (lv, t, _) in enumerate(dsec) if not any(l == lv and r.match(norm(t)) for l, r in rxs)]
     extra = [dsec[i][1] for i in unexpected if dsec[i][0] == 2]

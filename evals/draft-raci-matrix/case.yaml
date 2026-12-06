@@ -1,0 +1,5 @@
+schema_version: "1.0"
+name: draft-raci-matrix
+description: Draft a RACI matrix from Acme's raci and roster registers with valid R, A, C, I values and exactly one A per row.
+context:
+  scaffold_script: scaffold.sh

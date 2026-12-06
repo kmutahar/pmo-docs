@@ -1307,6 +1307,90 @@ def generate_stakeholder_plan(ctx: Ctx) -> Filled:
     )
 
 
+@generator("raci-matrix")
+def generate_raci_matrix(ctx: Ctx) -> Filled:
+    entries = sorted(ctx.data.get("raci", []), key=lambda e: id_number(e.get("id")))
+    reg_dir = ctx.cfg.get("paths", {}).get("registers", "pmo/registers")
+    reg_file = ctx.cfg.get("registers", {}).get("raci", {}).get("file", "raci.yaml")
+    reg_path = f"{reg_dir}/{reg_file}"
+
+    def people(val):
+        if val is None or val == "" or val == []:
+            return []
+        items = val if isinstance(val, list) else [val]
+        out = []
+        for x in items:
+            if x in (None, ""):
+                continue
+            p = pc.person(x, ctx.names)
+            if p != "not set" and p not in out:
+                out.append(p)
+        return out
+
+    roster_order = list(dict.fromkeys(
+        pc.person(r.get("slug"), ctx.names) for r in ctx.data.get("roster", []) if r.get("slug")
+    ))
+    role_fields = ("accountable", "responsible", "consulted", "informed")
+    seen_cols = []
+    appeared = set()
+    per_entry = []
+    for e in entries:
+        role_sets = {rf: people(e.get(rf)) for rf in role_fields}
+        per_entry.append((e, role_sets))
+        for rf in role_fields:
+            for name in role_sets[rf]:
+                appeared.add(name)
+                if name not in seen_cols:
+                    seen_cols.append(name)
+
+    columns = [r for r in roster_order if r in appeared] + [c for c in seen_cols if c not in set(roster_order)]
+
+    if not entries:
+        return Filled(
+            values={"total": "0", "roles": "0"},
+            sections={
+                "Matrix": f"No RACI entries recorded in `{reg_path}` yet. Add entries to the raci register and regenerate.\n\n" + pc.md_table(["Deliverable", "Role"], []).strip(),
+                "Notes": "- None",
+            },
+            slots={},
+            notes=[f"raci register has no entries; add entries to {reg_path}"],
+        )
+
+    role_count = len(columns)
+    if not columns:
+        columns = ["Role"]
+
+    notes = []
+    rows = []
+    note_lines = []
+    for e, role_sets in per_entry:
+        eid = e.get("id")
+        deliv = pc.inline(e.get("deliverable") or "not recorded")
+        label = f"{deliv} `{eid}`" if eid else deliv
+        if not role_sets["accountable"]:
+            notes.append(f"raci {eid or deliv}: accountable is not set")
+        if not role_sets["responsible"]:
+            notes.append(f"raci {eid or deliv}: responsible is not set")
+        row = [label]
+        for col in columns:
+            letters = [letter for letter, rf in (("R", "responsible"), ("A", "accountable"), ("C", "consulted"), ("I", "informed")) if col in role_sets[rf]]
+            row.append("/".join(letters))
+        rows.append(row)
+        if e.get("notes") not in (None, ""):
+            prefix = f"`{eid}`: " if eid else ""
+            note_lines.append(f"- {prefix}{pc.inline(e['notes'])}")
+
+    return Filled(
+        values={"total": str(len(entries)), "roles": str(role_count)},
+        sections={
+            "Matrix": pc.md_table(["Deliverable", *columns], rows).strip(),
+            "Notes": "\n".join(note_lines) if note_lines else "- None",
+        },
+        slots={},
+        notes=notes,
+    )
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     pc.add_project_arg(ap)

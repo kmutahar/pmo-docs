@@ -24,6 +24,7 @@ KINDS = {
     "required_cells": ("section", "columns"),
     "equal_count": ("rows_in", "headings_in", "level"),
     "listed_have_sections": ("listed_in", "sections_in", "level"),
+    "raci": ("section",),
 }
 NAME_KEYS = ("section", "rows_in", "headings_in", "listed_in", "sections_in")
 

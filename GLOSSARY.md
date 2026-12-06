@@ -246,6 +246,10 @@ _Avoid_: working copy, WIP
 The `stakeholder-plan` document: power/interest summary, engagement approach, communication matrix and escalation path, generated from the `stakeholders` register. Distinct from `stakeholder-update`, which is one periodic message to stakeholders.
 _Avoid_: communications plan, comms matrix
 
+**RACI matrix**:
+The `raci-matrix` document: deliverables as rows against roster people or roles as columns (`R`, `A`, `C`, `I`), generated from the `raci` register and checked for at least one `R` and exactly one `A` per row.
+_Avoid_: responsibility matrix, ownership grid
+
 **Generator**:
 A script (`generate.py`) that pre-fills a document's register-derived sections before agent editing.
 _Avoid_: auto-generator, builder, scaffolder
