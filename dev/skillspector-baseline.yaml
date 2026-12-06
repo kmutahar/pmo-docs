@@ -33,6 +33,12 @@ rules:
   - id: "RA2"
     path: "*references/stacks/flutter.md"
     reason: "Points the reader to iOS Info.plist for permission descriptions; does not create LaunchAgent plists"
+  - id: "RA2"
+    path: "*references/stacks/ios-swift.md"
+    reason: "Points the reader to iOS Info.plist for privacy usage descriptions and app config; does not create LaunchAgent plists"
+  - id: "RA2"
+    path: "*references/stacks/react-native.md"
+    reason: "Points the reader to iOS Info.plist for native permission declarations; does not create LaunchAgent plists"
 
   # --- scripts/ ---
   - id: "LP1"
