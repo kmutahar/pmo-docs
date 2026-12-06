@@ -353,6 +353,13 @@ class Setup(unittest.TestCase):
         self.assertIn("updated: pmo/.gitignore", out)
         self.assertEqual(gi.read_text(encoding="utf-8"), "local/\n*.tmp\n.me\n")
 
+    def test_setup_creates_the_inbox_and_ignores_its_contents(self):
+        code, out, err = tool("setup.py", self.root, "--name", "Demo")
+        self.assertEqual(code, 0, err)
+        self.assertIn("created: pmo/inbox/.gitignore", out)
+        self.assertEqual((self.root / "pmo/inbox/.gitignore").read_text(), "*\n!.gitignore\n!.ignore\n")
+        self.assertEqual((self.root / "pmo/inbox/.ignore").read_text(), "!*\n")
+
     def test_setup_run_again_keeps_gitignore(self):
         code, out, err = tool("setup.py", self.root, "--name", "Demo")
         self.assertEqual(code, 0, err)

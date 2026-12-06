@@ -33,6 +33,9 @@ Set up a project's `pmo/` folder and starter registers.
    │   └── pmo
    ├── config.yaml
    ├── .gitignore         ignores .me
+   ├── inbox/             drop chat exports and notes here; git never tracks them
+   │   ├── .gitignore     keeps what you drop here out of git
+   │   └── .ignore        shows those files to search tools and agents
    ├── house-rules.md
    ├── documents/
    │   └── .gitkeep

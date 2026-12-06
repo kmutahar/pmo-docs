@@ -143,6 +143,8 @@ def main(argv=None):
         paths["house_rules"],
         f"{paths['documents']}/.gitkeep",
         "pmo/.gitignore",
+        "pmo/inbox/.gitignore",
+        "pmo/inbox/.ignore",
         "pmo/bin/pmo",
     ]
     starter_dir = pc.SKILL / "assets" / "starter" / "registers"
@@ -195,18 +197,34 @@ def main(argv=None):
         pc.safe_write(args.project, rel_gitkeep, "")
         actions.append(f"created: {rel_gitkeep}")
 
+    inbox_ignore = "pmo/inbox/.gitignore"  # the user's drop folder for chat exports and notes: the folder stays, its contents are never committed
+    if (Path(args.project) / inbox_ignore).exists():
+        actions.append(f"kept: {inbox_ignore}")
+    else:
+        (Path(args.project) / "pmo" / "inbox").mkdir(parents=True, exist_ok=True)
+        pc.safe_write(args.project, inbox_ignore, "*\n!.gitignore\n!.ignore\n")
+        actions.append(f"created: {inbox_ignore}")
+    inbox_visible = "pmo/inbox/.ignore"  # ripgrep, fd and agent search tools read .ignore after .gitignore: "!*" shows the files to them
+    if (Path(args.project) / inbox_visible).exists():
+        actions.append(f"kept: {inbox_visible}")
+    else:
+        pc.safe_write(args.project, inbox_visible, "!*\n")
+        actions.append(f"created: {inbox_visible}")
+
     gitignore_file = Path(args.project) / "pmo" / ".gitignore"
+    wanted = [".me"]
     if not gitignore_file.exists():
-        pc.safe_write(args.project, "pmo/.gitignore", ".me\n")
+        pc.safe_write(args.project, "pmo/.gitignore", "\n".join(wanted) + "\n")
         actions.append("created: pmo/.gitignore")
     else:
         existing = pc.read(gitignore_file)
-        lines = existing.splitlines()
-        if any(line.strip() == ".me" for line in lines):
+        have = {line.strip() for line in existing.splitlines()}
+        missing = [w for w in wanted if w not in have]
+        if not missing:
             actions.append("kept: pmo/.gitignore")
         else:
             sep = "" if (not existing or existing.endswith("\n")) else "\n"
-            pc.safe_write(args.project, "pmo/.gitignore", existing + sep + ".me\n")
+            pc.safe_write(args.project, "pmo/.gitignore", existing + sep + "\n".join(missing) + "\n")
             actions.append("updated: pmo/.gitignore")
 
     if launcher_dest.exists():
