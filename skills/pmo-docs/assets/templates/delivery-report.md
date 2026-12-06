@@ -9,14 +9,14 @@ status: draft
 last_updated: "{{date}}"
 ---
 
-<!-- Reads: tasks, milestones, goals, issues, risks, changes -->
+<!-- Reads: tasks, milestones, goals, issues, risks, changes, lessons, tests -->
 
 # Delivery report - {{project}}
 
 **Period:** {{period}}
 
 ## Summary
-<!-- Numbers come from the tasks of the period: delivered + dropped + carried over = planned. -->
+<!-- Numbers come from the tasks of the period: delivered + dropped + carried over = planned. Name the delivered tasks. -->
 **Planned:** {{total}} tasks - **Delivered:** {{done}} ({{pct}}%) - **Dropped:** {{dropped}} - **Carried over:** {{carry}}
 
 ## Deliverables

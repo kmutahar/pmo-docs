@@ -445,7 +445,7 @@ doc_types:
     title: Delivery report
     template: delivery-report.md
     name: "{period} - {title}.md"
-    generated_from: [tasks, milestones, goals, issues, risks, changes]
+    generated_from: [tasks, milestones, goals, issues, risks, changes, lessons, tests]
     stale_days: 30
     generator: true
     when: at milestone completion or release cutoff

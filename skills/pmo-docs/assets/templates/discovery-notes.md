@@ -29,7 +29,7 @@ checks:
 | {{current}} | {{desired}} |
 
 ## Rough hypotheses
-<!-- Unproven ideas, each worded as a hypothesis. -->
+<!-- Unproven ideas, each worded as a hypothesis. Do not estimate unknown counts or shares. -->
 - {{hypothesis}}
 
 ## Open unknowns
