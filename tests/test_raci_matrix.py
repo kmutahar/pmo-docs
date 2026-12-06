@@ -121,11 +121,14 @@ class RaciMatrix(unittest.TestCase):
     def test_docs_and_playbooks_name_raci_and_kickoff(self):
         govern = (REPO / "skills/pmo-docs/references/govern.md").read_text(encoding="utf-8")
         self.assertIn("## RACI matrix", govern)
+        self.assertIn("## Project kickoff", govern)
         skill = (REPO / "skills/pmo-docs/SKILL.md").read_text(encoding="utf-8")
         self.assertIn("RACI matrix", skill)
+        self.assertIn("project kickoff", skill)
         self.assertIn("`raci-matrix`", (REPO / "skills/pmo-docs/references/extend.md").read_text(encoding="utf-8"))
         glossary = (REPO / "GLOSSARY.md").read_text(encoding="utf-8")
         self.assertIn("`raci-matrix`", glossary)
+        self.assertIn("**Project kickoff**:", glossary)
 
 
 if __name__ == "__main__":

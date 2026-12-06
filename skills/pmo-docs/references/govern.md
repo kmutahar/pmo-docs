@@ -2,7 +2,7 @@
 playbook_version: 1
 ---
 
-Reads: pmo/config.yaml (registers, vocab, project.stage, project.manager), `benefits`, `changes`, `decisions`, `actions`, `meetings`, `lessons`, `raci`, `roster`, `stakeholders` (when present), `where.py` output for the document being drafted.
+Reads: pmo/config.yaml (registers, vocab, project.stage, project.manager, schedule), `benefits`, `changes`, `decisions`, `actions`, `meetings`, `lessons`, `raci`, `roster`, `risks`, `assumptions`, `stakeholders` (when present), `where.py` output for the document being drafted.
 
 # Govern
 
@@ -86,6 +86,20 @@ Confirm each step on its own; write nothing before that step's yes.
 1. **Log the Gate 0 decision** as a `DEC-` entry: who decided, the date and the reason, only as the user gives them. Ask for a missing one; never guess.
 2. **Set the stage.** In `pmo/config.yaml` set `project.stage: active`. Ask for the project manager if the config has none.
 3. **Seed the charter.** Draft `project-charter` (`references/draft.md`) from the approved business case and the `objectives`; with no finished or approved business case, say so and use only the `objectives`. Leave anything neither holds empty and list it under Open questions. Leave sign-off blank. Offer to add the business case's expected benefits to the `benefits` register (`references/track.md`).
+
+## Project kickoff
+
+Trigger: the user asks to prepare for kickoff or check whether the project is ready to start.
+
+Read `project-charter` (if present under `paths.documents`), `roster`, `risks`, `assumptions`, the house rules (`paths.house_rules`, if present) and `pmo/config.yaml` (`schedule`, `project.manager`). Tick `[x]` only when the files show it; never invent a tick (`SKILL.md`, Safety rule 2).
+
+1. **Show the readiness checklist:**
+   - Charter signed off (`project-charter` exists, `status: finished` and `## Approval` has a signer)
+   - Roster confirmed (`roster` has at least one entry and none is `origin: proposed`)
+   - Initial risks and assumptions logged (both `risks` and `assumptions` have at least one entry)
+   - Reporting rhythm agreed (`schedule` in `pmo/config.yaml` has an entry, or a finished charter states reporting under `## Governance`)
+   - Definition of done agreed (the house rules or a finished charter state it beyond starter placeholders)
+2. **List what is missing and offer starter minutes.** List every unticked item as an open gap for the meeting. Offer to record the kickoff `MTG-` entry and draft a starter `meeting-minutes` document (`## Meeting minutes`) once the user gives the meeting date and confirms. Write nothing before a yes (`SKILL.md`, Safety rule 3).
 
 ## RACI matrix
 

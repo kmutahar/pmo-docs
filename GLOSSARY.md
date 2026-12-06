@@ -337,3 +337,7 @@ _Avoid_: workflow, command, routine, macro
 **Schedule**:
 An optional list of recipes and run times in the project config (`schedule`) that records what runs unattended.
 _Avoid_: cron job, scheduled task, automated run, timer
+
+**Project kickoff**:
+The readiness check against registers, config and charter (`references/govern.md`) and starter `meeting-minutes` before delivery starts.
+_Avoid_: onboarding, launch meeting
