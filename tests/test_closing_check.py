@@ -43,6 +43,15 @@ class ClosingCheck(unittest.TestCase):
         self.closing()
         self.assertEqual(snapshot, {p: p.read_bytes() for p in self.root.rglob("*") if p.is_file()})
 
+    def test_directory_named_dot_md_is_ignored(self):
+        for name in CLOSED:
+            (self.root / f"pmo/registers/{name}.yaml").write_text(f"{name}: []\n", encoding="utf-8")
+        shutil.rmtree(self.root / "pmo/documents")
+        (self.root / "pmo/documents/folder.md").mkdir(parents=True)
+        code, out, err = self.closing()
+        self.assertEqual((code, err), (0, ""), out)
+        self.assertIn("**Nothing blocks closing.**", out)
+
 
 if __name__ == "__main__":
     unittest.main()

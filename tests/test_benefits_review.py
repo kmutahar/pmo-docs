@@ -37,6 +37,16 @@ class BenefitsReview(unittest.TestCase):
         self.assertEqual(code, 0, err)
         self.assertIn("generated_from: benefits", out)
 
+    def test_non_finite_values_do_not_compute_nan_gap(self):
+        text = (
+            "benefits:\n"
+            "  - {id: BEN-001, title: Inf check, kind: time, metric: Score, baseline: '0', target: '10', actual: 'inf', owner: sam, review_date: 2026-09-01, status: tracking, origin: stated}\n"
+            "  - {id: BEN-002, title: NaN check, kind: time, metric: Score, baseline: '0', target: 'nan', actual: '10', owner: sam, review_date: 2026-09-01, status: tracking, origin: stated}\n"
+        )
+        out, _ = self.generate(text)
+        self.assertIn("| `BEN-001` | Inf check | Score | 0 | 10 | inf | not recorded | tracking |", out)
+        self.assertIn("| `BEN-002` | NaN check | Score | 0 | nan | 10 | not recorded | tracking |", out)
+
 
 if __name__ == "__main__":
     unittest.main()

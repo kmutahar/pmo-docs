@@ -15,6 +15,7 @@ Exit codes:
 import argparse
 import calendar
 import datetime
+import math
 import re
 import sys
 from dataclasses import dataclass, field
@@ -1177,9 +1178,10 @@ def generate_lessons_learned(ctx: Ctx) -> Filled:
 
 def _number(v):
     try:
-        return float(str(v).replace(",", "").strip())
+        n = float(str(v).replace(",", "").strip())
     except ValueError:
         return None
+    return n if math.isfinite(n) else None
 
 
 @generator("benefits-review")

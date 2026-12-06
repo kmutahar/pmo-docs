@@ -560,7 +560,8 @@ def closing_blockers(root, cfg, today):
         out.append((f"open {name} not handed over", [line(e) for e in open_ones(name) if not e.get("handed_to")]))
     base = Path(root) / cfg["paths"]["documents"]
     drafts = []
-    for p in sorted(base.rglob("*.md")) if base.exists() else []:
+    files = [p for p in sorted(base.rglob("*.md")) if p.is_file()] if base.exists() else []
+    for p in files:
         try:
             fm, _ = pc.split_front_matter(pc.read(p), strict=True)
         except (UnicodeDecodeError, pc.yaml.YAMLError):
