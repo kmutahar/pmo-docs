@@ -1,7 +1,7 @@
 # Keeps GitHub's native issue status in sync with PRs and `dev`:
 # - Open PR linking an issue -> "In progress" (reverted to "Backlog" if closed unmerged)
 # - PR merged into `dev`, or closing commit on `dev` ahead of `main` -> "In review"
-# - Release fast-forward to `main` (release.yml) -> GitHub closes the issue as "Done",
+# - Release fast-forward to `main` (release.yml) -> release.yml closes the issue as "Done",
 #   only for closing keywords in commit messages ("Implements #N" does not close)
 # GitHub also moves statuses itself for closing-keyword PR links (a ready PR -> "In review"),
 # so for those the first rule may not hold. PR events run only once this file is on `main`.

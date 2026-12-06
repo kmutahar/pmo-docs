@@ -6,9 +6,11 @@ on:
   push:
     tags: ["v*"]
 permissions:
-  contents: write
+  contents: read
 jobs:
   release:
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -32,14 +34,81 @@ jobs:
         run: gh release create "$GITHUB_REF_NAME" "pmo-docs-${GITHUB_REF_NAME#v}.zip" --title "$GITHUB_REF_NAME" --notes-file notes.md
   fast-forward-main:
     needs: release
+    permissions:
+      contents: write
+      issues: write
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
       - name: Fast-forward main to the tag
+        id: ff
         run: |
           git fetch origin main dev
+          old_main=$(git rev-parse origin/main)
           git branch -r --contains "$GITHUB_SHA" | grep -q 'origin/dev' || { echo "the tagged commit is not on dev"; exit 1; }
           git merge-base --is-ancestor origin/main "$GITHUB_SHA" || { echo "main is not an ancestor of the tag (a commit went to main directly)"; exit 1; }
           git push origin "$GITHUB_SHA:refs/heads/main"
+          echo "old_main=$old_main" >> "$GITHUB_OUTPUT"
+      - name: Close issues referenced in this release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OLD_MAIN: ${{ steps.ff.outputs.old_main }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re, subprocess, sys
+
+          repo = os.environ["GITHUB_REPOSITORY"]
+          old_main = os.environ["OLD_MAIN"]
+          sha = os.environ["GITHUB_SHA"]
+          tag = os.environ["TAG"]
+          log = subprocess.check_output(
+              ["git", "log", "--format=%B", f"{old_main}..{sha}"],
+              text=True,
+              encoding="utf-8",
+          )
+          pattern = re.compile(
+              rf"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?):?\s+(?:{re.escape(repo)})?#(\d+)\b",
+              re.IGNORECASE,
+          )
+          numbers = sorted({int(m.group(1)) for m in pattern.finditer(log)})
+          if not numbers:
+              print("No closing references in this release.")
+              sys.exit(0)
+
+          for num in numbers:
+              res = subprocess.run(
+                  ["gh", "api", f"repos/{repo}/issues/{num}"],
+                  capture_output=True,
+                  text=True,
+                  encoding="utf-8",
+              )
+              if res.returncode != 0:
+                  print(f"#{num}: skipped (lookup failed: {res.stderr.strip()})")
+                  continue
+              issue = json.loads(res.stdout)
+              if "pull_request" in issue:
+                  print(f"#{num}: skipped (pull request)")
+                  continue
+              if issue.get("state") != "open":
+                  print(f"#{num}: skipped (state is {issue.get('state')})")
+                  continue
+              subprocess.check_call(
+                  ["gh", "issue", "close", str(num), "--reason", "completed", "--comment", f"Released in {tag}."],
+              )
+              updated = json.loads(
+                  subprocess.check_output(
+                      ["gh", "api", f"repos/{repo}/issues/{num}"],
+                      text=True,
+                      encoding="utf-8",
+                  )
+              )
+              if (updated.get("status") or {}).get("name") != "Done":
+                  subprocess.check_call(
+                      ["gh", "api", "--method", "PATCH", f"repos/{repo}/issues/{num}", "-f", "status=Done"],
+                      stdout=subprocess.DEVNULL,
+                  )
+              print(f"#{num}: closed as Done ({tag})")
+          PY
