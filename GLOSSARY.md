@@ -188,6 +188,10 @@ _Avoid_: learning, takeaway, insight
 An entry of the optional `stakeholders` register (`STK-`): a person or group outside the delivery team with their influence, interest, expectations, channel and cadence. Kept separate from the roster, with roles or channel names rather than real contact details.
 _Avoid_: contact, external member
 
+**RACI**:
+An entry of the optional `raci` register (`RACI-`): one deliverable and who is Responsible (`R`), Accountable (`A`, exactly one), Consulted (`C`) and Informed (`I`), using roster slugs or role names.
+_Avoid_: responsibility row, ownership entry
+
 **Team**:
 A work stream in the `teams` register; not a group of people.
 _Avoid_: squad, department, division

@@ -288,6 +288,13 @@ registers:
     enums: {influence: stakeholder_level, interest: stakeholder_level, status: stakeholder_status, origin: origin}
     defaults: {status: active}
     closed: [inactive]
+  # values are roster slugs or role names; accountable is a single person or role
+  raci:
+    file: raci.yaml
+    view: raci.md
+    prefix: RACI
+    fields: [id, deliverable, responsible, accountable, consulted, informed, notes, origin]
+    enums: {origin: origin}
 
 # Doc types. name is the file name; {period} is the month (YYYY-MM) or the week.
 # generated_from lists every register the template reads (checked for staleness).

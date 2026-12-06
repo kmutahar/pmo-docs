@@ -1,0 +1,3 @@
+raci:
+  - {id: RACI-001, deliverable: Authentication API, responsible: [alice], accountable: sam, consulted: [bob], informed: [Executive Sponsor], notes: "", origin: stated}
+  - {id: RACI-002, deliverable: Login page, responsible: [bob], accountable: sam, consulted: [alice], informed: [Support Desk], notes: "", origin: stated}

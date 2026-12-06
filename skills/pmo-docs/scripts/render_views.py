@@ -598,6 +598,8 @@ def validate(data, cfg, root=None):
                 single_value_fields.extend(["priority", "team", "group", "period", "wbs"])
             elif name == "roster":
                 single_value_fields.append("slug")
+            elif name == "raci":
+                single_value_fields.append("accountable")
             for field in single_value_fields:
                 if isinstance(r.get(field), (list, dict)):
                     errors.append(f"{who}: {field} must be one value, not a list")

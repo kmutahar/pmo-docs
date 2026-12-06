@@ -24,7 +24,7 @@ import yaml.constructor  # noqa: E402
 SCHEMA_VERSION = 2
 CONFIG = Path("pmo/config.yaml")
 # fields read, in order, for an entry's label in duplicate-id messages (the first one set wins)
-LABEL_FIELDS = ("title", "text", "name", "item", "summary")
+LABEL_FIELDS = ("title", "text", "name", "item", "summary", "deliverable")
 WEEKDAYS = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
 STAGES = ("pre-project", "active", "closing", "closed")
 LANG_CODE = re.compile(r"[a-z]{2,3}(-[A-Za-z0-9]{2,8})?")

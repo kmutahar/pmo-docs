@@ -1,0 +1,4 @@
+# raci: one entry per line, e.g.
+#   - {id: ..., deliverable: ..., responsible: [...], accountable: ..., consulted: [...], informed: [...], notes: ..., origin: ...}
+# ids look like RACI-001; values are roster slugs or role names; accountable is a single person or role
+raci: []
