@@ -2,7 +2,7 @@
 
 # Risks
 
-| id | title | description | probability | impact | owner | mitigation | status | origin | raised | closed |
-|---|---|---|---|---|---|---|---|---|---|---|
-| R-001 | Vendor delay | Payment vendor may reply late | high | high | bob | Ask two vendors | open | stated | 2026-02-10 |  |
-| R-002 | Key person away | Alice may be on leave in April | low | medium | sam | Share the setup notes | closed | stated | 2026-02-10 | 2026-03-01 |
+| id | title | description | probability | impact | owner | mitigation | status | origin | raised | closed | handed_to |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| R-001 | Vendor delay | Payment vendor may reply late | high | high | bob | Ask two vendors | open | stated | 2026-02-10 |  |  |
+| R-002 | Key person away | Alice may be on leave in April | low | medium | sam | Share the setup notes | closed | stated | 2026-02-10 | 2026-03-01 |  |

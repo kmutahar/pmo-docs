@@ -140,6 +140,10 @@ _Avoid_: kickoff approval, stage gate
 The check, 3, 6 or 12 months after closing, of baseline against target against actual for each benefit. A benefit with no actual value is pending, not zero.
 _Avoid_: post-implementation review, value report
 
+**Handed to**:
+The role or team that takes over an open risk or issue when the project closes (`handed_to`). `docs_audit.py --closing` lists open ones without it.
+_Avoid_: transfer note, owner after close
+
 **Handover plan**:
 The record of what passes to operations: who keeps each deliverable and whether they accepted it, runbooks, support, hypercare and environment ownership.
 _Avoid_: transition plan, BAU plan

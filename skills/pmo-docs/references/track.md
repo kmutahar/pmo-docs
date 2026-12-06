@@ -42,7 +42,7 @@ Add, change or close entries in the registers. Rules on status, consent and prop
 | "add a team", "change a team's owners" | One `TM-` entry per team in `teams`: `order`, `heading`, `owners`. Owners are roster slugs. |
 | "add capacity", "leave for alice" | One entry per person and period in `capacity`; no id. Unknown days stay `null`. |
 | "add a person", "change a role" | One entry per person in the roster: `slug`, `name`, `role`. A slug in use is never renamed. |
-| "we have a risk, issue, assumption, dependency" | New `R-`, `I-`, `A-` or `D-` entry. Risks need probability, impact, owner and mitigation; issues need severity and owner. Set `raised` to the date given. |
+| "we have a risk, issue, assumption, dependency" | New `R-`, `I-`, `A-` or `D-` entry. Risks need probability, impact, owner and mitigation; issues need severity and owner. Set `raised` to the date given. `handed_to` (optional, a role or team) records who takes over an open risk or issue when the project closes. |
 | "close R-002", "resolve I-001" | Set the status and the register's closing date (`closed` for risks, `resolved` for issues). Keep the entry, never delete it. |
 | "action: alice does X by DATE" | New `ACT-` entry with owner and due. Ask if either is missing. |
 | "we decided ...", "we had a meeting ..." | `references/govern.md` (decision log, meeting minutes). |

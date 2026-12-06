@@ -126,7 +126,7 @@ registers:
     file: risks.yaml
     view: risks.md
     prefix: R
-    fields: [id, title, description, probability, impact, owner, mitigation, status, origin, raised, closed]
+    fields: [id, title, description, probability, impact, owner, mitigation, status, origin, raised, closed, handed_to]
     enums: {status: risk_status, probability: risk_level, impact: risk_level, origin: origin}
     dates: [raised, closed]
     closed: [closed, occurred]
@@ -134,7 +134,7 @@ registers:
     file: issues.yaml
     view: issues.md
     prefix: I
-    fields: [id, title, description, severity, owner, status, origin, raised, resolved, related_tasks]
+    fields: [id, title, description, severity, owner, status, origin, raised, resolved, related_tasks, handed_to]
     enums: {status: issue_status, severity: issue_severity, origin: origin}
     dates: [raised, resolved]
     refs: {related_tasks: tasks}

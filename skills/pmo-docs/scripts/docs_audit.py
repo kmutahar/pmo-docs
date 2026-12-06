@@ -3,7 +3,7 @@
 (2 for a usage error, including a project folder that does not exist).
 
 Usage:
-    python3 docs_audit.py [--project ROOT] [--as-of YYYY-MM-DD]
+    python3 docs_audit.py [--project ROOT] [--as-of YYYY-MM-DD] [--closing]
 
 Walks the documents folder (paths.documents). A document's type is its front-matter `type` and must
 be a doc type in the config. Checks:
@@ -26,6 +26,11 @@ line endings read as LF (see register_hash); a register file that does not exist
 Quote the values: an
 all-digit hash such as 12345678 would be read as a number and is reported as "quote the hash".
 Docs-vs-code drift is not mechanical: the docs-audit playbook covers it.
+
+--closing prints the closing readiness report instead (read-only, nothing is changed): counts first, then one line
+per item that blocks setting `project.stage: closed`: open tasks, actions, changes and decisions; goals not accepted;
+open risks and issues with no `handed_to`; drafts not yet finished; stale or
+old documents. Exit 1 when anything blocks closing.
 
 Exit codes: 0 clean, 1 findings, 2 usage or a config the skill refuses.
 """
@@ -531,15 +536,71 @@ def audit(root, cfg, today):
     return len(files), found
 
 
+def closing_blockers(root, cfg, today):
+    """[(group, [line])] for what blocks closing the project; ids and titles only, never other text."""
+    out = []
+
+    def entries(name):
+        try:
+            return [e for e in pc.load_register(root, cfg, name) if isinstance(e, dict)]
+        except (pc.yaml.YAMLError, AttributeError, ValueError):
+            return []  # render_views.py reports an unreadable register
+
+    def line(e):
+        return f"{e.get('id')} {e.get('title') or e.get('text') or ''}".strip()
+
+    def open_ones(name):
+        closed = pc.statuses(cfg, name, "closed")
+        return [e for e in entries(name) if e.get("status") not in closed]
+
+    for name in ("tasks", "actions", "changes", "decisions"):
+        out.append((f"open {name}", [f"{line(e)} ({e.get('status')})" for e in open_ones(name)]))
+    out.append(("goals not accepted", [line(e) for e in open_ones("goals") if not e.get("accepted_on")]))
+    for name in ("risks", "issues"):
+        out.append((f"open {name} not handed over", [line(e) for e in open_ones(name) if not e.get("handed_to")]))
+    base = Path(root) / cfg["paths"]["documents"]
+    drafts = []
+    for p in sorted(base.rglob("*.md")) if base.exists() else []:
+        try:
+            fm, _ = pc.split_front_matter(pc.read(p), strict=True)
+        except (UnicodeDecodeError, pc.yaml.YAMLError):
+            continue  # the docs audit reports it
+        if fm and fm.get("status") == "draft" and "translation_of" not in fm:
+            drafts.append(f"`{p.relative_to(base)}`")
+    out.append(("drafts not finished", drafts))
+    _, found = audit(root, cfg, today)
+    out.append(("stale documents", found["stale"] + found["old"]))
+    return out
+
+
+def closing_report(root, cfg, today):
+    """(report text, number of blockers)."""
+    groups = closing_blockers(root, cfg, today)
+    total = sum(len(items) for _, items in groups)
+    lines = [f"# Closing readiness - {today}", "", "## Counts", ""]
+    lines += [f"- {name}: {len(items)}" for name, items in groups]
+    for name, items in groups:
+        if items:
+            lines += ["", f"## {name.capitalize()} ({len(items)})", ""] + [f"- {x}" for x in items]
+    lines += ["", f"**Blockers: {total}**" if total else "**Nothing blocks closing.**"]
+    return "\n".join(lines), total
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     pc.add_project_arg(ap)
     ap.add_argument("--as-of", type=pc.as_of, default=datetime.date.today(),
                     metavar="YYYY-MM-DD", help="date used for age checks (default: today)")
+    ap.add_argument("--closing", action="store_true",
+                    help="report what blocks setting project.stage to closed, instead of the docs audit")
     args = ap.parse_args(argv)
     if not Path(args.project).is_dir():
         ap.error(f"project folder not found: {args.project}")
     cfg = pc.load_config(args.project)
+    if args.closing:
+        text, total = closing_report(args.project, cfg, args.as_of)
+        print(text)
+        return 1 if total else 0
     base = Path(args.project) / cfg["paths"]["documents"]
     files = [p for p in sorted(base.rglob("*.md")) if p.is_file()] if base.exists() else []
     count, found = audit(args.project, cfg, args.as_of)
