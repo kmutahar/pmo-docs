@@ -146,6 +146,22 @@ class RunEvals(unittest.TestCase):
         self.assertIn("total: 0/1 passed", summary)
         self.assertIn("aborted: 1", summary)
 
+    def test_per_run_error_in_arms_is_reported_as_aborted(self):
+        out = self.tmp / "run"
+        p = self.run_evals(
+            "--case", "ask-dont-guess", "--out", str(out),
+            extra_env={
+                "FAKE_ABORT_CASE": "ask-dont-guess",
+                "FAKE_ABORT_JSON": '{"cases": [{"arms": {"with": [{"error": "exit 1: hit 5-hour limit"}]}}]}',
+                "FAKE_ABORT_RC": "1",
+            },
+        )
+        self.assertEqual(p.returncode, 1, p.stdout + p.stderr)
+        summary = (out / "summary.log").read_text(encoding="utf-8")
+        self.assertIn("✗ ask-dont-guess  aborted (exit 1: hit 5-hour limit)", summary)
+        self.assertIn("total: 0/1 passed", summary)
+        self.assertIn("aborted: 1", summary)
+
     def test_leftover_sealed_sandbox_after_abort_is_unsealed_and_listed(self):
         out = self.tmp / "run"
         p = self.run_evals(

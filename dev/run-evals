@@ -91,6 +91,14 @@ def find_reason(obj):
                 r = find_reason(item)
                 if r:
                     return r
+    arms = obj.get("arms")
+    if isinstance(arms, dict):
+        for items in arms.values():
+            if isinstance(items, list):
+                for item in items:
+                    r = find_reason(item)
+                    if r:
+                        return r
     return None
 r = find_reason(data)
 if r:
