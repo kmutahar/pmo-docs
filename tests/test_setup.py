@@ -147,11 +147,23 @@ class Setup(unittest.TestCase):
     def test_permissions_write_creates_the_claude_folder(self):
         code, out, err = tool("setup.py", self.root, "--permissions", "--yes")
         self.assertEqual(code, 0, err)
-        self.assertTrue((self.root / ".claude/settings.json").is_file())
+        self.assertTrue((self.root / ".claude/settings.local.json").is_file())
+        self.assertIn(".claude/settings.local.json", (self.root / ".gitignore").read_text().splitlines())
+        tool("setup.py", self.root, "--permissions", "--yes")
+        self.assertEqual((self.root / ".gitignore").read_text().count("settings.local.json"), 1)
+
+    def test_permissions_gitignore_keeps_old_lines_and_adds_a_commented_block(self):
+        gi = self.root / ".gitignore"
+        gi.write_text("node_modules/\n.env")
+        tool("setup.py", self.root, "--permissions", "--yes")
+        lines = gi.read_text().split("\n")
+        self.assertEqual(lines[:3], ["node_modules/", ".env", ""])
+        self.assertTrue(lines[3].startswith("# "))
+        self.assertEqual(lines[4:], [".claude/settings.local.json", ""])
 
     def test_permissions_show_then_write_keeps_other_settings(self):
         import json
-        s = self.root / ".claude/settings.json"
+        s = self.root / ".claude/settings.local.json"
         s.parent.mkdir()
         s.write_text(json.dumps({"enabledPlugins": {"x": True}, "permissions": {"allow": ["Bash(ls)"]}}))
         code, out, err = tool("setup.py", self.root, "--permissions")
@@ -170,7 +182,7 @@ class Setup(unittest.TestCase):
         self.assertEqual(len(json.loads(s.read_text())["permissions"]["allow"]), n)
 
     def test_permissions_refuse_a_broken_settings_file(self):
-        s = self.root / ".claude/settings.json"
+        s = self.root / ".claude/settings.local.json"
         s.parent.mkdir()
         s.write_text("{nope")
         code, out, err = tool("setup.py", self.root, "--permissions", "--yes")

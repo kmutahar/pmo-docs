@@ -22,7 +22,8 @@ import render_views  # noqa: E402
 
 ALLOW_SCRIPTS = ("where", "render_views", "structure_check", "docs_audit", "parity_check",
                  "overdue", "team_review", "generate", "snapshot", "finish", "register")
-SETTINGS = ".claude/settings.json"
+IGNORE_NOTE = "# Claude Code permission rules for pmo-docs: they hold this machine's paths, so each person keeps their own"
+SETTINGS = ".claude/settings.local.json"  # per-person: the rules hold this machine's skill path
 
 
 def permissions(project, write):
@@ -39,7 +40,7 @@ def permissions(project, write):
         print(f"{SETTINGS} is not readable ({e}); fix it, nothing written", file=sys.stderr)
         return 2
     new = [r for r in rules if r not in allow]
-    print(f"file: {SETTINGS} (this project only)")
+    print(f"file: {SETTINGS} (this project only, not shared; added to the project's .gitignore)")
     for r in rules:
         print(("kept:  " if r not in new else "add:   ") + r)
     if not new:
@@ -50,6 +51,12 @@ def permissions(project, write):
     allow.extend(new)
     dest.parent.mkdir(exist_ok=True)
     pc.safe_write(project, SETTINGS, json.dumps(data, indent=2) + "\n")
+    gi = Path(project) / ".gitignore"
+    old = pc.read(gi) if gi.exists() else ""
+    if not any(l.strip() in (SETTINGS, "/" + SETTINGS) for l in old.splitlines()):
+        gap = "" if not old.strip() else ("\n" if old.endswith("\n") else "\n\n")  # one blank line before the comment
+        pc.safe_write(project, ".gitignore", old + gap + IGNORE_NOTE + "\n" + SETTINGS + "\n")
+        print(f"updated: .gitignore ({SETTINGS})")
     print(f"written: {len(new)} rule(s). Run again after a skill update (the skill path changes)")
     return 0
 
@@ -68,7 +75,7 @@ def main(argv=None):
     ap.add_argument("--launcher", action="store_true",
                     help="write or replace only pmo/bin/pmo")
     ap.add_argument("--permissions", action="store_true",
-                    help="show the allow rules for this skill's read-only scripts; with --yes, add them to the project's .claude/settings.json")
+                    help="show the allow rules for this skill's read-only scripts; with --yes, add them to the project's .claude/settings.local.json and ignore it in git")
     ap.add_argument("--yes", action="store_true", help="with --permissions: write the rules (ask the user first)")
     args = ap.parse_args(argv)
 
