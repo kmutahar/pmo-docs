@@ -25,7 +25,7 @@ A cross-platform framework for building modern web applications and APIs with .N
 - **Record as:** permissions entries as proposals (origin: proposed), roles compared with domain.roles
 
 ## Config and environments
-- **Look in:** appsettings.json, appsettings.*.json, Properties/launchSettings.json
+- **Look in:** appsettings.example.json, Properties/launchSettings.json (never open `appsettings.json` or `appsettings.*.json`: they may hold secrets; ask the user for the setting names, `SKILL.md`, Documents)
 - **Read:** configuration keys and connection string names; ASPNETCORE_ENVIRONMENT profiles; key names only; stop reading a file if a value looks like a credential, and note it by file and line
 - **Record as:** environments entries as proposals, variables as names
 
