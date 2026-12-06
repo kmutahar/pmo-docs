@@ -114,6 +114,24 @@ class EvalSync(unittest.TestCase):
         self.assertEqual(self.calls()[-1], "b")
         self.assertEqual(self.table()["b"][1], "pass")
 
+    def test_skip_note_leaves_case_out_unless_named(self):
+        self.set_status({"a": ("fail", 1, 1, 0)})
+        f = self.root / ".eval-runs" / "status.md"
+        lines = [l[:-2] + " skip: sandbox limit |" if l.startswith("| a |") else l for l in f.read_text().splitlines()]
+        f.write_text("\n".join(lines) + "\n")
+        r = self.sync("--plan")
+        self.assertIn("skipped by a note", r.stdout)
+        self.assertNotIn("  a  (", r.stdout)
+        self.assertIn("  a  (", self.sync("--plan", "--case", "a").stdout)
+
+    def test_tier_flags_pick_only_those_tiers(self):
+        self.set_status({"a": ("fail", 1, 1, 0), "b": ("stale", 0, 1, 0), "c": ("not-run", 0, 1, 0)})
+        names = lambda *f: [l.split()[0] for l in self.sync("--plan", *f).stdout.splitlines() if l.startswith("  ")]
+        self.assertEqual(names("--new"), ["c"])
+        self.assertEqual(names("--failed"), ["a"])
+        self.assertEqual(names("--only-stale"), ["b"])
+        self.assertEqual(names("--new", "--only-stale"), ["c", "b"])
+
     def test_runs_needed_takes_two_passes(self):
         (self.root / "dev" / "eval-runs-needed.txt").write_text("a 2\n")
         r = self.sync()
@@ -187,12 +205,12 @@ class EvalSync(unittest.TestCase):
         })
         plan = self.sync("--plan", jobs=4)
         planned = [line.split()[0] for line in plan.stdout.splitlines() if line.startswith("  ") and not line.startswith("  retest")]
-        self.assertEqual(planned, ["d", "c", "b", "a"])
+        self.assertEqual(planned, ["d", "c", "a", "b"])
         r = self.sync(jobs=4)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        self.assertEqual(self.calls(), ["d", "c", "b", "a"])
+        self.assertEqual(self.calls(), ["d", "c", "a", "b"])
 
-    def test_stale_multirun_finishes_partial_before_fail(self):
+    def test_fail_runs_before_stale_multirun(self):
         (self.root / "dev" / "eval-runs-needed.txt").write_text("b 2\n")
         self.set_status({
             "a": ("fail", 1, 1, 0),
@@ -201,7 +219,7 @@ class EvalSync(unittest.TestCase):
         })
         r = self.sync(jobs=4)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        self.assertEqual(self.calls(), ["b", "b", "a"])
+        self.assertEqual(self.calls(), ["a", "b", "b"])
         self.assertEqual(self.table()["b"][1:5], ["pass", "2", "2", "2"])
 
     def test_fail_orders_fewest_runs_done_first(self):
@@ -240,7 +258,7 @@ class EvalSync(unittest.TestCase):
         self.stub(a="pass", b="pass", c="pass")
         r2 = self.sync(jobs=4)
         self.assertEqual(r2.returncode, 0, r2.stdout + r2.stderr)
-        self.assertEqual(self.calls()[2:], ["b", "c", "a"])
+        self.assertEqual(self.calls()[2:], ["b", "a", "c"])
 
     def test_non_quota_error_does_not_loop(self):
         self.stub(a="error", b="pass", c="pass")

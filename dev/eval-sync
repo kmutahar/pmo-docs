@@ -4,10 +4,15 @@
 Every due case is a real agent run and uses Claude usage. State lives in .eval-runs/status.md
 (gitignored, created on first run from the folders in evals/). Priority order:
 
-  not-run -> partial (re-run until pass or fail) -> stale -> fail (fewest runs_done first, then alphabetical) -> --force on pass
+  not-run -> partial (re-run until pass or fail) -> fail (fewest runs_done first, then alphabetical) -> stale -> --force on pass
 
 not-run, stale, fail and forced pass cases run at most once per call; partial cases keep running
 within the same call until they reach pass, fail, or hit an error/usage limit. pass cases are skipped.
+
+A case whose notes cell in status.md starts with "skip" (an accepted failure) is left out of default
+runs and plans; name it with --case or --force to run it. Edit the cell by hand.
+
+Tier flags --new, --failed and --only-stale (combinable) run only those tiers, still in priority order.
 
 A case turns stale when its evals/<case>/ folder changes. A skill change only prints a warning
 (a script cannot tell which cases it affects): mark cases with --stale CASE or --stale-all.
@@ -30,7 +35,7 @@ if sys.version_info < (3, 10):
 
 COLS = ["case", "status", "runs_done", "runs_needed", "passes", "case_hash", "skill_hash", "last_run", "notes"]
 DUE = {"not-run", "stale", "fail", "partial"}
-TIER_ORDER = ("not-run", "partial", "stale", "fail", "pass")
+TIER_ORDER = ("not-run", "partial", "fail", "stale", "pass")
 
 
 def due_key(row):
@@ -48,15 +53,15 @@ def next_batch(rows, cases, jobs, initial_fail, fail_ran, forced_pass, forced_ra
     partial = [c for c in cases if rows[c]["status"] == "partial" and c not in errored]
     if partial:
         return "partial", partial[:jobs]
-    stale = [c for c in cases if rows[c]["status"] == "stale" and c not in errored]
-    if stale:
-        return "stale", stale[:jobs]
     failed = sorted(
         (c for c in cases if rows[c]["status"] == "fail" and c in initial_fail and c not in fail_ran and c not in errored),
         key=lambda c: (rows[c]["runs_done"], c),
     )
     if failed:
         return "fail", failed[:jobs]
+    stale = [c for c in cases if rows[c]["status"] == "stale" and c not in errored]
+    if stale:
+        return "stale", stale[:jobs]
     extra = [c for c in cases if c in forced_pass and c not in forced_ran and c not in errored]
     if extra:
         return "forced", extra[:jobs]
@@ -189,6 +194,9 @@ def main():
     ap.add_argument("--force", action="append", default=[], metavar="CASE", help="run this case even if done (repeatable)")
     ap.add_argument("--force-all", action="store_true", help="run every case")
     ap.add_argument("--stale", action="append", default=[], metavar="CASE", help="mark this case for retest (repeatable)")
+    ap.add_argument("--new", action="store_true", help="run only not-run cases")
+    ap.add_argument("--failed", action="store_true", help="run only failed cases")
+    ap.add_argument("--only-stale", action="store_true", help="run only stale cases (--stale CASE marks one instead)")
     ap.add_argument("--stale-all", action="store_true", help="mark every case for retest")
     ap.add_argument("--import", dest="import_dir", metavar="RUN_DIR", help="record results from an old run-evals folder into due rows (or pass rows with --force), then stop (spends nothing)")
     ap.add_argument("--jobs", type=int, default=4, help="cases per batch and at once (default 4)")
@@ -225,7 +233,12 @@ def main():
     for c in cases if a.stale_all else a.stale:
         reset(rows[c], "stale")
 
-    selected = sorted(set(a.case)) if a.case else cases
+    # A status.md note starting with "skip" (an accepted failure) keeps the case out of default runs.
+    skipped = [c for c in cases if rows[c]["notes"].lower().startswith("skip") and c not in a.case + a.force]
+    selected = sorted(set(a.case)) if a.case else [c for c in cases if c not in skipped]
+    tiers = {t for t, on in (("not-run", a.new), ("fail", a.failed), ("stale", a.only_stale)) if on}
+    if tiers:
+        selected = [c for c in selected if rows[c]["status"] in tiers]
     forced = set(selected if a.force_all else a.force)
 
     if a.import_dir:
@@ -257,6 +270,8 @@ def main():
     old_skill = [c for c in selected if rows[c]["skill_hash"] not in ("-", sh) and rows[c]["status"] == "pass"]
     write_table(table, rows)
     print(f"eval-sync: {len(due)} case(s) to run, {len(selected) - len(due)} skipped")
+    if skipped:
+        print(f"eval-sync: {len(skipped)} case(s) skipped by a note in status.md: {', '.join(skipped)} (name one with --case to run it)")
     for c in due:
         r = rows[c]
         print(f"  {c}  ({r['status']}, {r['passes']}/{r['runs_needed']} passes, {r['runs_done']} run(s))")
