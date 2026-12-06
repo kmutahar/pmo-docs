@@ -6,7 +6,7 @@ Reads: pmo/config.yaml (registers, vocab, project.stage, project.manager), `bene
 
 # Govern
 
-Change control, sign-off, definition of done, minutes, retrospectives, promoting a pre-project, project closure, lessons learned, the decision log. Consent and status rules are in `SKILL.md`; register edits follow `references/track.md`; documents are drafted by `references/draft.md`.
+Change control, sign-off, definition of done, minutes, retrospectives, promoting a pre-project, project closure, handover plans, lessons learned, benefits reviews, the decision log. Consent and status rules are in `SKILL.md`; register edits follow `references/track.md`; documents are drafted by `references/draft.md`.
 
 ## Change request
 
