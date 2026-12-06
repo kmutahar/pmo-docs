@@ -37,6 +37,8 @@ NUMERIC_FIELDS = {
     ("budget", "high"),
 }
 BOOLEAN_FIELDS = {("tests", "regression")}
+# open text is always double-quoted: a later comma, colon or # in it cannot break the line
+OPEN_TEXT_FIELDS = {"title", "text", "note", "notes", "description", "context", "decision", "summary", "question", "label", "name"}
 PLAIN_FORBIDDEN = set(',:#{}[]"\'\\&*!|>%@`?\n\r\t\u2028\u2029\x85')
 
 
@@ -73,7 +75,7 @@ def _plain_ok(text: str, is_date: bool) -> bool:
     return isinstance(val, str) and val == text
 
 
-def format_val(val, is_date: bool = False) -> str:
+def format_val(val, is_date: bool = False, open_text: bool = False) -> str:
     """Serialize one YAML flow value on a single line."""
     if val is None:
         return "null"
@@ -90,7 +92,7 @@ def format_val(val, is_date: bool = False) -> str:
     s = str(val)
     if s == "":
         return '""'
-    if _plain_ok(s, is_date):
+    if not open_text and not re.search(r"\s", s) and _plain_ok(s, is_date):  # any value with a space is open text
         return s
     return _json_quote(s)
 
@@ -100,7 +102,7 @@ def format_entry(entry: dict, reg: dict, old_line: str) -> str:
     m = re.match(r"^(\s*-\s*)", old_line)
     prefix = m.group(1) if m else "  - "
     dates = set(reg.get("dates") or [])
-    items = [f"{_format_key(k)}: {format_val(v, is_date=(k in dates))}" for k, v in entry.items()]
+    items = [f"{_format_key(k)}: {format_val(v, is_date=(k in dates), open_text=(k in OPEN_TEXT_FIELDS))}" for k, v in entry.items()]
     return f"{prefix}{{{', '.join(items)}}}"
 
 

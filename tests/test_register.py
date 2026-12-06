@@ -22,6 +22,15 @@ def run(project, *args):
     return p.returncode, p.stdout, p.stderr
 
 
+class OpenTextQuoting(unittest.TestCase):
+    def test_open_text_is_always_double_quoted_and_tokens_stay_plain(self):
+        import register
+        line = register.format_entry(
+            {"id": "ACT-1", "title": "Login", "text": "Ask now", "owner": "sam", "due": "2026-04-05", "notes": "a, b: c"},
+            {"dates": ["due"]}, "  - {}")
+        self.assertEqual(line, '  - {id: ACT-1, title: "Login", text: "Ask now", owner: sam, due: 2026-04-05, notes: "a, b: c"}')
+
+
 class RegisterSet(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
