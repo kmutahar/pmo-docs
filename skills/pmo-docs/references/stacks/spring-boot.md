@@ -25,7 +25,7 @@ An opinionated framework for building production-ready applications on the JVM.
 - **Record as:** permissions entries as proposals (origin: proposed), roles compared with domain.roles
 
 ## Config and environments
-- **Look in:** src/main/resources/application.properties, application.yaml or application.yml, application-*.yaml
+- **Look in:** src/main/resources/application.example.properties, application.example.yaml (never open `application.properties`, `application.yaml`, `application.yml` or `application-*.yaml`: they may hold secrets; ask the user for the setting names, `SKILL.md`, Documents)
 - **Read:** property names, profile names (SPRING_PROFILES_ACTIVE); defined environments; key names only; stop reading a file if a value looks like a credential, and note it by file and line
 - **Record as:** environments entries as proposals, variables as names
 
