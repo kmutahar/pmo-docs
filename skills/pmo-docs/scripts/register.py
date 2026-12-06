@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
-"""Update fields on one existing register entry, validating before writing.
+"""Update fields on one existing register entry, validating before writing; or re-quote old entries.
 
 Usage:
     python3 register.py [--project ROOT] set <register> <key> FIELD=VALUE [FIELD=VALUE ...]
+    python3 register.py [--project ROOT] requote [--apply]
 
 <key> is the entry id (e.g. T-001 or short form T-1), `slug` for `roster`, or
 `<period>/<person>` (e.g. 2026-03/alice) for `capacity`.
+
+`requote` rewrites every entry line in the current quoting (open text in double quotes) after an update. It prints a dry run
+unless --apply is given, leaves a line with a trailing comment alone, and skips a file whose data would change.
 
 Exit codes:
     0 updated (or unchanged)
@@ -307,6 +311,75 @@ def _cmd_set(args) -> int:
     return 0
 
 
+def requote_plan(root: Path, cfg: dict):
+    """Return ([(rel_file, n, new_text)], [skip messages]) for every register line not in the current quoting."""
+    plan, skipped = [], []
+    for name, reg in sorted(cfg["registers"].items()):
+        rel_file = f"{cfg['paths']['registers']}/{reg['file']}"
+        pc.check_inside(root, rel_file)
+        path = root / rel_file
+        if not path.is_file():
+            continue
+        text = pc.read(path)
+        elines = render_views.entry_lines(text)
+        entries = (pc.load_yaml(text) or {}).get(name)
+        if not isinstance(entries, list) or len(entries) != len(elines) or not all(isinstance(e, dict) for e in entries):
+            skipped.append(f"skipped {rel_file}: not one entry per line")
+            continue
+        lines = text.split("\n")
+        n = 0
+        for entry, lineno in zip(entries, elines):
+            old = lines[lineno - 1]
+            if re.search(r"\}\s*#", old):  # a trailing comment would be lost
+                continue
+            new = format_entry(entry, reg, old)
+            if new != old:
+                lines[lineno - 1] = new
+                n += 1
+        if not n:
+            continue
+        new_text = "\n".join(lines)
+        try:
+            same = pc.load_yaml(new_text) == pc.load_yaml(text)
+        except (pc.yaml.YAMLError, ValueError):
+            same = False
+        if not same:  # same data in, same data out, or the file is left alone
+            skipped.append(f"skipped {rel_file}: re-quoting would change its data")
+            continue
+        plan.append((rel_file, n, new_text))
+    return plan, skipped
+
+
+def _cmd_requote(args) -> int:
+    """Re-write every register line in the current quoting. Dry run unless --apply."""
+    root = Path(args.project).resolve()
+    if not root.is_dir():
+        print(f"ERROR project folder not found: {args.project}", file=sys.stderr)
+        return 2
+    cfg = pc.load_config(root)
+    if bad := render_views.config_errors(cfg, root=root):
+        print("\n".join("ERROR " + e for e in bad), file=sys.stderr)
+        return 2
+    _, read_errors = render_views.read_registers(root, cfg)
+    if read_errors:
+        for err in read_errors:
+            print("ERROR", err, file=sys.stderr)
+        return 1
+    plan, skipped = requote_plan(root, cfg)
+    print("\n".join(skipped), end="\n" if skipped else "")
+    for rel_file, n, new_text in plan:
+        print(f"{'requoted' if args.apply else 'would requote'} {n} entr{'y' if n == 1 else 'ies'} in {rel_file}")
+        if args.apply:
+            pc.safe_write(root, rel_file, new_text)
+    if not plan:
+        print("nothing to requote")
+    elif args.apply:
+        print("done; run render_views.py next")
+    else:
+        print("dry run; add --apply to write")
+    return 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     pc.add_project_arg(ap)
@@ -316,8 +389,11 @@ def main(argv=None) -> int:
     sp.add_argument("register", help="register name (e.g. tasks, risks, roster, capacity)")
     sp.add_argument("key", help="entry id (e.g. T-001), roster slug, or <period>/<person> for capacity")
     sp.add_argument("assignments", nargs="+", metavar="FIELD=VALUE", help="field updates as FIELD=VALUE")
+    rq = sub.add_parser("requote", help="re-write every register line with open text in double quotes (dry run unless --apply)")
+    rq.add_argument("--project", default=argparse.SUPPRESS, help="project root (default: current folder)")
+    rq.add_argument("--apply", action="store_true", help="write the changes")
     args = ap.parse_args(argv)
-    return _cmd_set(args)
+    return _cmd_requote(args) if args.cmd == "requote" else _cmd_set(args)
 
 
 if __name__ == "__main__":

@@ -172,6 +172,25 @@ class RegisterSet(unittest.TestCase):
         code, _, err = run(self.root / "missing-proj", "set", "tasks", "T-001", "status=done")
         self.assertEqual(code, 2)
 
+    def test_requote_dry_run_then_apply_keeps_data(self):
+        path = self.root / "pmo/registers/tasks.yaml"
+        before = path.read_text(encoding="utf-8")
+        old = [l for l in before.splitlines() if "title: " in l and 'title: "' not in l]
+        if not old:
+            path.write_text(before.replace('title: "', "title: ", 1), encoding="utf-8")
+            before = path.read_text(encoding="utf-8")
+        code, out, err = run(self.root, "requote")
+        self.assertEqual(code, 0, err)
+        self.assertIn("dry run", out)
+        self.assertEqual(path.read_text(encoding="utf-8"), before)
+        code, out, err = run(self.root, "requote", "--apply")
+        self.assertEqual(code, 0, err)
+        self.assertIn("requoted", out)
+        after = path.read_text(encoding="utf-8")
+        self.assertNotEqual(after, before)
+        self.assertEqual(pc.load_yaml(after), pc.load_yaml(before))
+        self.assertIn("nothing to requote", run(self.root, "requote")[1])
+
     def test_works_via_launcher(self):
         launcher_src = REPO / "skills/pmo-docs/assets/starter/bin/pmo"
         launcher = self.root / "pmo/bin/pmo"

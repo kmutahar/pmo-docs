@@ -29,6 +29,14 @@ class Setup(unittest.TestCase):
     def tearDown(self):
         shutil.rmtree(self.root.parent)
 
+    def test_setup_check_reports_old_quoting_until_requoted(self):
+        shutil.copytree(REPO / "examples/acme", self.root / "acme")
+        acme = self.root / "acme"
+        out = tool("setup.py", acme)[1]
+        self.assertIn("use old quoting: run register.py requote", out)
+        self.assertEqual(tool("register.py", acme, "requote", "--apply")[0], 0)
+        self.assertNotIn("old quoting", tool("setup.py", acme)[1])
+
     def test_creates_a_project_that_validates(self):
         code, out, err = tool("setup.py", self.root, "--name", "Demo", "--manager", "Pat Example")
         self.assertEqual(code, 0, err)

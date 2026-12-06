@@ -61,6 +61,19 @@ def permissions(project, write):
     return 0
 
 
+def _requote_hint(root):
+    """Say how many register entries use old quoting (a skill update changed it); silent when none or unreadable."""
+    try:
+        import register
+        cfg = pc.load_config(root)
+        plan, _ = register.requote_plan(root.resolve(), cfg)
+    except (pc.yaml.YAMLError, ValueError, OSError, KeyError, TypeError, SystemExit):
+        return
+    total = sum(n for _, n, _ in plan)
+    if total:
+        print(f"{total} register entr{'y uses' if total == 1 else 'ies use'} old quoting: run register.py requote (a dry run), then --apply")
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     pc.add_project_arg(ap)
@@ -125,6 +138,7 @@ def main(argv=None):
             v = 1
         if v == pc.SCHEMA_VERSION:
             print("schema_version is current")
+            _requote_hint(Path(args.project))
         elif v < pc.SCHEMA_VERSION:
             print("a migration is due: run scripts/migrate/0001_pad_ids.py (pads ids to project.id_width, then sets schema_version 2), then 0002_goals_register.py and 0003_status_report_heading.py")
         else:
