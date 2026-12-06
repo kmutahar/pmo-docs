@@ -198,7 +198,7 @@ python3 "$SKILL/scripts/render_views.py" --check
 | `publish.py` | Copy finished documents to the publish target. |
 | `parity_check.py` | Check that a translation matches its original. |
 | `structure_check.py` | Check that documents keep the structure of their template. |
-| `docs_audit.py` | Mechanical audit: stale, old and drifted documents, broken links, translations behind. |
+| `docs_audit.py` | Mechanical audit: stale, old and drifted documents, broken links, translations behind; `--closing` lists what blocks closing the project. |
 
 ### Slash commands (Claude Code)
 
@@ -227,6 +227,7 @@ It looks for the skill in `$PMO_DOCS_SKILL`, project skill folders, the Claude p
 
 | Setting | What it controls |
 | --- | --- |
+| `project.stage` | Lifecycle stage (`pre-project`, `active`, `closing` or `closed`; default `active`). |
 | `project.week_start` | The day working weeks begin (`monday` to `sunday`). Weekly windows and file names follow it. |
 | `languages` | Draft and translation languages. |
 | `publish` | Where finished documents go (`mode: none`, `folder` or `repo`). |
@@ -238,7 +239,7 @@ It looks for the skill in `$PMO_DOCS_SKILL`, project skill folders, the Claude p
 
 ### Generators
 
-Nine document types are pre-filled mechanically from registers by `scripts/generate.py`: `decision-log`, `team-checklist`, `project-plan`, `status-report`, `scope-wbs`, `work-order`, `delivery-report`, `defect-gap-report` and `lessons-learned`. The agent fills only what is left: prose placeholders, comments and open questions. Weekly reports count the month that holds at least four of the week's seven days.
+Ten document types are pre-filled mechanically from registers by `scripts/generate.py`: `decision-log`, `team-checklist`, `project-plan`, `status-report`, `scope-wbs`, `work-order`, `delivery-report`, `defect-gap-report`, `lessons-learned` and `benefits-review`. The agent fills only what is left: prose placeholders, comments and open questions. Weekly reports count the month that holds at least four of the week's seven days.
 
 ### Languages and translation
 
