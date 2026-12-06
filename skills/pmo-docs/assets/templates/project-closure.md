@@ -3,7 +3,7 @@ title: "Project closure - {{project}}"
 type: project-closure
 project: "{{project}}"
 manager: "{{manager}}"
-template_version: 1
+template_version: 2
 status: draft
 last_updated: "{{date}}"
 checks:
@@ -51,7 +51,7 @@ checks:
 | {{id}} {{title}} | {{reason}} | {{disposition}} |
 
 ## Residual risks and issues
-<!-- Open risks and issues at closing. Handed to is a role or team that takes it over (from the user); a row with no one named stays "not assigned" and goes to Open questions. -->
+<!-- Open risks and issues at closing. Handed to is the entry's `handed_to`; when it is empty, ask the user for the role or team that takes it over; a row with no one named stays "not assigned" and goes to Open questions. -->
 | ID | Risk or issue | Status | Handed to |
 |---|---|---|---|
 | {{id}} | {{title}} | {{status}} | {{handed_to}} |
@@ -63,8 +63,8 @@ checks:
 | {{item}} | {{status}} | {{note}} |
 
 ## Team and environments
-<!-- One row per roster person (released) and per environment (retired or kept). Date and status are the user's; never mark anyone released on your own. -->
-| Person or environment | Released, retired or kept | Date |
+<!-- One row per roster person (released), per environment (retired or kept, with its owner role) and per `schedule` entry in `pmo/config.yaml` (stopped or paused). Every person, environment and scheduled run appears once. Date and status are the user's; never mark anyone released on your own. -->
+| Person, environment or scheduled run | Released, retired, kept, stopped or paused | Date |
 |---|---|---|
 | {{name}} | {{status}} | {{date}} |
 

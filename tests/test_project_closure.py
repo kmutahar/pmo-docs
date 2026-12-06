@@ -69,6 +69,11 @@ class ProjectClosure(unittest.TestCase):
         self.assertEqual(code, 1, out)
         self.assertIn("Handed to", out)
 
+    def test_close_out_rows_cover_people_environments_and_scheduled_runs(self):
+        text = TEMPLATE.read_text(encoding="utf-8")
+        self.assertIn("| Person, environment or scheduled run | Released, retired, kept, stopped or paused | Date |", text)
+        self.assertIn("`schedule`", text.split("## Team and environments", 1)[1].split("## Sign-off", 1)[0])
+
     def test_is_drafted_by_the_agent_not_a_generator(self):
         cfg = (REPO / "skills/pmo-docs/assets/config.default.yaml").read_text(encoding="utf-8")
         block = cfg.split("  project-closure:\n", 1)[1].split("\n  change-request:", 1)[0]
