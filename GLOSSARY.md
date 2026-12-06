@@ -136,6 +136,10 @@ _Avoid_: proposal, funding request
 The Go / No-Go decision on whether an idea becomes a project.
 _Avoid_: kickoff approval, stage gate
 
+**Benefits review**:
+The check, 3, 6 or 12 months after closing, of baseline against target against actual for each benefit. A benefit with no actual value is pending, not zero.
+_Avoid_: post-implementation review, value report
+
 **Handover plan**:
 The record of what passes to operations: who keeps each deliverable and whether they accepted it, runbooks, support, hypercare and environment ownership.
 _Avoid_: transition plan, BAU plan

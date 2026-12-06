@@ -415,6 +415,14 @@ doc_types:
     generated_from: [tasks, goals, environments, roster, teams, permissions]
     when: before the project closes, to hand it to operations
     regenerate: never; edit the finished document
+  benefits-review:
+    title: Benefits review
+    template: benefits-review.md
+    name: "{title}.md"
+    generated_from: [benefits]
+    generator: true
+    when: 3, 6 or 12 months after the project closes
+    regenerate: when benefits are added or updated
   delivery-report:
     title: Delivery report
     template: delivery-report.md

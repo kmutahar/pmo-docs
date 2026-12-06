@@ -1175,6 +1175,59 @@ def generate_lessons_learned(ctx: Ctx) -> Filled:
     )
 
 
+def _number(v):
+    try:
+        return float(str(v).replace(",", "").strip())
+    except ValueError:
+        return None
+
+
+@generator("benefits-review")
+def generate_benefits_review(ctx: Ctx) -> Filled:
+    benefits = sorted(ctx.data.get("benefits", []), key=lambda b: id_number(b.get("id")))
+    reg_dir = ctx.cfg.get("paths", {}).get("registers", "pmo/registers")
+    reg_file = ctx.cfg.get("registers", {}).get("benefits", {}).get("file", "benefits.yaml")
+    reg_path = f"{reg_dir}/{reg_file}"
+
+    def count(status):
+        return str(sum(1 for b in benefits if b.get("status") == status))
+
+    rows, notes = [], []
+    for b in benefits:
+        actual = b.get("actual")
+        has_actual = actual not in (None, "")
+        target, got = _number(b.get("target")), _number(actual)
+        gap = f"{got - target:+g}" if target is not None and got is not None else ("pending" if not has_actual else "not recorded")
+        rows.append([
+            f"`{b.get('id')}`" if b.get("id") else "not set",
+            b.get("title") or "not recorded",
+            b.get("metric") or "not recorded",
+            b.get("baseline") if b.get("baseline") not in (None, "") else "not recorded",
+            b.get("target") if b.get("target") not in (None, "") else "not recorded",
+            actual if has_actual else "pending",
+            gap,
+            b.get("status") or "not recorded",
+        ])
+    if not benefits:
+        notes.append(f"benefits register has no entries; add entries to {reg_path}")
+        table = f"No benefits recorded in `{reg_path}` yet. Add entries to the benefits register and regenerate."
+    else:
+        table = pc.md_table(["ID", "Benefit", "Metric", "Baseline", "Target", "Actual", "Gap", "Status"], rows).strip()
+
+    return Filled(
+        values={
+            "total": str(len(benefits)),
+            "realised": count("realised"),
+            "tracking": count("tracking"),
+            "missed": count("missed"),
+            "pending": str(sum(1 for b in benefits if b.get("actual") in (None, ""))),
+        },
+        sections={"Benefit table": table},
+        slots={},
+        notes=notes,
+    )
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     pc.add_project_arg(ap)

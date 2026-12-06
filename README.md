@@ -46,7 +46,7 @@ Terms such as register, view, draft and Finish are defined in [`GLOSSARY.md`](GL
 - **Pre-project:** discovery notes, project proposal, feasibility study, business case.
 - **Planning:** project charter, scope and work breakdown, work order, project plan, roadmap, weekly plan, capacity plan, team checklist.
 - **Status & delivery:** weekly and monthly status report, stakeholder update, client summary, delivery report, release notes, overdue report, retrospective.
-- **Governance:** change request, meeting minutes, decision log, project closure, handover plan, lessons learned, docs audit report.
+- **Governance:** change request, meeting minutes, decision log, project closure, handover plan, lessons learned, benefits review, docs audit report.
 - **Technical:** functional requirements, test acceptance, defect-gap report, entity lifecycle, API reference, integration guide, architecture overview, user guide.
 
 ## What it adds to a project

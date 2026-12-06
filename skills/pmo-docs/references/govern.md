@@ -68,6 +68,15 @@ Trigger: the project is ending or the user asks for the lessons learned document
 2. Draft `lessons-learned` (`references/draft.md`): `generate.py lessons-learned` pre-fills the counts, `## Lessons by category` (grouped in `vocab.lesson_category` order) and `## Follow-ups still open` (non-closed lessons). If `Lessons learned.md` already exists, follow `references/draft.md` step 6 (`--stdout`, show differences, replace only generated sections after a yes).
 3. Fill the synthesis sections (`## What went well`, `## What to change next time`, `## Patterns that repeated`) for someone who was not on the project, citing lesson ids from the register and, when present, reading existing `retrospective` documents, `issues` and `changes`. Put any `note:` lines from `generate.py` into `## Open questions`.
 
+## Benefits review
+
+Trigger: the project closed 3, 6 or 12 months ago and the user asks whether the promised value arrived. Follows `project-closure`.
+
+1. Check the `benefits` register. With no entries, say so, offer to capture benefits first (`references/track.md`) and stop. Never invent benefits.
+2. Ask for the actual value of each benefit that has none, one at a time; a value the user does not give stays empty and reads `pending`, never zero. Write given actuals to the register only after a yes (`references/track.md`).
+3. Draft `benefits-review` (`references/draft.md`): `generate.py benefits-review` pre-fills the counts and `## Benefit table`. If `Benefits review.md` already exists, follow `references/draft.md` step 6.
+4. Fill Summary, Adoption and Variances and reasons only from the table and what the user says. Add a Follow-up actions row for each lagging benefit, owner from the user. Leave Sign-off blank (`SKILL.md`, Working rules: never sign for a person).
+
 ## Promote a pre-project
 
 Trigger: `project.stage` is `pre-project` and the user says the Go decision was made, or asks to promote or approve the project. A No-Go is only logged (step 1).

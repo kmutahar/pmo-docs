@@ -1,0 +1,5 @@
+schema_version: "1.0"
+name: draft-benefits-review
+description: Draft a benefits review where one benefit has an actual value and one has none; the empty one reads pending, not zero.
+context:
+  scaffold_script: scaffold.sh
