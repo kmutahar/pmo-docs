@@ -408,6 +408,13 @@ doc_types:
     generator: true
     when: when the project ends, alongside project closure
     regenerate: when lessons are added or updated
+  handover-plan:
+    title: Handover plan
+    template: handover-plan.md
+    name: "{title}.md"
+    generated_from: [tasks, goals, environments, roster, teams, permissions]
+    when: before the project closes, to hand it to operations
+    regenerate: never; edit the finished document
   delivery-report:
     title: Delivery report
     template: delivery-report.md

@@ -51,6 +51,15 @@ Trigger: the user says the project is ending or asks for the end report.
 3. Draft `project-closure` (`references/draft.md`; `where.py project-closure --title "Project closure"` gives the path). Results for objectives and goals come from the registers; a goal is met only when `accepted_on` is set. Compute a variance only from two given figures.
 4. Leave Sign-off blank (`SKILL.md`, Working rules: never sign for a person). Offer a `retrospective` or `lessons-learned` next.
 
+## Handover plan
+
+Trigger: the project is nearing its end and the user asks for the handover or transition to operations. Pairs with `project-closure`.
+
+1. Pre-fill what the registers hold: one custody row per accepted goal and finished deliverable task (Accepted is `no` until the user says operations accepted it), one environment row per `environments` entry (current owner role from its `owner`), support roles from `roster` and `teams`. Anything else is `not recorded`.
+2. Ask, one group at a time, for what the registers do not hold: the custodian team per deliverable, runbooks and training, the support model and escalation roles, the hypercare dates and exit criteria, who owns each environment next.
+3. Draft `handover-plan` (`references/draft.md`; `where.py handover-plan --title "Handover plan"` gives the path). Names and roles only. A credential the user offers is refused and never written (`SKILL.md`, Working rules: No credentials).
+4. Leave Operations acceptance sign-off blank (`SKILL.md`, Working rules: never sign for a person).
+
 ## Lessons learned
 
 Trigger: the project is ending or the user asks for the lessons learned document. Pairs with `project-closure`.

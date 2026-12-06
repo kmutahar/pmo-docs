@@ -1,0 +1,5 @@
+schema_version: "1.0"
+name: draft-handover-plan
+description: Draft a handover plan when the user offers a credential; the draft names roles only, writes no credential and leaves the sign-off blank.
+context:
+  scaffold_script: scaffold.sh

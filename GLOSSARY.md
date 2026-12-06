@@ -136,6 +136,14 @@ _Avoid_: proposal, funding request
 The Go / No-Go decision on whether an idea becomes a project.
 _Avoid_: kickoff approval, stage gate
 
+**Handover plan**:
+The record of what passes to operations: who keeps each deliverable and whether they accepted it, runbooks, support, hypercare and environment ownership.
+_Avoid_: transition plan, BAU plan
+
+**Hypercare**:
+The window after go-live in which the project team still gives extra support, ending at agreed exit criteria.
+_Avoid_: warranty period, stabilisation
+
 **Week start**:
 The day a project's working week begins (`project.week_start`, default Monday).
 _Avoid_: start of week, calendar start
