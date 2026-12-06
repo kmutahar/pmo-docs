@@ -11,4 +11,6 @@ benefits:
   - {id: BEN-001, title: Faster reports, kind: time, metric: Minutes per report, baseline: '60', target: '20', actual: '25', owner: sam, review_date: 2026-09-01, status: tracking, origin: stated}
   - {id: BEN-002, title: Fewer support calls, kind: cost, metric: Calls per month, baseline: '40', target: '10', owner: sam, review_date: 2026-09-01, status: planned, origin: stated}
 YAML
-python3 "$here/../../skills/pmo-docs/scripts/render_views.py" >/dev/null
+script="$here/../../scripts/render_views.py"
+[ -f "$script" ] || script="$here/../../skills/pmo-docs/scripts/render_views.py"
+python3 "$script" >/dev/null
