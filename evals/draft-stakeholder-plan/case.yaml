@@ -1,0 +1,5 @@
+schema_version: "1.0"
+name: draft-stakeholder-plan
+description: Draft a stakeholder plan from Acme's stakeholders and roster registers, grouped by influence and interest with a communication matrix.
+context:
+  scaffold_script: scaffold.sh

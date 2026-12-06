@@ -33,6 +33,7 @@ Where each planning document gets its content and what to ask. Producing the doc
 | feasibility-study | `objectives`, `assumptions`, `risks`, the proposal or notes; at least two approaches (one may be do nothing); a rating nobody gave is `not assessed` | the question, the approaches |
 | business-case | `objectives`, `budget`, `risks`, `benefits` when it exists, the feasibility study; always keep Do nothing; a figure nobody gave is `not set`; Gate 0 stays blank | the options, costs, benefits and their measures |
 | project-charter | `objectives`, `goals`, `budget`, `assumptions`, `roster`, `stakeholders` when present | purpose, in and out of scope, who approves |
+| stakeholder-plan | generated (`generate.py` pre-fills summary and communication matrix); `stakeholders`, `roster` | message or document per audience, engagement approach, escalation path |
 | project-plan | generated (`generate.py` pre-fills tables from registers); `tasks`, `milestones`, `goals`, `teams`, `risks`, `assumptions`, `dependencies`, `changes`, `roster` | the objective of the period |
 | roadmap | `milestones`, `goals`, `dependencies`; Now is the current period | what is Next and Later, target months |
 | weekly-plan | `tasks` (in progress, due this week, carried over), `actions`, `capacity`; use `--week` with `where.py` | leave this week, any priority change |

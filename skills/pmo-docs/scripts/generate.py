@@ -1230,6 +1230,83 @@ def generate_benefits_review(ctx: Ctx) -> Filled:
     )
 
 
+@generator("stakeholder-plan")
+def generate_stakeholder_plan(ctx: Ctx) -> Filled:
+    stakeholders = sorted(ctx.data.get("stakeholders", []), key=lambda s: id_number(s.get("id")))
+    closed = set(pc.statuses(ctx.cfg, "stakeholders", "closed"))
+    active = [s for s in stakeholders if s.get("status") not in closed]
+    inactive_count = len(stakeholders) - len(active)
+
+    levels = ctx.cfg.get("vocab", {}).get("stakeholder_level") or ["low", "medium", "high"]
+    top = levels[-1]
+
+    def group_for(s):
+        inf = s.get("influence")
+        intr = s.get("interest")
+        if inf == top and intr == top:
+            return 0, "Manage closely"
+        if inf == top:
+            return 1, "Keep satisfied"
+        if intr == top:
+            return 2, "Keep informed"
+        if inf or intr:
+            return 3, "Monitor"
+        return 4, "not set"
+
+    active_sorted = sorted(active, key=lambda s: (group_for(s)[0], id_number(s.get("id"))))
+    reg_dir = ctx.cfg.get("paths", {}).get("registers", "pmo/registers")
+    reg_file = ctx.cfg.get("registers", {}).get("stakeholders", {}).get("file", "stakeholders.yaml")
+    reg_path = f"{reg_dir}/{reg_file}"
+
+    notes = []
+    sum_rows = []
+    mat_rows = []
+    for s in active_sorted:
+        sid = f"`{s.get('id')}`" if s.get("id") else "not set"
+        name = s.get("name") or "not recorded"
+        owner = pc.person(s.get("owner"), ctx.names)
+        sum_rows.append([
+            sid,
+            name,
+            s.get("org") or "not recorded",
+            s.get("role") or "not recorded",
+            s.get("influence") or "not set",
+            s.get("interest") or "not set",
+            group_for(s)[1],
+            owner,
+        ])
+        mat_rows.append([
+            name,
+            "{{message or document}}",
+            s.get("channel") or "not recorded",
+            s.get("cadence") or "not recorded",
+            owner,
+        ])
+
+    summary_cols = ["ID", "Stakeholder", "Org", "Role", "Influence", "Interest", "Group", "Owner"]
+    matrix_cols = ["Audience", "Message or document", "Channel", "Frequency", "Owner"]
+    if not stakeholders:
+        notes.append(f"stakeholders register has no entries; add entries to {reg_path}")
+    if not active_sorted:
+        summary_body = f"No active stakeholders recorded in `{reg_path}` yet. Add entries to the stakeholders register and regenerate.\n\n" + pc.md_table(summary_cols, []).strip()
+    else:
+        summary_body = pc.md_table(summary_cols, sum_rows).strip()
+
+    return Filled(
+        values={
+            "active": str(len(active_sorted)),
+            "total": str(len(stakeholders)),
+            "inactive": str(inactive_count),
+        },
+        sections={
+            "Stakeholder summary": summary_body,
+            "Communication matrix": pc.md_table(matrix_cols, mat_rows).strip(),
+        },
+        slots={},
+        notes=notes,
+    )
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     pc.add_project_arg(ap)

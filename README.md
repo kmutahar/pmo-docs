@@ -44,7 +44,7 @@ Terms such as register, view, draft and Finish are defined in [`GLOSSARY.md`](GL
 ### Document types
 
 - **Pre-project:** discovery notes, project proposal, feasibility study, business case.
-- **Planning:** project charter, scope and work breakdown, work order, project plan, roadmap, weekly plan, capacity plan, team checklist.
+- **Planning:** project charter, stakeholder plan, scope and work breakdown, work order, project plan, roadmap, weekly plan, capacity plan, team checklist.
 - **Status & delivery:** weekly and monthly status report, stakeholder update, client summary, delivery report, release notes, overdue report, retrospective.
 - **Governance:** change request, meeting minutes, decision log, project closure, handover plan, lessons learned, benefits review, docs audit report.
 - **Technical:** functional requirements, test acceptance, defect-gap report, entity lifecycle, API reference, integration guide, architecture overview, user guide.
@@ -239,7 +239,7 @@ It looks for the skill in `$PMO_DOCS_SKILL`, project skill folders, the Claude p
 
 ### Generators
 
-Ten document types are pre-filled mechanically from registers by `scripts/generate.py`: `decision-log`, `team-checklist`, `project-plan`, `status-report`, `scope-wbs`, `work-order`, `delivery-report`, `defect-gap-report`, `lessons-learned` and `benefits-review`. The agent fills only what is left: prose placeholders, comments and open questions. Weekly reports count the month that holds at least four of the week's seven days.
+Eleven document types are pre-filled mechanically from registers by `scripts/generate.py`: `decision-log`, `team-checklist`, `project-plan`, `status-report`, `scope-wbs`, `work-order`, `delivery-report`, `defect-gap-report`, `lessons-learned`, `benefits-review` and `stakeholder-plan`. The agent fills only what is left: prose placeholders, comments and open questions. Weekly reports count the month that holds at least four of the week's seven days.
 
 ### Languages and translation
 

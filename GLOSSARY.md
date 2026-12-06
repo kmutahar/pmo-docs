@@ -238,6 +238,10 @@ _Avoid_: engineering doc, code doc, system doc
 A document that is not finished yet.
 _Avoid_: working copy, WIP
 
+**Stakeholder plan**:
+The `stakeholder-plan` document: power/interest summary, engagement approach, communication matrix and escalation path, generated from the `stakeholders` register. Distinct from `stakeholder-update`, which is one periodic message to stakeholders.
+_Avoid_: communications plan, comms matrix
+
 **Generator**:
 A script (`generate.py`) that pre-fills a document's register-derived sections before agent editing.
 _Avoid_: auto-generator, builder, scaffolder

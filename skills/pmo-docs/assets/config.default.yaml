@@ -476,6 +476,15 @@ doc_types:
     stale_days: 30
     when: monthly or bi-weekly for executive stakeholders
     regenerate: when milestones or risks change
+  stakeholder-plan:
+    title: Stakeholder plan
+    template: stakeholder-plan.md
+    name: "{title}.md"
+    generated_from: [stakeholders, roster]
+    stale_days: 90
+    generator: true
+    when: at project initiation, and when stakeholders or reporting channels change
+    regenerate: when the stakeholders register is updated
   release-notes:
     title: Release notes
     template: release-notes.md
