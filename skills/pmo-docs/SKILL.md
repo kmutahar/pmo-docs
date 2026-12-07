@@ -29,7 +29,7 @@ Work from the project root (the folder that holds `pmo/`). From a subfolder, go 
 | to draft release notes, or to list the documents a set of commits makes stale | `references/release-notes.md` |
 | to finish a draft ("ready", "finish it") | `references/finish.md` |
 | to publish documents | `references/publish.md` (with the plugin, the user types `/pmo-docs:publish`) |
-| to add, change or close tasks, risks, issues, assumptions, dependencies, actions, meetings, objectives, budget, milestones, capacity, people, goals, teams, requirements, tests, environments, permissions, facts, benefits, stakeholders, RACI or lessons learned; "mark X done"; a pasted message with tasks | `references/track.md` |
+| to add, change or close tasks, risks, issues, assumptions, dependencies, actions, meetings, objectives, budget, milestones, capacity, people, goals, teams, requirements, tests, environments, permissions, facts, benefits, stakeholders, RACI, vendors or lessons learned; "mark X done"; a pasted message with tasks | `references/track.md` |
 | to translate a document, bring a translation back in step, or find where a translation lives | `references/translate.md` |
 | to take tasks, finished work or decisions from a chat export or a long pasted conversation | `references/intake.md` |
 | to add a language | `references/extend.md` |
@@ -178,7 +178,7 @@ The scripts are in this skill's own folder, `scripts/` next to this file. Playbo
 | `scripts/structure_check.py [--suggest] [files]` | check documents against their template; `--suggest` hints at missing headings |
 | `scripts/parity_check.py [files]` | check that a translation matches its original in headings, tables, ids, numbers, list items and ticked boxes |
 | `scripts/docs_audit.py` | stale, old, behind and broken documents; exits 1 on findings. `--closing` lists what blocks closing the project instead |
-| `scripts/overdue.py` | open tasks and actions past due, milestones overdue or due soon, open issues and risks |
+| `scripts/overdue.py` | open tasks and actions past due, milestones overdue or due soon, open issues and risks, vendor renewals and ends |
 | `scripts/publish.py [--apply] [--only invalid]` | list finished documents not yet published, or copy them to the configured target (`references/publish.md`); `--apply` and flags always ask |
 | `scripts/team_review.py [--csv] [--lang CODE] [--import FILE.csv]` | open entries per roster person, and Proposed glossary rows, as a Markdown checklist or CSV; `--import` shows proposed changes from a reviewer's CSV |
 

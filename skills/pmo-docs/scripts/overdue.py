@@ -8,6 +8,8 @@ Lists open tasks and actions whose due date is before the as-of date, milestones
 overdue or due within N days inclusive (default 14), open issues by severity and open risks.
 Blocked tasks (status in `registers.tasks.blocked`) and open tasks with no due date have their own tables.
 "Open" means the entry's status is not one of the register's `closed` statuses in the config.
+When the vendors register exists, open vendors whose `renewal` or `end` date is before the as-of date or within N days
+inclusive are listed under "Vendor renewals and contract ends", one row per date, sorted by date (Days: negative once past).
 Tasks are sorted by days late, then by vocab.priority_order. Issues are sorted most severe first:
 the vocab named by the issues register's `severity` enum is listed least severe first, so it is
 read from the end. An entry whose `due` is not a date gets a row under "Bad due dates". A
@@ -45,6 +47,24 @@ def open_entries(root, cfg, name):
     return out
 
 
+def vendor_dates(root, cfg, as_of, limit):
+    """Rows (entry, date field, date) of open vendors whose renewal or end date is on or before `limit`, sorted by date.
+    None when the vendors register file does not exist. A date that does not parse is skipped (render_views.py reports it)."""
+    reg = cfg["registers"].get("vendors")
+    if not reg or not (Path(root) / cfg["paths"]["registers"] / reg["file"]).exists():
+        return None
+    rows = []
+    for v in open_entries(root, cfg, "vendors"):
+        for field in ("renewal", "end"):
+            try:
+                d = pc.to_date(v.get(field))
+            except ValueError:
+                continue
+            if d and d <= limit:
+                rows.append((v, field, d))
+    return sorted(rows, key=lambda x: (x[2], pc.id_num(x[0].get("id")), x[1]))
+
+
 def report(root, cfg, as_of, days):
     order = cfg["vocab"].get("priority_order") or []
     prio = lambda t: order.index(t["priority"]) if t.get("priority") in order else len(order)  # noqa: E731
@@ -57,6 +77,7 @@ def report(root, cfg, as_of, days):
     acts = sorted((a for a in acts if a["_due"] and a["_due"] < as_of), key=lambda a: (a["_due"], by_id(a)))
     limit = as_of + datetime.timedelta(days=days)
     ms = sorted((m for m in ms if m["_due"] and m["_due"] <= limit), key=lambda m: (m["_due"], by_id(m)))
+    vendors = vendor_dates(root, cfg, as_of, limit)
     sev_vocab = cfg["registers"].get("issues", {}).get("enums", {}).get("severity")
     sev = list(reversed(render_views.allowed(cfg, sev_vocab) if sev_vocab else []))  # vocab is least severe first
     issues = sorted(open_entries(root, cfg, "issues"),
@@ -86,6 +107,10 @@ def report(root, cfg, as_of, days):
         table(["ID", "Task", "Owner", "Status", "Priority"],
               [(t.get("id"), t.get("title"), t.get("owner"), t.get("status"), t.get("priority")) for t in undated]),
     ]
+    if vendors is not None:
+        out += ["## Vendor renewals and contract ends\n",
+                table(["ID", "Vendor", "Item", "Owner", "Date", "Which", "Days"],
+                      [(v.get("id"), v.get("vendor"), v.get("item"), v.get("owner"), d, f, (d - as_of).days) for v, f, d in vendors])]
     if bad:
         out += ["## Bad due dates\n", table(["Register", "ID", "Due"], bad)]
     return "\n".join(out)
@@ -96,7 +121,7 @@ def main(argv=None):
     pc.add_project_arg(ap)
     ap.add_argument("--as-of", type=pc.as_of, default=datetime.date.today(),
                     metavar="YYYY-MM-DD", help="date to compare against (default: today)")
-    ap.add_argument("--days", type=int, default=14, help="milestone window in days (default: 14)")
+    ap.add_argument("--days", type=int, default=14, help="milestone and vendor window in days (default: 14)")
     args = ap.parse_args(argv)
     if args.days < 0:
         ap.error("--days cannot be negative")

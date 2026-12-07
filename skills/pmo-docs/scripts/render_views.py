@@ -588,7 +588,7 @@ def validate(data, cfg, root=None):
                     errors.append(f"{who}: rate is not needed: the row is in the project currency (or has no currency). Remove it")
                 elif pc.is_number(r["rate"]) and r["rate"] <= 0:
                     errors.append(f"{who}: rate {r['rate']!r} must be a positive number (project currency units per 1 {r['currency']})")
-            if name == "budget" and r.get("currency") not in (None, ""):
+            if name in ("budget", "vendors") and r.get("currency") not in (None, ""):
                 c, project = r["currency"], cfg.get("project") or {}
                 if not is_currency(c):
                     errors.append(f"{who}: currency {c!r} must be 3 uppercase letters, like USD")

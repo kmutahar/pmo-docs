@@ -85,6 +85,7 @@ vocab:
   benefit_status: [planned, tracking, realised, missed, dropped]
   stakeholder_level: [low, medium, high]
   stakeholder_status: [active, inactive]
+  vendor_status: [planned, active, ended]
   budget_category: [capex, opex, vendor, internal]
   budget_status: [planned, approved, cancelled]
 
@@ -223,6 +224,7 @@ registers:
     defaults: {status: planned}
     numbers: [low, medium, high, approved, actual, committed, rate]
     months: [period]
+    refs: {vendor: vendors}
     closed: [cancelled]
   roster:
     file: roster.yaml
@@ -295,6 +297,17 @@ registers:
     enums: {influence: stakeholder_level, interest: stakeholder_level, status: stakeholder_status, origin: origin}
     defaults: {status: active}
     closed: [inactive]
+  # contract references only, never contract copies or credentials; value is an amount in currency (or the project currency)
+  vendors:
+    file: vendors.yaml
+    view: vendors.md
+    prefix: VND
+    fields: [id, vendor, item, contract_ref, owner, start, end, renewal, value, currency, status, notes, origin]
+    enums: {status: vendor_status, origin: origin}
+    defaults: {status: planned}
+    dates: [start, end, renewal]
+    numbers: [value]
+    closed: [ended]
   # values are roster slugs or role names; accountable is a single person or role
   raci:
     file: raci.yaml
@@ -321,7 +334,7 @@ doc_types:
     title: Overdue report
     template: overdue-report.md
     name: "{period} - {title}.md"
-    generated_from: [tasks, milestones, actions, risks, issues]
+    generated_from: [tasks, milestones, actions, risks, issues, vendors]
     translations: []
     publish: false
     when: mid-month or on demand before review meetings

@@ -1,0 +1,5 @@
+# vendors: one entry per line, e.g.
+#   - {id: ..., vendor: ..., item: ..., contract_ref: ..., owner: ..., start: YYYY-MM-DD, end: YYYY-MM-DD, renewal: YYYY-MM-DD, value: ..., currency: ..., status: ..., notes: ..., origin: ...}
+# ids look like VND-001; status is planned, active or ended; value is a number; currency is a 3-letter code (the project currency when empty)
+# contract references only: never contract copies or credentials
+vendors: []

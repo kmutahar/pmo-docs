@@ -116,6 +116,14 @@ class ConfigErrors(Base):
         self.assertEqual(code, 2)
         self.assertIn("registers.budget.defaults key `bogus` is not in fields", out + err)
 
+    def test_removed_register_drops_the_default_ref_but_not_a_written_one(self):
+        self.cfg_text = (self.root / "pmo/config.yaml").read_text(encoding="utf-8")
+        code, out, err = self.with_config("registers: {vendors: null}\n")
+        self.assertEqual(code, 0, out + err)
+        code, out, err = self.with_config("registers:\n  vendors: null\n  budget:\n    refs: {vendor: vendors}\n")
+        self.assertEqual(code, 2)
+        self.assertIn("registers.budget.refs target `vendors` is not a register", out + err)
+
     def test_doc_type_when_regenerate_must_be_text(self):
         self.has({"doc_types": {"status-report": {"regenerate": 3}}}, "doc_types.status-report.regenerate must be text")
         self.has({"doc_types": {"status-report": {"max_heading_depth": 9}}}, "doc_types.status-report.max_heading_depth must be a whole number from 1 to 6")
@@ -182,7 +190,7 @@ class ConfigErrors(Base):
         self.has({"registers": {"issues": {"view": "catalogue.md"}}}, "registers.issues.view `catalogue.md` is reserved for the catalogue")
 
     def test_register_with_id_needs_prefix(self):
-        self.has({"registers": {"vendors": {"file": "vendors.yaml", "view": "vendors.md", "fields": ["id", "title"]}}}, "register `vendors` has an id field and needs a prefix")
+        self.has({"registers": {"contracts": {"file": "contracts.yaml", "view": "contracts.md", "fields": ["id", "title"]}}}, "register `contracts` has an id field and needs a prefix")
 
 
 class Helpers(Base):

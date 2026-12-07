@@ -4,12 +4,12 @@ type: overdue-report
 project: "{{project}}"
 manager: "{{manager}}"
 period: "{{period}}"
-template_version: 1
+template_version: 2
 status: draft
 last_updated: "{{date}}"
 ---
 
-<!-- Reads: tasks, milestones, actions, risks, issues -->
+<!-- Reads: tasks, milestones, actions, risks, issues, vendors -->
 
 # Overdue - as of {{date}}
 
@@ -54,6 +54,12 @@ Overdue tasks: {{overdue_tasks}}, open actions past due: {{overdue_actions}}, mi
 | ID | Task | Owner | Status | Priority |
 |---|---|---|---|---|
 | {{id}} | {{title}} | {{lead}} | {{status}} | {{priority}} |
+
+## Vendor renewals and contract ends
+<!-- rows from overdue.py (Which: renewal or end; Days is negative once past); when there are none or the project has no vendors register, keep the header and add one row: None -->
+| ID | Vendor | Item | Owner | Date | Which | Days |
+|---|---|---|---|---|---|---|
+| {{id}} | {{vendor}} | {{item}} | {{lead}} | {{date}} | {{which}} | {{days_left}} |
 
 ## Bad due dates
 <!-- the tool prints this section only when a due date cannot be read; otherwise keep the header and add one row: None -->

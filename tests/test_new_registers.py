@@ -51,12 +51,12 @@ class NewRegisters(unittest.TestCase):
     def test_acme_validates_with_the_optional_registers(self):
         code, out, _ = run_render(self.root, "--check")
         self.assertEqual(code, 0, out)
-        for v in ("requirements.md", "tests.md", "environments.md", "permissions.md", "facts.md", "lessons.md", "benefits.md", "stakeholders.md", "raci.md"):
+        for v in ("requirements.md", "tests.md", "environments.md", "permissions.md", "facts.md", "lessons.md", "benefits.md", "stakeholders.md", "vendors.md", "raci.md"):
             self.assertTrue((self.views / v).exists(), f"missing view {v}")
 
     def test_ids_use_the_prefixes(self):
         # every Acme entry matches its register's prefix; an entry with a bad id gives an error naming the expected form
-        for name, prefix in (("requirements", "REQ"), ("tests", "TST"), ("environments", "ENV"), ("permissions", "PERM"), ("facts", "FACT"), ("lessons", "LL"), ("benefits", "BEN"), ("stakeholders", "STK"), ("raci", "RACI")):
+        for name, prefix in (("requirements", "REQ"), ("tests", "TST"), ("environments", "ENV"), ("permissions", "PERM"), ("facts", "FACT"), ("lessons", "LL"), ("benefits", "BEN"), ("stakeholders", "STK"), ("vendors", "VND"), ("raci", "RACI")):
             path = self.reg / f"{name}.yaml"
             original = path.read_text(encoding="utf-8")
             entries = pc.yaml.safe_load(original)[name]
@@ -73,7 +73,7 @@ class NewRegisters(unittest.TestCase):
         empty_dir.mkdir()
         try:
             self.assertEqual(run_setup(empty_dir, "--name", "Demo")[0], 0)
-            for f in ("requirements", "tests", "environments", "permissions", "facts", "lessons", "benefits", "stakeholders", "raci"):
+            for f in ("requirements", "tests", "environments", "permissions", "facts", "lessons", "benefits", "stakeholders", "vendors", "raci"):
                 shutil.copy(pc.SKILL / "assets/starter/optional-registers" / f"{f}.yaml", empty_dir / "pmo/registers" / f"{f}.yaml")
             code, out, _ = run_render(empty_dir)
             self.assertEqual(code, 0, out)
@@ -203,6 +203,27 @@ class NewRegisters(unittest.TestCase):
         self.assertIn("| active |", (self.views / "stakeholders.md").read_text(encoding="utf-8").split("STK-099", 1)[1].splitlines()[0])
         self.assertEqual(pc.load_config(self.root)["registers"]["stakeholders"]["closed"], ["inactive"])
 
+    def test_vendor_value_must_be_a_number_and_currency_needs_a_rate(self):
+        path = self.reg / "vendors.yaml"
+        original = path.read_text(encoding="utf-8")
+        row = "  - {id: VND-099, vendor: Other Ltd, item: Hosting, owner: bob, %s, origin: stated}"
+        for bad in ("value: lots", "value: true"):
+            path.write_text(original, encoding="utf-8")
+            self.append("vendors", row % bad)
+            code, out, _ = run_render(self.root)
+            self.assertEqual(code, 1, bad)
+            self.assertIn("vendors VND-099: value", out)
+            self.assertIn("must be a number", out)
+        path.write_text(original, encoding="utf-8")
+        self.append("vendors", row % "value: 99.5, currency: GBP")
+        code, out, _ = run_render(self.root)
+        self.assertEqual(code, 1)
+        self.assertIn("vendors VND-099: currency GBP has no rate", out)
+        path.write_text(original, encoding="utf-8")
+        self.append("vendors", row % "value: 99.5, currency: EUR")
+        code, out, _ = run_render(self.root)
+        self.assertEqual(code, 0, out)
+
     def test_raci_accountable_must_be_single_value_and_duplicate_id_reports_deliverable(self):
         path = self.reg / "raci.yaml"
         original = path.read_text(encoding="utf-8")
@@ -266,7 +287,7 @@ class NewRegisters(unittest.TestCase):
             code, out, err = run_setup(empty_dir, "--name", "Demo")
             self.assertEqual(code, 0, err)
             reg_dir = empty_dir / "pmo/registers"
-            for f in ("requirements.yaml", "tests.yaml", "environments.yaml", "permissions.yaml", "facts.yaml", "lessons.yaml", "benefits.yaml", "stakeholders.yaml", "raci.yaml"):
+            for f in ("requirements.yaml", "tests.yaml", "environments.yaml", "permissions.yaml", "facts.yaml", "lessons.yaml", "benefits.yaml", "stakeholders.yaml", "vendors.yaml", "raci.yaml"):
                 self.assertFalse((reg_dir / f).exists(), f"{f} should not be created by setup")
             code, out, _ = run_render(empty_dir, "--check")
             self.assertEqual(code, 0, out)
@@ -274,11 +295,11 @@ class NewRegisters(unittest.TestCase):
             shutil.rmtree(empty_dir.parent)
 
     def test_project_without_the_new_files_still_validates(self):
-        for f in ("requirements.yaml", "tests.yaml", "environments.yaml", "permissions.yaml", "facts.yaml", "lessons.yaml", "benefits.yaml", "stakeholders.yaml", "raci.yaml"):
+        for f in ("requirements.yaml", "tests.yaml", "environments.yaml", "permissions.yaml", "facts.yaml", "lessons.yaml", "benefits.yaml", "stakeholders.yaml", "vendors.yaml", "raci.yaml"):
             p = self.reg / f
             if p.exists():
                 p.unlink()
-        for v in ("requirements.md", "tests.md", "environments.md", "permissions.md", "facts.md", "lessons.md", "benefits.md", "stakeholders.md", "raci.md"):
+        for v in ("requirements.md", "tests.md", "environments.md", "permissions.md", "facts.md", "lessons.md", "benefits.md", "stakeholders.md", "vendors.md", "raci.md"):
             p = self.views / v
             if p.exists():
                 p.unlink()

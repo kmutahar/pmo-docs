@@ -200,6 +200,10 @@ _Avoid_: contact, external member
 An entry of the `budget` register (`B-`): one cost line. `low`, `medium` and `high` are estimates; `approved` is the agreed amount, `actual` what was spent and `committed` what is contracted but not yet spent. `rate` is the project currency units per 1 unit of the row's `currency`, fixed when the row was booked.
 _Avoid_: cost item
 
+**Vendor**:
+An entry of the optional `vendors` register (`VND-`): one supplier contract, with the item supplied, a contract reference, start, end and renewal dates, value and currency. Holds contract references only, never contract copies or credentials. `overdue.py` lists open vendors whose renewal or end is past or near.
+_Avoid_: supplier, contractor
+
 **RACI**:
 An entry of the optional `raci` register (`RACI-`): one deliverable and who is Responsible (`R`), Accountable (`A`, exactly one), Consulted (`C`) and Informed (`I`), using roster slugs or role names.
 _Avoid_: responsibility row, ownership entry

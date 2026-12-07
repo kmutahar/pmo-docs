@@ -134,6 +134,30 @@ class Overdue(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertNotIn("ACT-001", out)
 
+    def vendors(self, *lines):
+        (self.p / "pmo/registers/vendors.yaml").write_text("vendors:\n" + "".join(f"  - {x}\n" for x in lines), encoding="utf-8")
+
+    def test_vendor_renewals_and_ends(self):
+        self.vendors("{id: VND-001, vendor: Past Co, item: Hosting, owner: bob, renewal: 2026-03-01, end: 2026-12-31, status: active}",
+                     "{id: VND-002, vendor: Soon Co, item: Support, owner: bob, renewal: 2026-09-01, end: 2026-03-20, status: active}",
+                     "{id: VND-003, vendor: Gone Co, item: Old, owner: bob, renewal: 2026-03-01, status: ended}",
+                     "{id: VND-004, vendor: Later Co, item: Licence, owner: bob, renewal: 2026-11-01, end: 2026-12-31, status: active}")
+        code, out = self.run_tool("--as-of", "2026-03-15")
+        self.assertEqual(code, 0)
+        self.assertIn("## Vendor renewals and contract ends", out)
+        self.assertIn("| VND-001 | Past Co | Hosting | bob | 2026-03-01 | renewal | -14 |", out)
+        self.assertIn("| VND-002 | Soon Co | Support | bob | 2026-03-20 | end | 5 |", out)
+        self.assertLess(out.index("VND-001"), out.index("VND-002"))
+        self.assertNotIn("VND-003", out)  # ended
+        self.assertNotIn("VND-004", out)  # far in the future
+        self.assertNotIn("2026-12-31", out)
+
+    def test_no_vendors_register_no_vendor_table(self):
+        (self.p / "pmo/registers/vendors.yaml").unlink()
+        code, out = self.run_tool("--as-of", "2026-03-15")
+        self.assertEqual(code, 0)
+        self.assertNotIn("Vendor renewals", out)
+
     def test_unreadable_register_exits_2(self):
         (self.p / "pmo/registers/tasks.yaml").write_text("tasks: [\n", encoding="utf-8")
         err = io.StringIO()

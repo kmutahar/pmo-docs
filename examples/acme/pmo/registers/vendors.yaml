@@ -1,0 +1,2 @@
+vendors:
+  - {id: VND-001, vendor: Example Payments Ltd, item: Payment gateway, contract_ref: "CT-2026-01", owner: bob, start: 2026-01-01, end: 2026-12-31, renewal: 2026-11-01, value: 1200, status: active, origin: stated}

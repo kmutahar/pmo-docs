@@ -107,6 +107,13 @@ class BudgetCurrency(unittest.TestCase):
                     f = self.root / "pmo/registers/budget.yaml"
                     f.write_text(f.read_text(encoding="utf-8").rsplit("  - {id: B-009", 1)[0], encoding="utf-8")
 
+    def test_vendors_value_is_checked_through_numbers(self):
+        (self.root / "pmo/registers/vendors.yaml").write_text(
+            "vendors:\n  - {id: VND-001, vendor: X, item: Y, value: lots, status: active}\n", encoding="utf-8")
+        code, out = self.run_rv()
+        self.assertEqual(code, 1)
+        self.assertIn("vendors VND-001: value 'lots' must be a number", out)
+
     def test_unknown_category_and_status(self):
         self.append("{id: B-009, item: X, category: gold, status: maybe}")
         code, out = self.run_rv()
@@ -122,6 +129,16 @@ class BudgetCurrency(unittest.TestCase):
     def test_bad_period(self):
         self.append("{id: B-009, item: X, period: 2026-13}")
         self.assertIn("budget B-009: period '2026-13' is not a YYYY-MM month", self.run_rv()[1])
+
+    def test_vendor_ref(self):
+        (self.root / "pmo/registers/vendors.yaml").write_text(
+            "vendors:\n  - {id: VND-001, vendor: X, item: Y, status: active}\n", encoding="utf-8")
+        self.append("{id: B-008, item: X, vendor: VND-001}")
+        self.assertEqual(self.run_rv()[0], 0)
+        self.append("{id: B-009, item: X, vendor: VND-099}")
+        code, out = self.run_rv()
+        self.assertEqual(code, 1)
+        self.assertIn("budget B-009: vendor 'VND-099' is not an id in vendors", out)
 
     def test_row_rate_replaces_the_exchange_rate(self):
         self.edit("pmo/config.yaml", "  exchange_rates: { EUR: 1.08 }\n", "")
