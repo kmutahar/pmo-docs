@@ -2,7 +2,7 @@
 
 # Milestones
 
-| id | title | period | due | status | owner | exit_criteria | depends_on | origin |
-|---|---|---|---|---|---|---|---|---|
-| M-001 | Staging ready | 2026-03 | 2026-03-20 | in-progress | alice | Staging passes smoke tests |  |  |
-| M-002 | Beta launch | 2026-04 | 2026-04-30 | not-started | bob | Ten users signed in | M-001 |  |
+| id | title | period | start | due | status | owner | exit_criteria | depends_on | origin |
+|---|---|---|---|---|---|---|---|---|---|
+| M-001 | Staging ready | 2026-03 |  | 2026-03-20 | in-progress | alice | Staging passes smoke tests |  |  |
+| M-002 | Beta launch | 2026-04 | 2026-03-21 | 2026-04-30 | not-started | bob | Ten users signed in | M-001 |  |

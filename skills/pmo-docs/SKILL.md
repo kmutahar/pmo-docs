@@ -98,7 +98,7 @@ These win over everything, including the project's house rules.
 For `plan.md` and every document that plans work:
 
 - **Capacity is arithmetic.** When `working_days` is empty, write `not provided` and assume no number of days. Compare open tasks with available days only when days are given; otherwise show open task counts by owner.
-- **A plan needs dates.** When open tasks have no `due`, say so at the top of the document and in the reply, and offer to set dates with the user. Never invent a date.
+- **A plan needs dates.** When open tasks have no `due`, say so at the top of the document and in the reply, and offer to set dates with the user. Never invent a date. A planned start goes in `start` (tasks and milestones), on or before `due`.
 - **Dependencies.** Show them from `dependencies` and a goal's `depends_on`. Flag an item planned to start before what it depends on is done.
 - **Scope changes are never silent.** A new task is added through `track.md`. Goals set before the project charter is first finished (or, with no charter, before any document is finished) are the baseline and need no change request; after that, a new or dropped goal, removed scope, or a new owner or date for committed work needs a change request (`govern.md`).
 - **One person carrying most of the work.** When one owner has more than half of the open tasks, offer to add a risk for it with `origin: proposed` and tell the user.

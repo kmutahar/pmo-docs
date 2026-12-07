@@ -643,6 +643,8 @@ def validate(data, cfg, root=None):
             for field in reg.get("dates", []):
                 if r.get(field) and not real_date(r[field]):
                     errors.append(f"{who}: {field} {r[field]!r} is not a YYYY-MM-DD date")
+            if {"start", "due"} <= set(reg.get("dates", [])) and r.get("start") and r.get("due") and real_date(r["start"]) and real_date(r["due"]) and str(r["start"]) > str(r["due"]):
+                errors.append(f"{who}: start {r['start']} is after due {r['due']}")
             for field in reg.get("months", []):
                 val = r.get(field)
                 if val not in (None, ""):
@@ -755,13 +757,14 @@ def view_tasks(rows, cfg, missing=None):
     pri = [{"priority": p or "not set", "total": len(rs := [r for r in rows if r.get("priority") == p]),
             **{s: n(rs, s) for s in statuses}} for p in sorted({r.get("priority") for r in rows}, key=key)]
     out += ["## By priority\n", table(pri, ["priority", "total", *statuses]), "## By team and group\n"]
+    dates = ["start", "due"] if any(r.get("start") for r in rows) else ["due"]
     for team in sorted({r.get("team") or "" for r in rows}, key=str):
         out.append(f"### {team or 'no team'}\n")
         for g in sorted({r.get("group") or "" for r in rows if (r.get("team") or "") == team}, key=str):
             out.append(f"**{g or 'no group'}**\n")
             sub = [r for r in rows if (r.get("team") or "") == team and (r.get("group") or "") == g]
             sub.sort(key=lambda r: (key(r.get("priority")), _id_num(r.get("id"))))
-            out.append(table(sub, ["id", "title", "priority", "goal", "owner", "status", "due"]))
+            out.append(table(sub, ["id", "title", "priority", "goal", "owner", "status", *dates]))
     return "\n".join(out)
 
 

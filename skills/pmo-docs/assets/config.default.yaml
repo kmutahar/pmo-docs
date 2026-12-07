@@ -93,9 +93,9 @@ registers:
     file: tasks.yaml
     view: tasks.md
     prefix: T
-    fields: [id, title, wbs, team, group, priority, goal, owner, status, due, done_on, period, notes, origin, tests]
+    fields: [id, title, wbs, team, group, priority, goal, owner, status, start, due, done_on, period, notes, origin, tests]
     enums: {status: task_status, priority: priority_order, origin: origin}
-    dates: [due, done_on]
+    dates: [start, due, done_on]
     # months: fields that hold a month, YYYY-MM
     months: [period]
     # priority is the urgency level; goal is the id of the goals entry the task belongs to
@@ -119,9 +119,9 @@ registers:
     file: milestones.yaml
     view: milestones.md
     prefix: M
-    fields: [id, title, period, due, status, owner, exit_criteria, depends_on, origin]
+    fields: [id, title, period, start, due, status, owner, exit_criteria, depends_on, origin]
     enums: {status: task_status, origin: origin}
-    dates: [due]
+    dates: [start, due]
     refs: {depends_on: milestones}
     months: [period]
     closed: [done, dropped]

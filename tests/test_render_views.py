@@ -336,6 +336,30 @@ class RenderViews(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("done_on '2026-13-01' is not a YYYY-MM-DD date", out)
 
+    def test_start_after_due_is_an_error_on_tasks_and_milestones(self):
+        code, out = run(self.root)
+        self.assertEqual(code, 0, out)  # Acme rows with a start before their due are valid
+        self.append("tasks", "  - {id: T-097, title: x, status: not-started, start: 2026-04-02, due: 2026-04-01}")
+        self.append("milestones", "  - {id: M-097, title: x, status: not-started, start: 2026-05-02, due: 2026-05-01}")
+        code, out = run(self.root)
+        self.assertEqual(code, 1)
+        self.assertIn("T-097: start 2026-04-02 is after due 2026-04-01", out)
+        self.assertIn("M-097: start 2026-05-02 is after due 2026-05-01", out)
+
+    def test_start_equal_to_due_or_missing_is_valid(self):
+        self.append("tasks", "  - {id: T-097, title: x, status: not-started, start: 2026-04-01, due: 2026-04-01}")
+        self.append("tasks", "  - {id: T-098, title: y, status: not-started, due: 2026-04-01}")
+        self.append("tasks", "  - {id: T-099, title: z, status: not-started, start: 2026-04-01}")
+        code, out = run(self.root)
+        self.assertEqual(code, 0, out)
+
+    def test_bad_start_date_gets_the_date_error_only(self):
+        self.append("tasks", "  - {id: T-099, title: x, status: not-started, start: '2026-13-01', due: 2026-04-01}")
+        code, out = run(self.root)
+        self.assertEqual(code, 1)
+        self.assertIn("start '2026-13-01' is not a YYYY-MM-DD date", out)
+        self.assertNotIn("is after due", out)
+
     def test_unknown_origin_is_an_error(self):
         self.append("tasks", "  - {id: T-099, title: x, status: not-started, origin: kickoff}")
         code, out = run(self.root, "--check")
