@@ -580,13 +580,21 @@ def validate(data, cfg, root=None):
                     errors.append(f"{who}: id must look like {prefix}-{'1'.zfill(width)}")
                 elif rid and isinstance(rid, str) and prefix and (padded := pc.unpadded(rid, width)):
                     errors.append(f"{who}: id {rid} is not padded; use {padded}, or run renumber.py --pad")
+            for field in reg.get("numbers", []):
+                if r.get(field) not in (None, "") and not pc.is_number(r[field]):
+                    errors.append(f"{who}: {field} {r[field]!r} must be a number")
+            if name == "budget" and r.get("rate") not in (None, ""):
+                if r.get("currency") in (None, "", (cfg.get("project") or {}).get("currency")):
+                    errors.append(f"{who}: rate is not needed: the row is in the project currency (or has no currency). Remove it")
+                elif pc.is_number(r["rate"]) and r["rate"] <= 0:
+                    errors.append(f"{who}: rate {r['rate']!r} must be a positive number (project currency units per 1 {r['currency']})")
             if name == "budget" and r.get("currency") not in (None, ""):
                 c, project = r["currency"], cfg.get("project") or {}
                 if not is_currency(c):
                     errors.append(f"{who}: currency {c!r} must be 3 uppercase letters, like USD")
                 elif not project.get("currency"):
                     errors.append(f"{who}: currency {c} needs a project currency. Set project.currency (for example USD) in pmo/config.yaml")
-                elif c != project["currency"] and c not in (project.get("exchange_rates") or {}):
+                elif c != project["currency"] and r.get("rate") in (None, "") and c not in (project.get("exchange_rates") or {}):
                     errors.append(f"{who}: currency {c} has no rate. Add project.exchange_rates.{c} (project currency units per 1 {c}) to pmo/config.yaml")
             if name == "roster":
                 slug_val = r.get("slug")
@@ -832,6 +840,28 @@ def view_permissions(rows, cfg):
     return "# Permissions\n\n" + pc.md_table(head, body)
 
 
+COST_COLUMNS = ("category", "approved", "actual", "committed", "rate", "period", "vendor", "status")
+AMOUNT_COLUMNS = ("low", "medium", "high", "approved", "actual", "committed")
+
+
+def view_budget(rows, cfg):
+    """The budget table without the cost columns no row uses (a default value does not count as use), and a Total row in the project currency."""
+    reg = cfg["registers"]["budget"]
+    defaults = reg.get("defaults") or {}
+    cols = [c for c in reg["fields"] if c not in COST_COLUMNS or any(r.get(c) not in (None, "", defaults.get(c)) for r in rows)]
+    body = [[r.get(c) for c in cols] for r in rows]
+    cur = (cfg.get("project") or {}).get("currency")
+    if rows and cur:
+        live = [r for r in rows if r.get("status") not in (reg.get("closed") or [])]
+        total = [f"Total ({cur})"] + [""] * (len(cols) - 1)
+        for i, c in enumerate(cols):
+            if c in AMOUNT_COLUMNS:
+                vals = [v for r in live if (v := pc.in_project_currency(r, c, cfg)) is not None]
+                total[i] = pc.fmt_amount(sum(vals)) if vals else ""
+        body.append(total)
+    return pc.md_table(cols, body) if rows else "_No entries._\n"
+
+
 def render(data, cfg):
     """{view file name: text}, in config order."""
     views = {}
@@ -845,6 +875,8 @@ def render(data, cfg):
             body = view_tasks(rows, cfg, missing=missing)
         elif name == "goals" and "tasks" in data:
             body = "# Goals\n\n" + view_goals(rows, data["tasks"], cfg)
+        elif name == "budget":
+            body = "# Budget\n\n" + view_budget(rows, cfg)
         elif name == "permissions" and "roles" in fields:
             body = view_permissions(rows, cfg)
         else:

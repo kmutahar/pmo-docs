@@ -13,6 +13,7 @@ import datetime
 import hashlib
 import html
 import io
+import math
 import os
 import re
 import shutil
@@ -106,7 +107,7 @@ def config_type_errors(cfg) -> list[str]:
             errors.append(f"registers.{name}.file must be non-empty text")
         if "prefix" in r and not isinstance(r["prefix"], str):
             errors.append(f"registers.{name}.prefix must be text")
-        for k in ("fields", "dates", "months", "closed", "done", "blocked", "active", "accepted", "pending", "gone"):
+        for k in ("fields", "dates", "months", "numbers", "closed", "done", "blocked", "active", "accepted", "pending", "gone"):
             if k in r:
                 val = r[k]
                 if not isinstance(val, list) or not all(isinstance(x, str) for x in val):
@@ -173,6 +174,31 @@ def load_yaml(text):
         loader.dispose()
 
 
+def drop_default_leftovers(cfg, mine):
+    """Remove entries that came from the skill's defaults and no longer fit the project: a field-keyed entry for a field the project's own `fields` list lacks, a ref to a removed register. Entries the project wrote stay, so typos still error."""
+    mine_regs = mine.get("registers") if isinstance(mine.get("registers"), dict) else {}
+    for n, r in cfg["registers"].items():
+        if not isinstance(r, dict):
+            continue
+        mr = mine_regs.get(n) if isinstance(mine_regs.get(n), dict) else {}
+        fields = mr.get("fields") if isinstance(mr.get("fields"), list) else None
+        for k in ("defaults", "enums", "refs"):
+            mine_k = mr.get(k) if isinstance(mr.get(k), dict) else {}
+            if isinstance(r.get(k), dict):
+                for f in [f for f in r[k] if f not in mine_k and fields is not None and f not in fields]:
+                    del r[k][f]
+        if isinstance(r.get("refs"), dict):
+            mine_refs = mr.get("refs") if isinstance(mr.get("refs"), dict) else {}
+            for f, t in list(r["refs"].items()):
+                targets = t if isinstance(t, list) else [t]
+                if f not in mine_refs and any(isinstance(x, str) and x not in cfg["registers"] for x in targets):
+                    del r["refs"][f]
+        if fields is not None:
+            for k in ("dates", "months", "numbers"):
+                if k not in mr and isinstance(r.get(k), list):
+                    r[k] = [f for f in r[k] if f in fields]
+
+
 def load_config(root=".", must_exist=True):
     """Skill defaults merged with the project's pmo/config.yaml. Exits 2 on a newer schema_version, missing/invalid config, or paths that leave the project."""
     cfg = yaml.safe_load(read(SKILL / "assets" / "config.default.yaml"))
@@ -208,6 +234,8 @@ def load_config(root=".", must_exist=True):
             print(f"{f}: schema_version {v!r} is newer than this skill knows ({SCHEMA_VERSION}). Update the skill.", file=sys.stderr)
             sys.exit(2)  # 2, not 1: callers read 1 as "findings"
         cfg = merge(cfg, mine)
+        if isinstance(cfg.get("registers"), dict):
+            drop_default_leftovers(cfg, mine)
         if v < 2 and isinstance(cfg.get("project"), dict) and "id_width" not in (mine.get("project") or {}):
             cfg["project"]["id_width"] = 0  # a schema 1 project has unpadded ids; the default width 3 starts at schema 2
     for key in ("paths", "registers", "doc_types", "vocab"):  # `paths: null` removes the key, a list or text is not a map
@@ -555,6 +583,30 @@ def doc_rel_path(cfg, doc_type: str, period: str, as_of: datetime.date, title: s
     pattern = info.get("name", "{title}.md")
     doc_file = pattern.replace("{title}", doc_title).replace("{period}", period).replace("{date}", str(as_of)).replace("{subproject}", subproject or "")
     return f"{cfg['paths']['documents']}/{doc_file}"
+
+
+def is_number(v):
+    """True for a finite int or float (not a bool)."""
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
+
+
+def in_project_currency(row, field, cfg):
+    """row[field] in the project currency: times the row's own `rate`, else project.exchange_rates for its currency; unchanged for no currency or the project currency. None when the field is empty, not a number, or has no rate."""
+    v = row.get(field)
+    if not is_number(v):
+        return None
+    project = cfg.get("project") or {}
+    cur = row.get("currency")
+    if cur in (None, "") or cur == project.get("currency"):
+        return v
+    rate = row.get("rate") if row.get("rate") not in (None, "") else (project.get("exchange_rates") or {}).get(cur)
+    return v * rate if is_number(rate) else None
+
+
+def fmt_amount(v):
+    """A number rounded to 2 decimals, without a trailing .00 (150.0 -> 150, 1.5 -> 1.5)."""
+    v = round(v, 2)
+    return str(int(v)) if v == int(v) else str(v)
 
 
 def md_table(headers: list[str], rows: list[list]) -> str:

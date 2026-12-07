@@ -36,9 +36,6 @@ NUMERIC_FIELDS = {
     ("teams", "order"),
     ("capacity", "working_days"),
     ("capacity", "leave_days"),
-    ("budget", "low"),
-    ("budget", "medium"),
-    ("budget", "high"),
 }
 BOOLEAN_FIELDS = {("tests", "regression")}
 # open text is always double-quoted: a later comma, colon or # in it cannot break the line
@@ -120,7 +117,7 @@ def parse_value(reg_name: str, reg: dict, field: str, raw: str):
     months = set(reg.get("months") or [])
     if field in dates or field in months or (reg_name == "tasks" and field == "wbs"):
         return raw
-    if (reg_name, field) in NUMERIC_FIELDS:
+    if (reg_name, field) in NUMERIC_FIELDS or field in (reg.get("numbers") or []):
         if re.fullmatch(r"-?[0-9]+", raw):
             return int(raw)
         if re.fullmatch(r"-?[0-9]+\.[0-9]+", raw):

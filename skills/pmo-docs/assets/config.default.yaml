@@ -85,9 +85,11 @@ vocab:
   benefit_status: [planned, tracking, realised, missed, dropped]
   stakeholder_level: [low, medium, high]
   stakeholder_status: [active, inactive]
+  budget_category: [capex, opex, vendor, internal]
+  budget_status: [planned, approved, cancelled]
 
 # Registers: file and view name, id prefix, fields, which fields are checked
-# against a vocab, which are dates, and which statuses mean the entry is closed.
+# against a vocab, which are dates, which are numbers, and which statuses mean the entry is closed.
 registers:
   tasks:
     file: tasks.yaml
@@ -216,8 +218,12 @@ registers:
     file: budget.yaml
     view: budget.md
     prefix: B
-    fields: [id, item, low, medium, high, currency, note, origin]
-    enums: {origin: origin}
+    fields: [id, item, category, low, medium, high, approved, actual, committed, currency, rate, period, vendor, status, note, origin]
+    enums: {category: budget_category, status: budget_status, origin: origin}
+    defaults: {status: planned}
+    numbers: [low, medium, high, approved, actual, committed, rate]
+    months: [period]
+    closed: [cancelled]
   roster:
     file: roster.yaml
     view: roster.md

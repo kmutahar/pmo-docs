@@ -100,6 +100,22 @@ class ConfigErrors(Base):
     def test_refs_target_not_a_register(self):
         self.has({"registers": {"tasks": {"refs": {"risk": "nowhere"}}}}, "`nowhere` is not a register")
 
+    def with_config(self, extra):
+        f = self.root / "pmo/config.yaml"
+        f.write_text(self.cfg_text + extra, encoding="utf-8")
+        return cli("--project", str(self.root))
+
+    def test_pinned_fields_drop_the_default_entries_for_fields_it_lacks(self):
+        self.cfg_text = (self.root / "pmo/config.yaml").read_text(encoding="utf-8")
+        pinned = "registers:\n  budget:\n    fields: [id, item, low, medium, high, currency, note, origin]\n"
+        (self.reg / "budget.yaml").write_text("budget:\n  - {id: B-001, item: Hosting, medium: 150, currency: USD, origin: stated}\n", encoding="utf-8")
+        code, out, err = self.with_config(pinned)
+        self.assertEqual(code, 0, out + err)
+        self.assertIn("Hosting", (self.views / "budget.md").read_text(encoding="utf-8"))
+        code, out, err = self.with_config(pinned + "    defaults: {bogus: x}\n")  # what the project writes is still checked
+        self.assertEqual(code, 2)
+        self.assertIn("registers.budget.defaults key `bogus` is not in fields", out + err)
+
     def test_doc_type_when_regenerate_must_be_text(self):
         self.has({"doc_types": {"status-report": {"regenerate": 3}}}, "doc_types.status-report.regenerate must be text")
         self.has({"doc_types": {"status-report": {"max_heading_depth": 9}}}, "doc_types.status-report.max_heading_depth must be a whole number from 1 to 6")

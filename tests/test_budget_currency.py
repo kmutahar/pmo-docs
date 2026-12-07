@@ -87,6 +87,91 @@ class BudgetCurrency(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("budget B-003: currency 'euro' must be 3 uppercase letters", out)
 
+    def view(self):
+        self.assertEqual(self.run_rv()[0], 0)
+        return (self.root / "pmo/views/budget.md").read_text(encoding="utf-8")
+
+    def append(self, line):
+        f = self.root / "pmo/registers/budget.yaml"
+        f.write_text(f.read_text(encoding="utf-8") + f"  - {line}\n", encoding="utf-8")
+
+    def test_number_fields_reject_text_and_bool(self):
+        for bad in ("TBD", "true"):
+            for field in ("low", "approved", "rate"):
+                with self.subTest(field=field, bad=bad):
+                    self.append("{id: B-009, item: X, currency: EUR, %s: %s}" % (field, bad))
+                    code, out = self.run_rv()
+                    self.assertEqual(code, 1)
+                    self.assertIn(f"budget B-009: {field} ", out)
+                    self.assertIn("must be a number", out)
+                    f = self.root / "pmo/registers/budget.yaml"
+                    f.write_text(f.read_text(encoding="utf-8").rsplit("  - {id: B-009", 1)[0], encoding="utf-8")
+
+    def test_unknown_category_and_status(self):
+        self.append("{id: B-009, item: X, category: gold, status: maybe}")
+        code, out = self.run_rv()
+        self.assertEqual(code, 1)
+        self.assertIn("budget B-009: category 'gold' not in", out)
+        self.assertIn("budget B-009: status 'maybe' not in", out)
+
+    def test_row_without_status_is_valid_and_planned(self):
+        self.assertEqual(self.run_rv("--check")[0], 0)
+        self.append("{id: B-009, item: X, status: cancelled}")
+        self.assertEqual(self.run_rv()[0], 0)
+
+    def test_bad_period(self):
+        self.append("{id: B-009, item: X, period: 2026-13}")
+        self.assertIn("budget B-009: period '2026-13' is not a YYYY-MM month", self.run_rv()[1])
+
+    def test_row_rate_replaces_the_exchange_rate(self):
+        self.edit("pmo/config.yaml", "  exchange_rates: { EUR: 1.08 }\n", "")
+        self.edit("pmo/registers/budget.yaml", "currency: EUR,", "currency: EUR, rate: 2,")
+        self.assertEqual(self.run_rv()[0], 0)
+
+    def test_rate_not_needed_or_not_positive(self):
+        self.append("{id: B-007, item: X, rate: 2}")
+        self.append("{id: B-008, item: X, currency: USD, rate: 2}")
+        self.append("{id: B-009, item: X, currency: EUR, rate: 0}")
+        code, out = self.run_rv()
+        self.assertEqual(code, 1)
+        self.assertIn("budget B-007: rate is not needed", out)
+        self.assertIn("budget B-008: rate is not needed", out)
+        self.assertIn("budget B-009: rate 0 must be a positive number", out)
+
+    def test_unused_cost_columns_are_hidden(self):
+        # Acme with no cost field in any row shows the old columns, plus the Total row
+        f = self.root / "pmo/registers/budget.yaml"
+        f.write_text("budget:\n  - {id: B-001, item: Hosting, low: 100, medium: 150, high: 250, origin: stated}\n", encoding="utf-8")
+        head = self.view().splitlines()[4]
+        self.assertEqual(head, "| id | item | low | medium | high | currency | note | origin |")
+
+    def test_used_cost_columns_are_shown(self):
+        head = self.view().splitlines()[4]
+        for col in ("category", "approved", "actual", "period"):
+            self.assertIn(f"| {col} ", head)
+        for col in ("committed", "rate", "vendor", "status"):
+            self.assertNotIn(f"| {col} ", head)
+
+    def test_total_row_converts_and_skips_cancelled_and_missing(self):
+        # B-001 120 actual, B-003 30 EUR at 1.08 = 32.4; cancelled and rated rows
+        self.append("{id: B-004, item: X, low: 10, actual: 100, status: cancelled}")
+        self.append("{id: B-005, item: X, low: 10, medium: 5, currency: EUR, rate: 2, approved: 7.5}")
+        last = self.view().splitlines()[-1]
+        cells = [c.strip() for c in last.strip("|").split("|")]
+        head = [c.strip() for c in self.view().splitlines()[4].strip("|").split("|")]
+        row = dict(zip(head, cells))
+        self.assertEqual(row["id"], "Total (USD)")
+        self.assertEqual(row["low"], "141.6")        # 100 + 0 + 20*1.08 + 10*2; B-004 left out
+        self.assertEqual(row["medium"], "242.4")     # 150 + 50 + 30*1.08 + 5*2; no missing counted as 0
+        self.assertEqual(row["approved"], "165")     # 150 + 7.5*2
+        self.assertEqual(row["actual"], "152.4")     # 120 + 30*1.08; B-004 cancelled
+        self.assertNotIn("committed", row)
+
+    def test_no_total_without_project_currency(self):
+        self.edit("pmo/config.yaml", "  currency: USD\n  exchange_rates: { EUR: 1.08 }\n", "")
+        self.edit("pmo/registers/budget.yaml", "currency: EUR, ", "")
+        self.assertNotIn("Total", self.view())
+
 
 if __name__ == "__main__":
     unittest.main()

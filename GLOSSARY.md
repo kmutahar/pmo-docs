@@ -196,6 +196,10 @@ _Avoid_: learning, takeaway, insight
 An entry of the optional `stakeholders` register (`STK-`): a person or group outside the delivery team with their influence, interest, expectations, channel and cadence. Kept separate from the roster, with roles or channel names rather than real contact details.
 _Avoid_: contact, external member
 
+**Budget row**:
+An entry of the `budget` register (`B-`): one cost line. `low`, `medium` and `high` are estimates; `approved` is the agreed amount, `actual` what was spent and `committed` what is contracted but not yet spent. `rate` is the project currency units per 1 unit of the row's `currency`, fixed when the row was booked.
+_Avoid_: cost item
+
 **RACI**:
 An entry of the optional `raci` register (`RACI-`): one deliverable and who is Responsible (`R`), Accountable (`A`, exactly one), Consulted (`C`) and Informed (`I`), using roster slugs or role names.
 _Avoid_: responsibility row, ownership entry

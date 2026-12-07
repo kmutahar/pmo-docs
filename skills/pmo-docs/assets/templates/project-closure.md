@@ -33,7 +33,7 @@ checks:
 | {{id}} {{title}} | {{planned}} | {{final}} | {{variance}} |
 
 ## Budget
-<!-- One row per budget item. Estimate is the item's low to high range in its currency. The budget register holds no actual spend: Final spend is the amount the user gives, else "not recorded". Never compute a variance from a figure that was not given. -->
+<!-- One row per budget item. Estimate is the item's low to high range in its currency. Final spend is the row's `actual` when set, else the amount the user gives, else "not recorded". Variance is final spend minus the row's `approved`, only when both are known; never compute a variance from a figure that was not given. -->
 | Item | Estimate | Final spend | Variance |
 |---|---|---|---|
 | {{item}} | {{estimate}} | {{final}} | {{variance}} |
