@@ -16,7 +16,8 @@ Cut a release: check, bump the version, regenerate CHANGELOG.md, commit, tag, pu
 
 Steps: dirty check, version and tag check, dev/scrub.sh + tests +
 `claude plugin validate .` (warnings are printed, only a failure stops), write the version into SKILL.md
-(metadata.version), skills/pmo-docs/.claude-plugin/plugin.json and the release tag in README.md and
+(metadata.version), skills/pmo-docs/.claude-plugin/plugin.json, `skill_version` in the example project's
+config (examples/acme/pmo/config.yaml) and the release tag in README.md and
 docs/INSTALL_FOR_AGENTS.md (install links and the agent prompt), `git-cliff -o CHANGELOG.md`,
 then confirmation 1 (default No) to commit + tag, confirmation 2 (default No)
 to push (HEAD and the tag; cut releases from `dev`; the release workflow then fast-forwards `main`, which installs follow). There is no -y flag: commits and pushes need the maintainer's approval.
@@ -58,7 +59,7 @@ fi
 
 branch=$(git symbolic-ref --short -q HEAD) || die "detached HEAD, check out a branch first"
 [ "$branch" = "dev" ] || die "releases must be cut from dev (the release workflow fast-forwards main), not $branch"
-files=(skills/pmo-docs/SKILL.md skills/pmo-docs/.claude-plugin/plugin.json README.md docs/INSTALL_FOR_AGENTS.md)
+files=(skills/pmo-docs/SKILL.md skills/pmo-docs/.claude-plugin/plugin.json README.md docs/INSTALL_FOR_AGENTS.md examples/acme/pmo/config.yaml)
 commit_paths=(CHANGELOG.md "${files[@]}")
 memory_staged=0
 git ls-files --error-unmatch memory.md >/dev/null 2>&1 && memory_staged=1
@@ -109,7 +110,7 @@ else
   fi
 fi
 
-# 4. write the version into SKILL.md, plugin.json, README.md and docs/INSTALL_FOR_AGENTS.md (text edit, formatting kept)
+# 4. write the version into SKILL.md, plugin.json, README.md, docs/INSTALL_FOR_AGENTS.md and the example project's skill_version (text edit, formatting kept)
 set_version() { # $1 = write | check
 python3 - "$1" "$version" <<'PY'
 import re, sys
@@ -143,6 +144,12 @@ def plugin(text):
         fail(f'plugin.json: expected one "version" key, found {n}')
     return new
 
+def acme(text):
+    new, n = re.subn(r'^(skill_version\s*:\s*)"[^"\n]*"', rf'\1"{version}"', text, flags=re.M)
+    if n != 1:
+        fail(f'{n} skill_version lines in the example config, expected one')
+    return new
+
 def install_doc(text):
     # release tag in links ("pmo-docs/v1.2.3/", "refs/tags/v1.2.3.tar.gz"), archive folder, "tag `v1.2.3`", "e.g. `1.2.3`"
     v = r"\d+\.\d+\.\d+"
@@ -154,7 +161,7 @@ def install_doc(text):
     return re.sub(rf"(e\.g\. `){v}", rf"\g<1>{version}", new)
 
 for path, fn in (("skills/pmo-docs/SKILL.md", skill), ("skills/pmo-docs/.claude-plugin/plugin.json", plugin),
-                 ("README.md", install_doc), ("docs/INSTALL_FOR_AGENTS.md", install_doc)):
+                 ("README.md", install_doc), ("docs/INSTALL_FOR_AGENTS.md", install_doc), ("examples/acme/pmo/config.yaml", acme)):
     with open(path, encoding="utf-8", newline="") as f:
         old = f.read()
     new = fn(old)

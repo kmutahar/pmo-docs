@@ -16,7 +16,7 @@ class ReleaseTest(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.tmp)
-        for rel in ("dev/release", "skills/pmo-docs/SKILL.md", "skills/pmo-docs/.claude-plugin/plugin.json", "README.md", "docs/INSTALL_FOR_AGENTS.md"):
+        for rel in ("dev/release", "skills/pmo-docs/SKILL.md", "skills/pmo-docs/.claude-plugin/plugin.json", "README.md", "docs/INSTALL_FOR_AGENTS.md", "examples/acme/pmo/config.yaml"):
             (self.tmp / rel).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(ROOT / rel, self.tmp / rel)
         self.git("init", "-q", "-b", "dev")
@@ -102,6 +102,14 @@ class ReleaseTest(unittest.TestCase):
         self.assertEqual(r.returncode, 1)
         self.assertIn("metadata", r.stderr)
 
+    def test_example_config_without_skill_version_fails(self):
+        cfg = self.tmp / "examples/acme/pmo/config.yaml"
+        cfg.write_text(cfg.read_text(encoding="utf-8").replace('skill_version: "', "x_version: \""), encoding="utf-8")
+        self.git("commit", "-qam", "break")
+        r = self.release("--dry-run", "9.9.9")
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("skill_version", r.stderr)
+
     def test_bad_dry_run_env_rejected(self):
         r = self.release("9.9.9", DRY_RUN="yes")
         self.assertEqual(r.returncode, 1)
@@ -146,7 +154,10 @@ class ReleaseTest(unittest.TestCase):
         self.assertEqual((self.tmp / "CHANGELOG.md").read_text(encoding="utf-8"), "# Changelog\n\n## [9.9.9] - 2026-01-01\n\n- stub\n")
         self.assertIn("- stub", r.stdout)
         names = self.git("diff", "--name-only").stdout.split()
-        self.assertEqual(sorted(names), ["README.md", "docs/INSTALL_FOR_AGENTS.md", "skills/pmo-docs/.claude-plugin/plugin.json", "skills/pmo-docs/SKILL.md"])
+        self.assertEqual(sorted(names), ["README.md", "docs/INSTALL_FOR_AGENTS.md", "examples/acme/pmo/config.yaml", "skills/pmo-docs/.claude-plugin/plugin.json", "skills/pmo-docs/SKILL.md"])
+        acme = (self.tmp / "examples/acme/pmo/config.yaml").read_text(encoding="utf-8")
+        self.assertIn('\nskill_version: "9.9.9"\n', acme)
+        self.assertEqual(acme.count("skill_version"), 1)
         for rel in ("README.md", "docs/INSTALL_FOR_AGENTS.md"):
             text = (self.tmp / rel).read_text(encoding="utf-8")
             self.assertIn("v9.9.9", text, rel)
