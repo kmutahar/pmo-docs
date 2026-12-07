@@ -93,13 +93,13 @@ registers:
     file: tasks.yaml
     view: tasks.md
     prefix: T
-    fields: [id, title, wbs, team, group, priority, goal, owner, status, start, due, done_on, period, notes, origin, tests]
+    fields: [id, title, wbs, team, group, priority, goal, parent, owner, status, start, due, done_on, period, notes, origin, tests]
     enums: {status: task_status, priority: priority_order, origin: origin}
     dates: [start, due, done_on]
     # months: fields that hold a month, YYYY-MM
     months: [period]
     # priority is the urgency level; goal is the id of the goals entry the task belongs to
-    refs: {tests: tests, goal: goals}
+    refs: {tests: tests, goal: goals, parent: tasks}
     closed: [done, dropped]
     # done: statuses that mean finished work (the definition of done; the tasks view lists done tasks with no linked test)
     done: [done]
@@ -110,10 +110,10 @@ registers:
     file: goals.yaml
     view: goals.md
     prefix: GL
-    fields: [id, title, objectives, output, depends_on, blocks, owner, acceptance, accepted_by, accepted_on, status, note, due, origin]
+    fields: [id, title, parent, objectives, output, depends_on, blocks, owner, acceptance, accepted_by, accepted_on, status, note, due, origin]
     enums: {status: task_status, origin: origin}
     dates: [due, accepted_on]
-    refs: {depends_on: goals, blocks: goals}
+    refs: {depends_on: goals, blocks: goals, parent: goals}
     closed: [done, dropped]
   milestones:
     file: milestones.yaml

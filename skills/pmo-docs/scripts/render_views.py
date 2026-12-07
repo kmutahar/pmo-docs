@@ -602,6 +602,8 @@ def validate(data, cfg, root=None):
             single_value_fields = ["status"]
             if name == "tasks":
                 single_value_fields.extend(["priority", "team", "group", "period", "wbs"])
+            if name in ("tasks", "goals"):
+                single_value_fields.append("parent")
             elif name == "roster":
                 single_value_fields.append("slug")
             elif name == "raci":
@@ -669,6 +671,20 @@ def validate(data, cfg, root=None):
             for o in owners if isinstance(owners, list) else [owners]:
                 if o and slugs - {None} and not (isinstance(o, (str, int)) and o in slugs):  # a map or list is unhashable
                     errors.append(f"{who}: owner {o!r} is not in the roster")
+    for name, rows in data.items():
+        if "parent" not in cfg["registers"][name]["fields"]:
+            continue
+        parent = {r["id"]: r["parent"] for r in rows if isinstance(r.get("id"), (str, int)) and isinstance(r.get("parent"), (str, int))}
+        seen = set()
+        for first in parent:
+            path, node = [], first
+            while node in parent and node not in seen and node not in path:
+                path.append(node)
+                node = parent[node]
+            if node in path:
+                cycle = path[path.index(node):] + [node]
+                errors.append(f"{name} {cycle[0]}: parent cycle {' -> '.join(map(str, cycle))}")
+            seen.update(path)
     for key in id_order:
         copies = id_occurrences[key]
         if len(copies) > 1:
@@ -688,6 +704,30 @@ def table(rows, cols):
 
 
 _id_num = pc.id_num
+
+
+def nest(rows):
+    """Rows in order, each child moved right after its parent (depth first), its title prefixed by `↳ ` once per level.
+    A child whose parent is not in rows keeps its place, with one mark. Copies: registers are not changed."""
+    par = lambda r: p if isinstance(p := r.get("parent"), (str, int)) else None
+    ids = {r.get("id") for r in rows} - {None}
+    kids, out, seen = {}, [], set()
+    for r in rows:
+        kids.setdefault(par(r), []).append(r)
+
+    def walk(r, depth):
+        if id(r) in seen:
+            return
+        seen.add(id(r))
+        out.append({**r, "title": "↳ " * depth + str(r["title"])} if depth and r.get("title") else r)
+        for c in kids.get(r.get("id"), []):
+            walk(c, depth + 1)
+    for r in rows:
+        if par(r) not in ids:
+            walk(r, 1 if par(r) is not None else 0)
+    for r in rows:                                # rows in a parent cycle (validate reports it) are still shown
+        walk(r, 1)
+    return out
 
 
 def tests_in_use(data) -> bool:
@@ -764,13 +804,13 @@ def view_tasks(rows, cfg, missing=None):
             out.append(f"**{g or 'no group'}**\n")
             sub = [r for r in rows if (r.get("team") or "") == team and (r.get("group") or "") == g]
             sub.sort(key=lambda r: (key(r.get("priority")), _id_num(r.get("id"))))
-            out.append(table(sub, ["id", "title", "priority", "goal", "owner", "status", *dates]))
+            out.append(table(nest(sub), ["id", "title", "priority", "goal", "owner", "status", *dates]))
     return "\n".join(out)
 
 
 def view_goals(rows, tasks, cfg):
     """The goals table, then one line per goal that has tasks: how many of its tasks (dropped ones left out) are done."""
-    body = table(rows, cfg["registers"]["goals"]["fields"])
+    body = table(nest(rows), cfg["registers"]["goals"]["fields"])
     done = set(pc.statuses(cfg, "tasks", "done"))
     dropped = set(pc.statuses(cfg, "tasks", "closed")) - done
     lines = []

@@ -84,7 +84,8 @@ class Audit(unittest.TestCase):
         t.write_text(t.read_text(encoding="utf-8").replace("status: in-progress, due: 2026-03-10", "status: dropped, due: 2026-03-10"), encoding="utf-8")
         code, out = self.run_audit()
         self.assertEqual(code, 1)
-        self.assertIn("## Registers_xref (1)", out)
+        self.assertIn("## Registers_xref (2)", out)
+        self.assertIn("- tasks T-002: `parent` points at T-001, which is dropped", out)
         self.assertIn("- issues I-003: `related_tasks` points at T-001, which is dropped", out)  # I-004 is resolved, so not listed
         self.assertNotIn("I-004", out)
         self.assertNotIn("Staging server", out)  # ids only

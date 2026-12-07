@@ -48,7 +48,7 @@ class Defaults(unittest.TestCase):
         self.assertEqual((reg["goals"]["file"], reg["goals"]["view"], reg["goals"]["prefix"]), ("goals.yaml", "goals.md", "GL"))
         self.assertIn("objectives", reg["goals"]["fields"])
         self.assertNotIn("goals", reg["goals"]["fields"])
-        self.assertEqual(reg["goals"]["refs"], {"depends_on": "goals", "blocks": "goals"})
+        self.assertEqual(reg["goals"]["refs"], {"depends_on": "goals", "blocks": "goals", "parent": "goals"})
 
 
 class Migrate(unittest.TestCase):

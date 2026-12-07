@@ -360,6 +360,48 @@ class RenderViews(unittest.TestCase):
         self.assertIn("start '2026-13-01' is not a YYYY-MM-DD date", out)
         self.assertNotIn("is after due", out)
 
+    def test_parent_errors(self):
+        code, out = run(self.root)
+        self.assertEqual(code, 0, out)  # Acme: T-002 has a valid parent
+        self.append("tasks", "  - {id: T-090, title: x, status: not-started, parent: T-404}")
+        self.append("tasks", "  - {id: T-091, title: x, status: not-started, parent: T-091}")
+        self.append("tasks", "  - {id: T-092, title: x, status: not-started, parent: T-093}")
+        self.append("tasks", "  - {id: T-093, title: x, status: not-started, parent: T-092}")
+        self.append("tasks", "  - {id: T-094, title: x, status: not-started, parent: [T-001, T-002]}")
+        code, out = run(self.root)
+        self.assertEqual(code, 1)
+        self.assertIn("T-090: parent 'T-404' is not an id in tasks", out)
+        self.assertIn("tasks T-091: parent cycle T-091 -> T-091", out)
+        self.assertEqual(out.count("parent cycle T-09"), 2, out)  # the two-task cycle is reported once
+        self.assertIn("parent cycle T-092 -> T-093 -> T-092", out)
+        self.assertIn("T-094: parent must be one value, not a list", out)
+
+    def test_goals_parent(self):
+        self.append("goals", "  - {id: GL-090, title: sub goal, status: not-started, parent: GL-001}")
+        code, out = run(self.root)
+        self.assertEqual(code, 0, out)
+        goals = (self.views / "goals.md").read_text(encoding="utf-8").splitlines()
+        rows = [i for i, l in enumerate(goals) if l.startswith("| GL-")]
+        self.assertTrue(goals[rows[0]].startswith("| GL-001 "))
+        self.assertTrue(goals[rows[1]].startswith("| GL-090 | ↳ sub goal "))
+        self.append("goals", "  - {id: GL-091, title: x, status: not-started, parent: GL-404}")
+        code, out = run(self.root)
+        self.assertEqual(code, 1)
+        self.assertIn("GL-091: parent 'GL-404' is not an id in goals", out)
+
+    def test_tasks_view_nests_children_under_their_parent(self):
+        self.append("tasks", "  - {id: T-090, title: grandchild, team: web, group: ui, priority: high, status: not-started, parent: T-002}")
+        self.append("tasks", "  - {id: T-091, title: other group child, team: web, group: ui, priority: high, status: not-started, parent: T-001}")
+        code, out = run(self.root)
+        self.assertEqual(code, 0, out)
+        text = (self.views / "tasks.md").read_text(encoding="utf-8")
+        titles = [l.split("|")[2].strip() for l in text.splitlines() if l.startswith("| T-")]
+        self.assertIn("↳ Design login page", titles)
+        self.assertEqual(titles[titles.index("↳ Design login page") + 1], "↳ ↳ grandchild")
+        self.assertIn("↳ other group child", titles)  # parent T-001 is in another table: keeps its place, one mark
+        self.assertNotIn("↳ ↳ other group child", titles)
+        self.assertNotIn("↳", (self.reg / "tasks.yaml").read_text(encoding="utf-8"))
+
     def test_unknown_origin_is_an_error(self):
         self.append("tasks", "  - {id: T-099, title: x, status: not-started, origin: kickoff}")
         code, out = run(self.root, "--check")

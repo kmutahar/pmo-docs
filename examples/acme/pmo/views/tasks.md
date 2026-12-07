@@ -36,5 +36,5 @@
 
 | id | title | priority | goal | owner | status | start | due |
 |---|---|---|---|---|---|---|---|
-| T-002 | Design login page | medium | GL-001 | bob | not-started | 2026-03-18 | 2026-03-25 |
+| T-002 | ↳ Design login page | medium | GL-001 | bob | not-started | 2026-03-18 | 2026-03-25 |
 | T-004 | Pick a payment vendor | medium |  | bob | blocked |  | 2026-04-01 |

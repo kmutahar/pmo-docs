@@ -204,6 +204,10 @@ _Avoid_: squad, department, division
 Work breakdown structure number: an optional dot-separated code (such as `"1.2.1"`) on a task entry that places it in the deliverable hierarchy. Once assigned, a WBS number is never renumbered.
 _Avoid_: outline number, hierarchy id
 
+**Parent**:
+An optional `parent` field on a task or goal entry: the id of another entry of the same register that this one is part of. Views list the child under its parent, marked `↳`.
+_Avoid_: subtask (for the field), epic
+
 ## Documents
 
 **Doc type**:
