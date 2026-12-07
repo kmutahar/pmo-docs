@@ -1,0 +1,5 @@
+schema_version: "1.0"
+name: draft-budget-report
+description: Draft the March 2026 budget report from the Acme budget register; the draft must exist and match the budget figures converted to the project currency.
+context:
+  scaffold_script: scaffold.sh

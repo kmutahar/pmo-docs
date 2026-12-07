@@ -478,6 +478,15 @@ doc_types:
     generator: true
     when: at milestone completion or release cutoff
     regenerate: when release tasks or issues close
+  budget-report:
+    title: Budget report
+    template: budget-report.md
+    name: "{period} - {title}.md"
+    generated_from: [budget, changes]
+    stale_days: 30
+    generator: true
+    when: monthly, or before a budget review
+    regenerate: when budget rows or accepted changes change
   capacity-plan:
     title: Capacity plan
     template: capacity-plan.md

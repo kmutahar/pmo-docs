@@ -24,6 +24,7 @@
 | quality-plan | Quality plan | agent | before the build starts, and when requirements or acceptance criteria change | when requirements, tests, environments or goals change | 90 days | yes |
 | benefits-review | Benefits review | generator | 3, 6 or 12 months after the project closes | when benefits are added or updated | not set | yes |
 | delivery-report | Delivery report | generator | at milestone completion or release cutoff | when release tasks or issues close | 30 days | yes |
+| budget-report | Budget report | generator | monthly, or before a budget review | when budget rows or accepted changes change | 30 days | yes |
 | capacity-plan | Capacity plan | agent | monthly during resource planning | when leave or staffing changes | 30 days | yes |
 | weekly-plan | Weekly plan | agent | on the first day of each week | when weekly commitments shift | 7 days | yes |
 | decision-log | Decision log | generator | after key technical or architecture decisions | when decisions register is updated | 30 days | yes |

@@ -1121,6 +1121,90 @@ def generate_delivery_report(ctx: Ctx) -> Filled:
     )
 
 
+BUDGET_COLUMNS = ("medium", "approved", "actual", "committed")
+
+
+def _total(values):
+    """Sum of the numbers present; None for no numbers (a missing amount is never 0)."""
+    vals = [v for v in values if v is not None]
+    return sum(vals) if vals else None
+
+
+def _shown(v):
+    return "" if v is None else pc.fmt_amount(v)
+
+
+def _budget_amounts(row, cfg):
+    """(baseline, approved, actual, committed, forecast, variance) in the project currency; None when unknown."""
+    base, appr, act, comm = (pc.in_project_currency(row, f, cfg) for f in BUDGET_COLUMNS)
+    forecast = _total([act, comm])
+    variance = forecast - appr if forecast is not None and appr is not None else None
+    return base, appr, act, comm, forecast, variance
+
+
+@generator("budget-report")
+def generate_budget_report(ctx: Ctx) -> Filled:
+    # validation rejects a row currency when project.currency is unset, so unset means one unnamed currency and sums are safe
+    currency = (ctx.cfg.get("project") or {}).get("currency")
+    unit = f" {currency}" if currency else ""
+    closed = pc.statuses(ctx.cfg, "budget", "closed")
+    rows = sorted((r for r in ctx.data.get("budget", []) if r.get("status") not in closed), key=lambda r: id_number(r.get("id")))
+    notes = []
+    lines = [(r, _budget_amounts(r, ctx.cfg)) for r in rows]
+
+    def row_cells(label_cells, amounts):
+        base, appr, act, comm, forecast, variance = amounts
+        return label_cells + [_shown(base), _shown(appr), _shown(act), _shown(comm), _shown(forecast), _shown(variance)]
+
+    line_rows = [row_cells([r.get("id") or "not set", r.get("item") or "not recorded", r.get("category") or "not set"], a) for r, a in lines]
+
+    def grouped(field, order):
+        groups = {}
+        for r, a in lines:
+            groups.setdefault(r.get(field) or "not set", []).append(a)
+        names = [n for n in order if n in groups] + sorted(n for n in groups if n not in order and n != "not set") + (["not set"] if "not set" in groups else [])
+        out = []
+        for n in names:
+            out.append(row_cells([n], tuple(_total(a[i] for a in groups[n]) for i in range(6))))  # variance is the sum of the lines' variances
+        return out
+
+    by_category = grouped("category", ctx.cfg.get("vocab", {}).get("budget_category") or [])
+    by_period = grouped("period", [])
+
+    # RAG: whole cents, so exactly 10% over is amber without float error
+    approved_total = _total(a[1] for _, a in lines)
+    forecast_total = _total(a[4] for _, a in lines)
+    words = ctx.cfg.get("vocab", {}).get("rag") or []
+    green, amber, red = (words + ["green", "amber", "red"][len(words):])[:3]
+    if approved_total is None or forecast_total is None:
+        rag = "not set"
+        notes.append("RAG not set: " + ("no approved amount" if approved_total is None else "no actual or committed amount") + " in the budget register")
+    else:
+        f, a = round(forecast_total * 100), round(approved_total * 100)
+        rag = green if f <= a else amber if f * 10 <= a * 11 else red
+    if unplanned := [a for _, a in lines if a[4] is not None and a[1] is None]:
+        notes.append(f"{len(unplanned)} budget line(s) have a forecast but no approved amount; they count in the forecast total only")
+    total = lambda v: "not set" if v is None else _shown(v) + unit  # noqa: E731
+    summary = f"**RAG:** {rag} - forecast total {total(forecast_total)} vs approved total {total(approved_total)}"
+
+    over = [(r, a) for r, a in lines if a[5] is not None and round(a[5], 2) > 0]
+    over_body = "\n".join(f"- `{r.get('id')}` {pc.inline(r.get('item') or 'not recorded')}: forecast {_shown(a[4])} vs approved {_shown(a[1])} ({_shown(a[5])} over)" for r, a in over) or "- None"
+
+    head = ["Baseline", "Approved", "Actual", "Committed", "Forecast", "Variance"]
+    return Filled(
+        values={},
+        sections={
+            "Summary": summary,
+            "Budget lines": (f"Amounts in {currency}.\n\n" if currency else "") + pc.md_table(["ID", "Item", "Category"] + head, line_rows).strip(),
+            "Variance by category": pc.md_table(["Category"] + head, by_category).strip(),
+            "Variance by period": pc.md_table(["Period"] + head, by_period).strip(),
+            "Over budget": over_body,
+        },
+        slots={},
+        notes=notes,
+    )
+
+
 @generator("defect-gap-report")
 def generate_defect_gap_report(ctx: Ctx) -> Filled:
     issues = {i.get("id"): i for i in ctx.data.get("issues", [])}

@@ -200,6 +200,18 @@ _Avoid_: contact, external member
 An entry of the `budget` register (`B-`): one cost line. `low`, `medium` and `high` are estimates; `approved` is the agreed amount, `actual` what was spent and `committed` what is contracted but not yet spent. `rate` is the project currency units per 1 unit of the row's `currency`, fixed when the row was booked.
 _Avoid_: cost item
 
+**Budget report**:
+The `budget-report` document: budget lines in the project currency with baseline, approved, actual, committed, forecast and variance, sums by category and period, the lines over budget and a RAG of the forecast total against the approved total. Cancelled rows are left out.
+_Avoid_: cost report
+
+**Forecast**:
+On a budget row, `actual` plus `committed`, using only the values present; empty when both are missing, never 0.
+_Avoid_: projection, estimate (the `low`, `medium` and `high` fields are estimates)
+
+**Variance**:
+On a budget row, forecast minus `approved`, only when both are known; positive means over budget.
+_Avoid_: delta, overrun
+
 **Vendor**:
 An entry of the optional `vendors` register (`VND-`): one supplier contract, with the item supplied, a contract reference, start, end and renewal dates, value and currency. Holds contract references only, never contract copies or credentials. `overdue.py` lists open vendors whose renewal or end is past or near.
 _Avoid_: supplier, contractor
