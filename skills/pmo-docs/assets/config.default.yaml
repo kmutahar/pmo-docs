@@ -110,7 +110,7 @@ registers:
     file: goals.yaml
     view: goals.md
     prefix: GL
-    fields: [id, title, parent, objectives, output, depends_on, blocks, owner, acceptance, accepted_by, accepted_on, status, note, due, origin]
+    fields: [id, title, parent, wbs, objectives, output, depends_on, blocks, owner, acceptance, accepted_by, accepted_on, status, note, due, origin]
     enums: {status: task_status, origin: origin}
     dates: [due, accepted_on]
     refs: {depends_on: goals, blocks: goals, parent: goals}
@@ -556,7 +556,7 @@ doc_types:
     title: Scope and work breakdown
     template: scope-wbs.md
     name: "{title}.md"
-    generated_from: [requirements, tasks, milestones, objectives, roster]
+    generated_from: [requirements, tasks, goals, milestones, objectives, roster]
     stale_days: 90
     generator: true
     when: at kickoff, and when the scope changes

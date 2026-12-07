@@ -184,6 +184,18 @@ class TestGenerate(unittest.TestCase):
         self.assertIn("template missing section `{{team}} - {{lead}}`", err)
         self.assertIn("generator: null", err)
 
+    def test_scope_wbs_override_without_the_tree_sections_still_generates(self):
+        tpl_dir = self.root / "pmo/templates"
+        tpl_dir.mkdir(parents=True, exist_ok=True)
+        orig = (REPO / "skills/pmo-docs/assets/templates/scope-wbs.md").read_text(encoding="utf-8")
+        old = re.sub(r"## WBS tree\n.*?(?=## Assumptions)", "", orig, flags=re.S)  # a template_version 1 override
+        self.assertNotIn("## WBS dictionary", old)
+        (tpl_dir / "scope-wbs.md").write_text(old, encoding="utf-8")
+        code, out, err = tool("generate.py", self.root, "scope-wbs", "--stdout")
+        self.assertEqual(code, 0, err)
+        self.assertIn("## Work breakdown", out)
+        self.assertIn("no `## WBS tree` section", err)
+
     def test_generator_null_in_project_config_exits_2(self):
         cfg_file = self.root / "pmo/config.yaml"
         cfg_text = cfg_file.read_text(encoding="utf-8")
@@ -449,6 +461,94 @@ class TestGenerate(unittest.TestCase):
         self.assertIn("| 1 | alpha | 1.1 First part; 1.2 Second part | Bob Example | not set | `T-002`, `T-003`, `REQ-001` |", out)
         self.assertIn("| 2.1 | zeta | 2.1 Second deliverable | Alice Example | not set | `T-001` |", out)
         self.assertLess(out.index("| 1 | alpha |"), out.index("| 2.1 | zeta |"))
+
+    def _scope_tree(self, tasks=None, goals=None):
+        """(tree lines, dictionary rows, stderr) of scope-wbs; tasks and goals replace the Acme register text when given."""
+        if tasks is not None or goals is not None:
+            for f in (self.root / "pmo/registers").glob("*.yaml"):  # other registers would point at ids that are gone
+                if f.stem != "roster":
+                    f.write_text("", encoding="utf-8")
+        for name, text in (("tasks", tasks), ("goals", goals)):
+            if text:
+                (self.root / f"pmo/registers/{name}.yaml").write_text(f"{name}:\n{text}", encoding="utf-8")
+        code, out, err = tool("generate.py", self.root, "scope-wbs", "--stdout")
+        self.assertEqual(code, 0, err)
+        tree = out.split("## WBS tree")[1].split("## WBS dictionary")[0]
+        dictionary = out.split("## WBS dictionary")[1].split("## Assumptions")[0]
+        return [ln for ln in tree.splitlines() if ln.startswith(" ") or ln.startswith("- ")], [ln for ln in dictionary.splitlines() if ln.startswith("| ")][1:], err
+
+    def test_scope_wbs_tree_and_dictionary_on_acme(self):
+        tree, rows, _ = self._scope_tree()
+        self.assertEqual(tree, [
+            "- 1 Launch portal beta (GL-001)",
+            "  - 1.1 Set up staging server (T-001)",
+            "    - 1.1.1 Design login page (T-002)",
+            "- 2 Publish user guide (GL-002)",
+            "  - 2.1 Write API outline (T-003)",
+            "- 3 No goal",
+            "  - 3.1 Pick a payment vendor (T-004)",
+        ])
+        self.assertEqual(rows, [
+            "| 1 | Launch portal beta | Beta site | Ten users sign in | Alice Example |",
+            "| 2 | Publish user guide | Guide | Guide reviewed | Bob Example |",
+        ])
+
+    def test_scope_wbs_typed_wbs_wins_and_computed_numbers_skip_it(self):
+        goals = (
+            '  - {id: GL-001, title: One, wbs: "4", owner: alice, status: not-started}\n'
+            '  - {id: GL-002, title: Two, status: not-started}\n'
+            '  - {id: GL-003, title: Three, status: not-started}\n'
+        )
+        tasks = (
+            '  - {id: T-001, title: Typed child, goal: GL-001, wbs: "4.2", status: not-started}\n'
+            '  - {id: T-002, title: Computed child, goal: GL-001, status: not-started}\n'
+            '  - {id: T-003, title: Strays, goal: GL-001, wbs: "9.1", status: not-started}\n'
+        )
+        tree, rows, err = self._scope_tree(tasks, goals)
+        self.assertEqual(tree, [
+            "- 2 Two (GL-002)",
+            "- 3 Three (GL-003)",
+            "- 4 One (GL-001)",
+            "  - 4.2 Typed child (T-001)",
+            "  - 4.3 Computed child (T-002)",  # its position, 4.2, is taken by a typed wbs
+            "  - 9.1 Strays (T-003)",
+        ])
+        self.assertEqual(rows[2], "| 4 | One | not set | not set | Alice Example |")
+        self.assertIn("note: WBS tree: T-003 has wbs 9.1, which does not start with its parent's number 4", err)
+        self.assertNotIn("T-001 has wbs", err)
+
+    def test_scope_wbs_siblings_follow_the_typed_numbers(self):
+        tasks = (
+            '  - {id: T-001, title: Later, goal: GL-001, wbs: "1.2", status: not-started}\n'
+            '  - {id: T-002, title: Earlier, goal: GL-001, wbs: "1.1", status: not-started}\n'
+            '  - {id: T-003, title: Tenth, goal: GL-001, wbs: "1.10", status: not-started}\n'
+            '  - {id: T-004, title: Ninth, goal: GL-001, wbs: "1.9", status: not-started}\n'
+        )
+        tree, _, _ = self._scope_tree(tasks, '  - {id: GL-001, title: One, status: not-started}\n')
+        self.assertEqual([ln.split()[1] for ln in tree[1:]], ["1.1", "1.2", "1.9", "1.10"])  # a number order, not id or text order
+
+    def test_scope_wbs_dropped_parent_moves_its_children_up_to_the_goal(self):
+        tasks = (
+            '  - {id: T-001, title: Gone, goal: GL-001, status: dropped}\n'
+            '  - {id: T-002, title: Kept child, goal: GL-001, parent: T-001, status: not-started}\n'
+            '  - {id: T-003, title: Other goal child, goal: GL-002, parent: T-002, status: not-started}\n'
+        )
+        goals = '  - {id: GL-001, title: One, status: not-started}\n  - {id: GL-002, title: Two, status: dropped}\n'
+        tree, rows, _ = self._scope_tree(tasks, goals)
+        self.assertEqual(tree, ["- 1 One (GL-001)", "  - 1.1 Kept child (T-002)", "    - 1.1.1 Other goal child (T-003)"])  # a subtask follows its parent, not its goal
+        self.assertEqual(len(rows), 1)
+
+    def test_scope_wbs_without_goals_or_tasks_has_empty_tree(self):
+        tree, rows, _ = self._scope_tree("", "")
+        self.assertEqual((tree, rows), (["- None"], ["| None |  |  |  |  |"]))
+
+    def test_scope_wbs_structure_check_needs_a_dictionary_row_per_goal(self):
+        import structure_check
+        cfg = pc.load_config(self.root)
+        _, out, _ = tool("generate.py", self.root, "scope-wbs", "--stdout")
+        self.assertNotIn("WBS dictionary", " ".join(structure_check.check(self.root, cfg, out)[0]))
+        errs, _ = structure_check.check(self.root, cfg, out.replace("| 2 | Publish user guide | Guide | Guide reviewed | Bob Example |\n", ""))
+        self.assertIn("`WBS dictionary` has no row for `2` (listed in `WBS tree`)", errs)
 
     def test_work_order_lists_open_tasks_by_person_then_due_date(self):
         self._assert_generated_draft_placeholders(("work-order",), {"title", "purpose", "scope item", "criterion", "budget and constraints"})

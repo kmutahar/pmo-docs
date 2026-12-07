@@ -3,16 +3,20 @@ title: "Scope and work breakdown - {{project}}"
 type: scope-wbs
 project: "{{project}}"
 manager: "{{manager}}"
-template_version: 1
+template_version: 2
 status: draft
 last_updated: "{{date}}"
 checks:
   - kind: required_cells
     section: Work breakdown
     columns: [Deliverable, Owner]
+  - kind: listed_have_rows
+    listed_in: WBS tree
+    register: goals
+    rows_in: WBS dictionary
 ---
 
-<!-- Reads: requirements, tasks, milestones, objectives, roster -->
+<!-- Reads: requirements, tasks, goals, milestones, objectives, roster -->
 
 # Scope and work breakdown - {{project}}
 
@@ -29,6 +33,16 @@ checks:
 | WBS | Deliverable | Parts | Owner | Milestone | Tasks and requirements |
 |---|---|---|---|---|---|
 | {{wbs}} | {{deliverable}} | {{parts}} | {{lead}} | {{milestone title or not set}} | {{ids}} |
+
+## WBS tree
+<!-- The work breakdown as a nested list: goals, then under each goal its tasks, then their subtasks. Each line is the WBS number (position, or the entry's own `wbs` when it has one), the title and the id in brackets. Tasks with no goal sit under a last branch "No goal". -->
+- {{wbs}} {{deliverable}} ({{id}})
+
+## WBS dictionary
+<!-- One row per goal in the tree, in tree order: its WBS number, deliverable (the goal's title), description (the goal's output), acceptance criterion and owner (a name from the roster). Write `not set` for a value the register does not hold. -->
+| WBS | Deliverable | Description | Acceptance | Owner |
+|---|---|---|---|---|
+| {{wbs}} | {{deliverable}} | {{description}} | {{criterion}} | {{lead}} |
 
 ## Assumptions
 <!-- What the scope relies on, one bullet each. Write "- None" when there are none. -->

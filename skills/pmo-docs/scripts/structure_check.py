@@ -41,6 +41,11 @@ filled cell is "None" is exempt. Kinds:
     sections_in: Risks
     level: 3
 
+  - kind: listed_have_rows      # each list item in listed_in that names an id of the register has its leading WBS number
+    listed_in: WBS tree         # in the first column of a table row in rows_in; `register` is a register name, its id
+    register: goals             # prefix comes from the config (a template line `- 1.2 Title (GL-001)`)
+    rows_in: WBS dictionary
+
   - kind: raci                  # every non-None row has valid R/A/C/I cells, exactly one A and at least one R
     section: Matrix
 
@@ -141,8 +146,8 @@ def id_matches(x, y):
     return bool(x and y and (re.match(re.escape(x) + r"(?!\w)", y) or re.match(re.escape(y) + r"(?!\w)", x)))
 
 
-def run_checks(checks, dsec):
-    """Errors from the template's declared checks, run on the document's sections."""
+def run_checks(checks, dsec, cfg=None):
+    """Errors from the template's declared checks, run on the document's sections (cfg: the project config, for `register`)."""
     errors = []
     for n, c in enumerate(checks or [], 1):
         tag = f"template check {n}"
@@ -150,7 +155,7 @@ def run_checks(checks, dsec):
             if "kind" in c and not isinstance(c["kind"], str):
                 errors.append(f"{tag}: kind must be text")
                 continue
-            bad_key = next((k for k in ("section", "rows_in", "headings_in", "listed_in", "sections_in") if k in c and not isinstance(c[k], str)), None)
+            bad_key = next((k for k in ("section", "rows_in", "headings_in", "listed_in", "sections_in", "register") if k in c and not isinstance(c[k], str)), None)
             if bad_key:
                 errors.append(f"{tag}: {bad_key} must be text")
                 continue
@@ -171,7 +176,8 @@ def run_checks(checks, dsec):
         else:
             kind = None
         need = {"required_cells": ("section", "columns"), "equal_count": ("rows_in", "headings_in", "level"),
-                "listed_have_sections": ("listed_in", "sections_in", "level"), "raci": ("section",)}.get(kind)
+                "listed_have_sections": ("listed_in", "sections_in", "level"), "listed_have_rows": ("listed_in", "register", "rows_in"),
+                "raci": ("section",)}.get(kind)
         if not need or any(k not in c for k in need):
             errors.append(f"{tag}: unknown kind or missing keys (kind {kind!r}, needs {need})")
             continue
@@ -200,6 +206,18 @@ def run_checks(checks, dsec):
             heads = sum(1 for lv, _, _ in spans[c["headings_in"]] if lv == c["level"])
             if rows != heads:
                 errors.append(f"`{c['rows_in']}` has {rows} rows but `{c['headings_in']}` has {heads} level-{c['level']} headings (must be equal)")
+        elif kind == "listed_have_rows":
+            prefix = ((((cfg or {}).get("registers") or {}).get(c["register"]) or {}).get("prefix"))
+            if not isinstance(prefix, str) or not prefix:
+                errors.append(f"{tag} ({kind}): register `{c['register']}` has no prefix in the config")
+                continue
+            have = {r[0].strip("`") for r in data_rows(spans[c["rows_in"]]) if r}
+            named = re.compile(rf"\(({re.escape(prefix)}-[0-9]+)\)\s*$")  # the trailing (ID); a title may mention another id
+            for s in spans[c["listed_in"]]:
+                for line in s[2].splitlines():
+                    m = re.match(r"\s*[-*+]\s+`?([^\s`]+)", line)
+                    if m and named.search(line) and m.group(1) not in have:
+                        errors.append(f"`{c['rows_in']}` has no row for `{m.group(1)}` (listed in `{c['listed_in']}`)")
         elif kind == "raci":
             tabs = [t for s in spans[c["section"]] for t in tables(s[2])]
             if not tabs:
@@ -383,7 +401,7 @@ def check(root, cfg, text, hints=None):
     warns += [f"`{t}`: empty table (keep the header and add one row: None)" for lv, t, txt in dsec if lv == 2 for _, rows in tables(txt) if not rows]
 
     check_tail(text, body, errors, warns, fm.get("status") == "draft", cfg)
-    return errors + run_checks(tfm.get("checks"), dsec), warns
+    return errors + run_checks(tfm.get("checks"), dsec, cfg), warns
 
 
 def main(argv=None):

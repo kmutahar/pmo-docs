@@ -62,6 +62,7 @@ class Filled:
     slots: dict[str, str]       # exact '## {{...}}' slot heading text -> the generated '## ...' blocks that replace the slot
     notes: list[str] = field(default_factory=list)  # printed to stderr as 'note: ...' for the agent to put in Open questions
     extra: dict[str, str] = field(default_factory=dict)  # '## ' heading text -> a '## ...' block inserted before it; skipped when the template has no such heading
+    optional: set[str] = field(default_factory=set)  # section headings skipped, with a note, when an older template override lacks them
 
 
 class MissingSection(Exception):
@@ -254,7 +255,9 @@ def fill(template_text: str, filled: Filled) -> str:
         out_blocks.append(block_text.rstrip("\n"))
 
     for k in filled.sections:
-        if k not in seen_sections:
+        if k not in seen_sections and k in filled.optional:
+            filled.notes.append(f"the template has no `## {k}` section; copy it from the default template to get it")
+        elif k not in seen_sections:
             raise MissingSection(k)
     for k in filled.slots:
         if k not in seen_slots:
@@ -924,6 +927,60 @@ def _group_wbs(group_tasks):
     return ".".join(prefix) if prefix else min(codes, key=_wbs_key)
 
 
+def _wbs_tree(goals, tasks, names):
+    """(tree lines, dictionary rows, notes) from the kept goals and tasks (dropped ones already left out).
+    A number is its id-order position unless the entry has a typed `wbs`, which wins; a computed number skips numbers a typed wbs already holds.
+    Siblings are listed in final-number order. A child of a dropped parent moves up to its goal."""
+    pools = {"g": {g["id"]: g for g in goals if isinstance(g.get("id"), str)}, "t": {t["id"]: t for t in tasks if isinstance(t.get("id"), str)}}
+
+    def parent_of(kind, e):
+        pool, pid = pools[kind], e.get("parent")
+        p = pool.get(pid) if isinstance(pid, str) else None
+        q, seen = p, {e["id"]}
+        while q is not None and q["id"] not in seen:  # a parent cycle (render_views reports it): the entry becomes a root
+            seen.add(q["id"])
+            q = pool.get(q.get("parent")) if isinstance(q.get("parent"), str) else None
+        return None if q is not None else p
+
+    children = {}
+    for kind, pool in (("g", pools["g"]), ("t", pools["t"])):  # goals first, so under a goal its goals come before its tasks
+        for e in sorted(pool.values(), key=lambda e: id_number(e["id"])):
+            p = parent_of(kind, e)
+            goal = e.get("goal") if kind == "t" else None
+            key = (kind, p["id"]) if p else ("g", goal) if isinstance(goal, str) and goal in pools["g"] else "root" if kind == "g" else "nogoal"
+            children.setdefault(key, []).append((kind, e))
+
+    typed = lambda e: e["wbs"] if _wbs_key(e.get("wbs")) is not None else None
+    taken = {typed(e) for k in "gt" for e in pools[k].values()} - {None}
+    lines, rows, notes = [], [], []
+
+    def walk(items, prefix, depth):
+        numbered = []
+        for pos, (kind, e) in enumerate(items, 1):
+            num = typed(e)
+            if num is None:
+                while f"{prefix}{pos}" in taken:
+                    pos += 1
+                num = f"{prefix}{pos}"
+                taken.add(num)
+            elif prefix and not num.startswith(prefix):
+                notes.append(f"WBS tree: {e['id']} has wbs {num}, which does not start with its parent's number {prefix[:-1]}")
+            numbered.append((num, kind, e))
+        for num, kind, e in sorted(numbered, key=lambda x: _wbs_key(x[0])):  # final-number order; a tie keeps id order
+            if kind == "n":
+                lines.append(f"{'  ' * depth}- {num} No goal")
+                walk(children["nogoal"], num + ".", depth + 1)
+                continue
+            lines.append(f"{'  ' * depth}- {num} {pc.inline(e.get('title') or 'not recorded')} ({e['id']})")
+            if kind == "g":
+                val = lambda v: v if v not in (None, "", []) else "not set"
+                rows.append([num, val(e.get("title")), val(e.get("output")), val(e.get("acceptance")), pc.person(e.get("owner"), names)])
+            walk(children.get((kind, e["id"]), []), num + ".", depth + 1)
+
+    walk(children.get("root", []) + ([("n", {})] if children.get("nogoal") else []), "", 0)
+    return lines, rows, notes
+
+
 @generator("scope-wbs")
 def generate_scope_wbs(ctx: Ctx) -> Filled:
     task_dropped = set(pc.statuses(ctx.cfg, "tasks", "closed")) - set(pc.statuses(ctx.cfg, "tasks", "done"))
@@ -960,15 +1017,24 @@ def generate_scope_wbs(ctx: Ctx) -> Filled:
         rows.append([group_wbs_map[g] or "not set", g, "; ".join(parts),
                      ", ".join(owners) or "not set", "not set", code_list(ids)])
 
+    goal_dropped = set(pc.statuses(ctx.cfg, "goals", "closed")) - set(pc.statuses(ctx.cfg, "tasks", "done"))  # goals use the task statuses
+    tree, dictionary, tree_notes = _wbs_tree([g for g in ctx.data.get("goals", []) if g.get("status") not in goal_dropped], tasks, ctx.names)
+
     notes = ["Work breakdown: the Milestone column is not set because tasks carry no milestone link"] if rows else []
+    notes += tree_notes
     if no_owner := sum(1 for t in tasks if not t.get("owner")):
         notes.append(f"{no_owner} tasks have no owner")
 
     return Filled(
         values={},
-        sections={"Work breakdown": pc.md_table(["WBS", "Deliverable", "Parts", "Owner", "Milestone", "Tasks and requirements"], rows).strip()},
+        sections={
+            "Work breakdown": pc.md_table(["WBS", "Deliverable", "Parts", "Owner", "Milestone", "Tasks and requirements"], rows).strip(),
+            "WBS tree": "\n".join(tree) or "- None",
+            "WBS dictionary": pc.md_table(["WBS", "Deliverable", "Description", "Acceptance", "Owner"], dictionary).strip(),
+        },
         slots={},
         notes=notes,
+        optional={"WBS tree", "WBS dictionary"},  # added in template_version 2; an older override still generates
     )
 
 

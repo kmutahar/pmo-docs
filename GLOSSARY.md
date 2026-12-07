@@ -201,8 +201,16 @@ A work stream in the `teams` register; not a group of people.
 _Avoid_: squad, department, division
 
 **WBS**:
-Work breakdown structure number: an optional dot-separated code (such as `"1.2.1"`) on a task entry that places it in the deliverable hierarchy. Once assigned, a WBS number is never renumbered.
+Work breakdown structure number: an optional dot-separated code (such as `"1.2.1"`) on a task or goal entry that places it in the deliverable hierarchy. Once assigned, a WBS number is never renumbered. A goal and a task never share one.
 _Avoid_: outline number, hierarchy id
+
+**WBS tree**:
+The nested list in the `scope-wbs` document: goals, under each goal its tasks, under each task its subtasks. An entry's `wbs` is its number; one without a `wbs` is numbered by its position among its siblings. Tasks with no goal sit under a last branch "No goal".
+_Avoid_: outline, hierarchy
+
+**WBS dictionary**:
+The table in the `scope-wbs` document with one row per goal in the WBS tree: its WBS number, deliverable, description, acceptance criterion and owner.
+_Avoid_: glossary, deliverable list
 
 **Parent**:
 An optional `parent` field on a task or goal entry: the id of another entry of the same register that this one is part of. Views list the child under its parent, marked `↳`.

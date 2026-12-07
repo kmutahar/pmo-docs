@@ -2,10 +2,10 @@
 
 # Goals
 
-| id | title | parent | objectives | output | depends_on | blocks | owner | acceptance | accepted_by | accepted_on | status | note | due | origin |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| GL-001 | Launch portal beta |  | O-001 | Beta site |  |  | alice | Ten users sign in | sam |  | in-progress |  | 2026-04-30 |  |
-| GL-002 | Publish user guide |  | O-002 | Guide | GL-001 |  | bob | Guide reviewed | sam | 2026-03-01 | done |  | 2026-03-01 |  |
+| id | title | parent | wbs | objectives | output | depends_on | blocks | owner | acceptance | accepted_by | accepted_on | status | note | due | origin |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| GL-001 | Launch portal beta |  |  | O-001 | Beta site |  |  | alice | Ten users sign in | sam |  | in-progress |  | 2026-04-30 |  |
+| GL-002 | Publish user guide |  |  | O-002 | Guide | GL-001 |  | bob | Guide reviewed | sam | 2026-03-01 | done |  | 2026-03-01 |  |
 
 ## Tasks by goal
 

@@ -2,7 +2,9 @@
 import contextlib
 import io
 import os
+import re
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -208,6 +210,25 @@ class Checks(unittest.TestCase):
         ok = "# R\n## L\n| S |\n|---|\n| Login |\n| |\n## W\n### Login page\n"
         self.assertEqual(self.check("---\ntype: roadmap\n---\n" + ok)[0], [])  # a heading may extend the listed name, and a blank cell is skipped
         self.assertIn("no level-3 heading for `Orders`", " ".join(self.check("---\ntype: roadmap\n---\n" + ok.replace("| |", "| Orders |"))[0]))
+
+    def test_listed_have_rows(self):
+        cfg = {"registers": {"goals": {"prefix": "GL"}, "tasks": {"prefix": "T"}}}
+        chk = [{"kind": "listed_have_rows", "listed_in": "Tree", "register": "goals", "rows_in": "Dict"}]
+        doc = "# D\n## Tree\n- 1 Launch (GL-001)\n  - 1.1 Server (T-001)\n- 2 Guide (GL-002)\n  - 2.1 No goal (T-009)\n## Dict\n| WBS | Name |\n|---|---|\n| 1 | Launch |\n| `2` | Guide |\n"
+        self.assertEqual(sc.run_checks(chk, sc.sections(doc), cfg), [])  # tasks need no row
+        errs = sc.run_checks(chk, sc.sections(doc.replace("| `2` | Guide |\n", "")), cfg)
+        self.assertEqual(len(errs), 1)
+        self.assertIn("no row for `2`", errs[0])
+        self.assertEqual(len(sc.run_checks([{**chk[0], "register": "tasks"}], sc.sections(doc), cfg)), 2)  # the prefix comes from the config: T items need rows
+        self.assertIn("has no prefix", sc.run_checks(chk, sc.sections(doc), {})[0])
+        self.assertIn("section `Dict` not found", sc.run_checks(chk, sc.sections(doc.replace("## Dict", "## Other")), cfg)[0])
+        self.assertIn("register must be text", sc.run_checks([{**chk[0], "register": 5}], sc.sections(doc), cfg)[0])
+
+    def test_listed_have_rows_looks_only_at_the_trailing_id(self):
+        cfg = {"registers": {"goals": {"prefix": "GL"}}}
+        chk = [{"kind": "listed_have_rows", "listed_in": "Tree", "register": "goals", "rows_in": "Dict"}]
+        doc = "# D\n## Tree\n- 1 Launch (GL-001)\n  - 1.1 Review GL-001 outline (T-001)\n## Dict\n| WBS | Name |\n|---|---|\n| 1 | Launch |\n"
+        self.assertEqual(sc.run_checks(chk, sc.sections(doc), cfg), [])  # a title that names a goal id is not a goal item
 
     def test_listed_ids_match_at_a_word_edge(self):
         checks = [{"kind": "listed_have_sections", "listed_in": "List", "sections_in": "Detail", "level": 3}]

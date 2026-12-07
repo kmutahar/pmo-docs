@@ -601,9 +601,9 @@ def validate(data, cfg, root=None):
                         roster_slugs[slug_val] = pos_this
             single_value_fields = ["status"]
             if name == "tasks":
-                single_value_fields.extend(["priority", "team", "group", "period", "wbs"])
+                single_value_fields.extend(["priority", "team", "group", "period"])
             if name in ("tasks", "goals"):
-                single_value_fields.append("parent")
+                single_value_fields.extend(["parent", "wbs"])
             elif name == "roster":
                 single_value_fields.append("slug")
             elif name == "raci":
@@ -611,7 +611,7 @@ def validate(data, cfg, root=None):
             for field in single_value_fields:
                 if isinstance(r.get(field), (list, dict)):
                     errors.append(f"{who}: {field} must be one value, not a list")
-            if name == "tasks":
+            if name in ("tasks", "goals"):  # one wbs number space: a goal and a task may not share one
                 wbs_val = r.get("wbs")
                 if wbs_val not in (None, "") and not isinstance(wbs_val, (list, dict)):
                     if not isinstance(wbs_val, str):
@@ -623,6 +623,7 @@ def validate(data, cfg, root=None):
                             wbs_occurrences[wbs_val] = []
                             wbs_order.append(wbs_val)
                         wbs_occurrences[wbs_val].append(entry_pos(name, i))
+            if name == "tasks":
                 team_val = r.get("team")
                 if team_lookup and team_val not in (None, "") and isinstance(team_val, str):
                     if team_val.strip().lower() not in team_lookup:

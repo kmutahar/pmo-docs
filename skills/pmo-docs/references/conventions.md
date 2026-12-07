@@ -114,6 +114,7 @@ A translation is a file next to its original, named `<name>.<lang>.md` (for exam
 - `doc_types.<type>.translate`: `in-period` (default) or `after-close`, when translations are made. `doc_types.<type>.translations`: codes that replace `languages.translations` for the type; `[]` means none.
 - `registers.tasks` and `registers.milestones` field `start` (a date, optional): the planned start; it must not be after `due`. Planned dates use plain names (`start`, `due`); `_on` names record events that happened (`done_on`).
 - `registers.tasks` and `registers.goals` field `parent` (one id of the same register, optional): the entry this one is part of. A cycle or an unknown id fails validation. Views list a child right after its parent, marked `↳`.
+- `registers.goals` field `wbs` (text of dot-separated numbers like `"1.2"`, optional): works like the tasks `wbs`, and a goal and a task may not share one; the `scope-wbs` document uses it in its WBS tree.
 - `registers.tasks` field `done_on` (a date, optional): when a task was finished or dropped.
 - `doc_types.<type>.generator`: `true` to use `generate.py` to pre-fill the document, `false` or `null` to draft via agent. Generators write English only: `generate.py` exits 2 when `languages.draft` is not `en`.
 - `doc_types.<type>.publish`: `false` excludes the doc type from publishing (e.g. internal audit reports).

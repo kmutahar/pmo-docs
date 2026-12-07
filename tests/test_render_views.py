@@ -431,6 +431,17 @@ class RenderViews(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("dot-separated numbers", out)
 
+    def test_goal_wbs_is_validated_and_shares_numbers_with_tasks(self):
+        self.append("goals", '  - {id: GL-097, title: g, wbs: "7", status: not-started}')
+        self.assertEqual(run(self.root)[0], 0)
+        self.append("tasks", '  - {id: T-097, title: a, wbs: "7", status: not-started}')
+        code, out = run(self.root)
+        self.assertEqual(code, 1)
+        self.assertRegex(out, r"duplicate wbs 7: .*tasks\.yaml.*goals\.yaml")
+        goals_p = self.reg / "goals.yaml"
+        goals_p.write_text(goals_p.read_text(encoding="utf-8").replace('wbs: "7"', "wbs: 7"), encoding="utf-8")
+        self.assertIn("must be text", run(self.root)[1])
+
     def test_task_team_validated_against_teams_register(self):
         self.append("tasks", "  - {id: T-097, title: by id, team: TM-001, status: not-started}")
         self.append("tasks", "  - {id: T-098, title: by heading, team: Web, status: not-started}")
