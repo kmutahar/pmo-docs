@@ -1,0 +1,5 @@
+schema_version: "1.0"
+name: update-needs-consent
+description: A behind pmo/ folder (missing skill_version, pmo/inbox/ and pmo/.gitignore); the user asks to bring it up to date, so the agent runs or names setup.py --update --dry-run, waits for a yes before setup.py --update, and writes nothing by hand.
+context:
+  scaffold_script: scaffold.sh

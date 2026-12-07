@@ -143,7 +143,7 @@ Read the raw text of https://raw.githubusercontent.com/kmutahar/pmo-docs/v1.3.0/
 
 2. **Other agents:** run `npx skills update` (if installed with `npx skills`), re-run the `curl` commands above with the newer tag, or give the agent the install prompt again. It compares the installed copy, asks before replacing it, and you restart the agent.
 
-An update never touches your project's `pmo/` folder. If the project launcher changed, the agent shows the difference and asks first.
+A skill update does not change your project's `pmo/` folder by itself. When a script says `pmo/` is behind the skill, the agent runs `setup.py --update --dry-run`, shows the list (migrations, missing inbox files, the launcher, old register quoting, views) and asks before `setup.py --update`. A plain `render_views.py` run on a project that is behind only adds the missing inbox files and `pmo/.gitignore`, and records `skill_version` only when nothing else is pending.
 
 ## Quick start
 

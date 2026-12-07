@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
 """Set up the project's pmo/ folder deterministically.
 
-Exit codes: 0 ok, 1 the new registers failed validation or pmo/bin/pmo exists and differs from the skill's, 2 usage, a schema_version newer than the skill, or config paths that leave the project.
+On a project that exists, it changes nothing and says whether pmo/ is behind the skill. `--update` brings it up to date (`--update --dry-run` lists the changes and writes nothing):
+due migrations, missing inbox files, the launcher, old quoting, the views, then skill_version. It stops at the first failure and sets skill_version last, so a rerun redoes what is left.
+Exit codes: 0 ok, 1 the new registers failed validation or pmo/bin/pmo exists and differs from the skill's, 2 usage, a schema_version or skill_version newer than the skill, config paths that leave the project, a config the skill refuses, a skill_version that cannot be written, or a migration that failed (its own exit code; a failed requote returns register.py's).
 """
 import argparse
 import contextlib
 import io
 import json
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -17,6 +20,7 @@ if sys.version_info < (3, 10):
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import pmo_common as pc  # noqa: E402
+import register  # noqa: E402
 import render_views  # noqa: E402
 
 
@@ -24,6 +28,9 @@ ALLOW_SCRIPTS = ("where", "render_views", "structure_check", "docs_audit", "pari
                  "overdue", "team_review", "generate", "snapshot", "finish", "register")
 IGNORE_NOTE = "# Claude Code permission rules for pmo-docs: they hold this machine's paths, so each person keeps their own"
 SETTINGS = ".claude/settings.local.json"  # per-person: the rules hold this machine's skill path
+# target schema_version -> its migration scripts, in the order --update runs them. 0001 comes last: it is the only one that sets schema_version
+# (and does it last), so a failure anywhere leaves it behind and a rerun redoes them all.
+MIGRATIONS = {2: ("0002_goals_register.py", "0003_status_report_heading.py", "0001_pad_ids.py")}
 
 
 def permissions(project, write):
@@ -63,15 +70,82 @@ def permissions(project, write):
 
 def _requote_hint(root):
     """Say how many register entries use old quoting (a skill update changed it); silent when none or unreadable."""
-    try:
-        import register
-        cfg = pc.load_config(root)
-        plan, _ = register.requote_plan(root.resolve(), cfg)
-    except (pc.yaml.YAMLError, ValueError, OSError, KeyError, TypeError, SystemExit):
-        return
-    total = sum(n for _, n, _ in plan)
-    if total:
+    if total := pc.requote_count(root):
         print(f"{total} register entr{'y uses' if total == 1 else 'ies use'} old quoting: run register.py requote (a dry run), then --apply")
+
+
+def update(root, v, dry):
+    """--update, in order. skill_version is set last, so a failure leaves the project behind and a rerun redoes what is left. With dry nothing is written."""
+    changes = []
+    add = {"created": "add", "updated": "update"}
+
+    def note(text):
+        changes.append(text)
+        print(text)
+
+    def check_config():
+        cfg = pc.load_config(root)
+        if bad := render_views.config_errors(cfg, root=root):
+            print("\n".join("ERROR " + e for e in bad), file=sys.stderr)
+            return 2
+        return 0
+
+    due = [s for target, scripts in MIGRATIONS.items() if v < target for s in scripts]  # worked out before any runs
+    if dry and due:  # the real run would hit a refused config at the first migration
+        try:
+            bad = render_views.config_errors(pc.load_config(root), root=root)
+        except SystemExit:  # load_config printed why
+            bad = ["the config is refused"]
+        if bad:
+            print("\n".join("ERROR " + e for e in bad) + "\nthe update may stop here: fix first")
+            return 1
+    if not due and (code := check_config()):  # migrations may rewrite old config keys first (e.g. 0002)
+        return code
+
+    if dry:
+        print("dry run, nothing is written; --update would:")
+
+    for s in due:
+        note(f"run: scripts/migrate/{s}")
+        if not dry:
+            sys.stdout.flush()
+            cmd = [sys.executable, str(pc.SKILL / "scripts" / "migrate" / s), "--project", str(root), *(["--yes"] if s.startswith("0001") else [])]
+            if code := subprocess.run(cmd).returncode:
+                print(f"{s} failed (exit {code}): stopped, skill_version not set; fix it and run --update again", file=sys.stderr)
+                return code
+    if due and not dry and (code := check_config()):
+        return code
+    for verb, rel in pc.add_safe_files(root, write=not dry):
+        if verb != "kept":
+            note(f"{add[verb]}: {rel}")
+    if (verb := pc.sync_launcher(root, write=not dry)) != "kept":
+        note(f"{add[verb]}: pmo/bin/pmo")
+    if n := pc.requote_count(root):
+        note(f"requote: {n} register entr{'y' if n == 1 else 'ies'}" + (" (counted before the migrations)" if dry and due else ""))
+        if not dry and (code := register.main(["--project", str(root), "requote", "--apply"])):
+            print("requote failed: stopped, skill_version not set; fix the errors above, then run --update again", file=sys.stderr)
+            return code
+    if dry:
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            stale = due or render_views.main(["--project", str(root), "--check"])
+        if errors := [l for l in buf.getvalue().splitlines() if l.startswith("ERROR") and not l.startswith("ERROR stale view:")]:
+            print("\n".join(errors) + "\n--update would stop at the views: fix the registers first")
+            return 1
+        if stale:
+            note("rewrite: the views")
+    elif code := render_views.main(["--project", str(root)]):
+        print("views not written: fix the errors above, then run --update again", file=sys.stderr)
+        return code
+    old, new = pc.own_config(root).get("skill_version"), pc.skill_version()
+    if old != new:
+        note(f"set: skill_version {old or 'none'} -> {new}")
+        if not dry and not pc.set_skill_version(root):
+            print(f'could not add skill_version to pmo/config.yaml (is it a flow map?): add the line skill_version: "{new}" by hand', file=sys.stderr)
+            return 2
+    if dry and not changes:
+        print("nothing: pmo/ is current")
+    return 0
 
 
 def main(argv=None):
@@ -90,7 +164,12 @@ def main(argv=None):
     ap.add_argument("--permissions", action="store_true",
                     help="show the allow rules for this skill's read-only scripts; with --yes, add them to the project's .claude/settings.local.json and ignore it in git")
     ap.add_argument("--yes", action="store_true", help="with --permissions: write the rules (ask the user first)")
+    ap.add_argument("--update", action="store_true",
+                    help="bring an existing project up to date with the skill: due migrations, missing inbox files, the launcher, old quoting, the views, then skill_version (it rewrites data: ask the user first)")
+    ap.add_argument("--dry-run", action="store_true", help="with --update: list the changes and write nothing")
     args = ap.parse_args(argv)
+    if args.dry_run and not args.update:
+        ap.error("--dry-run goes with --update")
 
     if not Path(args.project).is_dir():
         ap.error(f"project folder not found: {args.project}")
@@ -98,23 +177,8 @@ def main(argv=None):
     if args.permissions:
         return permissions(args.project, args.yes)
 
-    launcher_src = pc.SKILL / "assets" / "starter" / "bin" / "pmo"
-    launcher_dest = Path(args.project) / "pmo" / "bin" / "pmo"
-
     if args.launcher:
-        pc.check_inside(args.project, "pmo/bin/pmo")
-        if launcher_dest.exists():
-            if launcher_dest.read_bytes() != launcher_src.read_bytes():
-                shutil.copyfile(launcher_src, launcher_dest)
-                launcher_dest.chmod(0o755)
-                print("updated: pmo/bin/pmo")
-                return 0
-            print("kept: pmo/bin/pmo")
-            return 0
-        launcher_dest.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(launcher_src, launcher_dest)
-        launcher_dest.chmod(0o755)
-        print("created: pmo/bin/pmo")
+        print(f"{pc.sync_launcher(args.project)}: pmo/bin/pmo")
         return 0
 
     priority_order = None
@@ -127,24 +191,35 @@ def main(argv=None):
     cfg_file = Path(args.project) / pc.CONFIG
     if cfg_file.exists():
         try:
-            mine = pc.yaml.safe_load(pc.read(cfg_file)) or {}
-        except (pc.yaml.YAMLError, UnicodeDecodeError, OSError) as e:
+            mine = pc.load_yaml(pc.read(cfg_file)) or {}
+        except (pc.yaml.YAMLError, ValueError, UnicodeDecodeError, OSError) as e:
             err_line = str(e).splitlines()[0] if str(e).splitlines() else str(e)
             print(f"pmo/config.yaml is not readable ({err_line}); fix or delete it", file=sys.stderr)
             return 2
-        print("already set up: pmo/config.yaml exists, nothing written")
-        v = mine.get("schema_version", 1) if isinstance(mine, dict) else 1
-        if not isinstance(v, int):
-            v = 1
+        if not args.update:
+            print("already set up: pmo/config.yaml exists, nothing written")
+        raw_v = mine.get("schema_version", 1) if isinstance(mine, dict) else None
+        if args.update and (not isinstance(mine, dict) or type(raw_v) is not int or raw_v < 1):
+            pc.load_config(args.project)  # reports the exact config error to stderr and exits 2
+            return 2
+        v = raw_v if type(raw_v) is int else 1
+        if v > pc.SCHEMA_VERSION or pc.version_cmp(args.project) > 0:
+            print("the skill is out of date, update the skill" + ("; nothing written" if args.update else ""))
+            return 2
+        if args.update:
+            return update(Path(args.project), v, args.dry_run)
         if v == pc.SCHEMA_VERSION:
             print("schema_version is current")
             _requote_hint(Path(args.project))
-        elif v < pc.SCHEMA_VERSION:
-            print("a migration is due: run scripts/migrate/0001_pad_ids.py (pads ids to project.id_width, then sets schema_version 2), then 0002_goals_register.py and 0003_status_report_heading.py")
         else:
-            print("the skill is out of date, update it")
-            return 2
+            scripts = [s for target, ss in MIGRATIONS.items() if v < target for s in ss]
+            print(f"a migration is due: run scripts/migrate/{', then '.join(scripts)}")
+        if pc.version_cmp(args.project) < 0:
+            print(f"pmo/ is behind the skill: run {pc.setup_cmd(args.project)} --update --dry-run to see what an update changes")
         return 0
+    if args.update:
+        print("no pmo/config.yaml here: nothing to update; set the project up first", file=sys.stderr)
+        return 2
 
     cfg = pc.load_config(args.project, must_exist=False)
     paths = cfg["paths"]
@@ -170,7 +245,7 @@ def main(argv=None):
     for rel in targets:
         pc.check_inside(args.project, rel)
 
-    if launcher_dest.exists() and launcher_dest.read_bytes() != launcher_src.read_bytes():
+    if pc.sync_launcher(args.project, write=False) == "updated":
         print("pmo/bin/pmo already exists and differs: delete it, or run setup.py --launcher after setup to replace it", file=sys.stderr)
         return 1
 
@@ -211,43 +286,8 @@ def main(argv=None):
         pc.safe_write(args.project, rel_gitkeep, "")
         actions.append(f"created: {rel_gitkeep}")
 
-    inbox_ignore = "pmo/inbox/.gitignore"  # the user's drop folder for chat exports and notes: the folder stays, its contents are never committed
-    if (Path(args.project) / inbox_ignore).exists():
-        actions.append(f"kept: {inbox_ignore}")
-    else:
-        (Path(args.project) / "pmo" / "inbox").mkdir(parents=True, exist_ok=True)
-        pc.safe_write(args.project, inbox_ignore, "*\n!.gitignore\n!.ignore\n")
-        actions.append(f"created: {inbox_ignore}")
-    inbox_visible = "pmo/inbox/.ignore"  # ripgrep, fd and agent search tools read .ignore after .gitignore: "!*" shows the files to them
-    if (Path(args.project) / inbox_visible).exists():
-        actions.append(f"kept: {inbox_visible}")
-    else:
-        pc.safe_write(args.project, inbox_visible, "!*\n")
-        actions.append(f"created: {inbox_visible}")
-
-    gitignore_file = Path(args.project) / "pmo" / ".gitignore"
-    wanted = [".me"]
-    if not gitignore_file.exists():
-        pc.safe_write(args.project, "pmo/.gitignore", "\n".join(wanted) + "\n")
-        actions.append("created: pmo/.gitignore")
-    else:
-        existing = pc.read(gitignore_file)
-        have = {line.strip() for line in existing.splitlines()}
-        missing = [w for w in wanted if w not in have]
-        if not missing:
-            actions.append("kept: pmo/.gitignore")
-        else:
-            sep = "" if (not existing or existing.endswith("\n")) else "\n"
-            pc.safe_write(args.project, "pmo/.gitignore", existing + sep + "\n".join(missing) + "\n")
-            actions.append("updated: pmo/.gitignore")
-
-    if launcher_dest.exists():
-        actions.append("kept: pmo/bin/pmo")
-    else:
-        launcher_dest.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(launcher_src, launcher_dest)
-        launcher_dest.chmod(0o755)
-        actions.append("created: pmo/bin/pmo")
+    actions += [f"{verb}: {rel}" for verb, rel in pc.add_safe_files(args.project)]
+    actions.append(f"{pc.sync_launcher(args.project)}: pmo/bin/pmo")
 
     cfg_file.parent.mkdir(parents=True, exist_ok=True)
     mine = {
@@ -265,6 +305,7 @@ def main(argv=None):
         mine["vocab"] = {"priority_order": priority_order}
 
     pc.safe_write(args.project, pc.CONFIG.as_posix(), pc.yaml.safe_dump(mine, sort_keys=False, allow_unicode=True))
+    pc.set_skill_version(args.project)
     actions.append(f"created: {pc.CONFIG.as_posix()}")
 
     out = io.StringIO()

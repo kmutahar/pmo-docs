@@ -7,12 +7,15 @@ if sys.version_info < (3, 10):
 sys.dont_write_bytecode = True
 
 import argparse
+import contextlib
 import copy
 import datetime
 import hashlib
 import html
+import io
 import os
 import re
+import shutil
 from pathlib import Path
 
 SKILL = Path(__file__).resolve().parents[1]
@@ -704,6 +707,122 @@ def id_num(tid):
     """First number inside an id string, or 0 when there is none."""
     m = re.search(r"[0-9]+", str(tid))
     return int(m.group()) if m else 0
+
+
+LAUNCHER = SKILL / "assets" / "starter" / "bin" / "pmo"
+# files an update may add; never overwritten
+INBOX_FILES = (
+    ("pmo/inbox/.gitignore", "*\n!.gitignore\n!.ignore\n"),  # the user's drop folder for chat exports and notes: the folder stays, its contents are never committed
+    ("pmo/inbox/.ignore", "!*\n"),  # ripgrep, fd and agent search tools read .ignore after .gitignore: "!*" shows the files to them
+)
+
+
+def add_safe_files(root, write=True):
+    """[(verb, rel)] for the inbox files and the `.me` entry of pmo/.gitignore: created, updated or kept. Nothing is overwritten; with write false nothing is written."""
+    root = Path(root)
+    out = []
+
+    def put(rel, text):
+        if write:
+            (root / rel).parent.mkdir(parents=True, exist_ok=True)
+            safe_write(root, rel, text)
+
+    for rel, text in INBOX_FILES:
+        check_inside(root, rel)
+        if (root / rel).exists():
+            out.append(("kept", rel))
+        else:
+            put(rel, text)
+            out.append(("created", rel))
+    rel, wanted = "pmo/.gitignore", [".me"]
+    check_inside(root, rel)
+    if not (root / rel).exists():
+        put(rel, "\n".join(wanted) + "\n")
+        return out + [("created", rel)]
+    existing = (root / rel).read_bytes().decode("utf-8-sig")
+    eol = "\r\n" if "\r\n" in existing else "\n"
+    missing = [w for w in wanted if w not in {line.strip() for line in existing.splitlines()}]
+    if not missing:
+        return out + [("kept", rel)]
+    if write:  # append only: the user's lines, BOM and line endings stay
+        with (root / rel).open("a", encoding="utf-8", newline="") as fh:
+            fh.write(("" if not existing or existing.endswith("\n") else eol) + eol.join(missing) + eol)
+    return out + [("updated", rel)]
+
+
+def sync_launcher(root, write=True):
+    """created, updated or kept: pmo/bin/pmo against the skill's launcher; with write false nothing is written."""
+    dest = Path(root) / "pmo" / "bin" / "pmo"
+    check_inside(root, "pmo/bin/pmo")
+    if dest.exists() and dest.read_bytes() == LAUNCHER.read_bytes():
+        return "kept"
+    verb = "updated" if dest.exists() else "created"
+    if write:
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(LAUNCHER, dest)
+        dest.chmod(0o755)
+    return verb
+
+
+def requote_count(root):
+    """How many register entries use old quoting; 0 when the registers cannot be read."""
+    try:
+        import register
+        with contextlib.redirect_stderr(io.StringIO()):
+            plan, _ = register.requote_plan(Path(root).resolve(), load_config(root))
+    except (yaml.YAMLError, ValueError, OSError, KeyError, TypeError, SystemExit):
+        return 0
+    return sum(n for _, n, _ in plan)
+
+
+def skill_version():
+    """The skill's version, from the metadata of SKILL.md."""
+    return str(split_front_matter(read(SKILL / "SKILL.md"))[0]["metadata"]["version"])
+
+
+def own_config(root):
+    """The project's own pmo/config.yaml as a map; {} when absent or unreadable (load_config reports that)."""
+    try:
+        mine = load_yaml(read(Path(root) / CONFIG))
+    except (yaml.YAMLError, ValueError, OSError):
+        return {}
+    return mine if isinstance(mine, dict) else {}
+
+
+def version_cmp(root):
+    """-1, 0 or 1: the project's skill_version is behind, equal to or newer than the skill's. A missing or unreadable value is behind."""
+    def parts(v):
+        try:
+            return tuple(int(p) for p in v.split("."))
+        except (ValueError, AttributeError):
+            return (0,)
+    mine, now = parts(own_config(root).get("skill_version")), parts(skill_version())
+    return (mine > now) - (mine < now)
+
+
+def setup_cmd(root):
+    """How to name setup.py in a message: the project launcher when the project has one."""
+    return "pmo/bin/pmo setup" if (Path(root) / "pmo/bin/pmo").is_file() else "setup.py"
+
+
+def set_skill_version(root):
+    """Write skill_version into pmo/config.yaml as a one-line text edit that keeps the line endings (after schema_version when the key is new).
+    True when written. When the edited text would not read as the old config plus the key (a config written as a flow map), nothing is written and it is False."""
+    with (Path(root) / CONFIG).open("r", encoding="utf-8-sig", newline="") as fh:
+        text = fh.read()
+    eol = "\r\n" if "\r\n" in text else "\n"
+    line = f'skill_version: "{skill_version()}"'
+    new, n = re.subn(r"^skill_version:[^\r\n]*", line, text, count=1, flags=re.M)
+    if not n:
+        new, n = re.subn(r"^schema_version:[^\r\n]*", lambda m: m[0] + eol + line, text, count=1, flags=re.M)
+    new = new if n else line + eol + text
+    try:
+        ok = load_yaml(new) == {**(load_yaml(text) or {}), "skill_version": skill_version()}
+    except (yaml.YAMLError, ValueError, TypeError):
+        ok = False
+    if ok:
+        safe_write(root, CONFIG.as_posix(), new)
+    return ok
 
 
 def run(main):

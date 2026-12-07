@@ -6,7 +6,7 @@ Usage:
 
 Looks at the status report templates in the project's templates folder (status-report.md and copies of it, such as a file whose front matter says `type: status-report`; translations such as status-report.ar.md are left alone).
 A file changes only when it has the old heading and not the new one. Prints one line per file changed. It asks nothing and can be repeated.
-Part of the move from schema_version 1 to 2 (run it after 0001 and 0002; it does not touch schema_version).
+Part of the move from schema_version 1 to 2 (`setup.py --update` runs 0002, this script, then 0001; it does not touch schema_version).
 Exit codes: 0 done or nothing to do, 2 usage or a config the skill refuses.
 """
 import argparse

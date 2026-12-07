@@ -64,7 +64,7 @@ class Setup(unittest.TestCase):
         tool("setup.py", self.root, "--name", "Demo")
         import yaml
         mine = yaml.safe_load((self.root / "pmo/config.yaml").read_text(encoding="utf-8"))
-        self.assertEqual(set(mine), {"schema_version", "project"})
+        self.assertEqual(set(mine), {"schema_version", "skill_version", "project"})
         self.assertEqual(mine["project"], {"name": "Demo", "manager": None})  # unknown values stay null
 
     def test_priority_order_flag(self):
@@ -421,6 +421,348 @@ class Setup(unittest.TestCase):
 
     def test_help(self):
         self.assertEqual(tool("setup.py", self.root, "--help")[0], 0)
+
+
+def tree(root):
+    """{relative path: bytes} of every file under root."""
+    return {p.relative_to(root).as_posix(): p.read_bytes() for p in Path(root).rglob("*") if p.is_file()}
+
+
+class Update(unittest.TestCase):
+    """setup.py --update and the automatic step of render_views.py. Acme may be a release behind later, so no test assumes it is current."""
+
+    def setUp(self):
+        self.root = Path(tempfile.mkdtemp()) / "proj"
+        self.root.mkdir()
+        self.addCleanup(shutil.rmtree, self.root.parent)
+        self.version = pc.skill_version()
+        self.cfg = self.root / "pmo/config.yaml"
+
+    def old_project(self):
+        """A project set up by an older skill: no inbox, no skill_version, a differing launcher, a stale catalogue view."""
+        tool("setup.py", self.root, "--name", "Demo")
+        shutil.rmtree(self.root / "pmo/inbox")
+        (self.root / "pmo/.gitignore").unlink()
+        self.cfg.write_text(self.cfg.read_text(encoding="utf-8").replace(f'skill_version: "{self.version}"\n', ""), encoding="utf-8")
+        (self.root / "pmo/bin/pmo").write_text("#!/bin/sh\n# old launcher\n", encoding="utf-8")
+        (self.root / "pmo/views/catalogue.md").write_text("stale\n", encoding="utf-8")
+
+    def schema_1(self):
+        shutil.copytree(REPO / "tests/fixtures/acme-0.1", self.root, dirs_exist_ok=True)
+
+    def test_fresh_setup_writes_skill_version_quoted_after_schema_version(self):
+        tool("setup.py", self.root, "--name", "Demo")
+        self.assertEqual(self.cfg.read_text(encoding="utf-8").splitlines()[:2], [f"schema_version: {pc.SCHEMA_VERSION}", f'skill_version: "{self.version}"'])
+
+    def test_dry_run_writes_nothing_and_lists_the_changes(self):
+        self.old_project()
+        before = tree(self.root)
+        code, out, err = tool("setup.py", self.root, "--update", "--dry-run")
+        self.assertEqual(code, 0, out + err)
+        self.assertEqual(tree(self.root), before)
+        for want in ("add: pmo/inbox/.gitignore", "add: pmo/.gitignore", "update: pmo/bin/pmo", "rewrite: the views", f"set: skill_version none -> {self.version}"):
+            self.assertIn(want, out)
+
+    def test_update_brings_an_old_project_current(self):
+        self.old_project()
+        code, out, err = tool("setup.py", self.root, "--update")
+        self.assertEqual(code, 0, out + err)
+        self.assertEqual(pc.version_cmp(self.root), 0)
+        self.assertEqual((self.root / "pmo/inbox/.gitignore").read_text(), "*\n!.gitignore\n!.ignore\n")
+        self.assertEqual((self.root / "pmo/.gitignore").read_text(), ".me\n")
+        self.assertEqual((self.root / "pmo/bin/pmo").read_bytes(), pc.LAUNCHER.read_bytes())
+        self.assertEqual(tool("render_views.py", self.root, "--check")[0], 0)
+        self.assertIn("nothing: pmo/ is current", tool("setup.py", self.root, "--update", "--dry-run")[1])
+
+    def test_update_keeps_an_edited_inbox_file(self):
+        self.old_project()
+        (self.root / "pmo/inbox").mkdir()
+        (self.root / "pmo/inbox/.gitignore").write_text("mine\n", encoding="utf-8")
+        self.assertEqual(tool("setup.py", self.root, "--update")[0], 0)
+        self.assertEqual((self.root / "pmo/inbox/.gitignore").read_text(), "mine\n")
+        self.assertTrue((self.root / "pmo/inbox/.ignore").is_file())
+
+    def test_schema_1_project_renders_nothing_until_updated(self):
+        self.schema_1()
+        before = tree(self.root)
+        code, out, _ = tool("render_views.py", self.root)
+        self.assertEqual(code, 0)
+        self.assertIn("--update --dry-run", out)
+        self.assertEqual(tree(self.root), before)
+        code, out, err = tool("setup.py", self.root, "--update")
+        self.assertEqual(code, 0, out + err)
+        self.assertLess(out.index("0002_goals_register"), out.index("0003_status_report_heading"))
+        self.assertLess(out.index("0003_status_report_heading"), out.index("0001_pad_ids"))
+        self.assertEqual(pc.load_config(self.root)["schema_version"], 2)
+        self.assertEqual(pc.version_cmp(self.root), 0)
+        self.assertEqual(tool("render_views.py", self.root, "--check")[0], 0)
+
+    def test_a_failing_migration_stops_and_sets_nothing(self):
+        self.schema_1()
+        (self.root / "pmo/registers/goals.yaml").write_text("goals: []\n", encoding="utf-8")  # 0002 refuses: both priorities.yaml and goals.yaml exist
+        code, out, err = tool("setup.py", self.root, "--update")
+        self.assertEqual(code, 2, out + err)
+        self.assertIn("0002_goals_register.py failed", err)
+        text = self.cfg.read_text(encoding="utf-8")
+        self.assertIn("schema_version: 1", text)
+        self.assertNotIn("skill_version", text)
+
+    def test_plain_setup_on_a_behind_project_names_the_update(self):
+        self.old_project()
+        before = tree(self.root)
+        out = tool("setup.py", self.root)[1]
+        self.assertIn("pmo/bin/pmo setup --update --dry-run", out)
+        self.assertEqual(tree(self.root), before)
+
+    def test_check_writes_nothing_on_a_behind_project(self):
+        self.old_project()
+        before = tree(self.root)
+        self.assertEqual(tool("render_views.py", self.root, "--check")[0], 1)  # the stale catalogue
+        self.assertEqual(tree(self.root), before)
+
+    def test_render_adds_safe_files_and_lists_what_is_pending(self):
+        self.old_project()
+        code, out, err = tool("render_views.py", self.root)
+        self.assertEqual(code, 0, out + err)
+        self.assertTrue((self.root / "pmo/inbox/.ignore").is_file())
+        self.assertTrue((self.root / "pmo/.gitignore").is_file())
+        self.assertIn("still pending: pmo/bin/pmo", out)
+        self.assertNotIn("skill_version", self.cfg.read_text(encoding="utf-8"))  # the launcher still differs
+        self.assertEqual((self.root / "pmo/bin/pmo").read_text(), "#!/bin/sh\n# old launcher\n")
+
+    def test_render_sets_skill_version_when_nothing_is_pending(self):
+        self.old_project()
+        tool("setup.py", self.root, "--launcher")
+        code, out, err = tool("render_views.py", self.root)
+        self.assertEqual(code, 0, out + err)
+        self.assertNotIn("pending", out)
+        self.assertEqual(pc.version_cmp(self.root), 0)
+
+    def test_a_current_project_gets_no_extra_output_or_writes(self):
+        tool("setup.py", self.root, "--name", "Demo")
+        tool("render_views.py", self.root)
+        before = tree(self.root)
+        code, out, _ = tool("render_views.py", self.root)
+        self.assertEqual(out.count("\n"), 1, out)  # only the usual "registers valid" line
+        self.assertEqual(tree(self.root), before)
+
+    def test_a_project_newer_than_the_skill_changes_nothing(self):
+        tool("setup.py", self.root, "--name", "Demo")
+        self.cfg.write_text(self.cfg.read_text(encoding="utf-8").replace(f'"{self.version}"', '"99.0.0"'), encoding="utf-8")
+        shutil.rmtree(self.root / "pmo/inbox")
+        before = tree(self.root)
+        for args in (("render_views.py",), ("setup.py", "--update"), ("setup.py", "--update", "--dry-run")):
+            code, out, err = tool(*args[:1], self.root, *args[1:])
+            self.assertEqual(code, 2, out + err)
+            self.assertIn("update the skill", out + err)
+        self.assertEqual(tree(self.root), before)
+
+    def test_update_needs_a_project_and_dry_run_needs_update(self):
+        self.assertEqual(tool("setup.py", self.root, "--update")[0], 2)
+        self.assertEqual(tool("setup.py", self.root, "--dry-run")[0], 2)
+        self.assertFalse((self.root / "pmo").exists())
+
+    def test_skill_version_text_or_null_passes_config_errors(self):
+        import render_views
+        cfg = pc.load_config(REPO / "examples/acme")
+        for value, ok in (("1.3.0", True), (None, True), (3, False), (["1"], False)):
+            with self.subTest(value=value):
+                bad = [e for e in render_views.config_errors({**cfg, "skill_version": value}) if "skill_version" in e]
+                self.assertEqual(not bad, ok)
+
+    def test_version_compare_uses_numbers_and_treats_junk_as_behind(self):
+        (self.root / "pmo").mkdir()
+        for value, want in (("1.3.0", 0), ("1.10.0", 1), ("1.2.9", -1), ("x", -1), ("", -1), (None, -1)):
+            with self.subTest(value=value), mock.patch.object(pc, "skill_version", return_value="1.3.0"):
+                self.cfg.write_text(f"schema_version: 2\nskill_version: {value!r}\n".replace("None", "null"), encoding="utf-8")
+                self.assertEqual(pc.version_cmp(self.root), want)
+
+    def test_set_skill_version_edits_one_line_and_keeps_crlf(self):
+        (self.root / "pmo").mkdir()
+        self.cfg.write_bytes(b"schema_version: 2\r\nproject:\r\n  name: X\r\n")
+        pc.set_skill_version(self.root)
+        self.assertEqual(self.cfg.read_bytes(), f'schema_version: 2\r\nskill_version: "{self.version}"\r\nproject:\r\n  name: X\r\n'.encode())
+        self.cfg.write_bytes(self.cfg.read_bytes().replace(self.version.encode(), b"0.0.1"))
+        pc.set_skill_version(self.root)
+        self.assertEqual(self.cfg.read_text(encoding="utf-8").count("skill_version"), 1)
+        self.assertIn(self.version, self.cfg.read_text(encoding="utf-8"))
+
+    def test_set_skill_version_leaves_a_flow_map_config_alone(self):
+        (self.root / "pmo").mkdir()
+        self.cfg.write_text("{schema_version: 2, project: {name: X}}\n", encoding="utf-8")
+        self.assertFalse(pc.set_skill_version(self.root))
+        self.assertEqual(self.cfg.read_text(encoding="utf-8"), "{schema_version: 2, project: {name: X}}\n")
+
+    def test_update_fails_when_skill_version_cannot_be_written(self):
+        self.old_project()
+        self.cfg.write_text("{schema_version: 2, project: {name: Demo, manager: null}}\n", encoding="utf-8")
+        code, out, err = tool("setup.py", self.root, "--update")
+        self.assertEqual(code, 2, out + err)
+        self.assertIn("by hand", err)
+        self.assertNotIn("skill_version", self.cfg.read_text(encoding="utf-8"))
+
+    def test_rerun_after_a_failed_migration_finishes_the_update(self):
+        self.schema_1()
+        (self.root / "pmo/registers/goals.yaml").write_text("goals: []\n", encoding="utf-8")
+        self.assertEqual(tool("setup.py", self.root, "--update")[0], 2)
+        (self.root / "pmo/registers/goals.yaml").unlink()
+        code, out, err = tool("setup.py", self.root, "--update")
+        self.assertEqual(code, 0, out + err)
+        self.assertEqual(pc.load_config(self.root)["schema_version"], 2)
+        self.assertEqual(pc.version_cmp(self.root), 0)
+
+    def test_invalid_registers_stop_the_update_before_skill_version_and_a_rerun_finishes(self):
+        self.old_project()
+        tasks = self.root / "pmo/registers/tasks.yaml"
+        good = tasks.read_text(encoding="utf-8")
+        tasks.write_text("tasks:\n  - {id: T-001, title: x, bogus_field: 1}\n", encoding="utf-8")
+        code, out, err = tool("setup.py", self.root, "--update", "--dry-run")
+        self.assertEqual(code, 1, out + err)
+        self.assertIn("would stop at the views", out)
+        code, out, err = tool("setup.py", self.root, "--update")
+        self.assertEqual(code, 1, out + err)
+        self.assertEqual(pc.version_cmp(self.root), -1)
+        self.assertNotIn("skill_version", self.cfg.read_text(encoding="utf-8"))
+        tasks.write_text(good, encoding="utf-8")
+        self.assertEqual(tool("setup.py", self.root, "--update")[0], 0)
+        self.assertEqual(pc.version_cmp(self.root), 0)
+
+    def test_dry_run_on_a_schema_1_project_writes_nothing(self):
+        self.schema_1()
+        before = tree(self.root)
+        code, out, err = tool("setup.py", self.root, "--update", "--dry-run")
+        self.assertEqual(code, 0, out + err)
+        self.assertIn("run: scripts/migrate/0001_pad_ids.py", out)
+        self.assertEqual(tree(self.root), before)
+
+    def test_renumber_and_launcher_runs_do_not_trigger_the_update_step(self):
+        self.old_project()
+        self.assertEqual(tool("renumber.py", self.root)[0], 0)
+        self.assertEqual(tool("setup.py", self.root, "--launcher")[0], 0)
+        self.assertFalse((self.root / "pmo/inbox").exists())
+        self.assertNotIn("skill_version", self.cfg.read_text(encoding="utf-8"))
+
+    def test_render_lists_old_quoting_as_pending(self):
+        shutil.copytree(REPO / "examples/acme", self.root, dirs_exist_ok=True)  # Acme's registers use the old quoting
+        self.cfg.write_text(self.cfg.read_text(encoding="utf-8").replace(f'skill_version: "{self.version}"\n', ""), encoding="utf-8")
+        tool("setup.py", self.root, "--launcher")
+        code, out, err = tool("render_views.py", self.root)
+        self.assertEqual(code, 0, out + err)
+        self.assertIn("use old quoting", out)
+        self.assertNotIn("skill_version", self.cfg.read_text(encoding="utf-8"))
+
+    def test_a_config_error_on_a_behind_project_writes_nothing(self):
+        self.old_project()
+        self.cfg.write_text(self.cfg.read_text(encoding="utf-8") + "vocab: {bogus: 5}\n", encoding="utf-8")
+        before = tree(self.root)
+        code, out, err = tool("render_views.py", self.root)
+        self.assertEqual(code, 2, out + err)
+        self.assertEqual(tree(self.root), before)
+
+    def test_a_crlf_gitignore_gets_its_missing_line_with_crlf(self):
+        (self.root / "pmo").mkdir()
+        (self.root / "pmo/.gitignore").write_bytes(b"local/\r\n")
+        pc.add_safe_files(self.root)
+        self.assertEqual((self.root / "pmo/.gitignore").read_bytes(), b"local/\r\n.me\r\n")
+
+    def test_a_bom_gitignore_with_me_is_kept(self):
+        (self.root / "pmo").mkdir()
+        (self.root / "pmo/.gitignore").write_bytes(b"\xef\xbb\xbf.me\n")
+        verbs = dict((rel, verb) for verb, rel in pc.add_safe_files(self.root))
+        self.assertEqual(verbs["pmo/.gitignore"], "kept")
+        self.assertEqual((self.root / "pmo/.gitignore").read_bytes(), b"\xef\xbb\xbf.me\n")
+
+    def test_update_and_dry_run_with_config_error_exit_2_and_write_nothing(self):
+        for bad_line in ("vocab: {bogus: 5}\n", "unknown_key: 1\n", "skill_version: 3\n"):
+            with self.subTest(bad_line=bad_line):
+                proj = self.root.parent / f"cfg-{abs(hash(bad_line))}"
+                proj.mkdir()
+                self.addCleanup(shutil.rmtree, proj, ignore_errors=True)
+                tool("setup.py", proj, "--name", "Demo")
+                shutil.rmtree(proj / "pmo/inbox")
+                (proj / "pmo/.gitignore").unlink()
+                cfg = proj / "pmo/config.yaml"
+                cfg.write_text(cfg.read_text(encoding="utf-8").replace(f'skill_version: "{self.version}"\n', "") + bad_line, encoding="utf-8")
+                (proj / "pmo/bin/pmo").write_text("#!/bin/sh\n# old\n", encoding="utf-8")
+                before = tree(proj)
+                for args in (("--update", "--dry-run"), ("--update",)):
+                    code, out, err = tool("setup.py", proj, *args)
+                    self.assertEqual(code, 2, out + err)
+                    self.assertNotIn("fix the registers first", out + err)
+                    self.assertEqual(tree(proj), before)
+
+    def test_update_rejects_non_map_or_zero_schema_version_or_duplicate_keys(self):
+        (self.root / "pmo").mkdir()
+        for bad in ("schema_version: 0\n", "- a list\n", "schema_version: 2\nschema_version: 2\n"):
+            with self.subTest(bad=bad):
+                self.cfg.write_text(bad, encoding="utf-8")
+                for args in (("--update", "--dry-run"), ("--update",)):
+                    code, out, err = tool("setup.py", self.root, *args)
+                    self.assertEqual(code, 2, out + err)
+
+    def test_render_on_behind_project_with_invalid_registers_writes_nothing(self):
+        self.old_project()
+        (self.root / "pmo/registers/tasks.yaml").write_text("tasks:\n  - {id: T-001, title: x, bogus_field: 1}\n", encoding="utf-8")
+        before = tree(self.root)
+        code, out, err = tool("render_views.py", self.root)
+        self.assertEqual(code, 1, out + err)
+        self.assertEqual(tree(self.root), before)
+
+    def test_real_update_on_schema_1_does_not_say_counted_before_migrations(self):
+        self.schema_1()
+        code, dry_out, err = tool("setup.py", self.root, "--update", "--dry-run")
+        self.assertEqual(code, 0, dry_out + err)
+        self.assertIn("(counted before the migrations)", dry_out)
+        code, out, err = tool("setup.py", self.root, "--update")
+        self.assertEqual(code, 0, out + err)
+        self.assertNotIn("(counted before the migrations)", out)
+
+    def test_render_singularizes_one_old_quoting_entry(self):
+        self.old_project()
+        tool("setup.py", self.root, "--launcher")
+        (self.root / "pmo/registers/tasks.yaml").write_text('tasks:\n  - {id: T-001, title: One task, status: not-started}\n', encoding="utf-8")
+        code, out, err = tool("render_views.py", self.root)
+        self.assertEqual(code, 0, out + err)
+        self.assertIn("1 register entry uses old quoting", out)
+
+    def test_plain_setup_with_broken_config_does_not_leak_requote_stderr(self):
+        self.old_project()
+        self.cfg.write_text(self.cfg.read_text(encoding="utf-8") + "vocab: {bogus: 5}\n", encoding="utf-8")
+        code, out, err = tool("setup.py", self.root)
+        self.assertEqual(code, 0, out + err)
+        self.assertEqual(err, "")
+
+    def test_check_hints_when_behind_with_or_without_stale_views_and_writes_nothing(self):
+        self.old_project()  # its catalogue view is stale, so --check fails
+        before = tree(self.root)
+        code, out, _ = tool("render_views.py", self.root, "--check")
+        self.assertEqual(code, 1)
+        self.assertIn("pmo/ is behind the skill: run pmo/bin/pmo setup --update --dry-run", out)
+        self.assertEqual(tree(self.root), before)
+        tool("render_views.py", self.root)  # views current again; still behind (launcher differs)
+        before = tree(self.root)
+        code, out, _ = tool("render_views.py", self.root, "--check")
+        self.assertEqual(code, 0, out)
+        self.assertIn("pmo/ is behind the skill", out)
+        self.assertEqual(tree(self.root), before)
+
+    def test_check_has_no_hint_when_current(self):
+        tool("setup.py", self.root, "--name", "Demo")
+        code, out, _ = tool("render_views.py", self.root, "--check")
+        self.assertEqual((code, out.strip()), (0, "registers valid, views current"))
+
+    def test_check_hints_on_a_schema_1_project(self):
+        self.schema_1()
+        self.assertIn("--update --dry-run", tool("render_views.py", self.root, "--check")[1])
+
+    def test_dry_run_with_a_migration_due_reports_a_refused_config(self):
+        self.schema_1()
+        self.cfg.write_text(self.cfg.read_text(encoding="utf-8") + "vocab: {bogus: 5}\n", encoding="utf-8")
+        before = tree(self.root)
+        code, out, err = tool("setup.py", self.root, "--update", "--dry-run")
+        self.assertEqual(code, 1, out + err)
+        self.assertIn("the update may stop here: fix first", out)
+        self.assertEqual(tree(self.root), before)
 
 
 if __name__ == "__main__":

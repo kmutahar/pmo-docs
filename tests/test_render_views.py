@@ -241,7 +241,7 @@ class RenderViews(unittest.TestCase):
 
     def test_task_statuses_come_from_the_registers_enum_and_null_priority_order(self):
         (self.root / "pmo/config.yaml").write_text(
-            "schema_version: 1\nvocab: {priority_order: null, my_status: [todo, done]}\nregisters: {tasks: {enums: {status: my_status}}}\n", encoding="utf-8")
+            "schema_version: 2\nvocab: {priority_order: null, my_status: [todo, done]}\nregisters: {tasks: {enums: {status: my_status}}}\n", encoding="utf-8")
         (self.reg / "tasks.yaml").write_text("tasks:\n  - {id: T-001, title: a, status: todo, priority: high}\n", encoding="utf-8")
         (self.reg / "tests.yaml").unlink(missing_ok=True)
         (self.reg / "requirements.yaml").unlink(missing_ok=True)

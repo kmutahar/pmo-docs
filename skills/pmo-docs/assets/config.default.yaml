@@ -1,6 +1,7 @@
 # Defaults for every project. pmo/config.yaml in a project holds only what differs.
 # Merge rule: maps merge, lists replace, null removes a map entry.
 schema_version: 2
+skill_version: null  # the skill version that last brought pmo/ up to date; written by setup, `setup --update` and a writing render_views.py run, not by hand
 
 project:
   name: null          # asked by setup

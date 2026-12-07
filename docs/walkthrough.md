@@ -28,13 +28,14 @@ The skill's behaviour rules are in [`SKILL.md`](../skills/pmo-docs/SKILL.md); th
 ```
 pmo/
   config.yaml      project name, manager, domain, stack and the Arabic translation setting
+  inbox/           drop folder for chat exports and notes (contents ignored by git)
   data/            the Arabic glossary
   registers/       25 registers, one entry per line
   views/           one view per register plus the catalogue, rendered from them
   documents/       a draft status report, a finished decision log and its Arabic translation
 ```
 
-The config holds only the settings Acme changes (`schema_version`, the project name and manager, plus the `domain` and `technical` settings the technical documents read and the `languages` block of section 6). Everything else comes from the skill's defaults. The people are in the roster register:
+The config holds only the settings Acme changes (`schema_version`, `skill_version`, the project name and manager, plus the `domain` and `technical` settings the technical documents read and the `languages` block of section 6). Everything else comes from the skill's defaults. The people are in the roster register:
 
 ```yaml
 roster:

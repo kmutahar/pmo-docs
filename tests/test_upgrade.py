@@ -27,8 +27,13 @@ class UpgradeFromV01(unittest.TestCase):
         shutil.rmtree(self.root.parent)
 
     def test_render_check_and_audit(self):
-        code, out = run("render_views.py", self.root)
+        code, out = run("render_views.py", self.root)  # a migration is due: the CLI writes nothing and names the update
         self.assertEqual(code, 0, out)
+        self.assertIn("--update --dry-run", out)
+        self.assertFalse((self.root / "pmo/views").exists())
+        sys.path.insert(0, str(SCRIPTS))
+        import render_views
+        self.assertEqual(render_views.main(["--project", str(self.root)]), 0)  # main() itself still renders it
         code, out = run("render_views.py", self.root, "--check")
         self.assertEqual(code, 0, out)
         code, out = run("docs_audit.py", self.root)  # the fixture has no documents, so nothing can be stale

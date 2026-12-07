@@ -161,6 +161,7 @@ After installation, use the `<skill-dir>` you installed to (or kept) in Step 4:
    ```sh
    python3 "<skill-dir>/scripts/setup.py" --launcher
    ```
+   If the check prints `pmo/ is behind the skill`, run `python3 "<skill-dir>/scripts/setup.py" --update --dry-run`, show the list, and ask before running it without `--dry-run`.
 
 3. **Reply to user:**
    Report the outcome clearly and concisely in the user's language:

@@ -4,10 +4,13 @@
     python3 render_views.py [--project DIR]          validate, then write the views folder
     python3 render_views.py [--project DIR] --check  validate and compare with the views on disk; write nothing
 
-Exit codes: 0 registers valid (and views current with --check), 1 validation errors or stale views, 2 usage or a register in the config without `file`, `view` or `fields`.
+Exit codes: 0 registers valid (and views current with --check), 1 validation errors or stale views, 2 usage, a register in the config without `file`, `view` or `fields`, or (a writing run only) a pmo/config.yaml `skill_version` newer than this skill.
 A generated view whose register file is gone is reported by --check and deleted when writing.
 Vocabularies, date fields, statuses, the priority order and all paths come from pmo/config.yaml
 merged over the skill defaults. A register whose file is missing counts as empty and gets no view.
+A writing run on a project that is behind the skill (`skill_version` in pmo/config.yaml) also adds the missing pmo/inbox/ files and the `.me` line of pmo/.gitignore, and
+sets `skill_version` when nothing else is pending; it lists what is pending (the launcher, old quoting) and names `setup --update`.
+When a migration is due (`schema_version` behind) it validates, writes nothing and names `setup --update --dry-run`. --check never writes; it adds one line, `pmo/ is behind the skill: run ... --update --dry-run`, when the project is behind.
 """
 import argparse
 import datetime
@@ -142,6 +145,9 @@ def config_errors(cfg, root=None):
                 for t in targets:
                     if t not in cfg.get("registers", {}):
                         errors.append(f"config: registers.{n}.refs target `{t}` is not a register")
+    sv = cfg.get("skill_version")
+    if sv is not None and not isinstance(sv, str):
+        errors.append('config: skill_version must be text like "1.3.0" or null')
     ws = cfg.get("project", {}).get("week_start") if isinstance(cfg.get("project"), dict) else None
     if ws is not None and (not isinstance(ws, str) or ws.lower() not in pc.WEEKDAYS):
         errors.append(f"config: project.week_start `{ws}` not in {list(pc.WEEKDAYS)}")
@@ -817,10 +823,15 @@ def render(data, cfg):
     return views
 
 
-def main(argv=None):
+def _parser():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     pc.add_project_arg(ap)
     ap.add_argument("--check", action="store_true", help="validate and compare with the views on disk; write nothing")
+    return ap
+
+
+def main(argv=None):
+    ap = _parser()
     args = ap.parse_args(argv)
     if not Path(args.project).is_dir():
         ap.error(f"project folder not found: {args.project}")
@@ -863,5 +874,53 @@ def main(argv=None):
     return 0
 
 
+def cli():
+    """The script entry: main(), plus the update step of a writing run. setup.py and renumber.py call main() and must not trigger it."""
+    args = _parser().parse_args()
+    root = Path(args.project)
+    if not (root / pc.CONFIG).is_file():
+        return main()
+    sv, cmp = pc.own_config(root).get("schema_version", 1), pc.version_cmp(root)
+    if type(sv) is not int or sv < 1 or sv > pc.SCHEMA_VERSION:  # main reports a schema_version it refuses
+        return main()
+    if args.check:
+        code = main()
+        if code != 2 and cmp <= 0 and (sv < pc.SCHEMA_VERSION or cmp < 0):  # a hint only: --check writes nothing
+            print(f"pmo/ is behind the skill: run {pc.setup_cmd(root)} --update --dry-run to see the changes.")
+        return code
+    if cmp > 0:
+        print(f"pmo/config.yaml says skill_version {pc.own_config(root)['skill_version']}, newer than this skill ({pc.skill_version()}): update the skill. Nothing written.", file=sys.stderr)
+        return 2
+    if sv == pc.SCHEMA_VERSION and cmp == 0:
+        return main()
+    cfg = pc.load_config(root)
+    if bad := config_errors(cfg, root=root):  # before anything is written
+        print("\n".join("ERROR " + e for e in bad))
+        return 2
+    update = f"{pc.setup_cmd(root)} --update --dry-run"
+    if sv < pc.SCHEMA_VERSION:
+        data, errors = read_registers(root, cfg)
+        errors += validate(data, cfg, root=root)
+        for e in errors:
+            print("ERROR", e)
+        if errors:
+            return 1
+        print(f"pmo/ is behind the skill and a migration is due: nothing written. Run {update} to see the changes.")
+        return 0
+    code = main()
+    if code != 0:
+        return code
+    for verb, rel in pc.add_safe_files(root):
+        if verb != "kept":
+            print(f"{verb}: {rel}")
+    todo = (["pmo/bin/pmo is missing or differs from the skill's"] if pc.sync_launcher(root, write=False) != "kept" else []) \
+        + ([f"{n} register entr{'y uses' if n == 1 else 'ies use'} old quoting"] if (n := pc.requote_count(root)) else [])
+    if todo:
+        print(f"pmo/ is behind the skill; still pending: {'; '.join(todo)}. Run {update} to see the changes.")
+    elif not pc.set_skill_version(root):
+        print('could not add skill_version to pmo/config.yaml (is it a flow map?): add the line skill_version: "' + pc.skill_version() + '" by hand')
+    return 0
+
+
 if __name__ == "__main__":
-    sys.exit(pc.run(main))
+    sys.exit(pc.run(cli))
