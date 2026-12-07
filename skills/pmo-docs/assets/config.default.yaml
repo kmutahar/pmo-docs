@@ -434,6 +434,14 @@ doc_types:
     generated_from: [tasks, goals, environments, roster, teams, permissions]
     when: before the project closes, to hand it to operations
     regenerate: never; edit the finished document
+  quality-plan:
+    title: Quality plan
+    template: quality-plan.md
+    name: "{title}.md"
+    generated_from: [requirements, tests, environments, goals]
+    stale_days: 90
+    when: before the build starts, and when requirements or acceptance criteria change
+    regenerate: when requirements, tests, environments or goals change
   benefits-review:
     title: Benefits review
     template: benefits-review.md

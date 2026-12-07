@@ -172,6 +172,10 @@ _Avoid_: check, test spec
 An entry of the `environments` register (`ENV-`): a runtime context (e.g. dev, staging, prod) where the product runs.
 _Avoid_: stage (for an environment), tier, deployment
 
+**Quality plan**:
+The `quality-plan` document: quality standards, review gates, test levels, environments, each goal's acceptance criterion and acceptor, requirements with their linked tests (those with none are flagged) and the definition of done.
+_Avoid_: test plan, QA plan
+
 **Permission**:
 An entry of the `permissions` register (`PERM-`): an access rule mapping a role or action to an entity or operation; its `roles` map each role to a condition.
 _Avoid_: right, privilege, auth rule, ACL

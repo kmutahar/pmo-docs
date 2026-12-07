@@ -38,6 +38,7 @@ Where each planning document gets its content and what to ask. Producing the doc
 | roadmap | `milestones`, `goals`, `dependencies`; Now is the current period | what is Next and Later, target months |
 | weekly-plan | `tasks` (in progress, due this week, carried over), `actions`, `capacity`; use `--week` with `where.py` | leave this week, any priority change |
 | capacity-plan | `capacity`, open tasks per owner, `roster` | working days and leave per person |
+| quality-plan | `requirements`, `tests` (one row per `vocab.test_kind` in use), `environments`, `goals` (`acceptance`, `accepted_by`); definition of done from `SKILL.md`, plus the house rules (`paths.house_rules`); a requirement with no linked test is flagged, not invented | quality standards, review gates |
 | team-checklist | generated (`generate.py` pre-fills checklist from registers); `tasks`, `teams`, `milestones` | nothing |
 
 
