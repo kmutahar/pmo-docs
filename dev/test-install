@@ -16,7 +16,7 @@ python3 -c 'import sys; sys.exit(sys.version_info < (3, 10))' || { echo "Python 
 REPO=$(cd "$(dirname "$0")/.." && pwd)
 V=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["version"])' "$REPO/skills/pmo-docs/.claude-plugin/plugin.json")
 TRY=$(mktemp -d -t pmo-install-XXXXXX)
-LOG=~/pmo-release-logs/install-$(date -u +%Y%m%dT%H%M%SZ)
+LOG="$REPO/.logs/install-$(date -u +%Y%m%dT%H%M%SZ)"
 mkdir -p "$TRY/claude-home" "$TRY/project" "$LOG"
 export CLAUDE_CONFIG_DIR="$TRY/claude-home"   # the real ~/.claude is never touched
 T="$LOG/transcript.txt"

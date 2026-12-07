@@ -4,14 +4,13 @@ Not shipped. Linked from [`AGENTS.md`](../AGENTS.md) (which holds the standing r
 
 ## Checks
 
+Every check below writes its output to `.logs/` in the repo (git-ignored); `rm -rf .logs` clears it all. Throwaway work folders stay in `mktemp`.
+
 ### Evals (heavy check)
-- Run the due evals from the repo root, keeping the output (zsh):
-  ```
-  dev/eval-sync 2>&1 | tee -a .eval-runs/sync.log
-  ```
+- Run the due evals from the repo root: `dev/eval-sync`. It appends everything it prints to `.logs/eval-sync.log`.
 - Command: `dev/run-evals [--case <name>]... [--runs N] [--jobs N] [--out DIR]` (all cases, 4 at once, Sonnet as agent and judge; estimated ~$5 for a full run; Haiku fails 5 of 9 and splits judge votes).
 - Incremental runs: `dev/eval-sync` keeps `.eval-runs/status.md` (gitignored, created on first run) and runs due cases in priority order: `not-run`, then `partial` (to `pass` or `fail`), then `fail` (fewest `runs_done` first, then alphabetical), then `stale`; a `notes` cell starting with `skip` in `status.md` leaves an accepted failure out of default runs (`--case` still runs it); `--new`, `--failed` and `--only-stale` (combinable) run only those tiers; `--plan` previews, `--case CASE` limits to named cases, `--force CASE`, `--stale CASE` / `--stale-all` (a skill change only prints a warning), `--import RUN_DIR` records an old run into due rows (or `pass` rows with `--force`). Cases needing more than one pass are listed in `dev/eval-runs-needed.txt`. A usage-limit error stops the sync and leaves those cases not-run.
-- Output folder: `~/pmo-eval-runs/<UTC time>/` holding `summary.log`, a throwaway plugin copy, and `plugin/`, and per case `cases/<case>/` with `eval.log`, `report.html`, `aggregate-result.json` and `sandbox-<n>/` (never run git inside a sandbox).
+- Output folder: `.logs/evals/<UTC time>/` in the repo (`eval-sync` adds `b<batch>/`; `.eval-runs/status.md` stays outside `.logs/`, so `rm -rf .logs` never resets it) holding `summary.log`, a throwaway plugin copy, and `plugin/`, and per case `cases/<case>/` with `eval.log`, `report.html`, `aggregate-result.json` and `sandbox-<n>/` (never run git inside a sandbox).
 - Why a throwaway copy: the plugin root is `skills/pmo-docs` and `claude plugin eval` needs `evals/` inside the plugin; running `claude plugin eval` from the repo root never fires the skill.
 - Single samples can flip: re-run a failing case before changing `SKILL.md`.
 - Authoring rules: pin today's date in prompts; name output files in prompts; `llm` graders see paths, not file text (unless `focus: {source: file}` is used); `max: 0` needs `min: 0`; keep grader text short and positive. Bash fails in the eval sandbox (`apply-seccomp ... setgroups`), so graders must not rely on Bash; `dontAsk` mode denies Glob/Grep in the skill folder, so playbooks name skill files by exact `${CLAUDE_SKILL_DIR}/...` path.
@@ -19,8 +18,8 @@ Not shipped. Linked from [`AGENTS.md`](../AGENTS.md) (which holds the standing r
 ### SkillSpector (heavy check)
 - Before each release, run the free static scan (`--no-llm`, no usage) on a clean copy of the tracked files; a working tree with `__pycache__` gives false findings. From the repo root:
   ```sh
-  scan=$(mktemp -d) && git archive HEAD skills/pmo-docs | tar -x -C "$scan"
-  skillspector scan "$scan/skills/pmo-docs" --baseline "$PWD/dev/skillspector-baseline.yaml" --no-llm
+  scan=$(mktemp -d) && git archive HEAD skills/pmo-docs | tar -x -C "$scan" && mkdir -p .logs
+  skillspector scan "$scan/skills/pmo-docs" --baseline "$PWD/dev/skillspector-baseline.yaml" --no-llm 2>&1 | tee ".logs/skillspector-$(date -u +%Y%m%dT%H%M%SZ).txt"
   rm -rf "$scan"
   ```
 - Every baseline entry needs a reason checked against the code. Never baseline AE1 (incomplete analysis): an AE1 on `scripts/docs_audit.py` from static parser limits is a known scanner limit, and any other AE1 is a failed scan. Avoid apostrophes in `config.default.yaml` comments (they break the static parser).
@@ -50,7 +49,7 @@ Rules in [`AGENTS.md`](../AGENTS.md) apply in full.
 2. `bash dev/test.sh` and `bash dev/scrub.sh` pass; CI is green on `dev`.
 3. Heavy checks (the maintainer runs them): the evals and SkillSpector above, the walkthrough check, and `bash dev/test-install` (run it again after `dev/release` writes the version). Update the README agent table from the latest agent trial.
 4. `claude plugin validate .` and `claude plugin validate skills/pmo-docs` exit 0 (`dev/release` prints warnings and stops only on failure; read warnings); plugin listing shows each skill once.
-5. Dry runs: `dev/release --bump --dry-run`, then `dev/release --dry-run X.Y.Z` (`--bump` follows SemVer via `cliff.toml`: major for breaking, minor for `feat`, patch otherwise). Verify the changelog reads well and has no private names or machine paths.
+5. Dry runs: `dev/release --bump --dry-run` (keep the output with `mkdir -p .logs && dev/release --bump --dry-run 2>&1 | tee ".logs/release-dry-run-$(date -u +%Y%m%dT%H%M%SZ).txt"`), then `dev/release --dry-run X.Y.Z` (`--bump` follows SemVer via `cliff.toml`: major for breaking, minor for `feat`, patch otherwise). Verify the changelog reads well and has no private names or machine paths.
 6. Release (maintainer only): `dev/release X.Y.Z` (asks twice at the terminal; steps in `dev/release --help`).
    - The release commit holds only `CHANGELOG.md` and the five version files (`skills/pmo-docs/SKILL.md`, `skills/pmo-docs/.claude-plugin/plugin.json`, `README.md`, `docs/INSTALL_FOR_AGENTS.md`, and `skill_version` in `examples/acme/pmo/config.yaml`, so the example project is current for the new skill).
    - It pushes `dev` and the `v*` tag. `.github/workflows/release.yml` builds the release (fails if the changelog section is missing), then its `fast-forward-main` job moves `main` to the tag. Never commit to `main` directly or that job fails.

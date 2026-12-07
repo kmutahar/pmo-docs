@@ -25,6 +25,7 @@ log = here / "calls.log"
 prev = log.read_text().splitlines() if log.exists() else []
 with open(log, "a") as f:
     f.write(" ".join(cases) + "\n")
+print("stub ran " + " ".join(cases))
 for c in cases:
     d = out / "cases" / c
     d.mkdir(parents=True, exist_ok=True)
@@ -64,6 +65,20 @@ class EvalSync(unittest.TestCase):
         return subprocess.run([sys.executable, str(SCRIPT), "--root", str(self.root), "--jobs", str(jobs),
                                "--runner", f"{sys.executable} {self.root / 'stub.py'}", *args],
                               capture_output=True, text=True)
+
+    def test_run_output_goes_to_logs(self):
+        p = self.sync("--case", "a")
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertIn("stub ran a", p.stdout)
+        runs = list((self.root / ".logs" / "evals").iterdir())
+        self.assertEqual(len(runs), 1)
+        self.assertTrue((runs[0] / "b1" / "cases" / "a" / "aggregate-result.json").exists())
+        log = (self.root / ".logs" / "eval-sync.log").read_text(encoding="utf-8")
+        self.assertRegex(log.splitlines()[1], r"^== \d{4}-\d\d-\d\dT[\d:]+Z eval-sync .*--case a$")
+        self.assertIn("1 case(s) to run", log)
+        self.assertIn("stub ran a", log)
+        self.sync("--plan")
+        self.assertEqual((self.root / ".logs" / "eval-sync.log").read_text(encoding="utf-8").count("\n== "), 2)
 
     def add_case(self, name):
         (self.root / "evals" / name).mkdir(parents=True, exist_ok=True)

@@ -5,7 +5,7 @@ A maintainer checklist, not shipped to users. Run it before each release. It doe
 - checks that the outputs still match the page;
 - runs the agent prompts in a live session.
 
-None of your own plugins, hooks or settings are loaded. Everything goes to `$LOG` in `~/pmo-release-logs/`, which no block deletes:
+None of your own plugins, hooks or settings are loaded. Everything goes to `$LOG` in `.logs/` in your clone (git-ignored), which no block deletes:
 - `transcript.txt`: setup and install
 - `scripts.txt`: walkthrough sections 1 to 6
 - `session.log`: debug log of the live session
@@ -19,7 +19,7 @@ Read through `$LOG` before sharing it: the session `.jsonl` files hold your acco
 ## 1. Setup (from the root of your clone)
 
 ```sh
-export REPO=$(git rev-parse --show-toplevel) TRY=$(mktemp -d -t pmo-walk-XXXXXX) LOG=~/pmo-release-logs/walkthrough-$(date -u +%Y%m%dT%H%M%SZ)
+export REPO=$(git rev-parse --show-toplevel) TRY=$(mktemp -d -t pmo-walk-XXXXXX) LOG="$(git rev-parse --show-toplevel)/.logs/walkthrough-$(date -u +%Y%m%dT%H%M%SZ)"
 export CLAUDE_CONFIG_DIR="$TRY/claude-home"; mkdir -p "$LOG" "$CLAUDE_CONFIG_DIR"
 for d in "$TRY/acme" "$TRY/scripts-acme" "$LOG/acme-before"; do cp -r "$REPO/examples/acme" "$d"; done
 { date -u; claude --version; python3 --version; git -C "$REPO" log --oneline -1; echo "TRY=$TRY LOG=$LOG"; claude plugin list; } 2>&1 | tee -a "$LOG/transcript.txt"

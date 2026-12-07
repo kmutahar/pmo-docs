@@ -10,7 +10,7 @@ Set these once per terminal, from the root of your clone:
 export CLONE=<path to your clone>
 export AGENT=<codex|gemini|cursor|copilot>
 export SKILL=~/.agents/skills/pmo-docs
-export LOG=~/pmo-trial-logs/$(date -u +%Y%m%dT%H%MZ)-$AGENT
+export LOG="$CLONE/.logs/trial-$(date -u +%Y%m%dT%H%MZ)-$AGENT"
 mkdir -p "$LOG" ~/pmo-trial
 ```
 

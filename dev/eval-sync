@@ -2,7 +2,8 @@
 """Maintainer tool: run only the evals that are due, and keep a table of results.
 
 Every due case is a real agent run and uses Claude usage. State lives in .eval-runs/status.md
-(gitignored, created on first run from the folders in evals/). Priority order:
+(gitignored, created on first run from the folders in evals/). Output: runs in .logs/evals/<UTC time>/b<batch>/,
+and everything printed is appended to .logs/eval-sync.log. Priority order:
 
   not-run -> partial (re-run until pass or fail) -> fail (fewest runs_done first, then alphabetical) -> stale -> --force on pass
 
@@ -205,6 +206,11 @@ def main():
     a = ap.parse_args()
 
     root = Path(a.root)
+    # Every call appends what it prints, run-evals output included, to .logs/eval-sync.log.
+    (root / ".logs").mkdir(exist_ok=True)
+    log = (root / ".logs" / "eval-sync.log").open("a", encoding="utf-8", buffering=1)
+    log.write(f"\n== {time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())} eval-sync {shlex.join(sys.argv[1:])}\n")
+    sys.stdout, sys.stderr = Tee(sys.stdout, log), Tee(sys.stderr, log)
     evals = root / "evals"
     table = root / ".eval-runs" / "status.md"
     cases = list_cases(evals)
@@ -292,9 +298,12 @@ def main():
         if not batch:
             break
         batch_num += 1
-        out = root / ".eval-runs" / "runs" / stamp / f"b{batch_num}"
+        out = root / ".logs" / "evals" / stamp / f"b{batch_num}"
         cmd = runner + [x for c in batch for x in ("--case", c)] + ["--jobs", str(a.jobs), "--out", str(out)]
-        rc = subprocess.run(cmd).returncode
+        p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        for line in p.stdout:
+            print(line, end="", flush=True)
+        rc = p.wait()
         if rc == 2:
             sys.exit("eval-sync: run-evals rejected its arguments (exit 2); table kept as is")
         if tier == "fail":
@@ -314,6 +323,21 @@ def main():
             print("eval-sync: usage limit hit; stopped. Run again after the reset to continue.")
             break
     return 0 if all(rows[c]["status"] == "pass" for c in selected) else 1
+
+
+class Tee:
+    """Writes to the terminal and the log at once."""
+    def __init__(self, *streams):
+        self.streams = streams
+
+    def write(self, s):
+        for st in self.streams:
+            st.write(s)
+        return len(s)
+
+    def flush(self):
+        for st in self.streams:
+            st.flush()
 
 
 if __name__ == "__main__":

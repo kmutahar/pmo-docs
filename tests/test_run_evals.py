@@ -100,10 +100,20 @@ class RunEvals(unittest.TestCase):
         self.assertEqual(args[args.index("--runs") + 1], "2")
         self.assertEqual(args[args.index("--max-cost-usd") + 1], "1")
 
-    def test_default_out_is_in_home(self):
-        p = self.run_evals("--case", "ask-dont-guess")
+    def test_default_out_is_in_the_repo_logs(self):
+        repo = self.tmp / "repo"  # a minimal copy, so the real repo's .logs/ is never written
+        (repo / "dev").mkdir(parents=True)
+        shutil.copy(REPO / "dev/run-evals", repo / "dev/run-evals")
+        (repo / "evals/ask-dont-guess").mkdir(parents=True)
+        (repo / "evals/ask-dont-guess/prompt.md").write_text("x\n", encoding="utf-8")
+        (repo / "skills/pmo-docs").mkdir(parents=True)
+        (repo / "skills/pmo-docs/SKILL.md").write_text("x\n", encoding="utf-8")
+        (repo / "examples/acme").mkdir(parents=True)
+        p = subprocess.run(["bash", str(repo / "dev/run-evals"), "--case", "ask-dont-guess"], env=self.env,
+                           capture_output=True, text=True, timeout=120)
         self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
-        runs = list((self.tmp / "home/pmo-eval-runs").iterdir())
+        self.assertFalse((self.tmp / "home").exists())
+        runs = list((repo / ".logs/evals").iterdir())
         self.assertEqual(len(runs), 1)
         self.assertRegex(runs[0].name, r"^\d{8}T\d{6}Z$")
 

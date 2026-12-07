@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Maintainer tool: run the plugin evals on Sonnet (agent and judge), cases in parallel. Every case is a real agent run and uses Claude usage.
 # Usage: dev/run-evals [--case NAME]... [--runs N] [--jobs N] [--out DIR] [-- extra claude plugin eval options]
-#   default: every case in evals/, 1 run each, 4 cases at once, out ~/pmo-eval-runs/<UTC time>
+#   default: every case in evals/, 1 run each, 4 cases at once, out .logs/evals/<UTC time> in the repo
 # Everything stays in the out folder: plugin/ (the throwaway plugin copy), summary.log, and cases/<case>/ with
 # eval.log, aggregate-result.json, report.html and sandbox-<n>/ (the kept run: out/trace.jsonl, config/projects/*/*.jsonl,
 # sealed/<home>/cwd = the project as the agent left it). Do not run git inside a sandbox folder.
@@ -26,7 +26,7 @@ fi
 for c in "${cases[@]}"; do
   [ -f "$repo/evals/$c/prompt.md" ] || { echo "run-evals: no case evals/$c" >&2; exit 2; }
 done
-out="${out:-$HOME/pmo-eval-runs/$(date -u +%Y%m%dT%H%M%SZ)}"
+out="${out:-$repo/.logs/evals/$(date -u +%Y%m%dT%H%M%SZ)}"
 mkdir -p "$out/cases" || exit 2
 out="$(cd "$out" && pwd)"
 : > "$out/.start"

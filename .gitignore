@@ -20,8 +20,7 @@ pmo/inbox/
 # Maintainer and agent local files
 .agy/
 .eval-runs/
-# Keeps run output ignored while .eval-runs/ is commented out to watch status.md
-.eval-runs/runs/
+.logs/
 .trail/
 claude-tests/
 

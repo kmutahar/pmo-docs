@@ -22,7 +22,7 @@ The checks, by step:
 - **14, 15 (`--zip`):** the zip downloads, holds the same number of files as the tag, runs the scripts, and its `SKILL.md` carries the same version.
 - **17:** uninstall and marketplace removal leave no `pmo-docs` plugin.
 
-Output: the transcript and the debug logs go to `~/pmo-release-logs/install-<UTC time>/` (`transcript.txt` first). Read the transcript once for private data before you share it.
+Output: the transcript and the debug logs go to `.logs/install-<UTC time>/` in your clone (git-ignored) (`transcript.txt` first). Read the transcript once for private data before you share it.
 
 Good to know:
 - **The version is the old one before the release.** `dev/release` writes the new version, so a run before it reports the current `plugin.json` version. Run it again after `dev/release` (the tag then exists locally), and with `--zip` after the push.
@@ -58,8 +58,8 @@ Claude Code keeps its settings, marketplaces and installed plugins in one folder
 1. Make the folders: a fake Claude home, a scratch project, and a log folder outside the throwaway folder (so cleanup does not delete it).
    ```
    export TRY=$(mktemp -d -t pmo-install-XXXXXX)
-   export LOG=~/pmo-release-logs/install-$(date -u +%Y%m%dT%H%M%SZ)
    export REPO=<path of your pmo-docs clone>
+   export LOG="$REPO/.logs/install-$(date -u +%Y%m%dT%H%M%SZ)"
    mkdir -p "$TRY/claude-home" "$TRY/project" "$LOG"
    echo "TRY=$TRY LOG=$LOG"
    ```
@@ -165,7 +165,7 @@ Needs the live session of Part 3 (a login in the throwaway home). Run it against
 
 3a.1. Put the Acme fixture and a git history into the scratch project, and make a log folder outside the throwaway folder. `REPO` is set in Part 1 step 1. The project keeps its `.claude/` folder, so the plugin installed in step 5 stays installed:
 ```
-export LOGA=~/pmo-release-logs/pre-approval-$(date -u +%Y%m%dT%H%MZ)
+export LOGA="$REPO/.logs/pre-approval-$(date -u +%Y%m%dT%H%MZ)"
 mkdir -p "$LOGA"
 cd "$TRY/project" && rm -rf pmo
 cp -R "$REPO/examples/acme/." "$TRY/project/"
@@ -242,7 +242,7 @@ The README says other agents can take the zip from the GitHub release. This need
     ```
     Expected: `✔ Successfully uninstalled plugin`, `✔ Successfully removed marketplace`, `No plugins installed.`
 
-18. Look through `$LOG/transcript.txt` once before sharing. The logs contain your machine's temp paths and your GitHub address, nothing secret, but read them anyway. `$LOG` stays in `~/pmo-release-logs/` when `$TRY` is removed.
+18. Look through `$LOG/transcript.txt` once before sharing. The logs contain your machine's temp paths and your GitHub address, nothing secret, but read them anyway. `$LOG` stays in `.logs/` in your clone when `$TRY` is removed; `rm -rf .logs` clears every check's output.
 
 19. Delete the throwaway folder and unset the variables:
     ```
