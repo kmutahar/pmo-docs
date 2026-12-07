@@ -74,11 +74,13 @@ Sign in with `/login` if asked. Type these one at a time and read each answer be
    Expect: the skill fires and asks for QA or test evidence. No file changes.
 2. `QA passed, it was tested on staging`
    Expect: only the T-001 entry changes, to `status: done` and `done_on: 2026-03-15`. The views are rendered with `render_views.py`, never edited by hand.
+   Acme uses the tests register, so it also asks for a `TST-` id to link to T-001, before or after the change. Answer `there is no test id, mark it done`, and decline a new test entry.
 3. `weekly-status for the week of 2026-03-09`
    Expect: a new draft weekly status, with numbers from the registers.
    It may first ask which roster person you are: answer `sam` (it writes `pmo/.me`, which `pmo/.gitignore` hides from git).
 4. `finish the 2026-03 status report`
    Expect:
+   - prompt 2 changed T-001, so the draft no longer matches the registers: it says so, redrafts from the registers, shows the changes and asks before finishing. Answer `yes` (finish it as it stands);
    - the Finish steps run, ending with `status: finished` and `source_hashes`;
    - it asks once whether to translate into `ar` (Acme's `pmo/config.yaml` already configures `ar`). Answer `no`.
 5. `! mkdir -p inbox && printf '[2026-03-14 09:10] Sam Example: Bob, please add the footer links, due 2026-03-27\n[2026-03-14 11:30] Bob Example: the staging backup job is finished\n[2026-03-14 11:41] Alice Example: staging box password=Example-Pa55-zz\n' > inbox/chat.txt`
