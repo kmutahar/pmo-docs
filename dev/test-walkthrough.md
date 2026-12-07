@@ -1,7 +1,7 @@
 # Check the walkthrough in a throwaway session
 
 A maintainer checklist, not shipped to users. Run it before each release. It does three things in a throwaway Claude Code home, with the plugin installed from your clone:
-- runs every command of [`docs/walkthrough.md`](../docs/walkthrough.md);
+- runs every command of [`docs/tutorials/walkthrough.md`](../docs/tutorials/walkthrough.md);
 - checks that the outputs still match the page;
 - runs the agent prompts in a live session.
 
@@ -14,7 +14,7 @@ None of your own plugins, hooks or settings are loaded. Everything goes to `$LOG
 
 Read through `$LOG` before sharing it: the session `.jsonl` files hold your account email and ids, and the logs hold your temp paths. Share the `$LOG` folder only after that. Use one terminal throughout, zsh or bash. Step 4 needs a login and uses a little usage.
 
-**Keep in step:** when `docs/walkthrough.md` changes a command, an output or an agent prompt, change section 3 or 4 here in the same commit. When a version adds behaviour the agent should show, add a prompt to section 4.
+**Keep in step:** when `docs/tutorials/walkthrough.md` changes a command, an output or an agent prompt, change section 3 or 4 here in the same commit. When a version adds behaviour the agent should show, add a prompt to section 4.
 
 ## 1. Setup (from the root of your clone)
 

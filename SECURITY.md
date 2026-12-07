@@ -8,7 +8,7 @@ Include what you found, the file or script involved, and the steps to reproduce 
 
 ## Supported versions
 
-Only the latest release gets fixes. Stability promises are in the Limits section of `README.md`.
+Only the latest release gets fixes. Stability promises are in [`docs/reference/stability-and-limits.md`](docs/reference/stability-and-limits.md).
 
 ## What the skill does
 

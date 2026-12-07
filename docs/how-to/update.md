@@ -1,0 +1,102 @@
+# How to update pmo-docs and bring pmo/ up to date
+
+Use this guide when a new version of `pmo-docs` is released, or when a script reports `pmo/ is behind the skill`. Updating is a two-step process: update the installed skill first, then bring each project's `pmo/` folder up to date.
+
+**Prerequisites:** An existing `pmo-docs` installation and a project with `pmo/config.yaml`. For fresh installation instructions, see [`README.md` — Installation](../../README.md#installation).
+
+## 1. Update the installed skill
+
+Update the skill using the same method you used to install it:
+
+- **Claude Code (plugin install):** run in your terminal, then restart Claude Code:
+  ```sh
+  claude plugin marketplace update pmo-docs && claude plugin update pmo-docs@pmo-docs
+  ```
+- **Antigravity, Codex and other agents (`npx skills`):** run:
+  ```sh
+  npx skills update
+  ```
+  (Prefix with `DISABLE_TELEMETRY=1` if you opt out of `npx skills` telemetry.)
+- **Manual / curl or agent-guided install:** re-run the release download commands from [`README.md` — Installation](../../README.md#installation) with the newer release tag, or paste the agent install prompt again so the agent compares the installed copy and asks before replacing it, then restart your agent.
+
+Updating the skill changes only the shared skill copy on your machine — it does not modify any project's `pmo/` folder yet.
+
+## 2. Preview what your project needs (`--update --dry-run`)
+
+In your project root, check whether `pmo/` is behind the updated skill without modifying any files:
+
+```sh
+pmo/bin/pmo setup --update --dry-run
+```
+
+Or ask your agent to check and update `pmo/`. Review the printed plan, which lists any pending items in execution order:
+
+1. Due `schema_version` migrations (`scripts/migrate/NNNN_*.py`).
+2. Missing `pmo/inbox/` files (`.gitignore`, `.ignore`) and `.me` in `pmo/.gitignore` (never overwrites files you edited).
+3. Replacing `pmo/bin/pmo` if the shipped launcher changed.
+4. Re-quoting older unquoted open-text register entries (`register.py requote`).
+5. Re-rendering views (`render_views.py`).
+6. Updating `skill_version` in `pmo/config.yaml` last.
+
+## 3. Apply the project update
+
+> **Warning:** `setup --update` can run schema migrations and rewrite register quoting across `pmo/`. Ensure your working tree is clean (or committed in git) before applying so you can inspect the full diff and roll back cleanly with `git checkout` if needed.
+
+Once you have reviewed the dry-run list, confirm with your agent or run:
+
+```sh
+pmo/bin/pmo setup --update
+```
+
+- If any step fails, `setup --update` stops immediately without advancing `skill_version`. Fix the reported problem and run `pmo/bin/pmo setup --update` again; completed steps are safe to repeat.
+- If you only want to refresh the launcher without running a full update, run `pmo/bin/pmo setup --launcher` (ask before overwriting a modified launcher).
+- Note: a plain writing run of `pmo/bin/pmo render_views` on a behind project only adds missing `pmo/inbox/` files and `.me` in `pmo/.gitignore`, and advances `skill_version` only when no migration, launcher update or requoting is pending.
+
+If `render_views` then reports errors, see Troubleshooting. A register whose `fields` list you override in `pmo/config.yaml` does not get new built-in fields until you [add them](override-templates-and-extend-pmo.md#5-add-a-field-to-an-existing-register-or-add-a-new-register).
+
+## 4. Refresh Claude Code script permissions (Claude Code only)
+
+Because Claude Code plugin updates install into a new versioned cache folder, existing rules in `.claude/settings.local.json` may still point to the previous skill folder and trigger repeated permission prompts.
+
+1. Preview the updated scoped allow rules:
+   ```sh
+   pmo/bin/pmo setup --permissions
+   ```
+2. Apply them once confirmed:
+   ```sh
+   pmo/bin/pmo setup --permissions --yes
+   ```
+
+## 5. Check for override drift
+
+If your project overrides any templates, playbooks or stack files under `pmo/templates/` or `pmo/playbooks/`, check whether any shipped defaults moved forward:
+
+```sh
+pmo/bin/pmo docs_audit
+```
+
+If **Override drift** reports findings, follow [How to override templates, playbooks and extend pmo-docs](override-templates-and-extend-pmo.md#4-resolve-override-drift-after-a-skill-update).
+
+## Verify the result
+
+Confirm registers, views and `pmo/` version state are current:
+
+```sh
+pmo/bin/pmo setup --update --dry-run
+pmo/bin/pmo render_views --check
+```
+
+Expect `setup --update --dry-run` to report nothing pending, `render_views --check` to print `registers valid, views current` (exit `0`), and `skill_version` in `pmo/config.yaml` to match the installed skill version.
+
+## Troubleshooting
+
+- **`render_views` reports that a budget field `must be a number`:** Budget amounts (`low`, `medium`, `high`, `approved`, `actual`, `committed`, `rate`) accept numbers only. Replace text such as `TBD` with a number, or leave the field empty.
+- **Script exits `2` saying the project is newer than the skill:** A teammate updated `pmo/` with a newer `pmo-docs` release than the one installed on your machine. Update your local skill (step 1) and retry; do not edit `skill_version` or `schema_version` down by hand.
+- **Schema `1` to `2` migration fails because both `priorities.yaml` and `goals.yaml` exist:** Merge or remove the redundant file in `pmo/registers/`, then re-run `pmo/bin/pmo setup --update`.
+- **Claude Code still prompts for every script call after `--permissions --yes`:** Open the project folder interactively in Claude Code and ensure the workspace is trusted, then start a fresh session.
+
+## Related
+
+- Reference: [Scripts reference](../reference/scripts.md), [Stability and limits reference](../reference/stability-and-limits.md)
+- Explanation: [About how pmo-docs works](../explanation/how-it-works.md)
+- Next step: [How to audit your documents and fix findings](audit-your-documents.md)

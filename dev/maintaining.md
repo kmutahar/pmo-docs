@@ -28,7 +28,7 @@ Not shipped. Linked from [`AGENTS.md`](../AGENTS.md) (which holds the standing r
 
 ### Install, walkthrough and agent checklists
 - **Install check:** `bash dev/test-install` runs the no-login steps of [`dev/test-install.md`](test-install.md) in a throwaway `CLAUDE_CONFIG_DIR` (committed `HEAD`, before a tag); `--zip` adds Part 4 on the published release zip. The live-session steps (11 to 13, Part 3a) stay manual; the guide holds them and the failure table.
-- **Walkthrough check:** [`dev/test-walkthrough.md`](test-walkthrough.md) — runs [`docs/walkthrough.md`](../docs/walkthrough.md) commands and prompts in a throwaway `CLAUDE_CONFIG_DIR`; keep both files in step.
+- **Walkthrough check:** [`dev/test-walkthrough.md`](test-walkthrough.md) — runs [`docs/tutorials/walkthrough.md`](../docs/tutorials/walkthrough.md) commands and prompts in a throwaway `CLAUDE_CONFIG_DIR`; keep both files in step.
 - **Other-agent trials:** [`dev/agent-trial.md`](agent-trial.md) — trials Codex, Gemini CLI, Cursor and Copilot.
 
 ### Updating vendored PyYAML
@@ -40,7 +40,7 @@ Rules in [`AGENTS.md`](../AGENTS.md) apply in full.
 - The maintainer's plan (untracked, in `tmp/plans/`) splits a version into packages, each with a "Touches" list of files and a "Done when" list of checks. Check the plan against the working tree before any package starts.
 - Packages run sequentially; parallel only when the plan says so and their "Touches" lists do not overlap.
 - A package is done when its "Done when" list, unit tests and `bash dev/scrub.sh` pass. Per-package reviews are skipped in favour of one whole-tree review before release.
-- Each package carries its own docs (`SKILL.md`, `references/conventions.md`, `GLOSSARY.md`). `README.md` rewording waits for a docs pass.
+- Each package carries its own docs (`SKILL.md`, `references/conventions.md`, `GLOSSARY.md`, and affected pages under `docs/`). Keep `README.md` trimmed to the front door.
 - Test files follow `tests/test_render_views.py` (`unittest`, `subprocess` + `sys.executable` on a temp copy of `examples/acme`, first-line docstring stating what it tests and how to run it).
 - Unfinished work moves to the maintainer's next plan (untracked, in `tmp/plans/`).
 

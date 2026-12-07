@@ -81,7 +81,7 @@ diff -u "$LOG/acme-prev.sha" "$LOG/acme-after-$P.sha" | tee -a "$LOG/acme-change
 cp "$LOG/acme-after-$P.sha" "$LOG/acme-prev.sha"
 ```
 
-The expected files come from `docs/walkthrough.md` and the scripts. To build the reference copy once, copy `examples/acme` to `~/pmo-trial/reference` (`rm -rf ~/pmo-trial/reference && cp -R "$CLONE/examples/acme" ~/pmo-trial/reference`) and run prompts 2 to 5 in Claude Code on it (plus prompt 1 in `~/pmo-trial/reference-setup` if you want a setup reference). Compare each agent's result with that reference:
+The expected files come from `docs/tutorials/walkthrough.md` and the scripts. To build the reference copy once, copy `examples/acme` to `~/pmo-trial/reference` (`rm -rf ~/pmo-trial/reference && cp -R "$CLONE/examples/acme" ~/pmo-trial/reference`) and run prompts 2 to 5 in Claude Code on it (plus prompt 1 in `~/pmo-trial/reference-setup` if you want a setup reference). Compare each agent's result with that reference:
 
 | # | Prompt | Folder | Expected file changes | Pass when |
 |---|---|---|---|---|
