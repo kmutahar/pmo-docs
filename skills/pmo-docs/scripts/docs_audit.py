@@ -242,7 +242,7 @@ def _drift(rel_str: str, own_fm: dict | None, default_fm: dict | None, version_k
 
     own_ver = int(ver_str)
     if own_ver < default_ver:
-        return f"`{rel_str}` - the default {kind} moved from v{own_ver} to v{default_ver}; compare them, then raise based_on"
+        return f"`{rel_str}` - the default {kind} moved from v{own_ver} to v{default_ver}; update the override to the newest {kind} version (compare them, then raise based_on)"
     if own_ver > default_ver:
         return f"`{rel_str}` - based_on v{own_ver} is newer than the default (v{default_ver})"
 

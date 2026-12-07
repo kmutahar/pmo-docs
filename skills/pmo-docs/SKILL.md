@@ -118,7 +118,7 @@ A template is the contract: its front matter declares the checks, `structure_che
 - Content the template has no section for goes into the nearest section or `## Open questions`. When a section is `## Open questions` and nothing is open, write `- None`.
 - Dates are `YYYY-MM-DD`, months `YYYY-MM`, weeks `YYYY-Www`. A week starts on `project.week_start` (default Monday) and is named by the ISO week of its fourth day; `where.py` prints its `window`. Give `where.py` the flag `--week` for weekly documents (a weekly `status-report`, `weekly-plan`) and `--as-of DATE` for types named by `{date}` (change request, meeting minutes). When the user names a date as today, pass it as `--as-of` to every script that takes it (`where.py`, `generate.py`, `docs_audit.py`, `overdue.py`), so ages, lateness and dates are measured at that date. Short sentences, concrete nouns, no filler.
 - Plain Markdown that any converter reads: headings, pipe tables, `- ` lists, `- [ ]` task lists, fenced code. No HTML except the template's comments. You never export to Word, PDF, spreadsheets or other formats.
-- Changing a template's headings or columns raises its `template_version` by one. Older documents then warn.
+- Changing a template's headings or columns raises its `template_version` by one. An older document (lower `template_version`) warns, not fails, for the sections and checks the newer template added: offer to update it to the newest template.
 
 ## Translations
 

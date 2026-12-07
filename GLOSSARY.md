@@ -227,7 +227,7 @@ The skeleton and contract of one doc type: the sections a document must have and
 _Avoid_: form, skeleton, boilerplate
 
 **Check**:
-A rule a draft must meet, declared in the front matter of its doc type's template. A check that names a missing section fails.
+A rule a draft must meet, declared in the front matter of its doc type's template. A check that names a missing section fails, or only warns on a document made from an older template version.
 _Avoid_: lint, test
 
 **Open questions**:

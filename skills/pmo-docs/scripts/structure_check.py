@@ -20,6 +20,7 @@ Always checked, from the template:
   ERROR  a table's columns differ from the template's table in that section
   ERROR  an unreplaced {{placeholder}}, or an HTML comment in a document whose status is not draft
   ERROR  the same ID (T-001) twice in one table
+  WARN   a missing heading, or a check naming a missing section, in a document whose template_version is lower than the template's
   WARN   no front matter; template_version missing or different; extra `##` sections; empty table; an HTML comment in a draft
 
 Declared checks: the template's front matter may carry a `checks:` list. A section is named by its
@@ -146,8 +147,9 @@ def id_matches(x, y):
     return bool(x and y and (re.match(re.escape(x) + r"(?!\w)", y) or re.match(re.escape(y) + r"(?!\w)", x)))
 
 
-def run_checks(checks, dsec, cfg=None):
-    """Errors from the template's declared checks, run on the document's sections (cfg: the project config, for `register`)."""
+def run_checks(checks, dsec, cfg=None, older=None, warns=None):
+    """Errors from the template's declared checks, run on the document's sections (cfg: the project config, for `register`).
+    A check naming a section the document lacks is a warning in `warns`, ending in the text `older`, when `older` is set."""
     errors = []
     for n, c in enumerate(checks or [], 1):
         tag = f"template check {n}"
@@ -185,7 +187,10 @@ def run_checks(checks, dsec, cfg=None):
         spans = {nm: span(dsec, nm) for nm in names}
         gone = [nm for nm, sp in spans.items() if sp is None]
         if gone:
-            errors.append(f"{tag} ({kind}): section `{gone[0]}` not found (renamed or removed?)")
+            if older and warns is not None:
+                warns.append(f"{tag} ({kind}): section `{gone[0]}` not found: {older}")
+            else:
+                errors.append(f"{tag} ({kind}): section `{gone[0]}` not found (renamed or removed?)")
             continue
         if kind == "required_cells":
             tabs = [t for s in spans[c["section"]] for t in tables(s[2])]
@@ -350,6 +355,9 @@ def check(root, cfg, text, hints=None):
     check_head(tfm, fm, errors, warns)
 
     tsec, dsec = sections(tbody), sections(body)
+    tv, dv = tfm.get("template_version"), fm.get("template_version")
+    is_num = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool)  # noqa: E731
+    older = f"the document is template v{dv}, the template is v{tv}; update the document to the newest template (redraft it, or add the section)" if is_num(tv) and is_num(dv) and dv < tv else None
     md = dt.get("max_heading_depth")
     if isinstance(md, int) and not isinstance(md, bool):
         for lv, title, _ in dsec:
@@ -367,8 +375,13 @@ def check(root, cfg, text, hints=None):
         idx = next((i for i, d in enumerate(dsec) if i > pos and hit(i, d)), None)
         if idx is None:
             moved = any(hit(i, d) for i, d in enumerate(dsec))
-            errors.append(f"heading `{'#' * lv} {title}` " + ("is out of order" if moved else "is missing"))
-            if not moved:
+            if moved:
+                errors.append(f"heading `{'#' * lv} {title}` is out of order")
+            else:
+                if older:
+                    warns.append(f"missing {'#' * lv} {title}: {older}")
+                else:
+                    errors.append(f"heading `{'#' * lv} {title}` is missing")
                 missing.append(k)
             continue
         pos = matched[k] = idx
@@ -401,7 +414,7 @@ def check(root, cfg, text, hints=None):
     warns += [f"`{t}`: empty table (keep the header and add one row: None)" for lv, t, txt in dsec if lv == 2 for _, rows in tables(txt) if not rows]
 
     check_tail(text, body, errors, warns, fm.get("status") == "draft", cfg)
-    return errors + run_checks(tfm.get("checks"), dsec, cfg), warns
+    return errors + run_checks(tfm.get("checks"), dsec, cfg, older, warns), warns
 
 
 def main(argv=None):

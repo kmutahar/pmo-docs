@@ -374,6 +374,30 @@ class Cli(unittest.TestCase):
         self.assertNotIn("no front matter", out2)
         self.assertEqual(code1, code2)
 
+    def scope_wbs(self, version, drop=r"## WBS tree\n.*?(?=## Assumptions)"):
+        """A scope-wbs document generated from the acme registers, set to template_version `version` with the sections `drop` removed."""
+        p = subprocess.run([sys.executable, str(REPO / "skills/pmo-docs/scripts/generate.py"), "--project", str(self.root), "scope-wbs", "--stdout"],
+                           capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(p.returncode, 0, p.stderr)
+        text = re.sub(drop, "", p.stdout.replace("template_version: 2", f"template_version: {version}"), flags=re.S)
+        (self.docs / "Scope.md").write_text(re.sub(r"\{\{.*?\}\}", "x", text), encoding="utf-8")  # a draft leaves slots for the agent
+
+    def test_older_document_warns_about_sections_the_template_added(self):
+        self.scope_wbs(1)
+        code, out = main("--project", str(self.root))
+        self.assertEqual(code, 0, out)
+        self.assertIn("warn  pmo/documents/Scope.md: missing ## WBS tree: the document is template v1, the template is v2; update the document to the newest template", out)
+        self.assertIn("missing ## WBS dictionary", out)
+        self.assertIn("template check 2 (listed_have_rows): section `WBS tree` not found: the document is template v1", out)
+        self.assertNotIn("ERROR", out)
+
+    def test_same_version_document_without_the_added_sections_errors(self):
+        self.scope_wbs(2)
+        code, out = main("--project", str(self.root))
+        self.assertEqual(code, 1, out)
+        self.assertIn("ERROR pmo/documents/Scope.md: heading `## WBS tree` is missing", out)
+        self.assertIn("template check 2 (listed_have_rows): section `WBS tree` not found (renamed or removed?)", out)
+
 
 if __name__ == "__main__":
     unittest.main()

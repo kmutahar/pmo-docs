@@ -285,6 +285,7 @@ class Audit(unittest.TestCase):
         code, out = self.run_audit()
         self.assertEqual(code, 1)
         self.assertIn("the default template moved from v0 to v1", out)
+        self.assertIn("update the override to the newest template version", out)
 
         # No based_on -> finding, exit 1
         tpl.write_text("---\ntype: decision-log\n---\n# Decision log\n", encoding="utf-8")
