@@ -808,13 +808,14 @@ def view_tasks(rows, cfg, missing=None):
             **{s: n(rs, s) for s in statuses}} for p in sorted({r.get("priority") for r in rows}, key=key)]
     out += ["## By priority\n", table(pri, ["priority", "total", *statuses]), "## By team and group\n"]
     dates = ["start", "due"] if any(r.get("start") for r in rows) else ["due"]
+    links = ["related_change"] if any(r.get("related_change") for r in rows) else []
     for team in sorted({r.get("team") or "" for r in rows}, key=str):
         out.append(f"### {team or 'no team'}\n")
         for g in sorted({r.get("group") or "" for r in rows if (r.get("team") or "") == team}, key=str):
             out.append(f"**{g or 'no group'}**\n")
             sub = [r for r in rows if (r.get("team") or "") == team and (r.get("group") or "") == g]
             sub.sort(key=lambda r: (key(r.get("priority")), _id_num(r.get("id"))))
-            out.append(table(nest(sub), ["id", "title", "priority", "goal", "owner", "status", *dates]))
+            out.append(table(nest(sub), ["id", "title", "priority", "goal", "owner", "status", *dates, *links]))
     return "\n".join(out)
 
 

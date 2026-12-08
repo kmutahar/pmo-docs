@@ -17,7 +17,7 @@ Trigger: anything that changes the scope, priority, owner or date of committed w
 2. **Draft it**
    Draft `change-request` (`where.py change-request --as-of <date> --title "Change request <CR-id>"` gives the path (the id keeps two requests of one day apart)). Fill the impact from the registers, offer one to three options including "do not change", and give a recommendation.
 3. **Wait for the decision**
-   The user, or the person they name, decides. Never mark a request approved or rejected yourself. When told the outcome: set `status`, `decided_by` and `decided_on`; add a `DEC-` entry; apply the change in the registers; then set the request to `implemented`.
+   The user, or the person they name, decides. Never mark a request approved or rejected yourself. When told the outcome: set `status`, `decided_by` and `decided_on`; add a `DEC-` entry with the request id in `related_change`; apply the change in the registers (a task the change adds gets the id in `related_change` too); then set the request to `implemented`.
 4. **List stale documents**
    Run `python3 ${CLAUDE_SKILL_DIR}/scripts/docs_audit.py`, name the finished documents it reports as stale, and offer to redraft them.
    A rejected request stays in the register.

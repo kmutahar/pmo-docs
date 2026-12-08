@@ -18,7 +18,7 @@ This page specifies all 27 built-in registers in `pmo-docs`: their filenames, id
 - **No credentials:** any value matching a credential pattern (password, token, key, or URL with credentials) fails validation; the error names the entry and field without printing the value.
 - **Merge conflict markers:** leftover git conflict markers fail validation before YAML parsing.
 - **Views:** `render_views.py` writes one read-only Markdown view per existing register to `paths.views/<name>.md`.
-  - The tasks and goals views list a child under its parent, marked `↳`; the tasks view shows a `start` column only when a task has one.
+  - The tasks and goals views list a child under its parent, marked `↳`; the tasks view shows a `start` or `related_change` column only when a task has one.
   - The budget view hides cost columns no row uses and, when `project.currency` is set, ends with a total row in that currency (cancelled rows left out).
   - When `risks` has both `probability` and `impact` fields, the risks view adds a view-only `rating` column after `impact` (`Critical`, `High`, `Medium`, `Low` from `(pos(probability) + 1) * (pos(impact) + 1) / (n * n)` across `vocab.risk_level`: `1`, `>= 0.5`, `>= 0.3`, else `Low`; `not set` when missing or unknown) and orders open risks first (highest score first, `not set` after rated ones, oldest `raised` with missing last, then id) followed by closed risks (`registers.risks.closed`) by id.
 
@@ -35,14 +35,14 @@ Created as empty starter files by `setup.py` from `assets/starter/registers/`.
 
 | Register | File | Prefix | Holds |
 | --- | --- | --- | --- |
-| `tasks` | `tasks.yaml` | `T` | Actionable work entries with urgency `priority`, optional `goal`, `parent` task and `wbs` number, `owner`, status, optional `start`, `due`, `done_on` and linked `tests`. |
+| `tasks` | `tasks.yaml` | `T` | Actionable work entries with urgency `priority`, optional `goal`, `parent` task and `wbs` number, `owner`, status, optional `start`, `due`, `done_on`, linked `tests` and optional `related_change` (the change request that led to the task). |
 | `goals` | `goals.yaml` | `GL` | Project outputs with an optional `parent` goal and `wbs` number, acceptance criteria, sign-off fields (`accepted_by`, `accepted_on`) and goal dependencies. |
 | `milestones` | `milestones.yaml` | `M` | Target checkpoints with optional `start` and due dates, exit criteria and milestone dependencies. |
 | `risks` | `risks.yaml` | `R` | Potential problems with probability, impact, mitigation plan and optional closing `handed_to` target. |
-| `issues` | `issues.yaml` | `I` | Active problems with severity, resolution dates, related tasks and optional closing `handed_to` target. |
+| `issues` | `issues.yaml` | `I` | Active problems with severity, resolution dates, related tasks, optional `related_risk` (the risk that happened) and optional closing `handed_to` target. |
 | `assumptions` | `assumptions.yaml` | `A` | Unverified premises with an owner and `validate_by` date. |
 | `dependencies` | `dependencies.yaml` | `D` | External or cross-team dependencies (`type`, `from`, `to`, status). |
-| `decisions` | `decisions.yaml` | `DEC` | Recorded decisions with context, options, consequences, decision maker, date and superseding links. |
+| `decisions` | `decisions.yaml` | `DEC` | Recorded decisions with context, options, consequences, decision maker, date, superseding links and optional `related_change` (the change request decided). |
 | `actions` | `actions.yaml` | `ACT` | Short follow-up items (typically from meetings) with owner, due date and source. |
 | `changes` | `changes.yaml` | `CR` | Scope, schedule or resource change requests with requester, impact, approval details and related tasks. |
 | `meetings` | `meetings.yaml` | `MTG` | Recorded meetings with date, attendees, linked decisions, actions and minutes document path. |

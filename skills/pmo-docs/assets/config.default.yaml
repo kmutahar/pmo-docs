@@ -101,13 +101,13 @@ registers:
     file: tasks.yaml
     view: tasks.md
     prefix: T
-    fields: [id, title, wbs, team, group, priority, goal, parent, owner, status, start, due, done_on, period, notes, origin, tests]
+    fields: [id, title, wbs, team, group, priority, goal, parent, owner, status, start, due, done_on, period, notes, related_change, origin, tests]
     enums: {status: task_status, priority: priority_order, origin: origin}
     dates: [start, due, done_on]
     # months: fields that hold a month, YYYY-MM
     months: [period]
     # priority is the urgency level; goal is the id of the goals entry the task belongs to
-    refs: {tests: tests, goal: goals, parent: tasks}
+    refs: {tests: tests, goal: goals, parent: tasks, related_change: changes}
     closed: [done, dropped]
     # done: statuses that mean finished work (the definition of done; the tasks view lists done tasks with no linked test)
     done: [done]
@@ -145,10 +145,10 @@ registers:
     file: issues.yaml
     view: issues.md
     prefix: I
-    fields: [id, title, description, severity, owner, status, origin, raised, resolved, related_tasks, handed_to]
+    fields: [id, title, description, severity, owner, status, origin, raised, resolved, related_tasks, related_risk, handed_to]
     enums: {status: issue_status, severity: issue_severity, origin: origin}
     dates: [raised, resolved]
-    refs: {related_tasks: tasks}
+    refs: {related_tasks: tasks, related_risk: risks}
     closed: [resolved, closed]
   assumptions:
     file: assumptions.yaml
@@ -167,10 +167,10 @@ registers:
     file: decisions.yaml
     view: decisions.md
     prefix: DEC
-    fields: [id, title, context, decision, options, consequences, decided_by, date, status, supersedes, related, origin]
+    fields: [id, title, context, decision, options, consequences, decided_by, date, status, supersedes, related, related_change, origin]
     enums: {status: decision_status, origin: origin}
     dates: [date]
-    refs: {supersedes: decisions, related: decisions}
+    refs: {supersedes: decisions, related: decisions, related_change: changes}
     closed: [accepted, superseded]
     # pending: statuses that need a decision (the Blockers table of the status report)
     pending: [proposed]

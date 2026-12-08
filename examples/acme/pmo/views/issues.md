@@ -2,9 +2,9 @@
 
 # Issues
 
-| id | title | description | severity | owner | status | origin | raised | resolved | related_tasks | handed_to |
-|---|---|---|---|---|---|---|---|---|---|---|
-| I-001 | Typo on home page | Heading is misspelled | low | bob | open | stated | 2026-03-02 |  | T-002 |  |
-| I-002 | Slow search | Search takes seconds | medium | alice | in-progress | stated | 2026-03-03 |  |  |  |
-| I-003 | Login fails on staging | Users get an error page | high | alice | open | stated | 2026-03-08 |  | T-001 |  |
-| I-004 | Staging down | Server crashed once | critical | alice | resolved | stated | 2026-03-04 | 2026-03-06 | T-001 |  |
+| id | title | description | severity | owner | status | origin | raised | resolved | related_tasks | related_risk | handed_to |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| I-001 | Typo on home page | Heading is misspelled | low | bob | open | stated | 2026-03-02 |  | T-002 |  |  |
+| I-002 | Slow search | Search takes seconds | medium | alice | in-progress | stated | 2026-03-03 |  |  |  |  |
+| I-003 | Login fails on staging | Users get an error page | high | alice | open | stated | 2026-03-08 |  | T-001 |  |  |
+| I-004 | Staging down | Server crashed once | critical | alice | resolved | stated | 2026-03-04 | 2026-03-06 | T-001 |  |  |

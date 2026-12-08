@@ -1120,6 +1120,49 @@ class RiskView(unittest.TestCase):
                 self.assertEqual(self.risk_ids(text), ["R-001", "R-002"])
 
 
+class CrossLinks(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(tempfile.mkdtemp()) / "acme"
+        shutil.copytree(REPO / "examples/acme", self.root)
+        self.addCleanup(shutil.rmtree, self.root.parent)
+
+    def link(self, register, entry_id, field, value):
+        path = self.root / f"pmo/registers/{register}.yaml"
+        text = path.read_text(encoding="utf-8")
+        self.assertIn(f"id: {entry_id},", text)
+        path.write_text(text.replace(f"id: {entry_id},", f"id: {entry_id}, {field}: {value},"), encoding="utf-8")
+
+    def view(self, name):
+        return (self.root / f"pmo/views/{name}.md").read_text(encoding="utf-8")
+
+    def test_links_validate_and_show_in_the_views(self):
+        self.assertNotIn("related_change", self.view("tasks"))
+        self.link("issues", "I-001", "related_risk", "R-001")
+        self.link("decisions", "DEC-001", "related_change", "CR-001")
+        self.link("tasks", "T-001", "related_change", "CR-001")
+        code, out = run(self.root)
+        self.assertEqual(code, 0, out)
+        self.assertIn("| R-001 |", self.view("issues"))
+        self.assertIn("| CR-001 |", self.view("decisions"))
+        self.assertIn("| related_change |", self.view("tasks"))
+        self.assertIn("| CR-001 |", self.view("tasks"))
+
+    def test_an_unknown_id_is_an_error(self):
+        self.link("issues", "I-001", "related_risk", "R-999")
+        code, out = run(self.root)
+        self.assertEqual(code, 1, out)
+        self.assertIn("R-999", out)
+
+    def test_a_project_with_its_own_issue_fields_still_renders(self):
+        cfg = self.root / "pmo/config.yaml"
+        fields = [f for f in pc.load_config(self.root)["registers"]["issues"]["fields"] if f != "related_risk"]
+        data = pc.yaml.safe_load(cfg.read_text(encoding="utf-8"))
+        cfg.write_text(pc.yaml.safe_dump(pc.merge(data, {"registers": {"issues": {"fields": fields}}})), encoding="utf-8")
+        code, out = run(self.root)
+        self.assertEqual(code, 0, out)
+        self.assertNotIn("related_risk", self.view("issues"))
+
+
 class CommittedViews(unittest.TestCase):
     def test_acme_views_are_current(self):
         self.assertEqual(run(REPO / "examples/acme", "--check")[0], 0)
