@@ -663,8 +663,9 @@ def validate(data, cfg, root=None):
                         errors.append(f"{who}: {field} {val!r} is not a YYYY-MM month")
             for field, target in reg.get("refs", {}).items():
                 targets = target if isinstance(target, list) else [target]
-                if field not in allowed_fields or not all(t in data for t in targets):
-                    continue                      # a field the project dropped, or a target register file that does not exist
+                present = [t for t in targets if t in data]
+                if field not in allowed_fields or not present:
+                    continue                      # a field the project dropped, or no target register file exists
                 value = r.get(field)
                 for v in value if isinstance(value, list) else [value]:
                     if v in (None, ""):
@@ -674,7 +675,7 @@ def validate(data, cfg, root=None):
                         break
                     if isinstance(v, str) and v.rpartition("-")[0] in prefixes and (padded := pc.unpadded(v, width)):
                         errors.append(f"{who}: {field} {v} is not padded; use {padded}, or run renumber.py --pad")
-                    elif not any(v in ids[t] for t in targets):
+                    elif not any(v in ids[t] for t in present):
                         errors.append(f"{who}: {field} {v!r} is not an id in {', '.join(targets)}; refs can list several registers (refs: {{field: [a, b]}}) or be turned off with refs: {{field: null}}")
             owners = r.get("owner")
             for o in owners if isinstance(owners, list) else [owners]:
