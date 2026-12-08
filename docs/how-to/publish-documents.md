@@ -22,7 +22,7 @@ Set `publish` in `pmo/config.yaml` to match where published copies should land:
     url: https://docs.example.com/acme
   ```
 - **Optional organisation:** add `publish.layout` to route specific doc types into subfolders (for example `decision-log: governance`), or `publish.name_prefix_by_lang` to prefix published filenames by language (for example `en: "EN - "`).
-- **Exclude internal doc types:** set `doc_types.<type>.publish: false` (already the default for `overdue-report` and `docs-audit-report`).
+- **Exclude internal doc types:** set `doc_types.<type>.publish: false` (already the default for `overdue-report`, `docs-audit-report` and `client-questions`).
 
 Validate the updated config with `pmo/bin/pmo render_views --check`.
 

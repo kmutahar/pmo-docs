@@ -30,7 +30,7 @@ pmo/
   config.yaml      project name, manager, domain, stack and the Arabic translation setting
   inbox/           drop folder for chat exports and notes (contents ignored by git)
   data/            the Arabic glossary
-  registers/       26 registers, one entry per line
+  registers/       27 registers, one entry per line
   views/           one view per register plus the catalogue, rendered from them
   documents/       a draft status report, a finished decision log and its Arabic translation
 ```

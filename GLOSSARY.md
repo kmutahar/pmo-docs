@@ -208,6 +208,10 @@ _Avoid_: cost report
 On a budget row, `actual` plus `committed`, using only the values present; empty when both are missing, never 0.
 _Avoid_: projection, estimate (the `low`, `medium` and `high` fields are estimates)
 
+**Question**:
+An entry of the optional `questions` register (`Q-`): one thing the client has to answer, with its status (open, sent, answered, dropped), the dates, the answer in short and the entries it changed. Not the `## Open questions` section of a document, which lists gaps in that document.
+_Avoid_: query, clarification
+
 **Variance**:
 On a budget row, forecast minus `approved`, only when both are known; positive means over budget.
 _Avoid_: delta, overrun

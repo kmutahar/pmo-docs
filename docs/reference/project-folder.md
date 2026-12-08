@@ -16,7 +16,7 @@ pmo/
 │   ├── .gitignore       # ignores dropped files (*, !.gitignore, !.ignore)
 │   └── .ignore          # keeps dropped files visible to search tools (!*)
 ├── data/                # translation glossaries and names files (created when needed)
-├── registers/           # one YAML file per register (16 core at setup; 10 optional on first use)
+├── registers/           # one YAML file per register (16 core at setup; 11 optional on first use)
 ├── views/               # generated Markdown views and catalogue.md (read-only)
 ├── documents/           # drafts and finished documents
 │   └── .gitkeep

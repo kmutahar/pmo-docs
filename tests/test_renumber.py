@@ -511,7 +511,7 @@ class TestRenumber(unittest.TestCase):
                 self.assertEqual(after, snapshot)
 
     def test_24_only_duplicates_in_the_file(self):
-        for name in ("changes", "issues", "requirements", "tests", "dependencies"):
+        for name in ("changes", "issues", "requirements", "tests", "dependencies", "questions"):
             (self.reg / f"{name}.yaml").write_text(f"{name}: []\n", encoding="utf-8")
         (self.reg / "tasks.yaml").write_text(
             "tasks:\n  - " + self.task("T-005", "First") + "\n  - " + self.task("T-005", "Second") + "\n",

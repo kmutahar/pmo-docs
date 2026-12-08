@@ -14,7 +14,7 @@ we have a risk: payment vendor may reply late, high probability, high impact, ow
 ```
 
 - If you omit a required fact (owner, due date, priority or mitigation), answer the agent's follow-up or leave it blank (`null`) to fill in later.
-- To log an entry in an optional register (`requirements`, `tests`, `environments`, `permissions`, `facts`, `lessons`, `benefits`, `stakeholders`, `raci`, `vendors`), ask for it directly; the agent copies the starter file on first use.
+- To log an entry in an optional register (`requirements`, `tests`, `environments`, `permissions`, `facts`, `lessons`, `benefits`, `stakeholders`, `raci`, `vendors`, `questions`), ask for it directly; the agent copies the starter file on first use.
 - If you are editing a register file by hand, append one YAML flow mapping on a single line using the next unused id padded to `project.id_width`, and wrap open text in double quotes:
 
 ```yaml

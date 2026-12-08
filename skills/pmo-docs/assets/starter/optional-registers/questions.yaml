@@ -1,0 +1,4 @@
+# questions: one entry per line, e.g.
+#   - {id: ..., text: ..., topic: ..., owner: ..., raised: ..., sent_on: ..., answered_on: ..., answer: ..., updates: [...], status: ..., source: ..., origin: ...}
+# ids look like Q-001; status is open, sent, answered or dropped; answer is the facts in your own words; updates lists the entries the answer changed
+questions: []

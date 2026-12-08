@@ -305,7 +305,7 @@ class Odd(unittest.TestCase):
         self.root = Path(tempfile.mkdtemp()) / "acme"
         shutil.copytree(REPO / "examples/acme", self.root)
         self.reg = self.root / "pmo/registers"
-        for name in ("requirements", "tests"):  # they point at tasks, and tasks point back at tests
+        for name in ("requirements", "tests", "questions"):  # they point at tasks or requirements, and tasks point back at tests
             self.put(name, "")
         tasks = self.reg / "tasks.yaml"
         tasks.write_text(re.sub(r", tests: \[[^\]]*\]", "", tasks.read_text(encoding="utf-8")), encoding="utf-8")

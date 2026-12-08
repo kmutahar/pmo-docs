@@ -1,13 +1,13 @@
 # Document types reference
 
-This page specifies all 39 built-in doc types grouped by lifecycle category and lists the 13 doc types backed by `generate.py`. Per-project timing, regeneration notes, staleness windows (`stale_days`), `generated_from` lists and publish flags are rendered into each project's `pmo/views/catalogue.md` from [`config.default.yaml`](../../skills/pmo-docs/assets/config.default.yaml) and `pmo/config.yaml`.
+This page specifies all 40 built-in doc types grouped by lifecycle category and lists the 13 doc types backed by `generate.py`. Per-project timing, regeneration notes, staleness windows (`stale_days`), `generated_from` lists and publish flags are rendered into each project's `pmo/views/catalogue.md` from [`config.default.yaml`](../../skills/pmo-docs/assets/config.default.yaml) and `pmo/config.yaml`.
 
 ## Naming and period conventions
 
 - **Filename tokens:** `{title}` (doc type title or `--title`), `{period}` (`YYYY-MM` or `YYYY-Www` with `--week`), `{date}` (`YYYY-MM-DD`, set with `--as-of`), `{subproject}` (when `per_subproject: true`, set with `--subproject ID`).
 - **Weekly periods:** weeks begin on `project.week_start` and are named by the ISO week of the week's fourth day; a weekly report belongs to the month holding at least four of its seven days.
 - **Generators:** `generate.py` writes English only (`languages.draft: en`) and pre-fills register-derived sections; the agent completes remaining prose placeholders and open questions.
-- **Internal-only defaults:** `overdue-report` and `docs-audit-report` default to `publish: false` and `translations: []`.
+- **Internal-only defaults:** `overdue-report` and `docs-audit-report` default to `publish: false` and `translations: []`; `client-questions` defaults to `publish: false` only.
 
 ## Pre-project (4)
 
@@ -37,13 +37,14 @@ This page specifies all 39 built-in doc types grouped by lifecycle category and 
 
 `quality-plan` is drafted from `requirements`, `tests`, `environments` and `goals`; a requirement with no linked test is flagged.
 
-## Status and delivery (8)
+## Status and delivery (9)
 
 | Doc type | Title | Filename pattern | Made by |
 | --- | --- | --- | --- |
 | `status-report` | Status report | `{period} - {title}.md` | generator |
 | `stakeholder-update` | Stakeholder update | `{period} - {title}.md` | agent |
 | `client-summary` | Client summary | `{period} - {title}.md` | agent |
+| `client-questions` | Client questions | `{date} - {title}.md` | agent |
 | `delivery-report` | Delivery report | `{period} - {title}.md` | generator |
 | `budget-report` | Budget report | `{period} - {title}.md` | generator |
 | `release-notes` | Release notes | `{period} - {title}.md` | agent |
@@ -51,6 +52,8 @@ This page specifies all 39 built-in doc types grouped by lifecycle category and 
 | `retrospective` | Retrospective | `{period} - {title}.md` | agent |
 
 `budget-report` shows baseline, approved, actual, committed, forecast and variance per budget row, with sums by category and period. Its RAG compares the forecast total with the approved total: green when not above, amber up to 10% above, red beyond.
+
+`client-questions` is the numbered list of the `open` entries of the `questions` register (not sent yet), one section per topic; ask for everything to add the `sent` ones still unanswered. It is never reported stale. It is not published; send it yourself.
 
 `overdue-report` includes vendor renewals and contract ends.
 

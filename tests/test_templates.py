@@ -111,6 +111,12 @@ class Templates(unittest.TestCase):
                     self.assertTrue(bullets, f"{f.name}: no bullet under Open questions")
                     self.assertEqual(bullets[0], "- {{question}}")
 
+    def test_client_questions_allows_any_topic_sections(self):
+        head = '---\ntitle: "Client questions - Acme"\ntype: client-questions\nproject: "Acme"\nmanager: "Sam"\ntemplate_version: 1\nstatus: finished\nlast_updated: "2026-03-15"\n---\n\n# Client questions - Acme\n'
+        body = "\n## Hosting\n\n1. Is shared hosting fine?\n\n## Speed\n\n2. Is two seconds fast enough?\n"
+        errors, warns = sc.check(REPO / "examples/acme", CFG, head + body)[:2]
+        self.assertEqual((errors, warns), ([], []))
+
 
 if __name__ == "__main__":
     unittest.main()

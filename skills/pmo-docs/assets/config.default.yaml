@@ -88,6 +88,7 @@ vocab:
   vendor_status: [planned, active, ended]
   budget_category: [capex, opex, vendor, internal]
   budget_status: [planned, approved, cancelled]
+  question_status: [open, sent, answered, dropped]
 
 # Registers: file and view name, id prefix, fields, which fields are checked
 # against a vocab, which are dates, which are numbers, and which statuses mean the entry is closed.
@@ -308,6 +309,17 @@ registers:
     dates: [start, end, renewal]
     numbers: [value]
     closed: [ended]
+  # questions for the client; answer is the facts in your own words, updates the ids of the entries the answer changed
+  questions:
+    file: questions.yaml
+    view: questions.md
+    prefix: Q
+    fields: [id, text, topic, owner, raised, sent_on, answered_on, answer, updates, status, source, origin]
+    enums: {status: question_status, origin: origin}
+    defaults: {status: open}
+    dates: [raised, sent_on, answered_on]
+    refs: {updates: [requirements, decisions, changes, assumptions, facts, risks, tasks]}
+    closed: [answered, dropped]
   # values are roster slugs or role names; accountable is a single person or role
   raci:
     file: raci.yaml
@@ -588,6 +600,15 @@ doc_types:
     stale_days: 30
     when: each period, for a client who does not read the status report
     regenerate: when milestones, decisions or changes move
+  client-questions:
+    title: Client questions
+    template: client-questions.md
+    name: "{date} - {title}.md"
+    # empty on purpose: a sent message must not turn stale when its questions are answered
+    generated_from: []
+    when: when open questions go to the client
+    regenerate: never; draft a new one for the next round
+    publish: false
   scope-wbs:
     title: Scope and work breakdown
     template: scope-wbs.md

@@ -37,6 +37,7 @@
 | defect-gap-report | Defect and gap report | generator | At the end of a test round, and before a release decision. | A test result, an issue or a requirement changes. | 30 days | yes |
 | entity-lifecycle | Entity lifecycle | agent | After the first release that changes the entity, and when its rules are disputed. | A state, transition or permission changes in the code or the permissions register. | 60 days | yes |
 | client-summary | Client summary | agent | each period, for a client who does not read the status report | when milestones, decisions or changes move | 30 days | yes |
+| client-questions | Client questions | agent | when open questions go to the client | never; draft a new one for the next round | not set | no |
 | scope-wbs | Scope and work breakdown | generator | at kickoff, and when the scope changes | when requirements or milestones change | 90 days | yes |
 | work-order | Work order | generator | when a defined piece of work is handed to a team or person | when its tasks change before it is accepted | 30 days | yes |
 | api-reference | API reference | agent | When the API has a first consumer, and before each release that changes an endpoint. | An endpoint, a permission or an environment changes. | 30 days | yes |

@@ -1,6 +1,6 @@
 # Registers reference
 
-This page specifies all 26 built-in registers in `pmo-docs`: their filenames, id prefixes, whether they are created at setup or on first use, and what each holds. Per-register field lists, vocabulary names, date fields, reference targets and defaults are owned by [`config.default.yaml`](../../skills/pmo-docs/assets/config.default.yaml).
+This page specifies all 27 built-in registers in `pmo-docs`: their filenames, id prefixes, whether they are created at setup or on first use, and what each holds. Per-register field lists, vocabulary names, date fields, reference targets and defaults are owned by [`config.default.yaml`](../../skills/pmo-docs/assets/config.default.yaml).
 
 ## Format and validation rules
 
@@ -51,7 +51,7 @@ Created as empty starter files by `setup.py` from `assets/starter/registers/`.
 | `budget` | `budget.yaml` | `B` | Cost lines: estimates (`low`, `medium`, `high`), optional `approved`, `actual` and `committed` amounts, `category`, `period`, `vendor` (a `VND-` id), `status` (`planned`, `approved`, `cancelled`), and a per-line `currency` with an optional fixed `rate`. |
 | `roster` | `roster.yaml` | — | Project people: `slug` (key used by `owner` and `editor` fields), full `name`, `role` and optional `areas`. |
 
-## Optional registers (10)
+## Optional registers (11)
 
 Templates live in `assets/starter/optional-registers/` and are created on first use.
 
@@ -66,6 +66,7 @@ Templates live in `assets/starter/optional-registers/` and are created on first 
 | `benefits` | `benefits.yaml` | `BEN` | Promised project benefits with `kind`, `metric`, `baseline`, `target`, `actual` and `review_date`. |
 | `stakeholders` | `stakeholders.yaml` | `STK` | People or groups outside the delivery team with influence, interest, expectations, channel and cadence (roles or channel names only; no personal contact details). |
 | `vendors` | `vendors.yaml` | `VND` | Vendor contracts with `vendor`, `item`, `contract_ref`, `start`, `end`, `renewal`, numeric `value` and `currency` (contract references only; no contract copies or credentials). Open vendors with a renewal or end date past or near appear in the overdue report. |
+| `questions` | `questions.yaml` | `Q` | Questions for the client with `topic`, `status` (`open`, `sent`, `answered`, `dropped`), `sent_on`, `answered_on`, a short `answer` and the ids it changed in `updates`. |
 | `raci` | `raci.yaml` | `RACI` | Deliverable accountability rows naming `responsible`, single `accountable`, `consulted` and `informed` (roster slugs or role names). |
 
 ## Related
