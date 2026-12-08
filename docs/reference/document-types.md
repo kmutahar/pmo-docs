@@ -1,13 +1,13 @@
 # Document types reference
 
-This page specifies all 40 built-in doc types grouped by lifecycle category and lists the 13 doc types backed by `generate.py`. Per-project timing, regeneration notes, staleness windows (`stale_days`), `generated_from` lists and publish flags are rendered into each project's `pmo/views/catalogue.md` from [`config.default.yaml`](../../skills/pmo-docs/assets/config.default.yaml) and `pmo/config.yaml`.
+This page specifies all 41 built-in doc types grouped by lifecycle category and lists the 13 doc types backed by `generate.py`. Per-project timing, regeneration notes, staleness windows (`stale_days`), `generated_from` lists and publish flags are rendered into each project's `pmo/views/catalogue.md` from [`config.default.yaml`](../../skills/pmo-docs/assets/config.default.yaml) and `pmo/config.yaml`.
 
 ## Naming and period conventions
 
 - **Filename tokens:** `{title}` (doc type title or `--title`), `{period}` (`YYYY-MM` or `YYYY-Www` with `--week`), `{date}` (`YYYY-MM-DD`, set with `--as-of`), `{subproject}` (when `per_subproject: true`, set with `--subproject ID`).
 - **Weekly periods:** weeks begin on `project.week_start` and are named by the ISO week of the week's fourth day; a weekly report belongs to the month holding at least four of its seven days.
 - **Generators:** `generate.py` writes English only (`languages.draft: en`) and pre-fills register-derived sections; the agent completes remaining prose placeholders and open questions.
-- **Internal-only defaults:** `overdue-report` and `docs-audit-report` default to `publish: false` and `translations: []`; `client-questions` defaults to `publish: false` only.
+- **Internal-only defaults:** `overdue-report` and `docs-audit-report` default to `publish: false` and `translations: []`; `client-questions` and `meeting-agenda` default to `publish: false` only.
 
 ## Pre-project (4)
 
@@ -57,11 +57,12 @@ This page specifies all 40 built-in doc types grouped by lifecycle category and 
 
 `overdue-report` includes vendor renewals and contract ends, and risks and issues open past the limit when `project.overdue_after_days` is set.
 
-## Governance and closing (9)
+## Governance and closing (10)
 
 | Doc type | Title | Filename pattern | Made by |
 | --- | --- | --- | --- |
 | `change-request` | Change request | `{date} - {title}.md` | agent |
+| `meeting-agenda` | Meeting agenda | `{date} - {title}.md` | agent |
 | `meeting-minutes` | Meeting minutes | `{date} - {title}.md` | agent |
 | `decision-log` | Decision log | `{title}.md` | generator |
 | `raci-matrix` | RACI matrix | `{title}.md` | generator |

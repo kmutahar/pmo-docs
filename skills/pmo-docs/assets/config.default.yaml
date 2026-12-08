@@ -430,6 +430,14 @@ doc_types:
     generated_from: [meetings, actions, decisions]
     when: after governance and sync meetings
     regenerate: never; edit the finished document
+  meeting-agenda:
+    title: Meeting agenda
+    template: meeting-agenda.md
+    name: "{date} - {title}.md"
+    generated_from: [actions, decisions, changes, tasks, milestones, risks]
+    publish: false
+    when: before governance and sync meetings
+    regenerate: never; make a new one for the next meeting
   team-checklist:
     title: Team checklist
     template: team-checklist.md

@@ -1,0 +1,5 @@
+schema_version: "1.0"
+name: draft-meeting-agenda
+description: "A meeting agenda for 2026-03-16 from the Acme registers: pending decision and change request, open action, overdue task and high risk; no invented items or durations."
+context:
+  scaffold_script: scaffold.sh

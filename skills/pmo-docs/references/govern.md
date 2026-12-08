@@ -30,6 +30,12 @@ Defined once in `SKILL.md` (Definition of done).
 
 A goal's acceptance criteria are in `goals` (`acceptance`, `accepted_by`, `accepted_on`; `SKILL.md`, Working rules). Fill the last two only with the name and date the user gives. A goal is `done` when its acceptance is signed off.
 
+## Meeting agenda
+
+1. Ask for the meeting date if it is not given; ask nothing else first.
+2. Draft `meeting-agenda` (`references/draft.md`; `where.py meeting-agenda --as-of <meeting date>` gives the path). The template comments say which entries each table takes. Change no register.
+3. Give minutes per item only from the meeting length or the times the user states; otherwise write "not set".
+
 ## Meeting minutes
 
 1. Take the notes or transcript the user gives. Extract decisions, actions (owner and due) and open questions. Mark a missing owner or date and ask; never guess.

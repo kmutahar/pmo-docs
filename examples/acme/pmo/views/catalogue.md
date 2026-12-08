@@ -16,6 +16,7 @@
 | project-closure | Project closure | agent | when the project ends, before handover | never; edit the finished document | not set | yes |
 | change-request | Change request | agent | whenever a scope or schedule change is proposed | never; edit the finished document | not set | yes |
 | meeting-minutes | Meeting minutes | agent | after governance and sync meetings | never; edit the finished document | not set | yes |
+| meeting-agenda | Meeting agenda | agent | before governance and sync meetings | never; make a new one for the next meeting | not set | no |
 | team-checklist | Team checklist | generator | start of each period | when period tasks change | 14 days | yes |
 | roadmap | Roadmap | agent | quarterly or upon milestone reviews | when milestones or goals shift | 30 days | yes |
 | retrospective | Retrospective | agent | end of each period or major delivery phase | never; edit the finished document | not set | yes |

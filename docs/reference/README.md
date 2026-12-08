@@ -15,7 +15,7 @@ Consult these pages for command names, launcher behaviour, configuration keys an
 Consult these pages for built-in registers, document types, shipped framework stacks and `1.x` stability rules.
 
 - [Registers reference](registers.md): all 27 registers (16 core, 11 optional), filenames, id prefixes and validation rules.
-- [Document types reference](document-types.md): all 40 doc types by stage, filename tokens and the 13 generator types.
+- [Document types reference](document-types.md): all 41 doc types by stage, filename tokens and the 13 generator types.
 - [Stacks reference](stacks.md): all 16 shipped stack names, detection rules and the six-heading custom stack file contract.
 - [Stability and limits reference](stability-and-limits.md): `1.x` compatibility promise, runtime requirements and known functional limits.
 
