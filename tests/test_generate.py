@@ -357,6 +357,19 @@ class TestGenerate(unittest.TestCase):
         # Notes on data has the RAG line
         self.assertIn("- RAG rule: weekly-status; overdue measured at 2026-03-15; registers read on 2026-03-15.", out)
 
+    def test_status_report_uses_configured_rag_thresholds(self):
+        tasks_file = self.root / "pmo/registers/tasks.yaml"
+        tasks_file.write_text(tasks_file.read_text(encoding="utf-8").replace("priority: high,", "priority: medium,", 1), encoding="utf-8")
+        code, out, err = tool("generate.py", self.root, "status-report", "2026-03", "--as-of", "2026-03-15", "--stdout")
+        self.assertEqual(code, 0, err)
+        self.assertIn("**Overall:** amber - task T-001 is overdue", out)
+
+        cfg_file = self.root / "pmo/config.yaml"
+        cfg_file.write_text(cfg_file.read_text(encoding="utf-8").replace("project:\n", "project:\n  rag_red_task_count: 2\n", 1), encoding="utf-8")
+        code, out, err = tool("generate.py", self.root, "status-report", "2026-03", "--as-of", "2026-03-15", "--stdout")
+        self.assertEqual(code, 0, err)
+        self.assertIn("**Overall:** red - 2 or more tasks are blocked or overdue (T-001, T-004)", out)
+
     def test_status_report_risks_and_issues_without_a_snapshot(self):
         code, out, err = tool("generate.py", self.root, "status-report", "2026-03", "--as-of", "2026-03-15", "--stdout")
         self.assertEqual(code, 0, err)

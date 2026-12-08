@@ -78,6 +78,25 @@ class BudgetReport(unittest.TestCase):
         self.assertEqual(self.rag(100, 111), "red")
         self.assertEqual(self.rag(0, 1), "red")
 
+    def test_rag_over_percent_from_config(self):
+        self.assertEqual(self.rag(100, 110), "amber")
+        self.assertEqual(self.rag(100, 110.01), "red")
+
+        cfg = self.root / "pmo/config.yaml"
+        base = cfg.read_text(encoding="utf-8")
+
+        cfg.write_text(base.replace("project:\n", "project:\n  rag_budget_over_percent: null\n", 1), encoding="utf-8")
+        self.assertEqual(self.rag(100, 110), "amber")
+        self.assertEqual(self.rag(100, 110.01), "red")
+
+        cfg.write_text(base.replace("project:\n", "project:\n  rag_budget_over_percent: 20\n", 1), encoding="utf-8")
+        self.assertEqual(self.rag(100, 120), "amber")
+        self.assertEqual(self.rag(100, 120.01), "red")
+
+        cfg.write_text(base.replace("project:\n", "project:\n  rag_budget_over_percent: 0\n", 1), encoding="utf-8")
+        self.assertEqual(self.rag(100, 100), "green")
+        self.assertEqual(self.rag(100, 100.01), "red")
+
     def test_no_approved_total_gives_rag_not_set_and_a_note(self):
         out, err = self.generate(rows("id: B-001, item: A, actual: 10"))
         self.assertIn("**RAG:** not set - forecast total 10 USD vs approved total not set\n", out)

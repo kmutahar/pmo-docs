@@ -102,6 +102,14 @@ def config_type_errors(cfg) -> list[str]:
         age = cfg["project"].get("overdue_after_days")
         if age is not None and (type(age) is not int or age < 0):
             errors.append("project.overdue_after_days must be a whole number of days, 0 or more, or null (off)")
+        for key, minimum, desc in (
+            ("rag_red_task_count", 1, "a whole number, 1 or more"),
+            ("rag_due_soon_days", 0, "a whole number of days, 0 or more"),
+            ("rag_budget_over_percent", 0, "a whole number percent, 0 or more"),
+        ):
+            val = cfg["project"].get(key)
+            if val is not None and (type(val) is not int or val < minimum):
+                errors.append(f"project.{key} must be {desc}")
 
     for name, r in cfg.get("registers", {}).items():
         if not isinstance(r, dict):
@@ -658,13 +666,20 @@ def statuses(cfg, register: str, key: str) -> list[str]:
     return [val]
 
 
+def project_int(cfg, key, default, minimum=0) -> int:
+    """Whole-number project setting >= minimum, or default when missing, null or invalid."""
+    proj = cfg.get("project") if isinstance(cfg, dict) else None
+    val = proj.get(key) if isinstance(proj, dict) else None
+    return val if type(val) is int and val >= minimum else default
+
+
 def rag(cfg, as_of: datetime.date, tasks, milestones=(), issues=(), risks=()) -> tuple[str, str]:
     """(value from vocab.rag, one-line reason). The weekly-status rule:
     red   - a task of the top priority (vocab.priority_order[0]) is blocked or overdue; or a milestone is overdue;
-            or three or more tasks are blocked or overdue
+            or project.rag_red_task_count (default 3) or more tasks are blocked or overdue
     amber - any task is blocked or overdue; or an open issue whose severity is one of the two last values of
             vocab.issue_severity; or an open risk whose impact is the last value of vocab.risk_level;
-            or a milestone not closed and due within 7 days after as_of
+            or a milestone not closed and due within project.rag_due_soon_days (default 7) days after as_of
     green - none of these
     overdue = not closed and due < as_of; blocked = status in registers.tasks.blocked.
     vocab.rag is read by position: [0] green, [1] amber, [2] red.
@@ -673,6 +688,8 @@ def rag(cfg, as_of: datetime.date, tasks, milestones=(), issues=(), risks=()) ->
     green_val = rag_vocab[0]
     amber_val = rag_vocab[1] if len(rag_vocab) > 1 else "amber"
     red_val = rag_vocab[2] if len(rag_vocab) > 2 else "red"
+    red_task_count = project_int(cfg, "rag_red_task_count", 3, 1)
+    due_soon_days = project_int(cfg, "rag_due_soon_days", 7, 0)
 
     task_closed = statuses(cfg, "tasks", "closed")
     task_blocked = statuses(cfg, "tasks", "blocked")
@@ -716,8 +733,8 @@ def rag(cfg, as_of: datetime.date, tasks, milestones=(), issues=(), risks=()) ->
         return red_val, say("milestone", ms_overdue, "is", "overdue")
 
     all_bad_tasks = [t["id"] for t in tasks if open_(t) and (t.get("status") in task_blocked or _is_overdue(t))]
-    if len(all_bad_tasks) >= 3:
-        return red_val, f"3 or more tasks are blocked or overdue ({', '.join(str(x) for x in all_bad_tasks[:3])})"
+    if len(all_bad_tasks) >= red_task_count:
+        return red_val, f"{red_task_count} or more tasks are blocked or overdue ({', '.join(str(x) for x in all_bad_tasks[:3])})"
 
     # Amber rules
     any_overdue = [t["id"] for t in tasks if open_(t) and _is_overdue(t)]
@@ -740,9 +757,9 @@ def rag(cfg, as_of: datetime.date, tasks, milestones=(), issues=(), risks=()) ->
         return amber_val, say("open risk", bad_risks, "has", "high impact")
 
     soon_ms = [m["id"] for m in milestones if m.get("status") not in ms_closed
-               and (d := _safe_date(m.get("due"))) is not None and as_of <= d <= as_of + datetime.timedelta(days=7)]
+               and (d := _safe_date(m.get("due"))) is not None and as_of <= d <= as_of + datetime.timedelta(days=due_soon_days)]
     if soon_ms:
-        return amber_val, say("milestone", soon_ms, "is", "due within 7 days")
+        return amber_val, say("milestone", soon_ms, "is", f"due within {due_soon_days} days")
 
     return green_val, "all entries on track"
 

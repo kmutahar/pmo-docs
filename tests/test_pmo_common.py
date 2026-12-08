@@ -484,6 +484,33 @@ class Helpers(unittest.TestCase):
         self.assertEqual(pc.rag({**base, "vocab": {**base["vocab"], "rag": ["G", "A", "R"]}}, d, amber)[0], "A")
         self.assertEqual(pc.rag({**base, "vocab": {**base["vocab"], "rag": ["G", "A", "R"]}}, d, [])[0], "G")
 
+    def test_rag_configurable_thresholds(self):
+        cfg = pc.load_config(Path(__file__).resolve().parents[1] / "examples/acme")
+        d = datetime.date(2026, 3, 15)
+        t = lambda i, **kw: {"id": i, "priority": "low", "status": "not-started", **kw}  # noqa: E731
+        late = [t(f"T-{n:03d}", due="2026-03-01") for n in range(1, 5)]
+
+        self.assertEqual(pc.rag(cfg, d, late[:3]), ("red", "3 or more tasks are blocked or overdue (T-001, T-002, T-003)"))
+        self.assertEqual(pc.rag(pc.merge(cfg, {"project": {"rag_red_task_count": None}}), d, late[:2])[0], "amber")
+        cfg_null = {**cfg, "project": {**cfg["project"], "rag_red_task_count": None, "rag_due_soon_days": None}}
+        self.assertEqual(pc.rag(cfg_null, d, late[:3])[0], "red")
+        self.assertEqual(pc.rag(cfg_null, d, [], [{"id": "M-001", "status": "not-started", "due": "2026-03-22"}])[1], "milestone M-001 is due within 7 days")
+
+        cfg_red2 = {**cfg, "project": {**cfg["project"], "rag_red_task_count": 2}}
+        self.assertEqual(pc.rag(cfg_red2, d, late[:2]), ("red", "2 or more tasks are blocked or overdue (T-001, T-002)"))
+        cfg_red4 = {**cfg, "project": {**cfg["project"], "rag_red_task_count": 4}}
+        self.assertEqual(pc.rag(cfg_red4, d, late[:3]), ("amber", "tasks T-001, T-002, T-003 are overdue"))
+        self.assertEqual(pc.rag(cfg_red4, d, late[:4]), ("red", "4 or more tasks are blocked or overdue (T-001, T-002, T-003)"))
+
+        ms_10d = [{"id": "M-001", "status": "not-started", "due": "2026-03-25"}]
+        self.assertEqual(pc.rag(cfg, d, [], ms_10d), ("green", "all entries on track"))
+        self.assertEqual(pc.rag(pc.merge(cfg, {"project": {"rag_due_soon_days": None}}), d, [], ms_10d)[0], "green")
+        cfg_due10 = {**cfg, "project": {**cfg["project"], "rag_due_soon_days": 10}}
+        self.assertEqual(pc.rag(cfg_due10, d, [], ms_10d), ("amber", "milestone M-001 is due within 10 days"))
+        cfg_due0 = {**cfg, "project": {**cfg["project"], "rag_due_soon_days": 0}}
+        self.assertEqual(pc.rag(cfg_due0, d, [], [{"id": "M-001", "status": "not-started", "due": "2026-03-15"}]), ("amber", "milestone M-001 is due within 0 days"))
+        self.assertEqual(pc.rag(cfg_due0, d, [], [{"id": "M-001", "status": "not-started", "due": "2026-03-16"}])[0], "green")
+
     def test_glossary_path_shapes(self):
         gp = lambda g, lang="xx": pc.glossary_path({"languages": {"xx": {"glossary": g}}}, lang)  # noqa: E731
         self.assertEqual(gp("a/b/g.md"), "a/b/g.md")
@@ -939,6 +966,12 @@ class ConfigGuards(unittest.TestCase):
             ("doc_types: {decision-log: {name: 5}}\n", "doc_types.decision-log.name", True),
             ("project: {overdue_after_days: true}\n", "project.overdue_after_days", True),
             ("project: {overdue_after_days: -1}\n", "project.overdue_after_days", True),
+            ("project: {rag_red_task_count: 0}\n", "project.rag_red_task_count", True),
+            ("project: {rag_red_task_count: true}\n", "project.rag_red_task_count", True),
+            ("project: {rag_due_soon_days: -1}\n", "project.rag_due_soon_days", True),
+            ("project: {rag_due_soon_days: false}\n", "project.rag_due_soon_days", True),
+            ("project: {rag_budget_over_percent: -1}\n", "project.rag_budget_over_percent", True),
+            ("project: {rag_budget_over_percent: true}\n", "project.rag_budget_over_percent", True),
             ("doc_types: {decision-log: {stale_days: '30'}}\n", "doc_types.decision-log.stale_days", True),
             ("registers: {tasks: {file: null}}\n", "registers.tasks.file", True),
             ("paths: {templates: null}\n", "paths.templates is missing", False),

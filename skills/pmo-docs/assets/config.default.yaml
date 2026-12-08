@@ -10,6 +10,9 @@ project:
   week_start: monday  # first day of a week: monday to sunday; a week is named by the ISO week of its fourth day
   id_width: 3         # minimum digits of an id number: T-001 (0 to 9; 0 = not padded; a longer number such as T-1000 is fine)
   overdue_after_days: null  # list open risks and issues raised more than this many days ago in the overdue report; null = off
+  rag_red_task_count: 3     # status report RAG is red when this many or more tasks are blocked or overdue (1 or more)
+  rag_due_soon_days: 7      # status report RAG is amber when an open milestone is due within this many days (0 or more)
+  rag_budget_over_percent: 10  # budget report RAG is amber when forecast is over approved by at most this percent (0 or more)
   currency: null      # the project currency as a 3-letter code (USD); a budget row with no currency uses it
   # Project currency units per 1 unit of a foreign currency a budget row names (EUR: 1.08). One entry per foreign currency in use.
   exchange_rates: {}

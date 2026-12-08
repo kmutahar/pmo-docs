@@ -101,6 +101,9 @@ A translation is a file next to its original, named `<name>.<lang>.md` (for exam
 - `doc_types.<type>.generated_from`: the registers the document is made from; a change in one makes it stale. `doc_types.<type>.stale_days`: days after which an unchanged document counts as stale (omit for never).
 - `project.id_width`: minimum digits of an id number, a whole number 0 to 9 (default 3; 0 = not padded). A project at `schema_version: 1` without the key reads as 0, so an older project keeps working until it migrates (see Schema version and migrations). Lowering the width needs no rewrite; raising it needs `renumber.py --pad`.
 - `project.overdue_after_days`: open risks and issues raised more than this many days ago are listed as overdue by `overdue.py`; a whole number 0 or more, `null` (default) = off.
+- `project.rag_red_task_count`: number of blocked or overdue tasks that turns a status report's RAG red, a whole number 1 or more (default `3`).
+- `project.rag_due_soon_days`: days ahead an open milestone's due date turns a status report's RAG amber, a whole number 0 or more (default `7`).
+- `project.rag_budget_over_percent`: percent above `approved` that stays amber in `budget-report` before turning red, a whole number 0 or more (default `10`).
 - `project.stage`: `pre-project`, `active`, `closing` or `closed` (default `active`, also when missing).
 - `project.week_start`: day of the week a working week starts (`monday`, `tuesday`, ..., `sunday`; default `monday`).
 - `domain.lifecycle_entity`: entity name whose life cycle is described by `entity-lifecycle` (default `null`).
@@ -152,9 +155,11 @@ When a format changes again (a breaking change, which waits for a major version)
 ## RAG status
 
 Status reports show RAG (Red / Amber / Green) as `pmo_common.rag` computes it (a house rule can replace it; see `weekly-status.md`). Red and Amber use the vocab positions `vocab.rag[2]` and `[1]`:
-- `Red`: a top-priority task (`vocab.priority_order[0]`) is blocked or overdue, a milestone is overdue, or three or more tasks are blocked or overdue.
-- `Amber`: any task is blocked or overdue, an open issue has one of the two highest severities, an open risk has the highest impact, or a milestone is due within 7 days.
+- `Red`: a top-priority task (`vocab.priority_order[0]`) is blocked or overdue, a milestone is overdue, or `project.rag_red_task_count` (default `3`) or more tasks are blocked or overdue.
+- `Amber`: any task is blocked or overdue, an open issue has one of the two highest severities, an open risk has the highest impact, or a milestone is due within `project.rag_due_soon_days` (default `7`) days.
 - `Green`: none of these.
+
+`budget-report` compares the forecast total with the approved total (`vocab.rag` by position): green when not above approved, amber when over by at most `project.rag_budget_over_percent`% (default `10`), else red (`not set` when either total is missing).
 
 ## Scripts
 

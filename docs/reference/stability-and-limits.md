@@ -25,7 +25,6 @@ This page specifies the `1.x` compatibility contract, schema versioning rules, p
   - The front-matter `editor` field on a draft triggers a warning prompt before another person edits it; it is not a hard lock.
 - **Generators and languages:** `generate.py` produces English output only (`languages.draft: en`) and exits `2` for non-English draft languages. Non-English drafts and translations are written by the agent.
 - **Translation parity scope:** `parity_check.py` compares structural equivalence (heading levels and order, table dimensions, ids, numbers, list items and ticked boxes). It does not judge prose quality or semantic accuracy.
-- **Budget report RAG:** the [thresholds](document-types.md#status-and-delivery-8) are fixed and not configurable.
 - **Document formats:** templates and output documents are plain Markdown only. `pmo-docs` does not export to Word, PDF or spreadsheets.
 - **Headless agent sessions (`claude -p`):** project-level allow rules in `.claude/settings.local.json` (written by `setup.py --permissions`) are ignored by headless runs until the project folder has been opened and trusted interactively in Claude Code once.
 - **Unattended scheduled runs:** scheduled recipes draft only and never finish, publish or commit, but run with the agent's write access to the project folder. Schedule only in repositories you trust.

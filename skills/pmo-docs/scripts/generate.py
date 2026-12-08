@@ -1171,7 +1171,8 @@ def generate_budget_report(ctx: Ctx) -> Filled:
     by_category = grouped("category", ctx.cfg.get("vocab", {}).get("budget_category") or [])
     by_period = grouped("period", [])
 
-    # RAG: whole cents, so exactly 10% over is amber without float error
+    # RAG: whole cents, so exactly project.rag_budget_over_percent over is amber without float error
+    over_pct = pc.project_int(ctx.cfg, "rag_budget_over_percent", 10, 0)
     approved_total = _total(a[1] for _, a in lines)
     forecast_total = _total(a[4] for _, a in lines)
     words = ctx.cfg.get("vocab", {}).get("rag") or []
@@ -1181,7 +1182,7 @@ def generate_budget_report(ctx: Ctx) -> Filled:
         notes.append("RAG not set: " + ("no approved amount" if approved_total is None else "no actual or committed amount") + " in the budget register")
     else:
         f, a = round(forecast_total * 100), round(approved_total * 100)
-        rag = green if f <= a else amber if f * 10 <= a * 11 else red
+        rag = green if f <= a else amber if f * 100 <= a * (100 + over_pct) else red
     if unplanned := [a for _, a in lines if a[4] is not None and a[1] is None]:
         notes.append(f"{len(unplanned)} budget line(s) have a forecast but no approved amount; they count in the forecast total only")
     total = lambda v: "not set" if v is None else _shown(v) + unit  # noqa: E731
