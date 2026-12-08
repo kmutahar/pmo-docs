@@ -16,7 +16,7 @@ pmo/
 │   ├── .gitignore       # ignores dropped files (*, !.gitignore, !.ignore)
 │   └── .ignore          # keeps dropped files visible to search tools (!*)
 ├── data/                # translation glossaries and names files (created when needed)
-├── registers/           # one YAML file per register (16 core at setup; 11 optional on first use)
+├── registers/           # one YAML file per register (core at setup; optional on first use)
 ├── views/               # generated Markdown views and catalogue.md (read-only)
 ├── documents/           # drafts and finished documents
 │   └── .gitkeep
@@ -38,7 +38,7 @@ Outside `pmo/`, approving `setup.py --permissions --yes` creates or updates `.cl
 | `pmo/house-rules.md` | At setup | Yes | Yes |
 | `pmo/inbox/.gitignore`, `pmo/inbox/.ignore` | At setup (or `setup.py --update`) | Yes | No |
 | Files dropped in `pmo/inbox/` | Placed by user | No (ignored by `pmo/inbox/.gitignore`) | User files; read in place, never copied into registers |
-| `pmo/registers/*.yaml` | Core 16 at setup; optional 10 on first use | Yes | Yes (one YAML flow mapping per line, then run `render_views.py`) |
+| `pmo/registers/*.yaml` | Core at setup; optional on first use | Yes | Yes (one YAML flow mapping per line, then run `render_views.py`) |
 | `pmo/views/*.md` | Rendered by `render_views.py` | Yes | No (regenerated deterministically from registers) |
 | `pmo/documents/*.md` | Drafted by `generate.py` or agent | Yes | Yes (treated as hand-edited; never overwritten whole) |
 | `pmo/snapshots/*.json` | Written by `snapshot.py` on Finish | Yes | No |

@@ -30,7 +30,7 @@ pmo/
   config.yaml      project name, manager, domain, stack and the Arabic translation setting
   inbox/           drop folder for chat exports and notes (contents ignored by git)
   data/            the Arabic glossary
-  registers/       27 registers, one entry per line
+  registers/       the registers, one entry per line
   views/           one view per register plus the catalogue, rendered from them
   documents/       a draft status report, a finished decision log and its Arabic translation
 ```
@@ -79,7 +79,7 @@ Render the views again. Views are never edited by hand:
 
 ```
 $ python3 "$SKILL/scripts/render_views.py"
-registers valid; wrote 27 views to pmo/views
+registers valid; wrote 28 views to pmo/views
 [exit 0]
 
 $ python3 "$SKILL/scripts/render_views.py" --check

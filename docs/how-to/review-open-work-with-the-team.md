@@ -40,7 +40,7 @@ Or ask your agent `"team-review --import returned-review.csv"`.
 
 The preview groups rows into status changes (`current -> done` or the register's first `closed` status), free-text answers with no status change, ids already closed, unknown ids, skipped rows (such as glossary rows) and blank rows.
 
-> **Warning:** Confirm test evidence for any task moving to `done` before applying the batch. Under the definition of done, every completed task needs QA confirmation (linked to a `TST-` id if `tests.yaml` is in use) or an explicit `no test evidence recorded` note.
+> **Warning:** Confirm test evidence for any task moving to `done` before applying the batch. The rule is the [definition of done](../../skills/pmo-docs/SKILL.md#definition-of-done).
 
 ## 4. Confirm and apply the updates
 

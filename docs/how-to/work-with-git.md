@@ -45,10 +45,10 @@ jobs:
 
 ## 3. Commit `pmo/` changes
 
-The agent never stages, commits, resets or pushes unless you explicitly ask in the conversation.
+The agent makes no git writes unless you ask ([Safety rule 1](../../skills/pmo-docs/SKILL.md#safety-rules); the [commit model](../../skills/pmo-docs/references/git.md)).
 
 - **Commit yourself:** stage registers together with the rendered views under `pmo/views/`, and commit finished documents separately if you prefer clean history.
-- **Ask the agent to commit:** say `"commit the pmo changes"`. The agent runs `git status -sb`, proposes commit groups (typically registers + views, then each document), waits for your confirmation, and stages named paths one by one without touching unrelated staged files or passing `--no-verify`. It never pushes unless you ask specifically to push.
+- **Ask the agent to commit:** say `"commit the pmo changes"`. The agent proposes commit groups and waits for your answer.
 
 ## 4. Resolve merge conflicts with multiple writers
 

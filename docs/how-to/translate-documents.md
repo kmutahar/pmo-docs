@@ -69,7 +69,7 @@ The agent runs `parity_check.py`, compares the changed sections side by side, sh
 If your project writes originals in a language other than English:
 
 1. Set `languages.draft: <code>` and define `languages.<code>` (including `separators` if different from English).
-2. Set `generator: null` on the 13 generator doc types in `pmo/config.yaml`, because `generate.py` writes English only and exits `2` otherwise (see the [document types reference](../reference/document-types.md#generators-13)).
+2. Set `generator: null` on the generator doc types in `pmo/config.yaml`, because `generate.py` writes English only and exits `2` otherwise (see the [document types reference](../reference/document-types.md#generators)).
 3. Copy each template you use from `skills/pmo-docs/assets/templates/` into `pmo/templates/`, translate its headings and table columns, and add `based_on: <type>@<version>` so `structure_check.py` matches your language's headings.
 
 ## Verify the result

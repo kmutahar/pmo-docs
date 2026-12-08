@@ -29,7 +29,7 @@ tasks:
   - {id: T-001, title: "Set up staging server", priority: high, owner: alice, status: in-progress, due: 2026-03-10, period: 2026-03}
 ```
 
-## Core registers (16)
+## Core registers
 
 Created as empty starter files by `setup.py` from `assets/starter/registers/`.
 
@@ -52,7 +52,7 @@ Created as empty starter files by `setup.py` from `assets/starter/registers/`.
 | `budget` | `budget.yaml` | `B` | Cost lines: estimates (`low`, `medium`, `high`), optional `approved`, `actual` and `committed` amounts, `category`, `period`, `vendor` (a `VND-` id), `status` (`planned`, `approved`, `cancelled`), and a per-line `currency` with an optional fixed `rate`. |
 | `roster` | `roster.yaml` | — | Project people: `slug` (key used by `owner` and `editor` fields), full `name`, `role` and optional `areas`. |
 
-## Optional registers (11)
+## Optional registers
 
 Templates live in `assets/starter/optional-registers/` and are created on first use.
 

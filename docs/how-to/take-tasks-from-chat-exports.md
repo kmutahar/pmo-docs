@@ -35,7 +35,7 @@ What happens before anything is written:
 Check every row of the agent's proposal table before approving:
 
 - **Owners:** confirm any unknown senders (the agent leaves `owner` empty and never adds people to `roster.yaml` from a chat export).
-- **Finished work:** confirm whether each completed item passed QA (giving a `TST-` id if `tests.yaml` is in use) or explicitly agree to record `no test evidence recorded` in `notes`.
+- **Finished work:** say for each completed item whether it passed QA or was not tested ([definition of done](../../skills/pmo-docs/SKILL.md#definition-of-done)).
 - **Conflicts with accepted decisions:** if a chat message contradicts an accepted `DEC-` entry, confirm creating a change request (`CR-`) and follow-up action instead of overwriting the decision.
 - **Unconfirmed rows:** tell the agent which rows to drop, which to write as confirmed (`origin: stated`), and which (if any) to keep as `origin: proposed`.
 

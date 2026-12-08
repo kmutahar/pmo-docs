@@ -9,7 +9,7 @@ This page specifies all 41 built-in doc types grouped by lifecycle category and 
 - **Generators:** `generate.py` writes English only (`languages.draft: en`) and pre-fills register-derived sections; the agent completes remaining prose placeholders and open questions.
 - **Internal-only defaults:** `overdue-report` and `docs-audit-report` default to `publish: false` and `translations: []`; `client-questions` and `meeting-agenda` default to `publish: false` only.
 
-## Pre-project (4)
+## Pre-project
 
 | Doc type | Title | Filename pattern | Made by |
 | --- | --- | --- | --- |
@@ -18,7 +18,7 @@ This page specifies all 41 built-in doc types grouped by lifecycle category and 
 | `feasibility-study` | Feasibility study | `{title}.md` | agent |
 | `business-case` | Business case | `{title}.md` | agent |
 
-## Planning (10)
+## Planning
 
 | Doc type | Title | Filename pattern | Made by |
 | --- | --- | --- | --- |
@@ -37,7 +37,7 @@ This page specifies all 41 built-in doc types grouped by lifecycle category and 
 
 `quality-plan` is drafted from `requirements`, `tests`, `environments` and `goals`; a requirement with no linked test is flagged.
 
-## Status and delivery (9)
+## Status and delivery
 
 | Doc type | Title | Filename pattern | Made by |
 | --- | --- | --- | --- |
@@ -57,7 +57,7 @@ This page specifies all 41 built-in doc types grouped by lifecycle category and 
 
 `overdue-report` includes vendor renewals and contract ends, and risks and issues open past the limit when `project.overdue_after_days` is set.
 
-## Governance and closing (10)
+## Governance and closing
 
 | Doc type | Title | Filename pattern | Made by |
 | --- | --- | --- | --- |
@@ -72,7 +72,7 @@ This page specifies all 41 built-in doc types grouped by lifecycle category and 
 | `benefits-review` | Benefits review | `{title}.md` | generator |
 | `docs-audit-report` | Documentation audit | `{date} - {title}.md` | agent |
 
-## Technical (8)
+## Technical
 
 | Doc type | Title | Filename pattern | Made by |
 | --- | --- | --- | --- |
@@ -87,7 +87,7 @@ This page specifies all 41 built-in doc types grouped by lifecycle category and 
 
 Doc types that include `per_subproject: false` in the default config (ready to enable per sub-project): `release-notes`, `functional-requirements`, `api-reference`, `integration-guide`, `user-guide`.
 
-## Generators (13)
+## Generators
 
 The 13 doc types with `generator: true` in [`config.default.yaml`](../../skills/pmo-docs/assets/config.default.yaml):
 

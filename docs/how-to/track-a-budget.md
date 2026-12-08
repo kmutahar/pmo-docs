@@ -77,7 +77,7 @@ Then [finish the document](draft-and-finish-a-document.md#4-finish-the-document)
 
 ## 6. Act on the rating
 
-The `Summary` section compares the forecast total with the approved total. For the limits of each colour, see the [document types reference](../reference/document-types.md#status-and-delivery-8).
+The `Summary` section compares the forecast total with the approved total. For the limits of each colour, see the [document types reference](../reference/document-types.md#status-and-delivery).
 
 - **Amber or red:** start with the `Over budget` list. Then look for rows that have spend but no `approved` amount: they raise the forecast total without raising the approved total.
 - **To approve more money:** [record a change request](track-tasks-and-risks.md#4-handle-a-date-owner-or-scope-change) and update `approved` once it is accepted, so the next report can list it.

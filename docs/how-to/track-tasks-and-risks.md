@@ -42,11 +42,7 @@ pmo/bin/pmo register set tasks T-015 status=blocked notes="Waiting on firewall r
 
 ## 3. Close a task (definition of done)
 
-When marking a task `done`, confirm its test evidence:
-
-- **If the task was tested (QA passed):** confirm QA passed. If your project uses the `tests` register, give the `TST-` id so the agent links it on the task (`tests: [TST-001]`).
-- **If the task was not tested:** explicitly agree to record `no test evidence recorded` in `notes`.
-- **Closing date:** the agent sets `done_on` to today unless you name another date (applies to both `done` and `dropped`).
+When marking a task `done`, tell the agent that QA passed, or agree to record that it was not tested. Test links and the closing date follow the [definition of done](../../skills/pmo-docs/SKILL.md#definition-of-done).
 
 To close a risk or resolve an issue instead, ask `"close R-001"` or `"resolve I-002"`; the agent sets the status and the register's closing date (`closed` or `resolved`) without deleting the entry.
 

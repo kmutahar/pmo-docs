@@ -35,12 +35,7 @@ A project-office and documentation workflow packaged as an Agent Skill (`skills/
 - `CLAUDE.md` — imports `AGENTS.md`, `memory.md` and `lessons.md` only.
 
 ## Settled design choices
-Do not reopen without a new reason:
-- **Sparse project config:** `pmo/config.yaml` holds `schema_version` and only what differs from defaults (`null` removes a default map entry); a full copy pins keys so later defaults never reach the project.
-- **No installed git hook or tool `git add`:** skill paths change across updates and machines, and `.git/hooks` is not shared; `pmo/bin/pmo` resolves the skill path instead.
-- **Whole-file overrides:** an override replaces the whole default template or playbook; partial patches break silently when defaults change.
-- **House rules boundary:** `pmo/house-rules.md` wins over the skill's rules except the safety rules and the definition of done.
-- **Hash-based staleness:** Finish records a hash of each source register; exact and works without commits.
+Do not reopen without a new reason: sparse project config, no installed git hook or tool `git add`, whole-file overrides, the house rules boundary, hash-based staleness. The reasons are in `docs/explanation/how-it-works.md`, "Settled design choices"; read it before changing any of these.
 
 ## Memory (`memory.md`) and lessons (`lessons.md`)
 Both local, never committed. Read them at session start. On **wrap-up**, rewrite it, do not append:

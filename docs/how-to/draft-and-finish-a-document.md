@@ -27,7 +27,7 @@ draft the 2026-03 budget report
 draft the quality plan
 ```
 
-- For the 13 generator doc types (`status-report`, `project-plan`, `decision-log` and others), the agent runs `generate.py` to pre-fill tables and counts from the registers, then fills only the remaining prose sections and open questions.
+- For [generator doc types](../reference/document-types.md#generators) (`status-report`, `project-plan`, `decision-log` and others), the agent runs `generate.py` to pre-fill tables and counts from the registers, then fills only the remaining prose sections and open questions.
 - To preview or generate from the terminal without an agent:
 
 ```sh
