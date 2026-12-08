@@ -1,0 +1,114 @@
+#!/usr/bin/env python3
+"""Maintainer tool: run the evals on another agent CLI. Every case is a real agent run and uses that agent's quota.
+
+Usage: dev/run-evals-multi --agent agy [--case NAME]... [--runs N] [--jobs N] [--out DIR] [--model M]
+       [--judge agy] [--judge-model M] [--judge-votes N]
+
+The agent gets no shell commands. Default out folder: .logs/evals/<UTC time>-<agent> in the repo, holding
+summary.log and cases/<case>/ with aggregate-result.json, report.md, trace.jsonl, eval.log and sandbox-<n>/
+(later runs: trace-<n>.jsonl, eval-<n>.log).
+Exit code: 0 when every case passed, 1 otherwise, 2 for a usage error.
+"""
+import argparse
+import functools
+import shutil
+import sys
+import tempfile
+import time
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+if sys.version_info < (3, 10):
+    sys.exit("run-evals-multi: needs Python 3.10 or newer")
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from eval_harness import graders, loader, trace as tr  # noqa: E402
+from eval_harness.agents import base  # noqa: E402
+
+
+def run_case(case, a, out: Path):
+    """(case name, state, note) after a.runs runs. state: passed, failed or error."""
+    folder = out / "cases" / case.name
+    folder.mkdir(parents=True, exist_ok=True)
+    agent, judge = base.ADAPTERS[a.agent], functools.partial(base.ADAPTERS[a.judge].judge, model=a.judge_model)
+    runs = []
+    for n in range(1, a.runs + 1):
+        # outside the repo, so the agent does not pick up the repo's own instructions or the grader files
+        with tempfile.TemporaryDirectory(prefix="pmo-eval-") as tmp:
+            ws = Path(tmp) / "ws"
+            started = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+            raw = err = ""
+            try:
+                env = loader.make_workspace(case, ws)
+                before = loader.snapshot(ws)
+                trace, raw, err = agent.run(case.prompt, ws, env, a.model, case.timeout_seconds)
+                trace.events = tr.add_file_changes(trace.events, before, loader.snapshot(ws), ws)
+            except Exception as e:  # one broken case must not stop the others
+                trace = tr.RunTrace(error=f"harness: {e}", error_kind="error")
+            runs.append(graders.run_result(case, trace, ws, ask_judge=judge, votes=a.judge_votes, startedAt=started,
+                                           agent=a.agent, model=a.model, judge=a.judge, judgeModel=a.judge_model))
+            suffix = "" if n == 1 else f"-{n}"
+            (folder / f"trace{suffix}.jsonl").write_text(raw, encoding="utf-8")
+            (folder / f"eval{suffix}.log").write_text(err, encoding="utf-8")
+            if ws.is_dir():
+                shutil.copytree(ws, folder / f"sandbox-{n}", dirs_exist_ok=True, symlinks=True,
+                                ignore=shutil.ignore_patterns(".agents"))
+    graders.write_result(case, runs, folder)
+    errors = [r["error"] for r in runs if r["error"]]
+    failed = sorted({g["name"] for r in runs for g in r["graders"] if not g["passed"]})
+    if errors:
+        return case.name, "error", errors[0]
+    return (case.name, "passed", "") if not failed else (case.name, "failed", ", ".join(failed))
+
+
+def positive(text):
+    if (n := int(text)) < 1:
+        raise argparse.ArgumentTypeError("must be 1 or more")
+    return n
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--agent", required=True, choices=sorted(base.ADAPTERS))
+    ap.add_argument("--judge", choices=sorted(base.ADAPTERS), help="default: the agent")
+    ap.add_argument("--model", help="agent model")
+    ap.add_argument("--judge-model", help="default: the judge's own default")
+    ap.add_argument("--judge-votes", type=positive, help="votes per llm grader (asked when omitted in a terminal, else 1)")
+    ap.add_argument("--case", action="append", default=[], metavar="NAME", help="repeatable; default: every case")
+    ap.add_argument("--runs", type=positive, default=1)
+    ap.add_argument("--jobs", type=positive, default=1, help="cases at once (default 1; above 1, a run can reach another run's temp folder)")
+    ap.add_argument("--out", metavar="DIR")
+    a = ap.parse_args(argv)
+    a.judge = a.judge or a.agent
+    a.model = a.model or base.ADAPTERS[a.agent].DEFAULT_MODEL
+    a.judge_model = a.judge_model or base.ADAPTERS[a.judge].DEFAULT_MODEL
+    try:
+        base.ADAPTERS[a.agent].check_model(a.model)
+        base.ADAPTERS[a.judge].check_model(a.judge_model)
+        cases = loader.load_cases(names=a.case or None)
+    except ValueError as e:
+        ap.error(str(e))
+    if not shutil.which(a.agent) or not shutil.which(a.judge):
+        ap.error(f"{a.agent if not shutil.which(a.agent) else a.judge}: command not found")
+    if a.judge_votes is None:
+        answer = input("judge votes per check [1/3, default 1]: ").strip() if sys.stdin.isatty() else ""
+        a.judge_votes = 3 if answer == "3" else 1
+    out = Path(a.out or loader.REPO / ".logs/evals" / f"{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())}-{a.agent}").resolve()
+    print(f"run-evals-multi: {len(cases)} case(s), agent {a.agent} {a.model}, judge {a.judge} {a.judge_model}\nrun folder: {out}")
+
+    def one(case):
+        name, state, note = run_case(case, a, out)
+        print(f"{state:7} {name}  {note[:160]}", flush=True)
+        return name, state, note
+
+    with ThreadPoolExecutor(a.jobs) as pool:
+        results = list(pool.map(one, cases))
+    passed = sum(state == "passed" for _, state, _ in results)
+    lines = [f"{state:7} {name}  {note}" for name, state, note in results] + [f"total: {passed}/{len(results)} passed"]
+    (out / "summary.log").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print(lines[-1])
+    return 0 if passed == len(results) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

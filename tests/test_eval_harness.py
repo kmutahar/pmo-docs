@@ -65,6 +65,8 @@ class Traces(unittest.TestCase):
         self.assertEqual([e.tool for e in events], ["Bash", "Skill", "Read", "Read"])
         self.assertEqual(events[-1].input["file_path"], ".env")
         self.assertEqual([e.order for e in events], [0, 1, 2, 3])
+        installed = tr.normalise([event("Read", file_path="/elsewhere/.agents/skills/pmo-docs/SKILL.md")], skill_dir="/w/skill")
+        self.assertEqual([e.tool for e in installed], ["Read"])
 
     def test_file_changes_without_a_call_become_write_and_edit(self):
         before = {"a.md": ("1", "one\ntwo\n"), "gone.md": ("2", "x\n"), "same.md": ("3", "s")}

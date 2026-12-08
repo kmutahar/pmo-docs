@@ -68,9 +68,9 @@ def grade(grader, trace, workspace, judge=None, votes=1) -> dict:
             "withOnly": grader.spec.get("arm") == "with-only", "scored": True, **extra}
 
 
-def run_result(case, trace, workspace, judge=None, votes=1, **meta) -> dict:
+def run_result(case, trace, workspace, ask_judge=None, votes=1, **meta) -> dict:
     """One entry of cases[0].arms.with[]. A run that errored is not graded. `meta`: agent, model, judge, judgeModel, startedAt."""
-    graders = [] if trace.error else [grade(g, trace, workspace, judge, votes) for g in case.graders]
+    graders = [] if trace.error else [grade(g, trace, workspace, ask_judge, votes) for g in case.graders]
     total = sum(g["weight"] for g in graders)
     return {"score": sum(g["weight"] for g in graders if g["passed"]) / total if total else 0,
             "passed": bool(graders) and all(g["passed"] for g in graders),
