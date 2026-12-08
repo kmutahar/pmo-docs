@@ -326,6 +326,10 @@ _Avoid_: export, artifact, published file
 Said of a finished document when a register it was made from has changed since it was finished. A view is stale when its register changed and the views were not rendered again (`render_views.py --check` prints `stale view`).
 _Avoid_: outdated, out of date
 
+**Overdue risk or issue**:
+An open risk or issue raised more than `project.overdue_after_days` days ago. Risks and issues have no due date, so this setting is their limit; for tasks and actions, overdue means the due date has passed. `overdue.py` lists them; nothing is changed.
+_Avoid_: stale (that word is for finished documents and views)
+
 ## Languages
 
 **Language**:

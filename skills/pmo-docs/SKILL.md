@@ -178,7 +178,7 @@ The scripts are in this skill's own folder, `scripts/` next to this file. Playbo
 | `scripts/structure_check.py [--suggest] [files]` | check documents against their template; `--suggest` hints at missing headings |
 | `scripts/parity_check.py [files]` | check that a translation matches its original in headings, tables, ids, numbers, list items and ticked boxes |
 | `scripts/docs_audit.py` | stale, old, behind and broken documents; exits 1 on findings. `--closing` lists what blocks closing the project instead |
-| `scripts/overdue.py` | open tasks and actions past due, milestones overdue or due soon, open issues and risks, vendor renewals and ends |
+| `scripts/overdue.py` | open tasks and actions past due, milestones overdue or due soon, open issues and risks, those open past the limit when set, vendor renewals and ends |
 | `scripts/publish.py [--apply] [--only invalid]` | list finished documents not yet published, or copy them to the configured target (`references/publish.md`); `--apply` and flags always ask |
 | `scripts/team_review.py [--csv] [--lang CODE] [--import FILE.csv]` | open entries per roster person, and Proposed glossary rows, as a Markdown checklist or CSV; `--import` shows proposed changes from a reviewer's CSV |
 

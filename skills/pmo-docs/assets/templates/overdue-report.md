@@ -4,7 +4,7 @@ type: overdue-report
 project: "{{project}}"
 manager: "{{manager}}"
 period: "{{period}}"
-template_version: 2
+template_version: 3
 status: draft
 last_updated: "{{date}}"
 ---
@@ -54,6 +54,12 @@ Overdue tasks: {{overdue_tasks}}, open actions past due: {{overdue_actions}}, mi
 | ID | Task | Owner | Status | Priority |
 |---|---|---|---|---|
 | {{id}} | {{title}} | {{lead}} | {{status}} | {{priority}} |
+
+## Risks and issues open past the limit
+<!-- rows from overdue.py, printed only when project.overdue_after_days is set; when it is not set or nothing matches, keep the header and add one row: None -->
+| ID | Title | Owner | Status | Raised | Days open |
+|---|---|---|---|---|---|
+| {{id}} | {{title}} | {{lead}} | {{status}} | {{raised}} | {{days_open}} |
 
 ## Vendor renewals and contract ends
 <!-- rows from overdue.py (Which: renewal or end; Days is negative once past); when there are none or the project has no vendors register, keep the header and add one row: None -->

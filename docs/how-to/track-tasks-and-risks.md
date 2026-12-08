@@ -69,6 +69,7 @@ pmo/bin/pmo overdue
 
 - To inspect lateness against a specific date, pass `--as-of YYYY-MM-DD`.
 - To change the lookahead window for milestones and vendor dates, pass `--days N` (see `pmo/bin/pmo overdue --help` for options).
+- To also list risks and issues that have been open a long time, set `project.overdue_after_days` in `pmo/config.yaml` (for example `30`).
 
 ## 6. Validate and render views
 

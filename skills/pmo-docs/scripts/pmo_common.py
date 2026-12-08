@@ -98,6 +98,10 @@ def config_type_errors(cfg) -> list[str]:
         w = cfg["project"]["id_width"]
         if type(w) is not int or not 0 <= w <= 9:
             errors.append("project.id_width must be a whole number from 0 to 9 (0 = ids not padded)")
+    if isinstance(cfg.get("project"), dict):
+        age = cfg["project"].get("overdue_after_days")
+        if age is not None and (type(age) is not int or age < 0):
+            errors.append("project.overdue_after_days must be a whole number of days, 0 or more, or null (off)")
 
     for name, r in cfg.get("registers", {}).items():
         if not isinstance(r, dict):

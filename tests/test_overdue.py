@@ -52,6 +52,29 @@ class Overdue(unittest.TestCase):
         deep_merge(cfg, updates)
         cfg_path.write_text(pc.yaml.safe_dump(cfg, sort_keys=False, allow_unicode=True), encoding="utf-8")
 
+    def past_limit_section(self, days):
+        if days is not None:
+            self.merge_config({"project": {"overdue_after_days": days}})
+        code, out = self.run_tool("--as-of", "2026-03-26")
+        self.assertEqual(code, 0, out)
+        return out.partition("## Risks and issues open past the limit")[2].partition("\n## ")[0]
+
+    def test_past_limit_is_off_when_unset(self):
+        self.assertEqual(self.past_limit_section(None), "")
+
+    def test_past_limit_lists_only_older_open_entries(self):
+        # as of 2026-03-26: R-001 is 44 days old, I-001 24, I-002 23, I-003 18; R-002 (closed) is as old as R-001
+        section = self.past_limit_section(23)
+        self.assertEqual(re.findall(r"^\| ([RI]-\d+) \|", section, re.M), ["R-001", "I-001"])
+        self.assertIn("| 2026-02-10 | 44 |", section)
+
+    def test_past_limit_leaves_out_a_missing_or_bad_raised_date(self):
+        path = self.p / "pmo/registers/risks.yaml"
+        for value in ("null", "soon"):
+            text = (ROOT / "examples/acme/pmo/registers/risks.yaml").read_text(encoding="utf-8")
+            path.write_text(text.replace("raised: 2026-02-10, closed: null", f"raised: {value}, closed: null"), encoding="utf-8")
+            self.assertNotIn("R-001", self.past_limit_section(0))
+
     def replace_task(self, tid, entry):
         path = self.p / "pmo/registers/tasks.yaml"
         lines = path.read_text(encoding="utf-8").splitlines()

@@ -10,6 +10,8 @@ Blocked tasks (status in `registers.tasks.blocked`) and open tasks with no due d
 "Open" means the entry's status is not one of the register's `closed` statuses in the config.
 When the vendors register exists, open vendors whose `renewal` or `end` date is before the as-of date or within N days
 inclusive are listed under "Vendor renewals and contract ends", one row per date, sorted by date (Days: negative once past).
+When `project.overdue_after_days` is set, open risks and issues raised more than that many days before the as-of date are listed
+under "Risks and issues open past the limit", oldest first. An entry with no readable `raised` date is left out.
 Tasks are sorted by days late, then by vocab.priority_order. Issues are sorted most severe first:
 the vocab named by the issues register's `severity` enum is listed least severe first, so it is
 read from the end. An entry whose `due` is not a date gets a row under "Bad due dates". A
@@ -65,6 +67,19 @@ def vendor_dates(root, cfg, as_of, limit):
     return sorted(rows, key=lambda x: (x[2], pc.id_num(x[0].get("id")), x[1]))
 
 
+def past_limit(entries, as_of, limit):
+    """Rows (entry, raised date) of the entries raised more than `limit` days before `as_of`, oldest first."""
+    rows = []
+    for e in entries:
+        try:
+            raised = pc.to_date(e.get("raised"))
+        except ValueError:
+            continue
+        if raised and (as_of - raised).days > limit:
+            rows.append((e, raised))
+    return sorted(rows, key=lambda x: (x[1], str(x[0].get("id"))))
+
+
 def report(root, cfg, as_of, days):
     order = cfg["vocab"].get("priority_order") or []
     prio = lambda t: order.index(t["priority"]) if t.get("priority") in order else len(order)  # noqa: E731
@@ -107,6 +122,12 @@ def report(root, cfg, as_of, days):
         table(["ID", "Task", "Owner", "Status", "Priority"],
               [(t.get("id"), t.get("title"), t.get("owner"), t.get("status"), t.get("priority")) for t in undated]),
     ]
+    max_age = (cfg.get("project") or {}).get("overdue_after_days")
+    if max_age is not None:
+        out += ["## Risks and issues open past the limit\n",
+                table(["ID", "Title", "Owner", "Status", "Raised", "Days open"],
+                      [(e.get("id"), e.get("title"), e.get("owner"), e.get("status"), d, (as_of - d).days)
+                       for e, d in past_limit(risks + issues, as_of, max_age)])]
     if vendors is not None:
         out += ["## Vendor renewals and contract ends\n",
                 table(["ID", "Vendor", "Item", "Owner", "Date", "Which", "Days"],

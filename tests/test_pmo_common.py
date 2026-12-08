@@ -937,6 +937,8 @@ class ConfigGuards(unittest.TestCase):
             ("vocab: {task_status: 5}\n", "vocab.task_status", True),
             ("project: just text\n", "project", True),
             ("doc_types: {decision-log: {name: 5}}\n", "doc_types.decision-log.name", True),
+            ("project: {overdue_after_days: true}\n", "project.overdue_after_days", True),
+            ("project: {overdue_after_days: -1}\n", "project.overdue_after_days", True),
             ("doc_types: {decision-log: {stale_days: '30'}}\n", "doc_types.decision-log.stale_days", True),
             ("registers: {tasks: {file: null}}\n", "registers.tasks.file", True),
             ("paths: {templates: null}\n", "paths.templates is missing", False),

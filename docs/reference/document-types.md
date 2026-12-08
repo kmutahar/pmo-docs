@@ -55,7 +55,7 @@ This page specifies all 40 built-in doc types grouped by lifecycle category and 
 
 `client-questions` is the numbered list of the `open` entries of the `questions` register (not sent yet), one section per topic; ask for everything to add the `sent` ones still unanswered. It is never reported stale. It is not published; send it yourself.
 
-`overdue-report` includes vendor renewals and contract ends.
+`overdue-report` includes vendor renewals and contract ends, and risks and issues open past the limit when `project.overdue_after_days` is set.
 
 ## Governance and closing (9)
 
