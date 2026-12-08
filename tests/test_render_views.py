@@ -970,6 +970,156 @@ class ScheduleConfig(unittest.TestCase):
         self.assertIn("`release-notes` cannot be scheduled: it needs a person present.", rn_lines[0])
 
 
+class RiskView(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(tempfile.mkdtemp()) / "acme"
+        shutil.copytree(REPO / "examples/acme", self.root)
+        self.reg = self.root / "pmo/registers"
+        self.views = self.root / "pmo/views"
+        self.cfg_file = self.root / "pmo/config.yaml"
+        for v in self.views.glob("*.md"):
+            v.unlink()
+
+    def tearDown(self):
+        shutil.rmtree(self.root.parent)
+
+    def write_config(self, extra):
+        cfg = pc.yaml.safe_load(self.cfg_file.read_text(encoding="utf-8")) or {}
+        merged = pc.merge(cfg, extra)
+        self.cfg_file.write_text(pc.yaml.safe_dump(merged), encoding="utf-8")
+
+    def risk_rows(self, text):
+        return [ln for ln in text.splitlines() if ln.startswith("| R-")]
+
+    def risk_ids(self, text):
+        return [ln.split("|")[1].strip() for ln in self.risk_rows(text)]
+
+    def test_rating_column_and_all_bands(self):
+        (self.reg / "risks.yaml").write_text(
+            "risks:\n"
+            '  - {id: R-001, title: "Crit risk", probability: high, impact: high, owner: bob, status: open, raised: 2026-03-01}\n'
+            '  - {id: R-002, title: "High risk", probability: high, impact: medium, owner: bob, status: open, raised: 2026-03-01}\n'
+            '  - {id: R-003, title: "Med four", probability: medium, impact: medium, owner: bob, status: open, raised: 2026-03-01}\n'
+            '  - {id: R-004, title: "Med three", probability: high, impact: low, owner: bob, status: open, raised: 2026-03-01}\n'
+            '  - {id: R-005, title: "Low two", probability: low, impact: medium, owner: bob, status: open, raised: 2026-03-01}\n'
+            '  - {id: R-006, title: "Low one", probability: low, impact: low, owner: bob, status: open, raised: 2026-03-01}\n'
+            '  - {id: R-007, title: "Missing prob", probability: null, impact: high, owner: bob, status: open, raised: 2026-03-01}\n'
+            '  - {id: R-008, title: "Missing imp", probability: high, impact: null, owner: bob, status: open, raised: 2026-03-01}\n',
+            encoding="utf-8",
+        )
+        code, out = run(self.root)
+        self.assertEqual(code, 0, out)
+        self.assertEqual(run(self.root, "--check")[0], 0)
+        text = (self.views / "risks.md").read_text(encoding="utf-8")
+        header = next(ln for ln in text.splitlines() if ln.startswith("| id "))
+        self.assertEqual(
+            header,
+            "| id | title | description | probability | impact | rating | owner | mitigation | status | origin | raised | closed | handed_to |",
+        )
+        self.assertNotIn("age", header.lower())
+        self.assertNotIn("days", header.lower())
+        rows = {ln.split("|")[1].strip(): ln for ln in self.risk_rows(text)}
+        self.assertIn("| high | high | Critical |", rows["R-001"])
+        self.assertIn("| high | medium | High |", rows["R-002"])
+        self.assertIn("| medium | medium | Medium |", rows["R-003"])
+        self.assertIn("| high | low | Medium |", rows["R-004"])
+        self.assertIn("| low | medium | Low |", rows["R-005"])
+        self.assertIn("| low | low | Low |", rows["R-006"])
+        self.assertIn("|  | high | not set |", rows["R-007"])
+        self.assertIn("| high |  | not set |", rows["R-008"])
+
+    def test_unknown_value_and_custom_risk_level_vocab(self):
+        cfg = pc.load_config(self.root)
+        out_unknown = render_views.view_risks(
+            [
+                {"id": "R-001", "title": "Unknown prob", "probability": "extreme", "impact": "high", "status": "open"},
+                {"id": "R-002", "title": "Rated", "probability": "low", "impact": "low", "status": "open"},
+            ],
+            cfg,
+        )
+        self.assertIn("| extreme | high | not set |", out_unknown)
+        self.assertEqual(self.risk_ids(out_unknown), ["R-002", "R-001"])
+
+        self.write_config({"vocab": {"risk_level": ["very-low", "low", "medium", "high", "critical"]}})
+        (self.reg / "risks.yaml").write_text(
+            "risks:\n"
+            '  - {id: R-001, title: "Score 25", probability: critical, impact: critical, owner: bob, status: open}\n'
+            '  - {id: R-002, title: "Score 15", probability: critical, impact: medium, owner: bob, status: open}\n'
+            '  - {id: R-003, title: "Score 9", probability: medium, impact: medium, owner: bob, status: open}\n'
+            '  - {id: R-004, title: "Score 6", probability: low, impact: medium, owner: bob, status: open}\n',
+            encoding="utf-8",
+        )
+        code, out = run(self.root)
+        self.assertEqual(code, 0, out)
+        text = (self.views / "risks.md").read_text(encoding="utf-8")
+        rows = {ln.split("|")[1].strip(): ln for ln in self.risk_rows(text)}
+        self.assertIn("| critical | critical | Critical |", rows["R-001"])
+        self.assertIn("| critical | medium | High |", rows["R-002"])
+        self.assertIn("| medium | medium | Medium |", rows["R-003"])
+        self.assertIn("| low | medium | Low |", rows["R-004"])
+
+        cfg4 = pc.merge(cfg, {"vocab": {"risk_level": ["low", "medium", "high", "critical"]}})
+        out4 = render_views.view_risks(
+            [
+                {"id": "R-001", "title": "Exact half", "probability": "medium", "impact": "critical", "status": "open"},
+                {"id": "R-002", "title": "Quarter", "probability": "medium", "impact": "medium", "status": "open"},
+            ],
+            cfg4,
+        )
+        self.assertIn("| medium | critical | High |", out4)
+        self.assertIn("| medium | medium | Low |", out4)
+
+        self.write_config({"vocab": {"risk_level": []}})
+        code, out = run(self.root)
+        self.assertEqual(code, 0, out)
+        self.assertIn("| critical | critical | not set |", (self.views / "risks.md").read_text(encoding="utf-8"))
+
+    def test_order_open_score_raised_id_then_closed_by_id(self):
+        (self.reg / "risks.yaml").write_text(
+            "risks:\n"
+            '  - {id: R-010, title: "Closed high", probability: high, impact: high, owner: bob, status: closed, raised: 2026-01-01, closed: 2026-02-01}\n'
+            '  - {id: R-002, title: "Occurred low", probability: low, impact: low, owner: bob, status: occurred, raised: 2026-03-10, closed: 2026-03-11}\n'
+            '  - {id: R-008, title: "Open not set old", probability: null, impact: high, owner: bob, status: open, raised: 2026-01-01}\n'
+            '  - {id: R-009, title: "Open not set no raised", probability: high, impact: null, owner: bob, status: open, raised: null}\n'
+            '  - {id: R-007, title: "Open low", probability: low, impact: low, owner: bob, status: mitigating, raised: 2026-01-05}\n'
+            '  - {id: R-006, title: "Open med 4", probability: medium, impact: medium, owner: bob, status: open, raised: 2026-03-01}\n'
+            '  - {id: R-005, title: "Open med 3", probability: high, impact: low, owner: bob, status: open, raised: 2026-01-01}\n'
+            '  - {id: R-004, title: "Open high no raised", probability: high, impact: medium, owner: bob, status: open, raised: null}\n'
+            '  - {id: R-003, title: "Open high newer", probability: high, impact: medium, owner: bob, status: open, raised: 2026-02-15}\n'
+            '  - {id: R-001, title: "Open high older", probability: medium, impact: high, owner: bob, status: open, raised: 2026-02-01}\n'
+            '  - {id: R-011, title: "Open high same date higher id", probability: high, impact: medium, owner: bob, status: open, raised: 2026-02-01}\n',
+            encoding="utf-8",
+        )
+        code, out = run(self.root)
+        self.assertEqual(code, 0, out)
+        text = (self.views / "risks.md").read_text(encoding="utf-8")
+        self.assertEqual(
+            self.risk_ids(text),
+            ["R-001", "R-011", "R-003", "R-004", "R-006", "R-005", "R-007", "R-008", "R-009", "R-002", "R-010"],
+        )
+
+    def test_missing_probability_or_impact_field_keeps_plain_view(self):
+        cfg = pc.load_config(self.root)
+        base_fields = cfg["registers"]["risks"]["fields"]
+        for dropped in ("impact", "probability"):
+            with self.subTest(dropped=dropped):
+                fields = [f for f in base_fields if f != dropped]
+                self.write_config({"registers": {"risks": {"fields": fields}}})
+                other = "probability" if dropped == "impact" else "impact"
+                (self.reg / "risks.yaml").write_text(
+                    "risks:\n"
+                    f'  - {{id: R-001, title: "Closed first", {other}: low, owner: bob, status: closed, raised: 2026-02-10}}\n'
+                    f'  - {{id: R-002, title: "Open second", {other}: high, owner: bob, status: open, raised: 2026-02-10}}\n',
+                    encoding="utf-8",
+                )
+                code, out = run(self.root)
+                self.assertEqual(code, 0, out)
+                text = (self.views / "risks.md").read_text(encoding="utf-8")
+                header = next(ln for ln in text.splitlines() if ln.startswith("| id "))
+                self.assertNotIn("rating", header)
+                self.assertEqual(self.risk_ids(text), ["R-001", "R-002"])
+
+
 class CommittedViews(unittest.TestCase):
     def test_acme_views_are_current(self):
         self.assertEqual(run(REPO / "examples/acme", "--check")[0], 0)

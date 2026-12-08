@@ -20,6 +20,7 @@ This page specifies all 27 built-in registers in `pmo-docs`: their filenames, id
 - **Views:** `render_views.py` writes one read-only Markdown view per existing register to `paths.views/<name>.md`.
   - The tasks and goals views list a child under its parent, marked `↳`; the tasks view shows a `start` column only when a task has one.
   - The budget view hides cost columns no row uses and, when `project.currency` is set, ends with a total row in that currency (cancelled rows left out).
+  - When `risks` has both `probability` and `impact` fields, the risks view adds a view-only `rating` column after `impact` (`Critical`, `High`, `Medium`, `Low` from `(pos(probability) + 1) * (pos(impact) + 1) / (n * n)` across `vocab.risk_level`: `1`, `>= 0.5`, `>= 0.3`, else `Low`; `not set` when missing or unknown) and orders open risks first (highest score first, `not set` after rated ones, oldest `raised` with missing last, then id) followed by closed risks (`registers.risks.closed`) by id.
 
 Example entry (`pmo/registers/tasks.yaml`):
 

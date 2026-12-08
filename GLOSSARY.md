@@ -108,6 +108,10 @@ _Avoid_: re-id, reassign, relabel
 A read-only summary rendered from registers, never edited by hand.
 _Avoid_: report, dashboard
 
+**Risk rating**:
+The view-only `rating` column of the risks view (`Critical`, `High`, `Medium`, `Low`, or `not set`), computed from `probability` and `impact` positions in `vocab.risk_level`: score `(pos(probability) + 1) * (pos(impact) + 1)` over `n * n` (`1` is `Critical`, `0.5` or more is `High`, `0.3` or more is `Medium`, else `Low`).
+_Avoid_: severity (severity is for issues), risk score (the numeric product used only to sort)
+
 **Catalogue**:
 The generated view (`pmo/views/catalogue.md`) listing every doc type, when to make it, and its publish settings.
 _Avoid_: document index, doc list

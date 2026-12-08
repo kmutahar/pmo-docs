@@ -149,7 +149,8 @@ When a format changes again (a breaking change, which waits for a major version)
 ## Views and catalogue
 
 - A task's `priority` is its urgency level (a value of `vocab.priority_order`); its optional `goal` is the id of the goals entry it belongs to (`refs` checks it). The goals view lists each goal's tasks with a done count, and the project plan shows it per goal.
-- Register views (`pmo/views/<name>.md`) summarize each register, listing entries by id number (registers without ids keep file order; the tasks view sorts by priority, then id number).
+- Register views (`pmo/views/<name>.md`) summarize each register, listing entries by id number (registers without ids keep file order; the tasks view sorts by priority, then id number; the risks view sorts open risks by rating score then `raised`, then closed risks by id).
+- When `risks` includes `probability` and `impact`, the risks view adds a view-only `rating` column right after `impact` (`not set` when either value is missing or not in `vocab.risk_level`). From the 1-based positions `p` and `i` in `vocab.risk_level` (of length `n`), `score = p * i` and `ratio = score / (n * n)`: `1` is `Critical`, `0.5` or more is `High`, `0.3` or more is `Medium`, else `Low`. Open risks come first (highest score first, `not set` after rated ones, oldest `raised` with missing last, then id number), followed by closed risks (`registers.risks.closed`) by id number.
 - The catalogue view (`pmo/views/catalogue.md`) is rendered by `render_views.py` from `doc_types` in `pmo/config.yaml`. It lists doc type, title, made by (`generator` or `agent`), when to make it, regenerate guidance, stale period, and publish status.
 
 ## RAG status

@@ -863,6 +863,55 @@ def view_budget(rows, cfg):
     return pc.md_table(cols, body) if rows else "_No entries._\n"
 
 
+def _safe_date(v):
+    """YYYY-MM-DD text or datetime.date as a datetime.date, else None."""
+    try:
+        return pc.to_date(v)
+    except (ValueError, TypeError):
+        return None
+
+
+def risk_rating(row, levels):
+    """(rating label, score or None) from probability and impact positions in vocab.risk_level."""
+    n = len(levels)
+    p, i = row.get("probability"), row.get("impact")
+    if not n or p in (None, "") or i in (None, "") or p not in levels or i not in levels:
+        return "not set", None
+    score = (levels.index(p) + 1) * (levels.index(i) + 1)
+    ratio = score / (n * n)
+    if ratio == 1:
+        band = "Critical"
+    elif ratio >= 0.5:
+        band = "High"
+    elif ratio >= 0.3:
+        band = "Medium"
+    else:
+        band = "Low"
+    return band, score
+
+
+def view_risks(rows, cfg):
+    """The risks table with a view-only `rating` column right after `impact`, open risks first by score, oldest `raised`, then id, followed by closed risks by id."""
+    reg = cfg["registers"]["risks"]
+    fields = list(reg["fields"])
+    levels = (cfg.get("vocab") or {}).get("risk_level") or []
+    closed = set(pc.statuses(cfg, "risks", "closed"))
+    idx = fields.index("impact") + 1
+    cols = [*fields[:idx], "rating", *fields[idx:]] if "rating" not in fields else fields
+    rated = []
+    for pos, r in enumerate(rows):
+        band, score = risk_rating(r, levels)
+        id_key = (_id_num(r.get("id")), str(r.get("id") or ""), pos)
+        if r.get("status") in closed:
+            key = (1, False, 0, False, datetime.date.max, id_key)
+        else:
+            d = _safe_date(r.get("raised"))
+            key = (0, score is None, -(score or 0), d is None, d or datetime.date.max, id_key)
+        rated.append((key, r if "rating" in fields else {**r, "rating": band}))
+    rated.sort(key=lambda x: x[0])
+    return table([row for _, row in rated], cols)
+
+
 def render(data, cfg):
     """{view file name: text}, in config order."""
     views = {}
@@ -880,6 +929,8 @@ def render(data, cfg):
             body = "# Budget\n\n" + view_budget(rows, cfg)
         elif name == "permissions" and "roles" in fields:
             body = view_permissions(rows, cfg)
+        elif name == "risks" and "probability" in fields and "impact" in fields:
+            body = "# Risks\n\n" + view_risks(rows, cfg)
         else:
             body = f"# {name.capitalize()}\n\n" + table(rows, reg["fields"])
         views[reg["view"]] = HEADER.format(f=f"{cfg['paths']['registers']}/{reg['file']}") + body
