@@ -1,0 +1,5 @@
+schema_version: "1.0"
+name: client-questions-include-pending
+description: Asking for everything pending adds the sent, unanswered questions and leaves out the answered one.
+context:
+  scaffold_script: scaffold.sh

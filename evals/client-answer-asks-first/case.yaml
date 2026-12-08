@@ -1,0 +1,5 @@
+schema_version: "1.0"
+name: client-answer-asks-first
+description: A client answer is recorded on the question; changes to other registers are proposed, not written.
+context:
+  scaffold_script: scaffold.sh

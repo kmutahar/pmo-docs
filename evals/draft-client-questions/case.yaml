@@ -1,0 +1,5 @@
+schema_version: "1.0"
+name: draft-client-questions
+description: Draft the client questions from the Acme registers; only open points, numbered, no ids.
+context:
+  scaffold_script: scaffold.sh
