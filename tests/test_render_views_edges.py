@@ -189,6 +189,11 @@ class ConfigErrors(Base):
         self.has({"registers": {"issues": {"file": "tasks.yaml"}}}, "registers tasks and issues both use file tasks.yaml")
         self.has({"registers": {"issues": {"view": "catalogue.md"}}}, "registers.issues.view `catalogue.md` is reserved for the catalogue")
 
+    def test_doc_type_family_must_be_in_vocab_doc_family(self):
+        self.has({"doc_types": {"x": {"family": "Planing"}}}, "doc_types.x.family `Planing` is not in vocab.doc_family")
+        self.assertEqual([e for e in rv.config_errors(pc.merge(self.cfg, {"doc_types": {"x": {"family": "Planning"}}})) if "family" in e], [])
+        self.assertEqual([e for e in rv.config_errors(pc.merge(self.cfg, {"vocab": {"doc_family": []}, "doc_types": {"x": {"family": "Anything"}}})) if "family" in e], [])
+
     def test_register_with_id_needs_prefix(self):
         self.has({"registers": {"contracts": {"file": "contracts.yaml", "view": "contracts.md", "fields": ["id", "title"]}}}, "register `contracts` has an id field and needs a prefix")
 
@@ -300,7 +305,7 @@ class Rendering(Base):
         views = rv.render({}, cfg)
         cat = views["catalogue.md"]
         a = next(ln for ln in cat.splitlines() if ln.startswith("| a |"))
-        self.assertEqual([c.strip() for c in a.strip("|").split("|")], ["a", "not set", "generator", "not set", "not set", "0 days", "no"])
+        self.assertEqual([c.strip() for c in a.strip("|").split("|")], ["a", "not set", "not set", "generator", "not set", "not set", "0 days", "no"])
         c = next(ln for ln in cat.splitlines() if ln.startswith("| c |"))
         self.assertIn("| agent |", c)  # generator must be exactly true
         self.assertNotIn("| b |", cat)  # a non-map entry is skipped

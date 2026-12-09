@@ -132,6 +132,7 @@ Map of doc type ids to document definitions. Rendered into `pmo/views/catalogue.
 | Key under `doc_types.<type>` | Type | Description |
 | --- | --- | --- |
 | `title` | string | Display title and default `{title}` token value. Must not contain `/` or `\`. |
+| `family` | string | Catalogue group: `Initiating`, `Planning`, `Executing`, `Monitoring and Controlling`, `Closing` (the PMI process groups) or `Product`; must be in `vocab.doc_family`. Shown as "not set" when missing; `docs_audit.py` flags it. |
 | `template` | string | Template filename looked up in `paths.templates`, then the skill's `assets/templates/`. |
 | `name` | string | Output filename pattern using `{title}`, `{period}`, `{date}`, `{subproject}`. Must not contain `/` or `\`. |
 | `generated_from` | list of strings | Register names read by the document; changes to these registers mark finished documents stale. |

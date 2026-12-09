@@ -461,6 +461,8 @@ def registry_integrity(root, cfg) -> list[str]:
     for ty, info in sorted(doc_types.items()):
         tpl_name = info.get("template", f"{ty}.md") if isinstance(info, dict) else f"{ty}.md"
         referenced.add(tpl_name)
+        if not (isinstance(info, dict) and info.get("family")):
+            out.append(f"`doc_types.{ty}.family` - not set")
         try:
             tpl_path, _ = pc.find_asset(root, cfg, "templates", tpl_name)
         except ValueError as e:

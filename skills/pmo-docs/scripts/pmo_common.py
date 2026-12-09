@@ -137,7 +137,7 @@ def config_type_errors(cfg) -> list[str]:
         if not isinstance(dt, dict):
             errors.append(f"doc_types.{dtype} must be a map")
             continue
-        for k in ("name", "title", "template"):
+        for k in ("name", "title", "template", "family"):
             if k in dt:
                 val = dt[k]
                 if not isinstance(val, str):

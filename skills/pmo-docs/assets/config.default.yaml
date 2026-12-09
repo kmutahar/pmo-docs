@@ -85,6 +85,7 @@ vocab:
   fact_status: [active, outdated]
   lesson_category: [process, technical, communication, budget, vendor]
   lesson_status: [open, applied, dropped]
+  doc_family: [Initiating, Planning, Executing, Monitoring and Controlling, Closing, Product]   # the values doc_types.<type>.family may take; add a new family here
   benefit_kind: [cost, revenue, time, quality, risk]
   benefit_status: [planned, tracking, realised, missed, dropped]
   stakeholder_level: [low, medium, high]
@@ -333,12 +334,14 @@ registers:
     enums: {origin: origin}
 
 # Doc types. name is the file name; {period} is the month (YYYY-MM) or the week.
+# family groups the type in the catalogue and must be in vocab.doc_family (the five PMI process groups plus Product). Not set shows as "not set" and docs-audit flags it.
 # generated_from lists every register the template reads (checked for staleness).
 # stale_days: warn when a finished document is older than this many days.
 # translate: in-period (default) or after-close, when translations are made. translations: codes that replace languages.translations for this type; [] means none.
 doc_types:
   status-report:
     title: Status report
+    family: Monitoring and Controlling
     template: status-report.md
     name: "{period} - {title}.md"
     generated_from: [tasks, milestones, risks, issues, changes, actions, decisions, teams]
@@ -348,6 +351,7 @@ doc_types:
     regenerate: when tasks or milestones change
   overdue-report:
     title: Overdue report
+    family: Monitoring and Controlling
     template: overdue-report.md
     name: "{period} - {title}.md"
     generated_from: [tasks, milestones, actions, risks, issues, vendors]
@@ -357,6 +361,7 @@ doc_types:
     regenerate: when tasks or actions are updated
   docs-audit-report:
     title: Documentation audit
+    family: Monitoring and Controlling
     template: docs-audit-report.md
     name: "{date} - {title}.md"
     generated_from: []
@@ -366,6 +371,7 @@ doc_types:
     regenerate: after fixing reported issues
   project-plan:
     title: Project plan
+    family: Planning
     template: project-plan.md
     name: "{period} - {title}.md"
     generated_from: [tasks, milestones, goals, teams, risks, assumptions, dependencies, changes, roster]
@@ -375,6 +381,7 @@ doc_types:
     regenerate: when goals or teams change
   discovery-notes:
     title: Discovery notes
+    family: Initiating
     template: discovery-notes.md
     name: "{title}.md"
     generated_from: []
@@ -382,6 +389,7 @@ doc_types:
     regenerate: never; edit the finished document
   project-proposal:
     title: Project proposal
+    family: Initiating
     template: project-proposal.md
     name: "{title}.md"
     generated_from: []
@@ -389,6 +397,7 @@ doc_types:
     regenerate: never; edit the finished document
   feasibility-study:
     title: Feasibility study
+    family: Initiating
     template: feasibility-study.md
     name: "{title}.md"
     generated_from: [objectives, assumptions, risks]
@@ -396,6 +405,7 @@ doc_types:
     regenerate: never; edit the finished document
   business-case:
     title: Business case
+    family: Initiating
     template: business-case.md
     name: "{title}.md"
     generated_from: [objectives, budget, risks]
@@ -403,6 +413,7 @@ doc_types:
     regenerate: never; edit the finished document
   project-charter:
     title: Project charter
+    family: Initiating
     template: project-charter.md
     name: "{title}.md"
     generated_from: [objectives, goals, budget, assumptions, roster]
@@ -411,6 +422,7 @@ doc_types:
     regenerate: never; edit the finished document
   project-closure:
     title: Project closure
+    family: Closing
     template: project-closure.md
     name: "{title}.md"
     generated_from: [objectives, goals, milestones, budget, changes, tasks, requirements, risks, issues, roster, environments]
@@ -418,6 +430,7 @@ doc_types:
     regenerate: never; edit the finished document
   change-request:
     title: Change request
+    family: Monitoring and Controlling
     template: change-request.md
     name: "{date} - {title}.md"
     generated_from: [changes]
@@ -425,6 +438,7 @@ doc_types:
     regenerate: never; edit the finished document
   meeting-minutes:
     title: Meeting minutes
+    family: Monitoring and Controlling
     template: meeting-minutes.md
     name: "{date} - {title}.md"
     generated_from: [meetings, actions, decisions]
@@ -432,6 +446,7 @@ doc_types:
     regenerate: never; edit the finished document
   meeting-agenda:
     title: Meeting agenda
+    family: Executing
     template: meeting-agenda.md
     name: "{date} - {title}.md"
     generated_from: [actions, decisions, changes, tasks, milestones, risks]
@@ -440,6 +455,7 @@ doc_types:
     regenerate: never; make a new one for the next meeting
   team-checklist:
     title: Team checklist
+    family: Planning
     template: team-checklist.md
     name: "{period} - {title}.md"
     generated_from: [tasks, teams, milestones]
@@ -449,6 +465,7 @@ doc_types:
     regenerate: when period tasks change
   roadmap:
     title: Roadmap
+    family: Planning
     template: roadmap.md
     name: "{title}.md"
     generated_from: [milestones, goals, dependencies]
@@ -457,6 +474,7 @@ doc_types:
     regenerate: when milestones or goals shift
   retrospective:
     title: Retrospective
+    family: Closing
     template: retrospective.md
     name: "{period} - {title}.md"
     generated_from: [tasks, issues, changes, actions]
@@ -464,6 +482,7 @@ doc_types:
     regenerate: never; edit the finished document
   lessons-learned:
     title: Lessons learned
+    family: Closing
     template: lessons-learned.md
     name: "{title}.md"
     generated_from: [lessons, issues, changes]
@@ -472,6 +491,7 @@ doc_types:
     regenerate: when lessons are added or updated
   handover-plan:
     title: Handover plan
+    family: Closing
     template: handover-plan.md
     name: "{title}.md"
     generated_from: [tasks, goals, environments, roster, teams, permissions]
@@ -479,6 +499,7 @@ doc_types:
     regenerate: never; edit the finished document
   quality-plan:
     title: Quality plan
+    family: Planning
     template: quality-plan.md
     name: "{title}.md"
     generated_from: [requirements, tests, environments, goals]
@@ -487,6 +508,7 @@ doc_types:
     regenerate: when requirements, tests, environments or goals change
   benefits-review:
     title: Benefits review
+    family: Closing
     template: benefits-review.md
     name: "{title}.md"
     generated_from: [benefits]
@@ -495,6 +517,7 @@ doc_types:
     regenerate: when benefits are added or updated
   delivery-report:
     title: Delivery report
+    family: Executing
     template: delivery-report.md
     name: "{period} - {title}.md"
     generated_from: [tasks, milestones, goals, issues, risks, changes, lessons, tests]
@@ -504,6 +527,7 @@ doc_types:
     regenerate: when release tasks or issues close
   budget-report:
     title: Budget report
+    family: Monitoring and Controlling
     template: budget-report.md
     name: "{period} - {title}.md"
     generated_from: [budget, changes]
@@ -513,6 +537,7 @@ doc_types:
     regenerate: when budget rows or accepted changes change
   capacity-plan:
     title: Capacity plan
+    family: Planning
     template: capacity-plan.md
     name: "{period} - {title}.md"
     generated_from: [capacity, tasks, roster]
@@ -521,6 +546,7 @@ doc_types:
     regenerate: when leave or staffing changes
   weekly-plan:
     title: Weekly plan
+    family: Planning
     template: weekly-plan.md
     name: "{period} - {title}.md"
     generated_from: [tasks, actions, capacity]
@@ -529,6 +555,7 @@ doc_types:
     regenerate: when weekly commitments shift
   decision-log:
     title: Decision log
+    family: Monitoring and Controlling
     template: decision-log.md
     name: "{title}.md"
     generated_from: [decisions]
@@ -538,6 +565,7 @@ doc_types:
     regenerate: when decisions register is updated
   stakeholder-update:
     title: Stakeholder update
+    family: Monitoring and Controlling
     template: stakeholder-update.md
     name: "{period} - {title}.md"
     generated_from: [tasks, milestones, risks, issues, decisions, changes]
@@ -546,6 +574,7 @@ doc_types:
     regenerate: when milestones or risks change
   stakeholder-plan:
     title: Stakeholder plan
+    family: Planning
     template: stakeholder-plan.md
     name: "{title}.md"
     generated_from: [stakeholders, roster]
@@ -555,6 +584,7 @@ doc_types:
     regenerate: when the stakeholders register is updated
   raci-matrix:
     title: RACI matrix
+    family: Planning
     template: raci-matrix.md
     name: "{title}.md"
     generated_from: [raci, roster, goals, milestones, stakeholders]
@@ -564,6 +594,7 @@ doc_types:
     regenerate: when the raci register is updated
   release-notes:
     title: Release notes
+    family: Executing
     template: release-notes.md
     name: "{period} - {title}.md"
     per_subproject: false
@@ -572,6 +603,7 @@ doc_types:
     regenerate: when commits or changes are tagged
   functional-requirements:
     title: Functional requirements
+    family: Product
     template: functional-requirements.md
     name: "{title}.md"
     per_subproject: false
@@ -581,6 +613,7 @@ doc_types:
     regenerate: A requirement is added, accepted, changed or dropped.
   test-acceptance:
     title: Test acceptance
+    family: Product
     template: test-acceptance.md
     name: "{period} - {title}.md"
     generated_from: [tests, requirements, environments]
@@ -589,6 +622,7 @@ doc_types:
     regenerate: A test is added or run, a requirement changes, or an environment changes.
   defect-gap-report:
     title: Defect and gap report
+    family: Product
     template: defect-gap-report.md
     name: "{period} - {title}.md"
     generated_from: [tests, issues, requirements]
@@ -598,6 +632,7 @@ doc_types:
     regenerate: A test result, an issue or a requirement changes.
   entity-lifecycle:
     title: Entity lifecycle
+    family: Product
     template: entity-lifecycle.md
     name: "{title}.md"
     generated_from: [permissions]
@@ -606,6 +641,7 @@ doc_types:
     regenerate: A state, transition or permission changes in the code or the permissions register.
   client-summary:
     title: Client summary
+    family: Monitoring and Controlling
     template: client-summary.md
     name: "{period} - {title}.md"
     generated_from: [tasks, milestones, risks, decisions, changes]
@@ -614,6 +650,7 @@ doc_types:
     regenerate: when milestones, decisions or changes move
   client-questions:
     title: Client questions
+    family: Executing
     template: client-questions.md
     name: "{date} - {title}.md"
     # empty on purpose: a sent message must not turn stale when its questions are answered
@@ -623,6 +660,7 @@ doc_types:
     publish: false
   scope-wbs:
     title: Scope and work breakdown
+    family: Planning
     template: scope-wbs.md
     name: "{title}.md"
     generated_from: [requirements, tasks, goals, milestones, objectives, roster]
@@ -632,6 +670,7 @@ doc_types:
     regenerate: when requirements or milestones change
   work-order:
     title: Work order
+    family: Executing
     template: work-order.md
     name: "{title}.md"
     generated_from: [tasks, milestones, requirements, roster, budget]
@@ -641,6 +680,7 @@ doc_types:
     regenerate: when its tasks change before it is accepted
   api-reference:
     title: API reference
+    family: Product
     template: api-reference.md
     name: "{title}.md"
     per_subproject: false
@@ -650,6 +690,7 @@ doc_types:
     regenerate: An endpoint, a permission or an environment changes.
   integration-guide:
     title: Integration guide
+    family: Product
     template: integration-guide.md
     name: "{title}.md"
     per_subproject: false
@@ -659,6 +700,7 @@ doc_types:
     regenerate: A consumer is added, an endpoint or an environment changes.
   architecture-overview:
     title: Architecture overview
+    family: Product
     template: architecture-overview.md
     name: "{title}.md"
     generated_from: [environments, decisions]
@@ -667,6 +709,7 @@ doc_types:
     regenerate: A component, an environment or a decision changes.
   user-guide:
     title: User guide
+    family: Product
     template: user-guide.md
     name: "{title}.md"
     per_subproject: false

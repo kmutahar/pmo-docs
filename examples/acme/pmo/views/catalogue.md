@@ -2,46 +2,46 @@
 
 # Catalogue
 
-| Doc type | Title | Made by | When | Regenerate | Stale after | Published |
-|---|---|---|---|---|---|---|
-| status-report | Status report | generator | every week or month before the status meeting | when tasks or milestones change | 30 days | yes |
-| overdue-report | Overdue report | agent | mid-month or on demand before review meetings | when tasks or actions are updated | not set | no |
-| docs-audit-report | Documentation audit | agent | monthly before project review | after fixing reported issues | not set | no |
-| project-plan | Project plan | generator | at project start and monthly refresh | when goals or teams change | 30 days | yes |
-| discovery-notes | Discovery notes | agent | when an idea is first explored, before requirements exist | never; edit the finished document | not set | yes |
-| project-proposal | Project proposal | agent | when an idea needs a decision on spending time on a feasibility study or business case | never; edit the finished document | not set | yes |
-| feasibility-study | Feasibility study | agent | before a business case commits money | never; edit the finished document | not set | yes |
-| business-case | Business case | agent | before funding is decided | never; edit the finished document | not set | yes |
-| project-charter | Project charter | agent | at project kickoff | never; edit the finished document | 90 days | yes |
-| project-closure | Project closure | agent | when the project ends, before handover | never; edit the finished document | not set | yes |
-| change-request | Change request | agent | whenever a scope or schedule change is proposed | never; edit the finished document | not set | yes |
-| meeting-minutes | Meeting minutes | agent | after governance and sync meetings | never; edit the finished document | not set | yes |
-| meeting-agenda | Meeting agenda | agent | before governance and sync meetings | never; make a new one for the next meeting | not set | no |
-| team-checklist | Team checklist | generator | start of each period | when period tasks change | 14 days | yes |
-| roadmap | Roadmap | agent | quarterly or upon milestone reviews | when milestones or goals shift | 30 days | yes |
-| retrospective | Retrospective | agent | end of each period or major delivery phase | never; edit the finished document | not set | yes |
-| lessons-learned | Lessons learned | generator | when the project ends, alongside project closure | when lessons are added or updated | not set | yes |
-| handover-plan | Handover plan | agent | before the project closes, to hand it to operations | never; edit the finished document | not set | yes |
-| quality-plan | Quality plan | agent | before the build starts, and when requirements or acceptance criteria change | when requirements, tests, environments or goals change | 90 days | yes |
-| benefits-review | Benefits review | generator | 3, 6 or 12 months after the project closes | when benefits are added or updated | not set | yes |
-| delivery-report | Delivery report | generator | at milestone completion or release cutoff | when release tasks or issues close | 30 days | yes |
-| budget-report | Budget report | generator | monthly, or before a budget review | when budget rows or accepted changes change | 30 days | yes |
-| capacity-plan | Capacity plan | agent | monthly during resource planning | when leave or staffing changes | 30 days | yes |
-| weekly-plan | Weekly plan | agent | on the first day of each week | when weekly commitments shift | 7 days | yes |
-| decision-log | Decision log | generator | after key technical or architecture decisions | when decisions register is updated | 30 days | yes |
-| stakeholder-update | Stakeholder update | agent | monthly or bi-weekly for executive stakeholders | when milestones or risks change | 30 days | yes |
-| stakeholder-plan | Stakeholder plan | generator | at project initiation, and when stakeholders or reporting channels change | when the stakeholders register is updated | 90 days | yes |
-| raci-matrix | RACI matrix | generator | at project initiation, and when deliverables or roles change | when the raci register is updated | 90 days | yes |
-| release-notes | Release notes | agent | for each release or month end | when commits or changes are tagged | not set | yes |
-| functional-requirements | Functional requirements | agent | Once the requirements are agreed, and before design or test planning starts. | A requirement is added, accepted, changed or dropped. | 30 days | yes |
-| test-acceptance | Test acceptance | agent | Before each acceptance round, and again after it with the results. | A test is added or run, a requirement changes, or an environment changes. | 14 days | yes |
-| defect-gap-report | Defect and gap report | generator | At the end of a test round, and before a release decision. | A test result, an issue or a requirement changes. | 30 days | yes |
-| entity-lifecycle | Entity lifecycle | agent | After the first release that changes the entity, and when its rules are disputed. | A state, transition or permission changes in the code or the permissions register. | 60 days | yes |
-| client-summary | Client summary | agent | each period, for a client who does not read the status report | when milestones, decisions or changes move | 30 days | yes |
-| client-questions | Client questions | agent | when open questions go to the client | never; draft a new one for the next round | not set | no |
-| scope-wbs | Scope and work breakdown | generator | at kickoff, and when the scope changes | when requirements or milestones change | 90 days | yes |
-| work-order | Work order | generator | when a defined piece of work is handed to a team or person | when its tasks change before it is accepted | 30 days | yes |
-| api-reference | API reference | agent | When the API has a first consumer, and before each release that changes an endpoint. | An endpoint, a permission or an environment changes. | 30 days | yes |
-| integration-guide | Integration guide | agent | Before a new consumer connects. | A consumer is added, an endpoint or an environment changes. | 30 days | yes |
-| architecture-overview | Architecture overview | agent | When a new person or team needs the big picture, and after any change of components. | A component, an environment or a decision changes. | 90 days | yes |
-| user-guide | User guide | agent | Before the product reaches its first users, and when a screen or a role changes. | A screen, a requirement or a permission changes. | 60 days | yes |
+| Doc type | Title | Family | Made by | When | Regenerate | Stale after | Published |
+|---|---|---|---|---|---|---|---|
+| status-report | Status report | Monitoring and Controlling | generator | every week or month before the status meeting | when tasks or milestones change | 30 days | yes |
+| overdue-report | Overdue report | Monitoring and Controlling | agent | mid-month or on demand before review meetings | when tasks or actions are updated | not set | no |
+| docs-audit-report | Documentation audit | Monitoring and Controlling | agent | monthly before project review | after fixing reported issues | not set | no |
+| project-plan | Project plan | Planning | generator | at project start and monthly refresh | when goals or teams change | 30 days | yes |
+| discovery-notes | Discovery notes | Initiating | agent | when an idea is first explored, before requirements exist | never; edit the finished document | not set | yes |
+| project-proposal | Project proposal | Initiating | agent | when an idea needs a decision on spending time on a feasibility study or business case | never; edit the finished document | not set | yes |
+| feasibility-study | Feasibility study | Initiating | agent | before a business case commits money | never; edit the finished document | not set | yes |
+| business-case | Business case | Initiating | agent | before funding is decided | never; edit the finished document | not set | yes |
+| project-charter | Project charter | Initiating | agent | at project kickoff | never; edit the finished document | 90 days | yes |
+| project-closure | Project closure | Closing | agent | when the project ends, before handover | never; edit the finished document | not set | yes |
+| change-request | Change request | Monitoring and Controlling | agent | whenever a scope or schedule change is proposed | never; edit the finished document | not set | yes |
+| meeting-minutes | Meeting minutes | Monitoring and Controlling | agent | after governance and sync meetings | never; edit the finished document | not set | yes |
+| meeting-agenda | Meeting agenda | Executing | agent | before governance and sync meetings | never; make a new one for the next meeting | not set | no |
+| team-checklist | Team checklist | Planning | generator | start of each period | when period tasks change | 14 days | yes |
+| roadmap | Roadmap | Planning | agent | quarterly or upon milestone reviews | when milestones or goals shift | 30 days | yes |
+| retrospective | Retrospective | Closing | agent | end of each period or major delivery phase | never; edit the finished document | not set | yes |
+| lessons-learned | Lessons learned | Closing | generator | when the project ends, alongside project closure | when lessons are added or updated | not set | yes |
+| handover-plan | Handover plan | Closing | agent | before the project closes, to hand it to operations | never; edit the finished document | not set | yes |
+| quality-plan | Quality plan | Planning | agent | before the build starts, and when requirements or acceptance criteria change | when requirements, tests, environments or goals change | 90 days | yes |
+| benefits-review | Benefits review | Closing | generator | 3, 6 or 12 months after the project closes | when benefits are added or updated | not set | yes |
+| delivery-report | Delivery report | Executing | generator | at milestone completion or release cutoff | when release tasks or issues close | 30 days | yes |
+| budget-report | Budget report | Monitoring and Controlling | generator | monthly, or before a budget review | when budget rows or accepted changes change | 30 days | yes |
+| capacity-plan | Capacity plan | Planning | agent | monthly during resource planning | when leave or staffing changes | 30 days | yes |
+| weekly-plan | Weekly plan | Planning | agent | on the first day of each week | when weekly commitments shift | 7 days | yes |
+| decision-log | Decision log | Monitoring and Controlling | generator | after key technical or architecture decisions | when decisions register is updated | 30 days | yes |
+| stakeholder-update | Stakeholder update | Monitoring and Controlling | agent | monthly or bi-weekly for executive stakeholders | when milestones or risks change | 30 days | yes |
+| stakeholder-plan | Stakeholder plan | Planning | generator | at project initiation, and when stakeholders or reporting channels change | when the stakeholders register is updated | 90 days | yes |
+| raci-matrix | RACI matrix | Planning | generator | at project initiation, and when deliverables or roles change | when the raci register is updated | 90 days | yes |
+| release-notes | Release notes | Executing | agent | for each release or month end | when commits or changes are tagged | not set | yes |
+| functional-requirements | Functional requirements | Product | agent | Once the requirements are agreed, and before design or test planning starts. | A requirement is added, accepted, changed or dropped. | 30 days | yes |
+| test-acceptance | Test acceptance | Product | agent | Before each acceptance round, and again after it with the results. | A test is added or run, a requirement changes, or an environment changes. | 14 days | yes |
+| defect-gap-report | Defect and gap report | Product | generator | At the end of a test round, and before a release decision. | A test result, an issue or a requirement changes. | 30 days | yes |
+| entity-lifecycle | Entity lifecycle | Product | agent | After the first release that changes the entity, and when its rules are disputed. | A state, transition or permission changes in the code or the permissions register. | 60 days | yes |
+| client-summary | Client summary | Monitoring and Controlling | agent | each period, for a client who does not read the status report | when milestones, decisions or changes move | 30 days | yes |
+| client-questions | Client questions | Executing | agent | when open questions go to the client | never; draft a new one for the next round | not set | no |
+| scope-wbs | Scope and work breakdown | Planning | generator | at kickoff, and when the scope changes | when requirements or milestones change | 90 days | yes |
+| work-order | Work order | Executing | generator | when a defined piece of work is handed to a team or person | when its tasks change before it is accepted | 30 days | yes |
+| api-reference | API reference | Product | agent | When the API has a first consumer, and before each release that changes an endpoint. | An endpoint, a permission or an environment changes. | 30 days | yes |
+| integration-guide | Integration guide | Product | agent | Before a new consumer connects. | A consumer is added, an endpoint or an environment changes. | 30 days | yes |
+| architecture-overview | Architecture overview | Product | agent | When a new person or team needs the big picture, and after any change of components. | A component, an environment or a decision changes. | 90 days | yes |
+| user-guide | User guide | Product | agent | Before the product reaches its first users, and when a screen or a role changes. | A screen, a requirement or a permission changes. | 60 days | yes |

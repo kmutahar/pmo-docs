@@ -113,8 +113,12 @@ The view-only `rating` column of the risks view (`Critical`, `High`, `Medium`, `
 _Avoid_: severity (severity is for issues), risk score (the numeric product used only to sort)
 
 **Catalogue**:
-The generated view (`pmo/views/catalogue.md`) listing every doc type, when to make it, and its publish settings.
+The generated view (`pmo/views/catalogue.md`) listing every doc type, its family, when to make it, and its publish settings.
 _Avoid_: document index, doc list
+
+**Family**:
+The group a doc type belongs to in the catalogue (`doc_types.<type>.family`): one of the five PMI process groups (Initiating, Planning, Executing, Monitoring and Controlling, Closing) or Product for product documentation; the allowed values are `vocab.doc_family`. The names follow PMI; the mapping of each type is the skill's own, not PMI's.
+_Avoid_: category, group, class
 
 **Project stage**:
 Where the project is in its life (`project.stage`): pre-project, active (default), closing or closed.

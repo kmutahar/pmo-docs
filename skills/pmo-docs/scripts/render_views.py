@@ -279,8 +279,12 @@ def config_errors(cfg, root=None):
                 w = item.get("when")
                 if not w or not isinstance(w, str):
                     errors.append("config: schedule entry needs when as text")
+    families = (cfg.get("vocab") or {}).get("doc_family")
     for dt, info in (cfg.get("doc_types") or {}).items():
         if isinstance(info, dict):
+            fam = info.get("family")
+            if isinstance(fam, str) and isinstance(families, list) and families and fam not in families:
+                errors.append(f"config: doc_types.{dt}.family `{fam}` is not in vocab.doc_family ({', '.join(map(str, families))})")
             for k in ("when", "regenerate"):
                 v = info.get(k)
                 if v is not None and not isinstance(v, str):
@@ -935,18 +939,19 @@ def render(data, cfg):
         else:
             body = f"# {name.capitalize()}\n\n" + table(rows, reg["fields"])
         views[reg["view"]] = HEADER.format(f=f"{cfg['paths']['registers']}/{reg['file']}") + body
-    cat_headers = ["Doc type", "Title", "Made by", "When", "Regenerate", "Stale after", "Published"]
+    cat_headers = ["Doc type", "Title", "Family", "Made by", "When", "Regenerate", "Stale after", "Published"]
     cat_rows = []
     for dt, info in (cfg.get("doc_types") or {}).items():
         if not isinstance(info, dict):
             continue
         title = info.get("title") or "not set"
+        family = info.get("family") or "not set"
         made_by = "generator" if info.get("generator") is True else "agent"
         when = str(info.get("when")) if info.get("when") else "not set"
         regen = str(info.get("regenerate")) if info.get("regenerate") else "not set"
         stale = f"{info['stale_days']} days" if info.get("stale_days") is not None else "not set"
         pub = "no" if info.get("publish") is False else "yes"
-        cat_rows.append([dt, title, made_by, when, regen, stale, pub])
+        cat_rows.append([dt, title, family, made_by, when, regen, stale, pub])
     cat_body = "# Catalogue\n\n" + pc.md_table(cat_headers, cat_rows)
     views["catalogue.md"] = CATALOGUE_HEADER + cat_body
     return views
