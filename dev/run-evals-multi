@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Maintainer tool: run the evals on another agent CLI. Every case is a real agent run and uses that agent's quota.
 
-Usage: dev/run-evals-multi --agent agy [--case NAME]... [--runs N] [--jobs N] [--out DIR] [--model M]
-       [--judge agy] [--judge-model M] [--judge-votes N]
+Usage: dev/run-evals-multi --agent agy|codex [--case NAME]... [--runs N] [--jobs N] [--out DIR] [--model M]
+       [--judge agy|codex] [--judge-model M] [--judge-votes N]
 
-The agent gets no shell commands. Default out folder: .logs/evals/<UTC time>-<agent> in the repo, holding
+agy gets no shell commands; codex runs commands inside its workspace sandbox (it has no file tools). Default out folder: .logs/evals/<UTC time>-<agent> in the repo, holding
 summary.log and cases/<case>/ with aggregate-result.json, report.md, trace.jsonl, eval.log and sandbox-<n>/
 (later runs: trace-<n>.jsonl, eval-<n>.log).
 Exit code: 0 when every case passed, 1 otherwise, 2 for a usage error.
