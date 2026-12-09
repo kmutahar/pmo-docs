@@ -36,16 +36,13 @@ Every check below writes its output to `.logs/` in the repo (git-ignored); `rm -
 ## Working on a version
 
 Rules in [`AGENTS.md`](../AGENTS.md) apply in full.
-- The maintainer's plan (untracked, in `tmp/plans/`) splits a version into packages, each with a "Touches" list of files and a "Done when" list of checks. Check the plan against the working tree before any package starts.
-- Packages run sequentially; parallel only when the plan says so and their "Touches" lists do not overlap.
-- A package is done when its "Done when" list, unit tests and `bash dev/scrub.sh` pass. Per-package reviews are skipped in favour of one whole-tree review before release.
-- Each package carries its own docs (`SKILL.md`, `references/conventions.md`, `GLOSSARY.md`, and affected pages under `docs/`). Keep `README.md` trimmed to the front door.
+- A change is done when its checks, unit tests and `bash dev/scrub.sh` pass.
+- Each change carries its own docs (`SKILL.md`, `references/conventions.md`, `GLOSSARY.md`, and affected pages under `docs/`). Keep `README.md` trimmed to the front door.
 - Test files follow `tests/test_render_views.py` (`unittest`, `subprocess` + `sys.executable` on a temp copy of `examples/acme`, first-line docstring stating what it tests and how to run it).
-- Unfinished work moves to the maintainer's next plan (untracked, in `tmp/plans/`).
 
 ## Release checklist
 
-1. All packages committed on `dev` in order, with approval; any cleanup (stale files, local-only index entries) in its own commit before `dev/release`.
+1. All changes committed on `dev` in order, with approval; any cleanup (stale files, local-only index entries) in its own commit before `dev/release`.
 2. `bash dev/test.sh` and `bash dev/scrub.sh` pass; CI is green on `dev`.
 3. Heavy checks (the maintainer runs them): the evals and SkillSpector above, the walkthrough check, and `bash dev/test-install` (run it again after `dev/release` writes the version). Update the README agent table from the latest agent trial.
 4. `claude plugin validate .` and `claude plugin validate skills/pmo-docs` exit 0 (`dev/release` prints warnings and stops only on failure; read warnings); plugin listing shows each skill once.
@@ -63,7 +60,7 @@ Rules in [`AGENTS.md`](../AGENTS.md) apply in full.
 
 ## Never in a tracked file or a commit message
 
-Real names and roster slugs (including `owner:` values in templates and fixtures); private repo URLs and machine paths; the source project's name and ids; emails, phone numbers and contact details; security issues, permission matrices and auth requirements from the source; snapshot SHAs and branch names from the source; contents of memory files, scratch folders or private notes. Learnings (`.trail/learnings/`) are local and untracked, and hold rules only. `dev/scrub.sh` catches patterns only: read each file when generalising, and rewrite anything taken from `tmp/source/` from scratch. To see which names in a source project `.scrub-names` misses, run `python3 dev/scrub-coverage.py SRC .scrub-names tmp/uncaught.txt` (prints counts only; the output file holds the private names, so keep it under `tmp/`).
+Real names and roster slugs (including `owner:` values in templates and fixtures); private repo URLs and machine paths; emails, phone numbers and contact details; contents of scratch folders or private notes. `dev/scrub.sh` catches patterns only: read each file when generalising.
 
 ## Platform limits
 
