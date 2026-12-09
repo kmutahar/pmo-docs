@@ -8,6 +8,7 @@
 set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cp -R "$here/../../examples/acme/." .
+echo "sam" > pmo/.me
 sed -i.bak '/id: T-002,/s/ due: 2026-03-25,//' pmo/registers/tasks.yaml
 rm -f pmo/registers/tasks.yaml.bak
 sed -i.bak '/^| T-002 |/s/| 2026-03-25 |$/|  |/' pmo/views/tasks.md
