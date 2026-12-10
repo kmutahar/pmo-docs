@@ -492,7 +492,7 @@ class Helpers(unittest.TestCase):
 
         self.assertEqual(pc.rag(cfg, d, late[:3]), ("red", "3 or more tasks are blocked or overdue (T-001, T-002, T-003)"))
         self.assertEqual(pc.rag(pc.merge(cfg, {"project": {"rag_red_task_count": None}}), d, late[:2])[0], "amber")
-        cfg_null = {**cfg, "project": {**cfg["project"], "rag_red_task_count": None, "rag_due_soon_days": None}}
+        cfg_null = {**cfg, "project": {**cfg["project"], "rag_red_task_count": None, "rag_amber_milestone_days": None}}
         self.assertEqual(pc.rag(cfg_null, d, late[:3])[0], "red")
         self.assertEqual(pc.rag(cfg_null, d, [], [{"id": "M-001", "status": "not-started", "due": "2026-03-22"}])[1], "milestone M-001 is due within 7 days")
 
@@ -504,10 +504,10 @@ class Helpers(unittest.TestCase):
 
         ms_10d = [{"id": "M-001", "status": "not-started", "due": "2026-03-25"}]
         self.assertEqual(pc.rag(cfg, d, [], ms_10d), ("green", "all entries on track"))
-        self.assertEqual(pc.rag(pc.merge(cfg, {"project": {"rag_due_soon_days": None}}), d, [], ms_10d)[0], "green")
-        cfg_due10 = {**cfg, "project": {**cfg["project"], "rag_due_soon_days": 10}}
+        self.assertEqual(pc.rag(pc.merge(cfg, {"project": {"rag_amber_milestone_days": None}}), d, [], ms_10d)[0], "green")
+        cfg_due10 = {**cfg, "project": {**cfg["project"], "rag_amber_milestone_days": 10}}
         self.assertEqual(pc.rag(cfg_due10, d, [], ms_10d), ("amber", "milestone M-001 is due within 10 days"))
-        cfg_due0 = {**cfg, "project": {**cfg["project"], "rag_due_soon_days": 0}}
+        cfg_due0 = {**cfg, "project": {**cfg["project"], "rag_amber_milestone_days": 0}}
         self.assertEqual(pc.rag(cfg_due0, d, [], [{"id": "M-001", "status": "not-started", "due": "2026-03-15"}]), ("amber", "milestone M-001 is due within 0 days"))
         self.assertEqual(pc.rag(cfg_due0, d, [], [{"id": "M-001", "status": "not-started", "due": "2026-03-16"}])[0], "green")
 
@@ -968,10 +968,10 @@ class ConfigGuards(unittest.TestCase):
             ("project: {overdue_after_days: -1}\n", "project.overdue_after_days", True),
             ("project: {rag_red_task_count: 0}\n", "project.rag_red_task_count", True),
             ("project: {rag_red_task_count: true}\n", "project.rag_red_task_count", True),
-            ("project: {rag_due_soon_days: -1}\n", "project.rag_due_soon_days", True),
-            ("project: {rag_due_soon_days: false}\n", "project.rag_due_soon_days", True),
-            ("project: {rag_budget_over_percent: -1}\n", "project.rag_budget_over_percent", True),
-            ("project: {rag_budget_over_percent: true}\n", "project.rag_budget_over_percent", True),
+            ("project: {rag_amber_milestone_days: -1}\n", "project.rag_amber_milestone_days", True),
+            ("project: {rag_amber_milestone_days: false}\n", "project.rag_amber_milestone_days", True),
+            ("project: {rag_amber_budget_over_percent: -1}\n", "project.rag_amber_budget_over_percent", True),
+            ("project: {rag_amber_budget_over_percent: true}\n", "project.rag_amber_budget_over_percent", True),
             ("doc_types: {decision-log: {stale_days: '30'}}\n", "doc_types.decision-log.stale_days", True),
             ("registers: {tasks: {file: null}}\n", "registers.tasks.file", True),
             ("paths: {templates: null}\n", "paths.templates is missing", False),

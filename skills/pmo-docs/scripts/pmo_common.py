@@ -104,8 +104,8 @@ def config_type_errors(cfg) -> list[str]:
             errors.append("project.overdue_after_days must be a whole number of days, 0 or more, or null (off)")
         for key, minimum, desc in (
             ("rag_red_task_count", 1, "a whole number, 1 or more"),
-            ("rag_due_soon_days", 0, "a whole number of days, 0 or more"),
-            ("rag_budget_over_percent", 0, "a whole number percent, 0 or more"),
+            ("rag_amber_milestone_days", 0, "a whole number of days, 0 or more"),
+            ("rag_amber_budget_over_percent", 0, "a whole number percent, 0 or more"),
         ):
             val = cfg["project"].get(key)
             if val is not None and (type(val) is not int or val < minimum):
@@ -679,7 +679,7 @@ def rag(cfg, as_of: datetime.date, tasks, milestones=(), issues=(), risks=()) ->
             or project.rag_red_task_count (default 3) or more tasks are blocked or overdue
     amber - any task is blocked or overdue; or an open issue whose severity is one of the two last values of
             vocab.issue_severity; or an open risk whose impact is the last value of vocab.risk_level;
-            or a milestone not closed and due within project.rag_due_soon_days (default 7) days after as_of
+            or a milestone not closed and due within project.rag_amber_milestone_days (default 7) days after as_of
     green - none of these
     overdue = not closed and due < as_of; blocked = status in registers.tasks.blocked.
     vocab.rag is read by position: [0] green, [1] amber, [2] red.
@@ -689,7 +689,7 @@ def rag(cfg, as_of: datetime.date, tasks, milestones=(), issues=(), risks=()) ->
     amber_val = rag_vocab[1] if len(rag_vocab) > 1 else "amber"
     red_val = rag_vocab[2] if len(rag_vocab) > 2 else "red"
     red_task_count = project_int(cfg, "rag_red_task_count", 3, 1)
-    due_soon_days = project_int(cfg, "rag_due_soon_days", 7, 0)
+    due_soon_days = project_int(cfg, "rag_amber_milestone_days", 7, 0)
 
     task_closed = statuses(cfg, "tasks", "closed")
     task_blocked = statuses(cfg, "tasks", "blocked")

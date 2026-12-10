@@ -51,7 +51,7 @@ This page specifies all 41 built-in doc types grouped by lifecycle category and 
 | `overdue-report` | Overdue report | `{period} - {title}.md` | agent |
 | `retrospective` | Retrospective | `{period} - {title}.md` | agent |
 
-`budget-report` shows baseline, approved, actual, committed, forecast and variance per budget row, with sums by category and period. Its RAG compares the forecast total with the approved total: green when not above, amber up to `project.rag_budget_over_percent`% (default `10`) above, red beyond.
+`budget-report` shows baseline, approved, actual, committed, forecast and variance per budget row, with sums by category and period. Its RAG compares the forecast total with the approved total: green when not above, amber up to `project.rag_amber_budget_over_percent`% (default `10`) above, red beyond.
 
 `client-questions` is the numbered list of the `open` entries of the `questions` register (not sent yet), one section per topic; ask for everything to add the `sent` ones still unanswered. It is never reported stale. It is not published; send it yourself.
 

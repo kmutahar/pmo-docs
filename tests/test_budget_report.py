@@ -85,15 +85,15 @@ class BudgetReport(unittest.TestCase):
         cfg = self.root / "pmo/config.yaml"
         base = cfg.read_text(encoding="utf-8")
 
-        cfg.write_text(base.replace("project:\n", "project:\n  rag_budget_over_percent: null\n", 1), encoding="utf-8")
+        cfg.write_text(base.replace("project:\n", "project:\n  rag_amber_budget_over_percent: null\n", 1), encoding="utf-8")
         self.assertEqual(self.rag(100, 110), "amber")
         self.assertEqual(self.rag(100, 110.01), "red")
 
-        cfg.write_text(base.replace("project:\n", "project:\n  rag_budget_over_percent: 20\n", 1), encoding="utf-8")
+        cfg.write_text(base.replace("project:\n", "project:\n  rag_amber_budget_over_percent: 20\n", 1), encoding="utf-8")
         self.assertEqual(self.rag(100, 120), "amber")
         self.assertEqual(self.rag(100, 120.01), "red")
 
-        cfg.write_text(base.replace("project:\n", "project:\n  rag_budget_over_percent: 0\n", 1), encoding="utf-8")
+        cfg.write_text(base.replace("project:\n", "project:\n  rag_amber_budget_over_percent: 0\n", 1), encoding="utf-8")
         self.assertEqual(self.rag(100, 100), "green")
         self.assertEqual(self.rag(100, 100.01), "red")
 

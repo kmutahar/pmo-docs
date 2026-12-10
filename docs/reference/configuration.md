@@ -27,8 +27,8 @@ This page specifies the top-level sections, keys and publish modes of `pmo/confi
 | `project.id_width` | integer (`0`–`9`) | Minimum digits in numeric ids (`3` produces `T-001`; `0` disables zero-padding). Numbers with more digits (such as `T-1000`) remain valid. |
 | `project.overdue_after_days` | integer (`0` or more) or `null` | Open risks and issues raised more than this many days ago are listed as overdue in the overdue report. `null` (the default) turns the list off. |
 | `project.rag_red_task_count` | integer (`1` or more) | Number of blocked or overdue tasks that turns a status report RAG `red` (default `3`). |
-| `project.rag_due_soon_days` | integer (`0` or more) | Days ahead an open milestone's due date turns a status report RAG `amber` (default `7`). |
-| `project.rag_budget_over_percent` | integer (`0` or more) | Maximum percentage over `approved` that stays `amber` in `budget-report` before turning `red` (default `10`). |
+| `project.rag_amber_milestone_days` | integer (`0` or more) | Days ahead an open milestone's due date turns a status report RAG `amber` (default `7`). |
+| `project.rag_amber_budget_over_percent` | integer (`0` or more) | Maximum percentage over `approved` that stays `amber` in `budget-report` before turning `red` (default `10`). |
 | `project.currency` | string or `null` | 3-letter uppercase currency code (for example `USD`) used when a budget entry leaves `currency` empty. |
 | `project.exchange_rates` | map (`code: number`) | Project currency units per `1` unit of each foreign currency used in `budget.yaml` and `vendors.yaml` (positive numbers only). A budget row's own `rate` replaces them for that row. Must not include `project.currency` itself. |
 

@@ -16,7 +16,7 @@ last_updated: "{{date}}"
 **Period:** {{period}}
 
 ## Summary
-<!-- RAG compares the forecast total with the approved total: green when it is not above, amber when up to project.rag_budget_over_percent (default 10%) above, red when more above; "not set" when either total is missing. Amounts are in the project currency. -->
+<!-- RAG compares the forecast total with the approved total: green when it is not above, amber when up to project.rag_amber_budget_over_percent (default 10%) above, red when more above; "not set" when either total is missing. Amounts are in the project currency. -->
 **RAG:** {{rag}} - forecast total {{forecast}} vs approved total {{approved}}
 
 ## Budget lines

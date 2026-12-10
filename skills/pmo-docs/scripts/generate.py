@@ -1171,8 +1171,8 @@ def generate_budget_report(ctx: Ctx) -> Filled:
     by_category = grouped("category", ctx.cfg.get("vocab", {}).get("budget_category") or [])
     by_period = grouped("period", [])
 
-    # RAG: whole cents, so exactly project.rag_budget_over_percent over is amber without float error
-    over_pct = pc.project_int(ctx.cfg, "rag_budget_over_percent", 10, 0)
+    # RAG: whole cents, so exactly project.rag_amber_budget_over_percent over is amber without float error
+    over_pct = pc.project_int(ctx.cfg, "rag_amber_budget_over_percent", 10, 0)
     approved_total = _total(a[1] for _, a in lines)
     forecast_total = _total(a[4] for _, a in lines)
     words = ctx.cfg.get("vocab", {}).get("rag") or []
