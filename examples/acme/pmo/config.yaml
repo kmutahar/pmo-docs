@@ -1,5 +1,5 @@
 schema_version: 2
-skill_version: "1.5.0"
+skill_version: "1.6.0"
 project:
   name: Acme Portal
   manager: Sam Example
