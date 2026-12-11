@@ -51,7 +51,7 @@ Every document starts with YAML front matter.
 | `status` | `draft` or `finished` |
 | `last_updated` | `YYYY-MM-DD` |
 | `checks` | the template's checks; present in drafts, removed by Finish |
-| `source_hashes` | written when a draft is made; replaced by Finish only after the user chose to refresh or to finish anyway |
+| `source_hashes` | written when a draft is made (hashes of `generated_from` registers and `quoted_settings`); replaced by Finish only after the user chose to refresh or to finish anyway |
 | `code_ref` | documents read from code: the commit hash the code was read at (quoted) |
 | `editor` | the roster slug of the person editing the draft (`SKILL.md`, Documents, Editor) |
 | `covers_from`, `covers_to` | release notes only: where the covered range starts and ends (`references/release-notes.md`) |
@@ -99,7 +99,7 @@ A translation is a file next to its original, named `<name>.<lang>.md` (for exam
 - `doc_types.<type>.family`: the catalogue group, one of `vocab.doc_family`: Initiating, Planning, Executing, Monitoring and Controlling, Closing (the five PMI process groups) or Product (product documentation). To add a family, add it to `vocab.doc_family`. The names follow PMI; which family a type sits in is this skill's own choice. A type without one shows "not set" in the catalogue and is flagged by the docs audit.
 - `doc_types.<type>.max_heading_depth`: optional whole number 1 to 6; `structure_check.py` warns about a heading deeper than this (default: no limit).
 - `doc_types.<type>.per_subproject`: `true` makes the document one per sub-project (default `false`; set on `functional-requirements`, `user-guide`, `api-reference`, `integration-guide`, `release-notes`). It needs `subprojects` and a `name` with `{subproject}` (for example `"{subproject} - {title}.md"`); `where.py` and `generate.py` then take `--subproject ID` and keep the register entries whose `subproject` field matches (`references/extend.md`).
-- `doc_types.<type>.generated_from`: the registers the document is made from; a change in one makes it stale. `doc_types.<type>.stale_days`: days after which an unchanged document counts as stale (omit for never).
+- `doc_types.<type>.generated_from`: the registers the document is made from; a change in one makes it stale. `doc_types.<type>.quoted_settings`: optional list of dotted config paths (such as `vocab.risk_level`, `project.currency`) the document quotes; `where.py --hashes` and `generate.py` add their hashes to `source_hashes`, and a change makes a finished document stale (or a draft behind). `doc_types.<type>.stale_days`: days after which an unchanged document counts as stale (omit for never).
 - `project.id_width`: minimum digits of an id number, a whole number 0 to 9 (default 3; 0 = not padded). A project at `schema_version: 1` without the key reads as 0, so an older project keeps working until it migrates (see Schema version and migrations). Lowering the width needs no rewrite; raising it needs `renumber.py --pad`.
 - `project.overdue_after_days`: open risks and issues raised more than this many days ago are listed as overdue by `overdue.py`; a whole number 0 or more, `null` (default) = off.
 - `project.rag_red_task_count`: number of blocked or overdue tasks that turns a status report's RAG red, a whole number 1 or more (default `3`).

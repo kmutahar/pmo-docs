@@ -15,7 +15,7 @@ Run `render_views.py --check`, then `structure_check.py` and `docs_audit.py`. Re
 ## Add a doc type
 
 1. Copy a similar template from the skill into `pmo/templates/<file>.md`. Front matter: `title`, `type` (the new id), `project`, `manager`, `template_version: 1`, `period` when the document is periodic, `status`, `last_updated`, and `checks:` if wanted (the kinds are listed at the top of `scripts/structure_check.py`). One `#` heading, the `##` sections, the last one `## Open questions`. A comment `<!-- Reads: ... -->` naming the registers it reads.
-2. Add the type under `doc_types` in `pmo/config.yaml`: `title`, `template` (the file name), `name` (for example `"{period} - {title}.md"`), `generated_from` (every register the template reads, the same list as its `Reads:` comment), `when`, `regenerate`, and optionally `stale_days`. Set `generator: null` if drafted by the agent, and `publish: false` if it should stay unpublished.
+2. Add the type under `doc_types` in `pmo/config.yaml`: `title`, `template` (the file name), `name` (for example `"{period} - {title}.md"`), `generated_from` (every register the template reads, the same list as its `Reads:` comment), `when`, `regenerate`, and optionally `stale_days` and `quoted_settings` (dotted config paths the template quotes, checked for staleness). Set `generator: null` if drafted by the agent, and `publish: false` if it should stay unpublished.
 3. Run `python3 ${CLAUDE_SKILL_DIR}/scripts/where.py <id>` to confirm the template is found, then draft one (`references/draft.md`).
 
 ## Add or change a template

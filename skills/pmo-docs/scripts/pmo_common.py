@@ -149,6 +149,12 @@ def config_type_errors(cfg) -> list[str]:
             val = dt["stale_days"]
             if isinstance(val, bool) or not isinstance(val, (int, float)):
                 errors.append(f"doc_types.{dtype}.stale_days must be a number")
+        if "quoted_settings" in dt:
+            val = dt["quoted_settings"]
+            if not isinstance(val, list) or not all(isinstance(x, str) and re.fullmatch(r"[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)+", x) for x in val):
+                errors.append(f"doc_types.{dtype}.quoted_settings must be a list of dotted config paths (for example vocab.risk_level)")
+            else:
+                errors.extend(f"doc_types.{dtype}.quoted_settings: unknown config section in {x}" for x in val if x.split(".")[0] not in cfg)
 
     return errors
 

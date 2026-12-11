@@ -331,7 +331,7 @@ The copy of a finished document written to the publish target.
 _Avoid_: export, artifact, published file
 
 **Stale**:
-Said of a finished document when a register it was made from has changed since it was finished. A view is stale when its register changed and the views were not rendered again (`render_views.py --check` prints `stale view`).
+Said of a finished document when a register it was made from or a setting in its `quoted_settings` has changed since it was finished. A view is stale when its register changed and the views were not rendered again (`render_views.py --check` prints `stale view`).
 _Avoid_: outdated, out of date
 
 **Overdue risk or issue**:
@@ -373,7 +373,7 @@ A part of a project with its own stack or docs folder (api, web, mobile), listed
 _Avoid_: module, component
 
 **Behind**:
-Said of a draft whose registers changed since it was made, or of a translation whose original changed after it was translated. `docs_audit.py` lists a behind draft under its Stale heading, as "draft is behind: register `<register>` changed since the draft was made", and a behind translation under Translation behind.
+Said of a draft whose registers or quoted settings changed since it was made, or of a translation whose original changed after it was translated. `docs_audit.py` lists a behind draft under its Stale heading, as "draft is behind: register `<register>` changed since the draft was made" (or "setting `<setting>` changed since the draft was made"), and a behind translation under Translation behind.
 _Avoid_: stale (that word is for finished documents and views), outdated
 
 ## Agent work

@@ -224,6 +224,46 @@ class Where(unittest.TestCase):
         self.assertNotIn("source_hashes", run(self.root, "docs-audit-report", "--hashes")[1])
         self.assertNotIn("source_hashes", run(self.root, "overdue-report")[1])
 
+    def test_hashes_include_quoted_settings(self):
+        import hashlib
+        import json
+
+        cfg_file = self.root / "pmo/config.yaml"
+        cfg_file.write_text(
+            cfg_file.read_text(encoding="utf-8")
+            + "\ndoc_types:\n"
+            + "  overdue-report:\n"
+            + "    quoted_settings: [vocab.risk_level, project.currency]\n"
+            + "  docs-audit-report:\n"
+            + "    quoted_settings: [project.week_start]\n",
+            encoding="utf-8",
+        )
+        cfg = pc.load_config(self.root)
+        h_risk = hashlib.sha256(json.dumps(cfg["vocab"]["risk_level"], sort_keys=True).encode("utf-8")).hexdigest()[:8]
+        h_cur = hashlib.sha256(json.dumps("USD", sort_keys=True).encode("utf-8")).hexdigest()[:8]
+        h_ws = hashlib.sha256(json.dumps("monday", sort_keys=True).encode("utf-8")).hexdigest()[:8]
+
+        code, out, err = run(self.root, "overdue-report", "--hashes")
+        self.assertEqual(code, 0, err)
+        sh = fields(out)["source_hashes"]
+        self.assertIn(f'vocab.risk_level: "{h_risk}"', sh)
+        self.assertIn(f'project.currency: "{h_cur}"', sh)
+
+        # A type with empty generated_from still emits source_hashes when quoted_settings is set
+        code, out, err = run(self.root, "docs-audit-report", "--hashes")
+        self.assertEqual(code, 0, err)
+        self.assertEqual(fields(out)["source_hashes"], f'{{project.week_start: "{h_ws}"}}')
+
+        # Changing a quoted setting changes its hash only
+        cfg_file.write_text(cfg_file.read_text(encoding="utf-8").replace("currency: USD", "currency: GBP", 1), encoding="utf-8")
+        h_cur2 = hashlib.sha256(json.dumps("GBP", sort_keys=True).encode("utf-8")).hexdigest()[:8]
+        code, out, err = run(self.root, "overdue-report", "--hashes")
+        self.assertEqual(code, 0, err)
+        sh2 = fields(out)["source_hashes"]
+        self.assertIn(f'vocab.risk_level: "{h_risk}"', sh2)
+        self.assertIn(f'project.currency: "{h_cur2}"', sh2)
+        self.assertNotEqual(h_cur, h_cur2)
+
     def test_title_override_with_unicode_empty_and_slash(self):
         f = fields(run(self.root, "status-report", "2026-03", "--title", "تقرير ✓")[1])
         self.assertEqual(f["document"], "pmo/documents/2026-03 - تقرير ✓.md")
@@ -463,6 +503,17 @@ class WhereTranslations(unittest.TestCase):
         orig_text = (self.root / "pmo/documents/Decision log.md").read_text(encoding="utf-8")
         expected_hash = f'"{pc.body_hash(orig_text)}"'
         self.assertEqual(f["source_hash"], expected_hash)
+        self.assertNotIn("source_hashes", f)
+
+    def test_lang_hashes_ignores_quoted_settings(self):
+        tf.enable_languages(self.root, ("xx",))
+        cfg_file = self.root / "pmo/config.yaml"
+        cfg_file.write_text(cfg_file.read_text(encoding="utf-8") + "\ndoc_types:\n  decision-log:\n    quoted_settings: [project.currency]\n", encoding="utf-8")
+        code, out, err = run(self.root, "decision-log", "--lang", "xx", "--hashes")
+        self.assertEqual(code, 0, err)
+        f = fields(out)
+        orig_text = (self.root / "pmo/documents/Decision log.md").read_text(encoding="utf-8")
+        self.assertEqual(f["source_hash"], f'"{pc.body_hash(orig_text)}"')
         self.assertNotIn("source_hashes", f)
 
     def test_lang_not_configured_exits_2(self):

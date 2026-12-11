@@ -136,6 +136,7 @@ Map of doc type ids to document definitions. Rendered into `pmo/views/catalogue.
 | `template` | string | Template filename looked up in `paths.templates`, then the skill's `assets/templates/`. |
 | `name` | string | Output filename pattern using `{title}`, `{period}`, `{date}`, `{subproject}`. Must not contain `/` or `\`. |
 | `generated_from` | list of strings | Register names read by the document; changes to these registers mark finished documents stale. |
+| `quoted_settings` | list of strings (optional) | Dotted config paths (for example `vocab.risk_level`, `project.currency`) quoted by the document; changes to their effective values mark finished documents stale and drafts behind. |
 | `generator` | boolean or `null` | `true` enables pre-filling via `generate.py`; `false` or `null` disables it. |
 | `per_subproject` | boolean | `true` creates one document per sub-project (requires `subprojects` and `{subproject}` in `name`). |
 | `stale_days` | integer (optional) | Days after `last_updated` before `docs_audit.py` flags a finished document as old. |

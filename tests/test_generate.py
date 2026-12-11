@@ -148,6 +148,37 @@ class TestGenerate(unittest.TestCase):
         self.assertNotIn("source_hashes", fm)
         self.assertFalse(any(line.startswith("source_hashes:") for line in out.split("---")[1].splitlines()))
 
+    def test_generated_draft_records_quoted_settings_hashes(self):
+        cfg_file = self.root / "pmo/config.yaml"
+        base_cfg = cfg_file.read_text(encoding="utf-8")
+        cfg_file.write_text(
+            base_cfg + "\ndoc_types:\n  decision-log:\n    quoted_settings: [vocab.decision_status, project.exchange_rates]\n",
+            encoding="utf-8",
+        )
+        code, out, err = tool("generate.py", self.root, "decision-log", "--stdout", "--as-of", "2026-03-15")
+        self.assertEqual(code, 0, err)
+        w_code, w_out, w_err = tool("where.py", self.root, "decision-log", "--hashes")
+        self.assertEqual(w_code, 0, w_err)
+        where_sh = [line for line in w_out.splitlines() if line.startswith("source_hashes:")][0]
+        fm_lines = [line for line in out.split("---")[1].splitlines() if line.startswith("source_hashes:")]
+        self.assertEqual(fm_lines, [where_sh])
+        fm, _ = pc.split_front_matter(out, strict=True)
+        self.assertEqual(set(fm["source_hashes"]), {"decisions", "vocab.decision_status", "project.exchange_rates"})
+
+        cfg_file.write_text(
+            base_cfg + "\ndoc_types:\n  decision-log:\n    generated_from: []\n    quoted_settings: [project.currency]\n",
+            encoding="utf-8",
+        )
+        code, out, err = tool("generate.py", self.root, "decision-log", "--stdout", "--as-of", "2026-03-15")
+        self.assertEqual(code, 0, err)
+        w_code, w_out, w_err = tool("where.py", self.root, "decision-log", "--hashes")
+        self.assertEqual(w_code, 0, w_err)
+        where_sh = [line for line in w_out.splitlines() if line.startswith("source_hashes:")][0]
+        fm_lines = [line for line in out.split("---")[1].splitlines() if line.startswith("source_hashes:")]
+        self.assertEqual(fm_lines, [where_sh])
+        fm, _ = pc.split_front_matter(out, strict=True)
+        self.assertEqual(set(fm["source_hashes"]), {"project.currency"})
+
     def test_invalid_register_exits_1_and_writes_nothing(self):
         doc = self.root / "pmo/documents/Decision log.md"
         if doc.exists():

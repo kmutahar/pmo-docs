@@ -1666,12 +1666,12 @@ def main(argv=None) -> int:
             print("the template still has the old heading `## Risks and issues`; rename it to `## Risks and issues: changes since last report` (scripts/migrate/0003_status_report_heading.py does it)", file=sys.stderr)
         return 2
 
-    if info.get("generated_from"):
+    if hashes := docs_audit.source_hashes(root, cfg, info):
         m = re.match(r"\A---\n(.*?)\n---\n", doc_text, flags=re.S)
         if m:
             fm_text = m.group(1)
             if not re.search(r"^source_hashes:", fm_text, flags=re.M):
-                pairs = ", ".join(f'{r}: "{docs_audit.register_hash(root, cfg, r)}"' for r in info["generated_from"] if r in cfg.get("registers", {}))
+                pairs = ", ".join(f'{k}: "{v}"' for k, v in hashes.items())
                 hash_line = "source_hashes: {" + pairs + "}"
 
                 def _add_hashes(match):

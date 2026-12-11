@@ -336,6 +336,7 @@ registers:
 # Doc types. name is the file name; {period} is the month (YYYY-MM) or the week.
 # family groups the type in the catalogue and must be in vocab.doc_family (the five PMI process groups plus Product). Not set shows as "not set" and docs-audit flags it.
 # generated_from lists every register the template reads (checked for staleness).
+# quoted_settings lists dotted config paths the template quotes (checked for staleness alongside generated_from).
 # stale_days: warn when a finished document is older than this many days.
 # translate: in-period (default) or after-close, when translations are made. translations: codes that replace languages.translations for this type; [] means none.
 doc_types:

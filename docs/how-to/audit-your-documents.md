@@ -37,7 +37,7 @@ docs-audit
 Work through the audit report's sections in order of impact:
 
 - **Front matter / Structure:** Fix missing front-matter keys, headings or table columns. If a template heading was renamed, run `pmo/bin/pmo structure_check --suggest "<file>"` to see the rename hints. A document made from an older template version gets warnings, not errors, for sections it lacks: redraft it or add them.
-- **Stale (finished document) or draft behind:** A register in `generated_from` changed. Re-open or refresh the draft and Finish it again (see [How to draft and finish a document](draft-and-finish-a-document.md)).
+- **Stale (finished document) or draft behind:** A register in `generated_from` or a setting in `quoted_settings` changed. Re-open or refresh the draft and Finish it again (see [How to draft and finish a document](draft-and-finish-a-document.md)).
 - **Old:** The finished document is older than `doc_types.<type>.stale_days`. Review whether its facts still hold, refresh if needed, and Finish to update `last_updated`.
 - **Override drift:** A shipped template, playbook or stack file advanced past your override's `based_on` version. Compare your override against the skill's default, merge any needed changes, and raise `based_on` (see [How to override templates, playbooks and extend pmo-docs](override-templates-and-extend-pmo.md)).
 - **Missing translation, Translation behind or Parity:** Run the translation workflow to create or bring the translation back in step (see [How to translate documents](translate-documents.md)).

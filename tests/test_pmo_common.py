@@ -1020,6 +1020,33 @@ class ConfigGuards(unittest.TestCase):
                     errs = pc.config_type_errors({"project": {}, "doc_types": {"decision-log": {key: val}}})
                     self.assertIn(f"doc_types.decision-log.{key} must not contain a slash or a backslash", errs)
 
+    def test_quoted_settings_validation(self):
+        acme_text = (Path(__file__).resolve().parents[1] / "examples/acme/pmo/config.yaml").read_text(encoding="utf-8")
+        for ok in (
+            "doc_types: {decision-log: {quoted_settings: [vocab.risk_level, project.currency]}}\n",
+            "doc_types: {decision-log: {quoted_settings: []}}\n",
+            "doc_types: {decision-log: {quoted_settings: null}}\n",
+        ):
+            with self.subTest(ok=ok.strip()):
+                code, stdout, stderr = self.cfg_run(acme_text + "\n" + ok, append=False)
+                self.assertEqual(code, 0, stdout + stderr)
+        for bad in (
+            "doc_types: {decision-log: {quoted_settings: vocab.risk_level}}\n",
+            "doc_types: {decision-log: {quoted_settings: 5}}\n",
+            "doc_types: {decision-log: {quoted_settings: [123]}}\n",
+            'doc_types: {decision-log: {quoted_settings: [""]}}\n',
+            "doc_types: {decision-log: {quoted_settings: [tasks]}}\n",
+            'doc_types: {decision-log: {quoted_settings: ["vocab."]}}\n',
+            'doc_types: {decision-log: {quoted_settings: ["vocab..risk_level"]}}\n',
+            'doc_types: {decision-log: {quoted_settings: ["vocab.risk level"]}}\n',
+        ):
+            with self.subTest(bad=bad.strip()):
+                code, stdout, stderr = self.cfg_run(acme_text + "\n" + bad, append=False)
+                self.assertEqual(code, 2, stdout + stderr)
+                self.assertIn("ERROR config:", stderr)
+                self.assertIn("doc_types.decision-log.quoted_settings", stderr)
+                self.assertNotIn("Traceback", stderr)
+
     def test_safe_write_refuses_a_symlink_out(self):
         outside_file = self.tmp / "outside.md"
         outside_file.write_text("keep", encoding="utf-8")

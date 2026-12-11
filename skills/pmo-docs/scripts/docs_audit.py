@@ -10,7 +10,8 @@ be a doc type in the config. Checks:
   front matter  `type` is present and is a known doc type
   glossary      glossary files (rows, ids, sections) and the names file are well formed
   stale         a document with `status: finished` is stale when the hash recorded in its front matter for any
-                register in the type's `generated_from` differs from the register's current hash
+                register in the type's `generated_from` or setting in `quoted_settings` differs from the current
+                hash (a draft whose recorded hash differs is also listed here as behind)
   translation behind a finished translation whose source_hash differs from body_hash of its original
   parity        a translation differing in headings, tables, ids, numbers, list items and ticked boxes from its original
   old           a finished document is older than its type's `stale_days` (front-matter
@@ -20,10 +21,11 @@ be a doc type in the config. Checks:
                 or superseded (ids only are printed)
 
 Recorded hashes (written by the Finish step) live in front matter as
-    source_hashes: {tasks: "ab12cd34", risks: "0f9e8d7c"}
-Each value is the first 8 hex characters of the SHA-256 of the register file's bytes, with CRLF
+    source_hashes: {tasks: "ab12cd34", risks: "0f9e8d7c", vocab.risk_level: "1a2b3c4d"}
+Each register value is the first 8 hex characters of the SHA-256 of the register file's bytes, with CRLF
 line endings read as LF (see register_hash); a register file that does not exist hashes to "none".
-Quote the values: an
+Each quoted_settings value is the first 8 hex characters of the SHA-256 of the setting's effective value
+as JSON with sorted keys (see setting_hash). Quote the values: an
 all-digit hash such as 12345678 would be read as a number and is reported as "quote the hash".
 Docs-vs-code drift is not mechanical: the docs-audit playbook covers it.
 
@@ -37,6 +39,7 @@ Exit codes: 0 clean, 1 findings, 2 usage or a config the skill refuses.
 import argparse
 import datetime
 import hashlib
+import json
 import re
 import sys
 from pathlib import Path
@@ -66,6 +69,22 @@ def register_hash(root, cfg, name):
     """8 hex characters of the SHA-256 of a register's file (with CRLF line endings read as LF), or "none" when the file is missing."""
     f = Path(root) / cfg["paths"]["registers"] / cfg["registers"][name]["file"]
     return hashlib.sha256(f.read_bytes().replace(b"\r\n", b"\n")).hexdigest()[:8] if f.exists() else "none"
+
+
+def setting_hash(cfg, path):
+    """8 hex characters of the SHA-256 of a dotted config path's effective value as JSON with sorted keys."""
+    node = cfg
+    for part in path.split("."):
+        node = node.get(part) if isinstance(node, dict) else None
+    return hashlib.sha256(json.dumps(node, sort_keys=True, default=str).encode("utf-8")).hexdigest()[:8]
+
+
+def source_hashes(root, cfg, info):
+    """Ordered map of source key -> 8-hex hash for a doc type: its generated_from registers, then its quoted_settings."""
+    out = {r: register_hash(root, cfg, r) for r in info.get("generated_from") or [] if r in cfg.get("registers", {})}
+    for path in info.get("quoted_settings") or []:
+        out[path] = setting_hash(cfg, path)
+    return out
 
 
 def audit_translation(root, cfg, path, base, fm, text) -> list[tuple[str, str]]:
@@ -182,6 +201,13 @@ def audit_file(root, cfg, path, base, today):
                     out.append(("front matter", f"`{rel}` - recorded hash for register `{reg}` is not text: quote the hash"))
                 elif recorded[reg] != register_hash(root, cfg, reg):
                     out.append(("stale", f"`{rel}` - register `{reg}` changed since the document was finished"))
+            for setting in t.get("quoted_settings") or []:
+                if setting not in recorded:
+                    out.append(("stale", f"`{rel}` - no recorded hash for setting `{setting}`"))
+                elif not isinstance(recorded[setting], str):
+                    out.append(("front matter", f"`{rel}` - recorded hash for setting `{setting}` is not text: quote the hash"))
+                elif recorded[setting] != setting_hash(cfg, setting):
+                    out.append(("stale", f"`{rel}` - setting `{setting}` changed since the document was finished"))
             try:
                 stamp = pc.to_date(fm.get("last_updated"))
             except ValueError:
@@ -205,6 +231,9 @@ def audit_file(root, cfg, path, base, today):
                         continue
                     if reg in recorded and recorded[reg] != register_hash(root, cfg, reg):
                         out.append(("stale", f"`{rel}` - draft is behind: register `{reg}` changed since the draft was made"))
+                for setting in t.get("quoted_settings") or []:
+                    if setting in recorded and recorded[setting] != setting_hash(cfg, setting):
+                        out.append(("stale", f"`{rel}` - draft is behind: setting `{setting}` changed since the draft was made"))
     if t:
         s_errors, _ = scheck.check(root, cfg, text)
         for err in s_errors:

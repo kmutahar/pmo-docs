@@ -2,7 +2,7 @@
 playbook_version: 1
 ---
 
-Reads: the draft, pmo/config.yaml (doc_types.<type>.generated_from), `where.py` output, the registers named in `generated_from` (only to see when they last changed).
+Reads: the draft, pmo/config.yaml (doc_types.<type>.generated_from and quoted_settings), `where.py` output, the registers named in `generated_from` (only to see when they last changed).
 
 # Finish
 
@@ -15,7 +15,7 @@ Turn a draft the user has approved into a finished document. The Finish steps ar
    A document that is already finished: say so and stop, unless `docs_audit.py` reports it stale, in which case offer a new draft (`references/draft.md`).
 
 2. **Check the registers have not moved**
-   Compare the `source_hashes` recorded in the draft with current hashes from `where.py --hashes`. If any differs, name the registers that changed and ask: refresh the draft first, or finish anyway. Only if the draft has no `source_hashes` (written by hand), record the current ones and do not compare file dates. Never refresh over the user's edits.
+   Compare the `source_hashes` recorded in the draft with current hashes from `where.py --hashes`. If any differs, name the registers or settings that changed and ask: refresh the draft first, or finish anyway. Only if the draft has no `source_hashes` (written by hand), record the current ones and do not compare file dates. Never refresh over the user's edits.
 
 3. **Look at the open questions**
    If the draft still has open questions, list them and ask whether to finish anyway. They stay in the document.

@@ -104,7 +104,7 @@ Expect `0 file(s) with structure errors` from `structure_check`, `status: finish
 - **`finish.py` fails and leaves the file unchanged:** Read the printed structure errors (leftover `{{placeholder}}`, missing or misordered `##` heading, altered table columns, or a failed template check), fix them in the draft, and re-run `finish.py`.
 - **`source_hashes` differ at Finish time:** Decide whether to refresh the draft with the newer register state first, or explicitly confirm finishing with the snapshot as drafted.
 - **Template headings changed since an older draft was written:** A document with a lower `template_version` than its template only warns about the missing sections and the checks that name them; update it to the newest template. Run `pmo/bin/pmo structure_check --suggest "<file>"` to see which headings were renamed or added, update the headings while keeping your prose, and re-run `structure_check`.
-- **Finished document later shows as stale in `docs_audit`:** A register in `generated_from` changed after Finish. Re-open the document as a draft (`status: draft`), refresh the changed sections, and Finish again.
+- **Finished document later shows as stale in `docs_audit`:** A register in `generated_from` or a setting in `quoted_settings` changed after Finish. Re-open the document as a draft (`status: draft`), refresh the changed sections, and Finish again.
 
 ## Related
 

@@ -24,7 +24,7 @@ if sys.version_info < (3, 10):
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import pmo_common as pc  # noqa: E402
-from docs_audit import drift_state, register_hash  # noqa: E402
+from docs_audit import drift_state, source_hashes  # noqa: E402
 from snapshot import delta  # noqa: E402
 
 
@@ -37,7 +37,7 @@ def main(argv=None):
     ap.add_argument("--as-of", type=pc.as_of, default=datetime.date.today(),
                     metavar="YYYY-MM-DD", help="date to evaluate period against (default: today)")
     ap.add_argument("--hashes", action="store_true",
-                    help="also print source_hashes: the Finish value for the type's generated_from registers")
+                    help="also print source_hashes: the Finish value for the type's generated_from registers and quoted_settings")
     ap.add_argument("--title", help="override the doc type's title in the file name")
     ap.add_argument("--lang", metavar="CODE", help="language code for a translation")
     ap.add_argument("--vocab", action="store_true", help="print the effective vocabulary (defaults plus the project's overrides): status, level, kind and priority words (no type needed)")
@@ -202,8 +202,8 @@ def main(argv=None):
                 fields.append(("source_hash", f'"{h}"'))
             else:
                 fields.append(("source_hash", "none"))
-        elif info.get("generated_from"):
-            pairs = ", ".join(f'{r}: "{register_hash(args.project, cfg, r)}"' for r in info["generated_from"] if r in cfg["registers"])
+        elif hashes := source_hashes(args.project, cfg, info):
+            pairs = ", ".join(f'{k}: "{v}"' for k, v in hashes.items())
             fields.append(("source_hashes", "{" + pairs + "}"))
     for r in (info.get("generated_from") or []) if args.subproject else ():
         if "subproject" in (cfg["registers"].get(r, {}).get("fields") or []):

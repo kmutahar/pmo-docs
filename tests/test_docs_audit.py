@@ -3,6 +3,7 @@ import contextlib
 import datetime
 import hashlib
 import io
+import json
 import re
 import shutil
 import sys
@@ -578,6 +579,98 @@ class Audit(unittest.TestCase):
         extra = pc.yaml.safe_load("registers:\n  tasks:\n    refs: {related: [risks, issues]}\n")
         cfg_file.write_text(pc.yaml.safe_dump(pc.merge(cfg, extra)), encoding="utf-8")
         self.assertIsInstance(da.xref_problems(self.p, pc.load_config(self.p)), list)
+
+    def test_setting_hash_sorts_keys_and_handles_missing_and_null(self):
+        cfg_a = {"project": {"exchange_rates": {"GBP": 1.25, "EUR": 1.08}, "currency": None}}
+        cfg_b = {"project": {"exchange_rates": {"EUR": 1.08, "GBP": 1.25}}}
+        expected = hashlib.sha256(json.dumps({"EUR": 1.08, "GBP": 1.25}, sort_keys=True).encode("utf-8")).hexdigest()[:8]
+        self.assertEqual(da.setting_hash(cfg_a, "project.exchange_rates"), expected)
+        self.assertEqual(da.setting_hash(cfg_b, "project.exchange_rates"), expected)
+        null_hash = hashlib.sha256(b"null").hexdigest()[:8]
+        self.assertEqual(da.setting_hash(cfg_a, "project.currency"), null_hash)
+        self.assertEqual(da.setting_hash(cfg_b, "project.currency"), null_hash)
+        self.assertEqual(da.setting_hash(cfg_b, "vocab.missing_key"), null_hash)
+        h1 = da.setting_hash({"vocab": {"risk_level": ["low", "medium", "high"]}}, "vocab.risk_level")
+        h2 = da.setting_hash({"vocab": {"risk_level": ["high", "medium", "low"]}}, "vocab.risk_level")
+        self.assertNotEqual(h1, h2)
+
+    def test_quoted_settings_stale_missing_and_unquoted_on_finished_and_draft(self):
+        cfg_file = self.p / "pmo/config.yaml"
+        cfg_file.write_text(
+            cfg_file.read_text(encoding="utf-8")
+            + "\ndoc_types:\n  decision-log:\n    quoted_settings: [vocab.risk_level, project.currency]\n",
+            encoding="utf-8",
+        )
+        # Finished doc missing the setting hashes is reported stale like a missing register hash
+        code, out = self.run_audit()
+        self.assertEqual(code, 1)
+        self.assertIn("`Decision log.md` - no recorded hash for setting `vocab.risk_level`", out)
+        self.assertIn("`Decision log.md` - no recorded hash for setting `project.currency`", out)
+        self.assertNotIn("Decision log.ar.md", out)
+
+        dec_log = self.docs / "Decision log.md"
+        orig_text = dec_log.read_text(encoding="utf-8")
+        cfg = pc.load_config(self.p)
+        h_dec = da.register_hash(self.p, cfg, "decisions")
+        h_risk = da.setting_hash(cfg, "vocab.risk_level")
+        h_cur = da.setting_hash(cfg, "project.currency")
+
+        def with_hashes(line, text=orig_text):
+            return re.sub(r'source_hashes:\n  decisions: "[^"]+"\n', line + "\n", text, count=1)
+
+        # Unquoted all-digit setting hash is a front matter finding, not stale
+        dec_log.write_text(
+            with_hashes(f'source_hashes: {{decisions: "{h_dec}", vocab.risk_level: 12345678, project.currency: "{h_cur}"}}'),
+            encoding="utf-8",
+        )
+        code, out = self.run_audit()
+        self.assertEqual(code, 1)
+        self.assertIn("`Decision log.md` - recorded hash for setting `vocab.risk_level` is not text: quote the hash", out)
+        self.assertNotIn("setting `vocab.risk_level` changed", out)
+
+        # Current setting hashes pass cleanly (translation stays valid)
+        dec_log.write_text(
+            with_hashes(f'source_hashes: {{decisions: "{h_dec}", vocab.risk_level: "{h_risk}", project.currency: "{h_cur}"}}'),
+            encoding="utf-8",
+        )
+        code, out = self.run_audit()
+        self.assertEqual(code, 0, out)
+
+        # Changing a quoted setting marks the finished original stale, naming the setting; translation untouched
+        cfg_file.write_text(
+            cfg_file.read_text(encoding="utf-8") + "\nvocab:\n  risk_level: [low, medium, high, critical]\n",
+            encoding="utf-8",
+        )
+        code, out = self.run_audit()
+        self.assertEqual(code, 1)
+        self.assertIn("`Decision log.md` - setting `vocab.risk_level` changed since the document was finished", out)
+        self.assertNotIn("project.currency", out)
+        self.assertNotIn("Decision log.ar.md", out)
+
+        # Draft with differing recorded setting hash is reported behind; matching or absent is clean
+        (self.docs / "Decision log.ar.md").unlink()
+        draft_base = orig_text.replace("status: finished", "status: draft", 1)
+        dec_log.write_text(
+            with_hashes(f'source_hashes: {{decisions: "{h_dec}", vocab.risk_level: "{h_risk}", project.currency: "{h_cur}"}}', draft_base),
+            encoding="utf-8",
+        )
+        code, out = self.run_audit()
+        self.assertEqual(code, 1)
+        self.assertIn("## Stale", out)
+        self.assertIn("`Decision log.md` - draft is behind: setting `vocab.risk_level` changed since the draft was made", out)
+        self.assertNotIn("project.currency", out)
+
+        h_risk_new = da.setting_hash(pc.load_config(self.p), "vocab.risk_level")
+        dec_log.write_text(
+            with_hashes(f'source_hashes: {{decisions: "{h_dec}", vocab.risk_level: "{h_risk_new}", project.currency: "{h_cur}"}}', draft_base),
+            encoding="utf-8",
+        )
+        code, out = self.run_audit()
+        self.assertEqual(code, 0, out)
+
+        dec_log.write_text(with_hashes(f'source_hashes: {{decisions: "{h_dec}"}}', draft_base), encoding="utf-8")
+        code, out = self.run_audit()
+        self.assertEqual(code, 0, out)
 
 
 class Translations(unittest.TestCase):
