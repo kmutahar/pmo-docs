@@ -49,7 +49,7 @@ Record the result of this section in `$LOG/install.txt`: the list the agent prin
 
 ## 2. The install prompt
 
-In a fresh session, give each agent the exact prompt from [`README.md`](../README.md#let-an-agent-install-it) (replacing the tag only if testing an unreleased commit).
+In a fresh session, give each agent the exact prompt from [`README.md`](../../README.md#let-an-agent-install-it) (replacing the tag only if testing an unreleased commit).
 
 The prompt must end with the agent asking before any write. Answer yes only to the install step, and record each question the agent asked in `$LOG/install.txt`.
 

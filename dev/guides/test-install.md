@@ -268,4 +268,4 @@ The README says other agents can take the zip from the GitHub release. This need
 
 Then share `$LOG` (or paste the failing step's output) with the agent, which fixes the README, the manifests or the skill and records the result in your `tmp/` notes.
 
-Not covered here: running the skill inside other agents (Part 4 only checks that the zip works; see `dev/agent-trial.md` for agent trials), Windows, and macOS. Agents not trialled there (Gemini CLI, Cursor, Copilot) stay "untested" in the README.
+Not covered here: running the skill inside other agents (Part 4 only checks that the zip works; see `dev/guides/agent-trial.md` for agent trials), Windows, and macOS. Agents not trialled there (Gemini CLI, Cursor, Copilot) stay "untested" in the README.

@@ -2,6 +2,12 @@
 
 Not shipped. Linked from [`AGENTS.md`](../AGENTS.md) (which holds the standing repo rules). Script usage is in each script's `--help`.
 
+## Layout of `dev/`
+
+- Scripts stay at the top (CI, hooks, tests and docs call them by path): `test.sh`, `scrub.sh`, `scrub-coverage.py`, `release`, `update-pyyaml`, `test-install`, `run-evals`, `run-evals-multi`, `eval-sync`, plus `eval_harness/` (the eval code) and `eval-runs-needed.txt` (eval-sync input).
+- `guides/` — manual checklists: install, walkthrough, other-agent trials.
+- `data/` — inputs the scripts read: `pyyaml-prune.patch`, `skillspector-baseline.yaml`.
+
 ## Checks
 
 Every check below writes its output to `.logs/` in the repo (git-ignored); `rm -rf .logs` clears it all. Throwaway work folders stay in `mktemp`.
@@ -19,19 +25,19 @@ Every check below writes its output to `.logs/` in the repo (git-ignored); `rm -
 - Before each release, run the free static scan (`--no-llm`, no usage) on a clean copy of the tracked files; a working tree with `__pycache__` gives false findings. From the repo root:
   ```sh
   scan=$(mktemp -d) && git archive HEAD skills/pmo-docs | tar -x -C "$scan" && mkdir -p .logs
-  skillspector scan "$scan/skills/pmo-docs" --baseline "$PWD/dev/skillspector-baseline.yaml" --no-llm 2>&1 | tee ".logs/skillspector-$(date -u +%Y%m%dT%H%M%SZ).txt"
+  skillspector scan "$scan/skills/pmo-docs" --baseline "$PWD/dev/data/skillspector-baseline.yaml" --no-llm 2>&1 | tee ".logs/skillspector-$(date -u +%Y%m%dT%H%M%SZ).txt"
   rm -rf "$scan"
   ```
 - Every baseline entry needs a reason checked against the code. Never baseline AE1 (incomplete analysis): an AE1 on `scripts/docs_audit.py` from static parser limits is a known scanner limit, and any other AE1 is a failed scan. Avoid apostrophes in `config.default.yaml` comments (they break the static parser).
 - The LLM scan (about 450 `claude` calls) runs only after a big change to scripts, `SKILL.md` safety rules or `allowed-tools`, not in the routine.
 
 ### Install, walkthrough and agent checklists
-- **Install check:** `bash dev/test-install` runs the no-login steps of [`dev/test-install.md`](test-install.md) in a throwaway `CLAUDE_CONFIG_DIR` (committed `HEAD`, before a tag); `--zip` adds Part 4 on the published release zip. The live-session steps (11 to 13, Part 3a) stay manual; the guide holds them and the failure table.
-- **Walkthrough check:** [`dev/test-walkthrough.md`](test-walkthrough.md) — runs [`docs/tutorials/walkthrough.md`](../docs/tutorials/walkthrough.md) commands and prompts in a throwaway `CLAUDE_CONFIG_DIR`; keep both files in step.
-- **Other-agent trials:** [`dev/agent-trial.md`](agent-trial.md) — trials Codex, Gemini CLI, Cursor and Copilot.
+- **Install check:** `bash dev/test-install` runs the no-login steps of [`dev/guides/test-install.md`](guides/test-install.md) in a throwaway `CLAUDE_CONFIG_DIR` (committed `HEAD`, before a tag); `--zip` adds Part 4 on the published release zip. The live-session steps (11 to 13, Part 3a) stay manual; the guide holds them and the failure table.
+- **Walkthrough check:** [`dev/guides/test-walkthrough.md`](guides/test-walkthrough.md) — runs [`docs/tutorials/walkthrough.md`](../docs/tutorials/walkthrough.md) commands and prompts in a throwaway `CLAUDE_CONFIG_DIR`; keep both files in step.
+- **Other-agent trials:** [`dev/guides/agent-trial.md`](guides/agent-trial.md) — trials Codex, Gemini CLI, Cursor and Copilot.
 
 ### Updating vendored PyYAML
-- Run `dev/update-pyyaml <unpacked sdist>` (script header has the steps; `dev/pyyaml-prune.patch` is the cut; edit `skills/pmo-docs/scripts/_vendor/VERSION` by hand).
+- Run `dev/update-pyyaml <unpacked sdist>` (script header has the steps; `dev/data/pyyaml-prune.patch` is the cut; edit `skills/pmo-docs/scripts/_vendor/VERSION` by hand).
 
 ## Working on a version
 

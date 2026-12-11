@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Automates dev/test-install.md Parts 1, 2, 3 (steps 4 to 10) and 5 in a throwaway Claude Code home: no login, no usage.
+# Automates dev/guides/test-install.md Parts 1, 2, 3 (steps 4 to 10) and 5 in a throwaway Claude Code home: no login, no usage.
 # Run before the tag (default: your committed HEAD as a local marketplace). Part 4 (release zip) runs only with --zip, after the tag.
 # Not covered (needs a login, do them by hand): steps 11 to 13 and Part 3a.
 # Usage: bash dev/test-install [--zip] [--keep] [--help]

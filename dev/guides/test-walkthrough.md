@@ -1,7 +1,7 @@
 # Check the walkthrough in a throwaway session
 
 A maintainer checklist, not shipped to users. Run it before each release. It does three things in a throwaway Claude Code home, with the plugin installed from your clone:
-- runs every command of [`docs/tutorials/walkthrough.md`](../docs/tutorials/walkthrough.md);
+- runs every command of [`docs/tutorials/walkthrough.md`](../../docs/tutorials/walkthrough.md);
 - checks that the outputs still match the page;
 - runs the agent prompts in a live session.
 

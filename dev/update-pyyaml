@@ -2,7 +2,7 @@
 # Update the vendored PyYAML to a new release, keeping the safe-only cut.
 # Usage (from anywhere; the script changes to the repo root; clean tree for the vendored folder):
 #   dev/update-pyyaml <path to an unpacked PyYAML sdist>            apply the saved cut to a new release
-#   dev/update-pyyaml --patch <path to an unpacked PyYAML sdist>    regenerate dev/pyyaml-prune.patch
+#   dev/update-pyyaml --patch <path to an unpacked PyYAML sdist>    regenerate dev/data/pyyaml-prune.patch
 #   dev/update-pyyaml -h | --help                                   show this help
 #   1. get the sdist:  pip download PyYAML==X.Y.Z --no-binary :all: --no-deps -d /tmp/pyyaml && tar xzf /tmp/pyyaml/*.tar.gz -C /tmp/pyyaml
 #   2. run:            dev/update-pyyaml /tmp/pyyaml/pyyaml-X.Y.Z
@@ -43,13 +43,13 @@ if [ "$mode" = patch ]; then
   git -C "$tmp" init -q && git -C "$tmp" add -A
   git -C "$tmp" -c user.name=x -c user.email=x@x -c commit.gpgsign=false commit -q -m upstream
   rm -rf "${tmp:?}/$dest" && mkdir "$tmp/$dest" && cp "$dest"/*.py "$tmp/$dest"/
-  git -C "$tmp" -c diff.noprefix=false -c diff.mnemonicPrefix=false diff --no-ext-diff --no-color > dev/pyyaml-prune.patch
-  echo "wrote dev/pyyaml-prune.patch ($(wc -l < dev/pyyaml-prune.patch) lines)"
+  git -C "$tmp" -c diff.noprefix=false -c diff.mnemonicPrefix=false diff --no-ext-diff --no-color > dev/data/pyyaml-prune.patch
+  echo "wrote dev/data/pyyaml-prune.patch ($(wc -l < dev/data/pyyaml-prune.patch) lines)"
   exit 0
 fi
 [ -z "$(git status --porcelain -- "$dest")" ] || { echo "commit or stash changes in $dest first" >&2; exit 2; }
 rm -rf "$dest" && mkdir "$dest" && cp "$src"/lib/yaml/*.py "$dest"/
 cp "$src/LICENSE" skills/pmo-docs/scripts/_vendor/PyYAML-LICENSE
-git apply dev/pyyaml-prune.patch || { echo "patch did not apply: redo the cut by hand (see header)" >&2; exit 1; }
+git apply dev/data/pyyaml-prune.patch || { echo "patch did not apply: redo the cut by hand (see header)" >&2; exit 1; }
 python3 -m unittest tests.test_vendor
 echo "done: now edit _vendor/VERSION and run the full tests and dev/scrub.sh"
