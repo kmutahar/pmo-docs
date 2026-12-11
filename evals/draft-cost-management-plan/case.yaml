@@ -1,0 +1,5 @@
+schema_version: "1.0"
+name: draft-cost-management-plan
+description: Draft a cost management plan from the Acme config and registers; the draft must quote budget categories, currency, exchange rates and amber over-budget percent, link rather than repeat budget-report tables, invent no extra figures and leave registers untouched.
+context:
+  scaffold_script: scaffold.sh

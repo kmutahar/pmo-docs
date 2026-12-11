@@ -1,0 +1,5 @@
+schema_version: "1.0"
+name: draft-stage-plan
+description: Draft a stage plan for 2026-03-01 to 2026-03-31 from the Acme registers; the draft must leave the generator's rows unchanged, invent no tolerances or figures and leave registers untouched.
+context:
+  scaffold_script: scaffold.sh

@@ -1,0 +1,5 @@
+schema_version: "1.0"
+name: draft-statement-of-work
+description: Draft a statement of work for vendor Example Payments Ltd (VND-001) from the Acme registers; the draft must state it is not a legal contract, invent no figures or contract terms and leave registers untouched.
+context:
+  scaffold_script: scaffold.sh

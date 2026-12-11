@@ -33,7 +33,7 @@ Work from the project root (the folder that holds `pmo/`). From a subfolder, go 
 | to translate a document, bring a translation back in step, or find where a translation lives | `references/translate.md` |
 | to take tasks, finished work or decisions from a chat export or a long pasted conversation | `references/intake.md` |
 | to add a language | `references/extend.md` |
-| discovery notes, a project proposal, a feasibility study, a business case, a project plan, charter, stakeholder plan, roadmap, weekly plan, capacity plan, quality plan, budget report or team checklist | `references/plan.md` |
+| discovery notes, a project proposal, a feasibility study, a business case, a benefits management plan, a project plan, charter, stakeholder plan, roadmap, weekly plan, capacity plan, quality plan, budget report, team checklist, a management plan (risk, scope, requirements, schedule, cost, resource, communications, procurement, change or configuration), a statement of work, a product description or a development approach | `references/plan.md` |
 | a change request, decision, sign-off, definition of done, meeting agenda, minutes, retrospective, project kickoff, RACI matrix, project closure, handover plan, benefits review or lessons learned document, or to promote a pre-project after a Go decision | `references/govern.md` |
 | a new doc type, register, recipe, template override or config change | `references/extend.md` |
 | `weekly-status` | `references/weekly-status.md` |
@@ -43,6 +43,7 @@ Work from the project root (the folder that holds `pmo/`). From a subfolder, go 
 | `docs-audit` | `references/docs-audit.md` |
 | `team-review` (a review checklist per person, as Markdown or CSV) | `references/team-review.md` |
 | `work-order` (open tasks per person, ordered by priority and due date) | `references/work-order.md` |
+| `stage-plan` (one delivery stage: dates, deliverables, milestones, tasks, capacity, budget and tests) | `references/stage-plan.md` |
 | to run a recipe on a schedule | `references/schedule.md` |
 | to commit, stage or push | `references/git.md` |
 

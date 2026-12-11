@@ -346,6 +346,30 @@ _Avoid_: stale (that word is for finished documents and views)
 The `meeting-agenda` document: the items a coming meeting must handle, taken from the registers, each with its time. Minutes (`meeting-minutes`) record what happened.
 _Avoid_: meeting plan
 
+**Management plan**:
+One of the ten Planning-family plans (`risk-`, `scope-`, `requirements-`, `schedule-`, `cost-`, `resource-`, `communications-`, `procurement-`, `change-`, `configuration-management-plan`) that follow PMI names and define how that area is run. They share one section layout, link to related delivery or governance documents instead of repeating their tables, and may quote config settings tracked through `quoted_settings`.
+_Avoid_: subsidiary plan, knowledge area plan
+
+**Benefits management plan**:
+The `benefits-management-plan` document (Initiating family), drafted after the business case is approved and before delivery starts: strategic alignment, promised benefits, measurement and review schedule, dis-benefits, risks to the benefits and ownership after handover.
+_Avoid_: value realisation plan, benefits plan
+
+**Statement of work**:
+The `statement-of-work` document: purpose, scope in and out, deliverables with acceptance and approver, schedule, payment, standards and roles for work scoped to an external vendor. It is not a legal contract; it may show `vendors.contract_ref` and links to budget lines through `budget.vendor`.
+_Avoid_: SOW, contract, vendor agreement
+
+**Product description**:
+The `product-description` document (follows PRINCE2 names), one per deliverable (`goals` entry): purpose, parts, format, quality criteria, tolerance, check method and producer/reviewer/approver responsibilities.
+_Avoid_: deliverable spec, product spec
+
+**Development approach**:
+The `development-approach` document: whether delivery is predictive, adaptive or hybrid and why, the phases and milestone exit criteria that end each, delivery rhythm and per-deliverable differences.
+_Avoid_: delivery methodology, SDLC doc
+
+**Stage plan**:
+The `stage-plan` document (follows PRINCE2 names) for one time-bounded delivery stage (defined by dates or an end milestone, distinct from `project.stage`): `generate.py` pre-fills stage dates, deliverables, milestones, open tasks, team capacity, budget lines and linked tests, and the agent drafts stage goal, tolerances, quality checks and risks.
+_Avoid_: phase plan, sprint plan
+
 ## Languages
 
 **Language**:

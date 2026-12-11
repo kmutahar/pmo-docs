@@ -6,7 +6,7 @@ Neutral specifications for looking up `pmo-docs` scripts, configuration keys, re
 
 Consult these pages for command names, launcher behaviour, configuration keys and the `pmo/` folder layout.
 
-- [Scripts, launcher, commands and recipes reference](scripts.md): all 14 CLI scripts, migration scripts, `pmo/bin/pmo`, Claude Code slash commands and the 7 named recipes.
+- [Scripts, launcher, commands and recipes reference](scripts.md): all 14 CLI scripts, migration scripts, `pmo/bin/pmo`, Claude Code slash commands and the 8 named recipes.
 - [Configuration reference (`pmo/config.yaml`)](configuration.md): top-level sections, merge rules, keys and publish modes (linking to [`config.default.yaml`](../../skills/pmo-docs/assets/config.default.yaml) for default values).
 - [Project folder reference (`pmo/`)](project-folder.md): complete directory tree, what to commit to git and what stays local.
 
@@ -15,7 +15,7 @@ Consult these pages for command names, launcher behaviour, configuration keys an
 Consult these pages for built-in registers, document types, shipped framework stacks and `1.x` stability rules.
 
 - [Registers reference](registers.md): every core and optional register, filenames, id prefixes and validation rules.
-- [Document types reference](document-types.md): every doc type by stage, filename tokens and the generator types.
+- [Document types reference](document-types.md): all 56 built-in doc types by stage, filename tokens and the 14 generator types.
 - [Stacks reference](stacks.md): all 16 shipped stack names, detection rules and the six-heading custom stack file contract.
 - [Stability and limits reference](stability-and-limits.md): `1.x` compatibility promise, runtime requirements and known functional limits.
 

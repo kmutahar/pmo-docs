@@ -1,0 +1,5 @@
+schema_version: "1.0"
+name: draft-communications-management-plan
+description: Draft a communications management plan from the Acme config and registers; the draft must quote project.week_start, link rather than repeat stakeholder-plan tables, invent no SLAs or extra frequencies and leave registers untouched.
+context:
+  scaffold_script: scaffold.sh

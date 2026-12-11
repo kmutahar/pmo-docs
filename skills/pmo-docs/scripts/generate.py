@@ -2,7 +2,7 @@
 """Generate a document from templates and registers.
 
 Usage:
-    python3 generate.py <type> [period] [--week] [--as-of YYYY-MM-DD] [--subproject ID] [--stdout] [--project ROOT]
+    python3 generate.py <type> [period] [--week] [--as-of YYYY-MM-DD] [--subproject ID] [--title TEXT] [--task ID] [--milestone ID] [--from YYYY-MM-DD] [--to YYYY-MM-DD] [--stdout] [--project ROOT]
 
 --subproject is for a doc type with per_subproject: true: it fills {subproject} in the name and keeps only the register entries whose `subproject` field matches.
 
@@ -53,6 +53,7 @@ class Ctx:
     data: dict[str, list[dict]]
     names: dict[str, str]
     tasks: tuple = ()  # --task ids (work-order only)
+    milestone: str | None = None  # --milestone id (stage-plan only)
 
 
 @dataclass
@@ -1573,6 +1574,259 @@ def generate_raci_matrix(ctx: Ctx) -> Filled:
     )
 
 
+def _window_months(start: datetime.date, end: datetime.date) -> list[str]:
+    """Ordered list of YYYY-MM strings overlapping [start, end] inclusive."""
+    months = []
+    y, m = start.year, start.month
+    while (y, m) <= (end.year, end.month):
+        months.append(f"{y:04d}-{m:02d}")
+        if m == 12:
+            y, m = y + 1, 1
+        else:
+            m += 1
+    return months
+
+
+def _owner_slugs(val) -> list[str]:
+    """Extract non-empty owner slugs or strings from a single value or list."""
+    if val is None or val == "" or val == []:
+        return []
+    items = val if isinstance(val, list) else [val]
+    return [str(x).strip() for x in items if x is not None and str(x).strip()]
+
+
+def resolve_stage_window(data, milestone_id, from_date, to_date):
+    """((start, end), error_message) for stage-plan."""
+    if milestone_id is not None:
+        ms = next((m for m in data.get("milestones", []) if m.get("id") == milestone_id), None)
+        if ms is None:
+            return None, f"unknown milestone {milestone_id!r}"
+        start = from_date if from_date is not None else pc.to_date(ms.get("start"))
+        end = to_date if to_date is not None else pc.to_date(ms.get("due"))
+        if start is None:
+            return None, f"milestone {milestone_id} has no start date; pass --from YYYY-MM-DD"
+        if end is None:
+            return None, f"milestone {milestone_id} has no due date; pass --to YYYY-MM-DD"
+        due = pc.to_date(ms.get("due"))
+        if due is not None and start <= end and not start <= due <= end:
+            return None, f"milestone {milestone_id} is due {due}, outside the stage {start} to {end}"
+    else:
+        if from_date is None or to_date is None:
+            return None, "stage-plan needs a window: pass --from YYYY-MM-DD --to YYYY-MM-DD, or --milestone ID"
+        start, end = from_date, to_date
+    if start > end:
+        return None, f"stage start {start} is after end {end}"
+    return (start, end), None
+
+
+@generator("stage-plan")
+def generate_stage_plan(ctx: Ctx) -> Filled:
+    w_start, w_end = ctx.window
+    months = _window_months(w_start, w_end)
+    month_set = set(months)
+
+    if ctx.milestone:
+        end_ms = next((m for m in ctx.data.get("milestones", []) if m.get("id") == ctx.milestone), None)
+        ms_title = pc.inline(end_ms.get("title") or "not recorded") if end_ms else "not recorded"
+        end_ms_label = f"`{ctx.milestone}` {ms_title}"
+    else:
+        end_ms_label = "not set"
+
+    # 1. Milestones due in window
+    stage_milestones = []
+    for m in ctx.data.get("milestones", []):
+        d = pc.to_date(m.get("due"))
+        if d is not None and w_start <= d <= w_end:
+            stage_milestones.append((d, id_number(m.get("id")), m))
+    stage_milestones.sort(key=lambda x: (x[0], x[1]))
+    ms_entries = [x[2] for x in stage_milestones]
+
+    ms_rows = [
+        [
+            f"`{m.get('id')}`" if m.get("id") else "not set",
+            m.get("title") or "not recorded",
+            str(m.get("start")) if m.get("start") else "not set",
+            str(m.get("due")) if m.get("due") else "not set",
+            pc.person(m.get("owner"), ctx.names),
+            m.get("exit_criteria") or "not set",
+            m.get("status") or "not recorded",
+        ]
+        for m in ms_entries
+    ]
+
+    # 2. Open tasks due in window; undated open tasks become a note:
+    task_closed = set(pc.statuses(ctx.cfg, "tasks", "closed"))
+    prio_list = ctx.cfg.get("vocab", {}).get("priority_order") or []
+    prio_rank = {p: i for i, p in enumerate(prio_list)}
+
+    stage_tasks = []
+    undated_open = []
+    for t in ctx.data.get("tasks", []):
+        if t.get("status") in task_closed:
+            continue
+        d = pc.to_date(t.get("due"))
+        if d is None:
+            undated_open.append(t)
+        elif w_start <= d <= w_end:
+            stage_tasks.append((d, prio_rank.get(t.get("priority"), len(prio_list)), id_number(t.get("id")), t))
+
+    stage_tasks.sort(key=lambda x: (x[0], x[1], x[2]))
+    task_entries = [x[3] for x in stage_tasks]
+
+    task_rows = [
+        [
+            f"`{t.get('id')}`" if t.get("id") else "not set",
+            t.get("title") or "not recorded",
+            format_id_list(t.get("goal")),
+            pc.person(t.get("owner"), ctx.names),
+            str(t.get("start")) if t.get("start") else "not set",
+            str(t.get("due")) if t.get("due") else "not set",
+            t.get("priority") or "not set",
+            t.get("status") or "not recorded",
+        ]
+        for t in task_entries
+    ]
+
+    notes = []
+    if undated_open:
+        undated_open.sort(key=lambda t: id_number(t.get("id")))
+        count = len(undated_open)
+        sample = [str(t.get("id")) for t in undated_open[:10]]
+        more = f", and {count - 10} more" if count > 10 else ""
+        notes.append(f"{count} open tasks have no due date: {', '.join(sample)}{more}")
+
+    # 3. Goals pointed to by stage open tasks (deliverables)
+    goal_ids = set()
+    for t in task_entries:
+        g = t.get("goal")
+        for gid in (g if isinstance(g, list) else [g]):
+            if gid:
+                goal_ids.add(gid)
+
+    stage_goals = sorted(
+        (g for g in ctx.data.get("goals", []) if g.get("id") in goal_ids),
+        key=lambda g: id_number(g.get("id")),
+    )
+    goal_rows = [
+        [
+            f"`{g.get('id')}`" if g.get("id") else "not set",
+            g.get("title") or "not recorded",
+            g.get("output") or "not recorded",
+            g.get("acceptance") or "not set",
+            pc.person(g.get("owner"), ctx.names),
+            str(g.get("due")) if g.get("due") else "not set",
+        ]
+        for g in stage_goals
+    ]
+
+    # 4. Owners of stage milestones and open tasks, and their capacity for the window's months
+    roster_entries = ctx.data.get("roster", [])
+    roster_roles = {r.get("slug"): r.get("role") for r in roster_entries if isinstance(r, dict) and r.get("slug")}
+    roster_order = [r.get("slug") for r in roster_entries if isinstance(r, dict) and r.get("slug")]
+
+    stage_owner_set = set()
+    for entry in (*ms_entries, *task_entries):
+        for slug in _owner_slugs(entry.get("owner")):
+            stage_owner_set.add(slug)
+
+    ordered_owners = [s for s in roster_order if s in stage_owner_set]
+    ordered_owners += sorted(s for s in stage_owner_set if s not in set(roster_order))
+
+    cap_lookup = {}
+    for c in ctx.data.get("capacity", []):
+        cp = c.get("period")
+        who = c.get("person")
+        if cp and who:
+            cap_lookup[(str(who).strip(), str(cp).strip())] = c
+
+    cap_rows = []
+    for slug in ordered_owners:
+        person_name = pc.person(slug, ctx.names)
+        role = roster_roles.get(slug) or "not set"
+        for month in months:
+            cap = cap_lookup.get((slug, month))
+            wd = cap.get("working_days") if cap else None
+            ld = cap.get("leave_days") if cap else None
+            has_wd = pc.is_number(wd)
+            has_ld = pc.is_number(ld)
+            wd_str = pc.fmt_amount(wd) if has_wd else "not provided"
+            ld_str = pc.fmt_amount(ld) if has_ld else "not provided"
+            avail_str = pc.fmt_amount(wd - ld) if (has_wd and has_ld) else "not provided"
+            open_count = sum(
+                1 for d, _, _, t in stage_tasks
+                if d.strftime("%Y-%m") == month and slug in _owner_slugs(t.get("owner"))
+            )
+            cap_rows.append([person_name, role, month, wd_str, ld_str, avail_str, str(open_count)])
+
+    # 5. Budget lines whose period month overlaps the window
+    currency = (ctx.cfg.get("project") or {}).get("currency")
+    budget_closed = set(pc.statuses(ctx.cfg, "budget", "closed"))
+    stage_budget = sorted(
+        (
+            b for b in ctx.data.get("budget", [])
+            if b.get("status") not in budget_closed and b.get("period") in month_set
+        ),
+        key=lambda b: (str(b.get("period") or ""), id_number(b.get("id"))),
+    )
+    budget_rows = []
+    for b in stage_budget:
+        _, appr, act, comm, forecast, _ = _budget_amounts(b, ctx.cfg)
+        amt = lambda v: pc.fmt_amount(v) if v is not None else "not provided"  # noqa: E731
+        budget_rows.append([
+            f"`{b.get('id')}`" if b.get("id") else "not set",
+            b.get("item") or "not recorded",
+            b.get("category") or "not set",
+            str(b.get("period")),
+            amt(appr),
+            amt(act),
+            amt(comm),
+            amt(forecast),
+        ])
+    budget_body = (f"Amounts in {currency}.\n\n" if currency else "") + pc.md_table(
+        ["ID", "Item", "Category", "Period", "Approved", "Actual", "Committed", "Forecast"],
+        budget_rows,
+    ).strip()
+
+    # 6. Tests linked by tests.task or tasks.tests to stage open tasks
+    stage_task_ids = {t.get("id") for t in task_entries if t.get("id")}
+    test_rows = []
+    for tst in sorted(ctx.data.get("tests", []), key=lambda x: id_number(x.get("id"))):
+        raw_task = tst.get("task")
+        linked = [str(x) for x in (raw_task if isinstance(raw_task, list) else [raw_task]) if x]
+        for t in task_entries:
+            named = t.get("tests")
+            if tst.get("id") in (named if isinstance(named, list) else [named]) and str(t.get("id")) not in linked:
+                linked.append(str(t.get("id")))
+        matched = [tid for tid in linked if tid in stage_task_ids]
+        if matched:
+            test_rows.append([
+                f"`{tst.get('id')}`" if tst.get("id") else "not set",
+                tst.get("title") or "not recorded",
+                format_id_list(matched),
+                tst.get("kind") or "not set",
+                tst.get("status") or "not recorded",
+                pc.person(tst.get("owner"), ctx.names),
+            ])
+
+    return Filled(
+        values={
+            "start": str(w_start),
+            "end": str(w_end),
+            "milestone": end_ms_label,
+        },
+        sections={
+            "Deliverables": pc.md_table(["ID", "Deliverable", "Output", "Acceptance", "Owner", "Due"], goal_rows).strip(),
+            "Milestones": pc.md_table(["ID", "Milestone", "Start", "Due", "Owner", "Exit criteria", "Status"], ms_rows).strip(),
+            "Tasks": pc.md_table(["ID", "Task", "Goal", "Owner", "Start", "Due", "Priority", "Status"], task_rows).strip(),
+            "Team and capacity": pc.md_table(["Person", "Role", "Month", "Working days", "Leave", "Available days", "Open tasks"], cap_rows).strip(),
+            "Budget": budget_body,
+            "Tests": pc.md_table(["ID", "Test", "Task", "Kind", "Status", "Owner"], test_rows).strip(),
+        },
+        slots={},
+        notes=notes,
+    )
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     pc.add_project_arg(ap)
@@ -1584,6 +1838,9 @@ def main(argv=None) -> int:
     ap.add_argument("--subproject", metavar="ID", help="for a per_subproject doc type: the sub-project the document is about")
     ap.add_argument("--title", help="file name title, as for where.py --title (a second document of one type, e.g. another work order)")
     ap.add_argument("--task", action="append", default=[], metavar="ID", help="work-order only: list just this task (repeatable)")
+    ap.add_argument("--milestone", metavar="ID", help="stage-plan only: end milestone id whose start..due sets the stage window")
+    ap.add_argument("--from", dest="from_date", type=pc.as_of, metavar="YYYY-MM-DD", help="stage-plan only: stage start date (YYYY-MM-DD)")
+    ap.add_argument("--to", dest="to_date", type=pc.as_of, metavar="YYYY-MM-DD", help="stage-plan only: stage end date (YYYY-MM-DD)")
     ap.add_argument("--stdout", action="store_true", help="print document to stdout instead of writing to disk")
     args = ap.parse_args(argv)
 
@@ -1606,10 +1863,28 @@ def main(argv=None) -> int:
     if args.type not in doc_types:
         ap.error(f"unknown doc type {args.type!r}; known types: {', '.join(sorted(doc_types))}")
 
+    if args.task and args.type != "work-order":
+        ap.error("--task is for work-order only")
+    if args.type != "stage-plan" and (args.milestone is not None or args.from_date is not None or args.to_date is not None):
+        ap.error("--milestone, --from and --to are for stage-plan only")
+
     info = doc_types[args.type]
     if info.get("generator") is not True or args.type not in GENERATORS:
         print(f"ERROR doc type `{args.type}` has no generator configured; the agent drafts this document from its template (references/draft.md)", file=sys.stderr)
         return 2
+
+    if args.type == "stage-plan":
+        if args.milestone is not None and not args.milestone.strip():
+            ap.error("milestone cannot be empty")
+        if args.milestone is None:
+            if args.from_date is None and args.to_date is None:
+                ap.error("stage-plan needs a window: pass --from YYYY-MM-DD --to YYYY-MM-DD, or --milestone ID")
+            if args.from_date is None:
+                ap.error("--to requires --from (or --milestone)")
+            if args.to_date is None:
+                ap.error("--from requires --to (or --milestone)")
+            if args.from_date > args.to_date:
+                ap.error(f"stage start {args.from_date} is after end {args.to_date}")
 
     try:
         w_start = pc.week_start(cfg)
@@ -1650,6 +1925,14 @@ def main(argv=None) -> int:
     if args.subproject:
         data = pc.for_subproject(cfg, data, args.subproject)
 
+    milestone_id = args.milestone.strip() if args.milestone is not None else None
+    if args.type == "stage-plan":
+        stage_window, stage_err = resolve_stage_window(data, milestone_id, args.from_date, args.to_date)
+        if stage_err:
+            print(f"ERROR {stage_err}", file=sys.stderr)
+            return 2
+        window = stage_window
+
     tpl_name = info.get("template", f"{args.type}.md")
     try:
         tpl_path, _ = pc.find_asset(root, cfg, "templates", tpl_name)
@@ -1673,6 +1956,7 @@ def main(argv=None) -> int:
         data=data,
         names=names,
         tasks=tuple(args.task),
+        milestone=milestone_id,
     )
 
     gen_fn = GENERATORS[args.type]

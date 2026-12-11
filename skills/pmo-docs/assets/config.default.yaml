@@ -720,6 +720,147 @@ doc_types:
     stale_days: 60
     when: Before the product reaches its first users, and when a screen or a role changes.
     regenerate: A screen, a requirement or a permission changes.
+  risk-management-plan:
+    title: Risk management plan
+    family: Planning
+    template: risk-management-plan.md
+    name: "{title}.md"
+    generated_from: [risks]
+    quoted_settings: [vocab.risk_level, vocab.risk_status]
+    stale_days: 90
+    when: at project planning, before delivery starts
+    regenerate: when risk levels, risk statuses or escalation rules change
+  scope-management-plan:
+    title: Scope management plan
+    family: Planning
+    template: scope-management-plan.md
+    name: "{title}.md"
+    generated_from: [goals, requirements]
+    stale_days: 90
+    when: at project planning, before the scope baseline is set
+    regenerate: when how scope is defined or deliverables are accepted changes
+  requirements-management-plan:
+    title: Requirements management plan
+    family: Planning
+    template: requirements-management-plan.md
+    name: "{title}.md"
+    generated_from: [requirements, tests]
+    stale_days: 90
+    when: at project planning, before requirements are collected
+    regenerate: when how requirements are prioritised or traced to tests changes
+  schedule-management-plan:
+    title: Schedule management plan
+    family: Planning
+    template: schedule-management-plan.md
+    name: "{title}.md"
+    generated_from: [milestones, dependencies]
+    quoted_settings: [project.rag_amber_milestone_days, project.week_start]
+    stale_days: 90
+    when: at project planning, before the schedule baseline is set
+    regenerate: when scheduling rules, week start or milestone warning windows change
+  cost-management-plan:
+    title: Cost management plan
+    family: Planning
+    template: cost-management-plan.md
+    name: "{title}.md"
+    generated_from: [budget]
+    quoted_settings: [vocab.budget_category, project.currency, project.exchange_rates, project.rag_amber_budget_over_percent]
+    stale_days: 90
+    when: at project planning, before budget lines are approved
+    regenerate: when budget categories, currency, exchange rates or over-budget limits change
+  resource-management-plan:
+    title: Resource management plan
+    family: Planning
+    template: resource-management-plan.md
+    name: "{title}.md"
+    generated_from: [roster, teams, capacity, raci]
+    stale_days: 90
+    when: at project planning, before staffing and capacity plans are set
+    regenerate: when staffing, leave or team assignment rules change
+  communications-management-plan:
+    title: Communications management plan
+    family: Planning
+    template: communications-management-plan.md
+    name: "{title}.md"
+    generated_from: [stakeholders, roster]
+    quoted_settings: [project.week_start]
+    stale_days: 90
+    when: at project planning, alongside the stakeholder plan
+    regenerate: when meetings, report rhythm, channels or week start change
+  procurement-management-plan:
+    title: Procurement management plan
+    family: Planning
+    template: procurement-management-plan.md
+    name: "{title}.md"
+    generated_from: [vendors, budget]
+    stale_days: 90
+    when: at project planning, before external suppliers are engaged
+    regenerate: when supplier selection, contract kinds or renewal tracking rules change
+  change-management-plan:
+    title: Change management plan
+    family: Planning
+    template: change-management-plan.md
+    name: "{title}.md"
+    generated_from: [changes]
+    quoted_settings: [vocab.change_status]
+    stale_days: 90
+    when: at project planning, before the first baseline is set
+    regenerate: when change approval authority, change steps or change statuses change
+  configuration-management-plan:
+    title: Configuration management plan
+    family: Planning
+    template: configuration-management-plan.md
+    name: "{title}.md"
+    generated_from: [environments]
+    stale_days: 90
+    when: at project planning, before code or documents are baselined
+    regenerate: when version control, naming, versioning or environment rules change
+  benefits-management-plan:
+    title: Benefits management plan
+    family: Initiating
+    template: benefits-management-plan.md
+    name: "{title}.md"
+    generated_from: [benefits, objectives, risks, assumptions]
+    stale_days: 90
+    when: after the business case is approved, before delivery starts
+    regenerate: when benefits, objectives, risks or assumptions change
+  statement-of-work:
+    title: Statement of work
+    family: Planning
+    template: statement-of-work.md
+    name: "{title}.md"
+    generated_from: [vendors, requirements, milestones, budget, goals]
+    stale_days: 90
+    when: when a defined piece of work is scoped for an external vendor
+    regenerate: when the vendor's goals, requirements, milestones or budget lines change
+  product-description:
+    title: Product description
+    family: Planning
+    template: product-description.md
+    name: "{title}.md"
+    generated_from: [goals, tasks, requirements, tests, roster]
+    stale_days: 90
+    when: before building a deliverable, one per goal
+    regenerate: when the goal's acceptance criteria, linked tasks, requirements or tests change
+  development-approach:
+    title: Development approach
+    family: Planning
+    template: development-approach.md
+    name: "{title}.md"
+    generated_from: [goals, milestones]
+    stale_days: 90
+    when: at project planning, before delivery starts
+    regenerate: when the delivery approach, phases or milestone exit criteria change
+  stage-plan:
+    title: Stage plan
+    family: Planning
+    template: stage-plan.md
+    name: "{title}.md"
+    generated_from: [goals, milestones, tasks, roster, capacity, budget, risks, tests]
+    stale_days: 30
+    generator: true
+    when: before each delivery stage starts
+    regenerate: when tasks, milestones, capacity, budget or tests in the stage change
 
 # Publishing: copies finished documents after /pmo-docs:publish, or after a yes to the dry-run listing.
 # mode: none (default, nothing is published), folder (a folder inside this project) or repo (the top folder of

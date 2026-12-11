@@ -32,6 +32,7 @@ Where each planning document gets its content and what to ask. Producing the doc
 | project-proposal | the discovery notes or the user's brief; no registers | purpose, recommendation |
 | feasibility-study | `objectives`, `assumptions`, `risks`, the proposal or notes; at least two approaches (one may be do nothing); a rating nobody gave is `not assessed` | the question, the approaches |
 | business-case | `objectives`, `budget`, `risks`, `benefits` when it exists (`effect: disbenefit` entries go under costs or risks), the feasibility study; always keep Do nothing; a figure nobody gave is `not set`; Gate 0 stays blank | the options, costs, benefits and their measures |
+| benefits-management-plan | `benefits` (entries with `effect: disbenefit` listed apart), `objectives`, `risks`, `assumptions` | measurement method, data source, ownership after handover |
 | project-charter | `objectives`, `goals`, `budget`, `assumptions`, `roster`, `stakeholders` when present | purpose, in and out of scope, who approves |
 | stakeholder-plan | generated (`generate.py` pre-fills summary and communication matrix); `stakeholders`, `roster` | message or document per audience, engagement approach, escalation path |
 | project-plan | generated (`generate.py` pre-fills tables from registers); `tasks`, `milestones`, `goals`, `teams`, `risks`, `assumptions`, `dependencies`, `changes`, `roster` | the objective of the period |
@@ -41,6 +42,20 @@ Where each planning document gets its content and what to ask. Producing the doc
 | quality-plan | `requirements`, `tests` (one row per `vocab.test_kind` in use), `environments`, `goals` (`acceptance`, `accepted_by`); definition of done from `SKILL.md`, plus the house rules (`paths.house_rules`); a requirement with no linked test is flagged, not invented | quality standards, review gates |
 | budget-report | generated (`generate.py` pre-fills summary, budget lines, variance tables and over-budget list from `budget`; amounts need `project.currency`); `changes` (accepted change requests whose impact touches cost, listed by id) | nothing |
 | team-checklist | generated (`generate.py` pre-fills checklist from registers); `tasks`, `teams`, `milestones` | nothing |
+| risk-management-plan | `risks`, config (`vocab.risk_level`, `vocab.risk_status`), house rules; link to project plan Risks table | categories, response types, escalation thresholds, review rhythm |
+| scope-management-plan | `goals`, `requirements`, house rules; link to `scope-wbs` | how scope is defined, acceptance rules, escalation thresholds, review rhythm |
+| requirements-management-plan | `requirements`, `tests`, house rules; link to `functional-requirements` and `quality-plan` | collecting, prioritising and tracing rules, escalation thresholds, review rhythm |
+| schedule-management-plan | `milestones`, `dependencies`, config (`project.rag_amber_milestone_days`, `project.week_start`), house rules; link to `roadmap` | scheduling method, units, escalation thresholds, review rhythm |
+| cost-management-plan | `budget`, config (`vocab.budget_category`, `project.currency`, `project.exchange_rates`, `project.rag_amber_budget_over_percent`), house rules; link to `budget-report` | estimating rules, escalation thresholds, review rhythm |
+| resource-management-plan | `roster`, `teams`, `capacity`, `raci`, house rules; link to `capacity-plan` and `raci-matrix` | adding and releasing people, leave rules, escalation thresholds, review rhythm |
+| communications-management-plan | `stakeholders`, `roster`, config (`project.week_start`), house rules; link to `stakeholder-plan` | meetings, report rhythm, channels, escalation thresholds |
+| procurement-management-plan | `vendors`, `budget`, house rules; link to the `vendors` view | supplier selection criteria, contract kinds, renewal tracking, escalation thresholds |
+| change-management-plan | `changes`, config (`vocab.change_status`), house rules; link to `change-request` | who decides, change steps, escalation thresholds, review rhythm |
+| configuration-management-plan | `environments`, house rules | what is under version control, naming and versions, which copy is current, escalation thresholds |
+| statement-of-work | `vendors` (`contract_ref` only; not a legal contract), `requirements`, `milestones`, `budget` (linked by `budget.vendor`), `goals`; one per vendor: `--title "Statement of work <VND-id>"`, at Draft and Finish | the vendor, scope in and out, payment terms, standards |
+| product-description | one `goals` entry (`owner`, `accepted_by`, `acceptance`), linked `tasks`, `requirements`, `tests`, `roster`; one per goal: `--title "Product description <GL-id>"`, at Draft and Finish | the deliverable (goal), format, tolerance, check method, reviewer |
+| development-approach | `goals`, `milestones` (`exit_criteria`) | approach (predictive, adaptive or hybrid) and why, delivery rhythm, per-deliverable differences |
+| stage-plan | recipe `references/stage-plan.md` (`generate.py` pre-fills stage dates, `goals`, `milestones`, `tasks`, `roster`, `capacity`, `budget`, `tests`; agent fills prose and `risks`) | stage dates (`--from`/`--to`) or end milestone (`--milestone`), stage goal, tolerances |
 
 
 ## Do not

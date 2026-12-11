@@ -1,0 +1,5 @@
+schema_version: "1.0"
+name: draft-benefits-management-plan
+description: Draft a benefits management plan from the Acme registers; the draft must exist, copy BEN-001 without inventing missing baseline/target figures, mark dis-benefits as not recorded and leave registers untouched.
+context:
+  scaffold_script: scaffold.sh

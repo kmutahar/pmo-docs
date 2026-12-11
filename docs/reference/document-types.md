@@ -1,6 +1,6 @@
 # Document types reference
 
-This page specifies all 41 built-in doc types grouped by lifecycle category and lists the 13 doc types backed by `generate.py`. Per-project timing, regeneration notes, staleness windows (`stale_days`), `generated_from` lists and publish flags are rendered into each project's `pmo/views/catalogue.md` from [`config.default.yaml`](../../skills/pmo-docs/assets/config.default.yaml) and `pmo/config.yaml`.
+This page specifies all 56 built-in doc types grouped by lifecycle category and lists the 14 doc types backed by `generate.py`. Per-project timing, regeneration notes, staleness windows (`stale_days`), `generated_from` lists and publish flags are rendered into each project's `pmo/views/catalogue.md` from [`config.default.yaml`](../../skills/pmo-docs/assets/config.default.yaml) and `pmo/config.yaml`.
 
 ## Naming and period conventions
 
@@ -17,6 +17,7 @@ This page specifies all 41 built-in doc types grouped by lifecycle category and 
 | `project-proposal` | Project proposal | `{title}.md` | agent |
 | `feasibility-study` | Feasibility study | `{title}.md` | agent |
 | `business-case` | Business case | `{title}.md` | agent |
+| `benefits-management-plan` | Benefits management plan | `{title}.md` | agent |
 
 ## Planning
 
@@ -32,10 +33,28 @@ This page specifies all 41 built-in doc types grouped by lifecycle category and 
 | `capacity-plan` | Capacity plan | `{period} - {title}.md` | agent |
 | `quality-plan` | Quality plan | `{title}.md` | agent |
 | `team-checklist` | Team checklist | `{period} - {title}.md` | generator |
+| `risk-management-plan` | Risk management plan | `{title}.md` | agent |
+| `scope-management-plan` | Scope management plan | `{title}.md` | agent |
+| `requirements-management-plan` | Requirements management plan | `{title}.md` | agent |
+| `schedule-management-plan` | Schedule management plan | `{title}.md` | agent |
+| `cost-management-plan` | Cost management plan | `{title}.md` | agent |
+| `resource-management-plan` | Resource management plan | `{title}.md` | agent |
+| `communications-management-plan` | Communications management plan | `{title}.md` | agent |
+| `procurement-management-plan` | Procurement management plan | `{title}.md` | agent |
+| `change-management-plan` | Change management plan | `{title}.md` | agent |
+| `configuration-management-plan` | Configuration management plan | `{title}.md` | agent |
+| `statement-of-work` | Statement of work | `{title}.md` | agent |
+| `product-description` | Product description | `{title}.md` | agent |
+| `development-approach` | Development approach | `{title}.md` | agent |
+| `stage-plan` | Stage plan | `{title}.md` | generator |
 
 `scope-wbs` carries a numbered WBS tree (goals, then their tasks and subtasks) and a WBS dictionary with one row per goal; the generator fills both from the `goals` and `tasks` registers.
 
 `quality-plan` is drafted from `requirements`, `tests`, `environments` and `goals`; a requirement with no linked test is flagged.
+
+The ten management plans (`risk-` through `configuration-management-plan`) follow PMI names, share one section layout, link to the related delivery or governance documents instead of repeating their tables, and quote config settings checked for staleness through `quoted_settings`.
+
+`statement-of-work` scopes work for a named vendor (not a legal contract; links to a vendor through `budget.vendor` and may show `vendors.contract_ref`). `product-description` describes one deliverable (`goals` entry) per document. `development-approach` records whether delivery is predictive, adaptive or hybrid and its phase exit criteria. `stage-plan` follows PRINCE2 names; `generate.py` pre-fills its register tables for a `--milestone ID` or `--from YYYY-MM-DD --to YYYY-MM-DD` window.
 
 ## Status and delivery
 
@@ -89,9 +108,9 @@ Doc types that include `per_subproject: false` in the default config (ready to e
 
 ## Generators
 
-The 13 doc types with `generator: true` in [`config.default.yaml`](../../skills/pmo-docs/assets/config.default.yaml):
+The 14 doc types with `generator: true` in [`config.default.yaml`](../../skills/pmo-docs/assets/config.default.yaml):
 
-`benefits-review`, `budget-report`, `decision-log`, `defect-gap-report`, `delivery-report`, `lessons-learned`, `project-plan`, `raci-matrix`, `scope-wbs`, `stakeholder-plan`, `status-report`, `team-checklist`, `work-order`.
+`benefits-review`, `budget-report`, `decision-log`, `defect-gap-report`, `delivery-report`, `lessons-learned`, `project-plan`, `raci-matrix`, `scope-wbs`, `stage-plan`, `stakeholder-plan`, `status-report`, `team-checklist`, `work-order`.
 
 Set `doc_types.<type>.generator: null` in `pmo/config.yaml` to disable the generator for a doc type.
 

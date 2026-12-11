@@ -1,0 +1,5 @@
+schema_version: "1.0"
+name: draft-risk-management-plan
+description: Draft a risk management plan from the Acme config and registers; the draft must quote vocab.risk_level and vocab.risk_status, link rather than repeat the Risks table, invent no thresholds or frequencies and leave registers untouched.
+context:
+  scaffold_script: scaffold.sh

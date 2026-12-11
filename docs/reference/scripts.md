@@ -86,6 +86,7 @@ A recipe is a named request with fixed inputs and a dedicated playbook in `skill
 | `docs-audit` | Run `docs_audit.py` and draft a documentation audit report. | Yes | [`docs-audit.md`](../../skills/pmo-docs/references/docs-audit.md) |
 | `team-review` | Generate a per-person review checklist (Markdown or CSV) or preview a returned CSV with `--import`. | No | [`team-review.md`](../../skills/pmo-docs/references/team-review.md) |
 | `work-order` | Draft a work order listing open tasks per person ordered by priority and due date. | No | [`work-order.md`](../../skills/pmo-docs/references/work-order.md) |
+| `stage-plan` | Draft a stage plan for one delivery stage (dates or end milestone), pre-filled by `generate.py`. | No | [`stage-plan.md`](../../skills/pmo-docs/references/stage-plan.md) |
 
 ## Related
 
