@@ -16,6 +16,7 @@ Take an SVG from [`logo/`](logo/) or [`web/`](web/):
 | App icons | [`web/app-icon.svg`](web/app-icon.svg), [`web/app-icon-square.svg`](web/app-icon-square.svg), [`web/app-icon-maskable.svg`](web/app-icon-maskable.svg) |
 | Apple touch and installed-app icons | `web/apple-touch-icon.png`, `web/icon-192.png`, `web/icon-512.png`, `web/maskable-512.png` (generated) |
 | Web wiring (assumes icons at the site root) | [`web/site.webmanifest`](web/site.webmanifest), [`web/head-snippet.html`](web/head-snippet.html) |
+| Plugin icon | [`../skills/pmo-docs/.claude-plugin/icon.png`](../skills/pmo-docs/.claude-plugin/icon.png) (see [Plugin icon](#plugin-icon)) |
 
 Files marked "generated" (and the mockup board) are not stored in git. [`source/make.sh`](source/make.sh) creates them.
 
@@ -60,6 +61,31 @@ Needs:
 - Linux or macOS with `bash` and Python 3.9 or newer.
 - Google Chrome. `source/render/render_png.py` also supports other renderers; run it with `--which` to list them.
 - Network access on the first run, which installs `fonttools` and `brotli` into `source/.venv` (git ignores it).
+
+## Plugin icon
+
+The plugin icon, `skills/pmo-docs/.claude-plugin/icon.png`, is [`web/app-icon.svg`](web/app-icon.svg) rendered to PNG: the logo mark in white on a plum rounded square with transparent corners. `plugin.json` sets no `icon` key, so the plugin uses that default path.
+
+| Item | Requirement |
+|---|---|
+| Format | PNG or JPEG (SVG and WebP are not accepted) |
+| Shape | Square |
+| Size | 512 to 2048 pixels on each side |
+| File size | Under 256 KiB (the plugin directory limit) |
+| Colour | sRGB, no other embedded profile |
+| Location and name | `skills/pmo-docs/.claude-plugin/icon.png`, lower case |
+
+`claude plugin validate skills/pmo-docs` checks these rules. `tests/test_plugin.py` checks that the file is a PNG, square, 512 to 2048 pixels and under 256 KiB.
+
+**The listing icon is locked.** The file becomes the listing icon only once, the first time the plugin is saved or submitted in the developer portal. Changing it afterwards does not change the listing.
+
+To change it, edit `source/build.py`, run `source/make.sh`, then render the icon from the repository root:
+
+```bash
+python3 branding/source/render/render_png.py branding/web/app-icon.svg -o skills/pmo-docs/.claude-plugin/icon.png --size 512
+```
+
+Run `python3 -m unittest tests.test_plugin` and `claude plugin validate skills/pmo-docs` (no warnings). Keep it readable when small: one simple shape, no text, no thin lines, no imitation of another company's logo, and good on both white and near-black pages. Commit icon changes as `chore:` so they stay out of the changelog. The previous icon (layered documents with a green arrow) is in git history.
 
 ## Limits
 

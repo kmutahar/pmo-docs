@@ -71,7 +71,7 @@ Real names and roster slugs (including `owner:` values in templates and fixtures
   - Codex and Antigravity read skills from `~/.agents/skills`.
   - `npx skills add . --list` discovers only `pmo-docs` (`metadata.internal: true` hides `skills/init` and `skills/publish`).
 - **Not verified:** whether default `skills/` is scanned in addition to listed paths, and whether `"./"` loads nested skill folders by itself; end-to-end `npx skills add`/`update` across agents; where Gemini CLI, Cursor and Copilot look for skills; claude.ai and Cowork loading; marketplace naming collisions; Claude's choice between overlapping skill descriptions; Bash permission rules with `~` or wildcards; PEP 668 refusals on specific distros and stock macOS `python3` 3.9.6.
-- **Anthropic directory (optional):** requires a paid plan, `README.md`, `LICENSE`, files under 256 KiB, at most 512 files, no symlinks or binaries, pinned launchers and a passing security scan. A generic name may be held for review. The listing icon (`dev/icon-brief.md`) is locked on the first developer-portal submission.
+- **Anthropic directory (optional):** requires a paid plan, `README.md`, `LICENSE`, files under 256 KiB, at most 512 files, no symlinks or binaries, pinned launchers and a passing security scan. A generic name may be held for review. The listing icon ([`branding/README.md`](../branding/README.md#plugin-icon)) is locked on the first developer-portal submission.
 
 ## Naming rules
 

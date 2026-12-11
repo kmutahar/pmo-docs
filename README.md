@@ -1,4 +1,11 @@
-# pmo-docs
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="branding/logo/stacked-on-dark.svg">
+    <img src="branding/logo/stacked-color.svg" alt="pmo-docs" width="220">
+  </picture>
+</h1>
+
+<div align="center">
 
 [![Release](https://img.shields.io/github/v/release/kmutahar/pmo-docs)](https://github.com/kmutahar/pmo-docs/releases)
 [![CI](https://img.shields.io/github/actions/workflow/status/kmutahar/pmo-docs/ci.yml?branch=main&label=ci)](https://github.com/kmutahar/pmo-docs/actions/workflows/ci.yml)
@@ -6,7 +13,9 @@
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)
 ![Platform: Linux, macOS](https://img.shields.io/badge/platform-linux%20%7C%20macOS-lightgrey)
 ![Agent Skill](https://img.shields.io/badge/agent%20skill-claude%20code%20%7C%20codex%20%7C%20agy-informational)
-[![Website](https://img.shields.io/badge/website-pmo--docs.mutahar.me-0f766e)](https://pmo-docs.mutahar.me)
+[![Website](https://img.shields.io/badge/website-pmo--docs.mutahar.me-86206F)](https://pmo-docs.mutahar.me)
+
+</div>
 
 An Agent Skill that keeps a project's tasks, risks and decisions in plain YAML files and drafts project documents from them, so the agent does not invent facts. Website: [pmo-docs.mutahar.me](https://pmo-docs.mutahar.me). Release history is in [`CHANGELOG.md`](CHANGELOG.md).
 
