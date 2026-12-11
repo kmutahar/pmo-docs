@@ -35,7 +35,7 @@ checks:
 | {{item}} | {{one-off}} | {{running}} |
 
 ## Expected benefits
-<!-- Financial and not financial, each with a measure. -->
+<!-- Financial and not financial, each with a measure. Leave out entries with effect: disbenefit; list those under costs or risks. -->
 | Benefit | Kind | Measure |
 |---|---|---|
 | {{benefit}} | {{kind}} | {{measure}} |

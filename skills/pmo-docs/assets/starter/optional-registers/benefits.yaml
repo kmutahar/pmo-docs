@@ -1,4 +1,4 @@
 # benefits: one entry per line, e.g.
-#   - {id: ..., title: ..., kind: ..., metric: ..., baseline: ..., target: ..., actual: ..., owner: ..., review_date: ..., status: ..., origin: ...}
-# ids look like BEN-001; status is planned, tracking, realised, missed or dropped
+#   - {id: ..., title: ..., effect: ..., kind: ..., metric: ..., baseline: ..., target: ..., actual: ..., owner: ..., review_date: ..., status: ..., origin: ...}
+# ids look like BEN-001; effect is benefit (empty means benefit) or disbenefit; status is planned, tracking, realised, missed or dropped
 benefits: []

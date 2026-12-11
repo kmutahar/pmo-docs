@@ -86,6 +86,7 @@ vocab:
   lesson_category: [process, technical, communication, budget, vendor]
   lesson_status: [open, applied, dropped]
   doc_family: [Initiating, Planning, Executing, Monitoring and Controlling, Closing, Product]   # the values doc_types.<type>.family may take; add a new family here
+  benefit_effect: [benefit, disbenefit]
   benefit_kind: [cost, revenue, time, quality, risk]
   benefit_status: [planned, tracking, realised, missed, dropped]
   stakeholder_level: [low, medium, high]
@@ -285,12 +286,13 @@ registers:
     enums: {category: lesson_category, status: lesson_status, origin: origin}
     defaults: {status: open}
     closed: [applied, dropped]
+  # effect is benefit (empty means benefit) or disbenefit; kind stays the category
   benefits:
     file: benefits.yaml
     view: benefits.md
     prefix: BEN
-    fields: [id, title, kind, metric, baseline, target, actual, owner, review_date, status, origin]
-    enums: {kind: benefit_kind, status: benefit_status, origin: origin}
+    fields: [id, title, effect, kind, metric, baseline, target, actual, owner, review_date, status, origin]
+    enums: {effect: benefit_effect, kind: benefit_kind, status: benefit_status, origin: origin}
     defaults: {status: planned}
     dates: [review_date]
     closed: [realised, missed, dropped]

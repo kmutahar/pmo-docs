@@ -2,6 +2,6 @@
 
 # Benefits
 
-| id | title | kind | metric | baseline | target | actual | owner | review_date | status | origin |
-|---|---|---|---|---|---|---|---|---|---|---|
-| BEN-001 | Less time spent writing weekly reports | time | hours per week |  |  |  | alice | 2026-09-30 | planned | stated |
+| id | title | effect | kind | metric | baseline | target | actual | owner | review_date | status | origin |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| BEN-001 | Less time spent writing weekly reports |  | time | hours per week |  |  |  | alice | 2026-09-30 | planned | stated |

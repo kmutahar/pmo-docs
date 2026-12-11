@@ -620,6 +620,8 @@ def validate(data, cfg, root=None):
                 single_value_fields.append("slug")
             elif name == "raci":
                 single_value_fields.append("accountable")
+            elif name == "benefits":
+                single_value_fields.append("effect")
             for field in single_value_fields:
                 if isinstance(r.get(field), (list, dict)):
                     errors.append(f"{who}: {field} must be one value, not a list")

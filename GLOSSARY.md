@@ -149,7 +149,7 @@ The Go / No-Go decision on whether an idea becomes a project.
 _Avoid_: kickoff approval, stage gate
 
 **Benefits review**:
-The check, 3, 6 or 12 months after closing, of baseline against target against actual for each benefit. A benefit with no actual value is pending, not zero.
+The check, 3, 6 or 12 months after closing, of baseline against target against actual for each benefit, with dis-benefits shown apart so an occurred harm is never reported as success. An entry with no actual value is pending, not zero.
 _Avoid_: post-implementation review, value report
 
 **Handed to**:
@@ -193,8 +193,12 @@ An entry of the `facts` register (`FACT-`): one key/value row that fits no other
 _Avoid_: setting, note, parameter
 
 **Benefit**:
-An entry of the `benefits` register (`BEN-`): a value the project promised, with its measure, target and review date.
+An entry of the `benefits` register (`BEN-`): a value the project promised (`effect` empty or `benefit`), with its `kind`, measure, target and review date.
 _Avoid_: outcome, value item
+
+**Dis-benefit**:
+An entry of the `benefits` register (`BEN-`) with `effect: disbenefit`: a measurable harm or negative consequence expected from the project. Kept apart from positive benefits in `benefits-review`, where its `status` is worded for a harm (`planned` as `expected`, `realised` as `occurred`, `missed` as `avoided`).
+_Avoid_: negative benefit, side effect, drawback
 
 **Lesson**:
 An entry of the `lessons` register (`LL-`): one lesson learned, with its root cause and a recommendation for later work. A retrospective is a document about one period; a lesson is kept for the whole project and synthesized in a `lessons-learned` document at closing.

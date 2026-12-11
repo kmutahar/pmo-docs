@@ -1335,49 +1335,80 @@ def _number(v):
     return n if math.isfinite(n) else None
 
 
+DISBENEFIT_STATUS = {
+    "planned": "expected",
+    "tracking": "tracking",
+    "realised": "occurred",
+    "missed": "avoided",
+    "dropped": "dropped",
+}
+
+
+def _benefit_row(b, status_map=None):
+    actual = b.get("actual")
+    has_actual = actual not in (None, "")
+    target, got = _number(b.get("target")), _number(actual)
+    gap = f"{got - target:+g}" if target is not None and got is not None else ("pending" if not has_actual else "not recorded")
+    raw_status = b.get("status")
+    status = status_map.get(raw_status, raw_status) if (status_map and raw_status) else raw_status
+    return [
+        f"`{b.get('id')}`" if b.get("id") else "not set",
+        b.get("title") or "not recorded",
+        b.get("metric") or "not recorded",
+        b.get("baseline") if b.get("baseline") not in (None, "") else "not recorded",
+        b.get("target") if b.get("target") not in (None, "") else "not recorded",
+        actual if has_actual else "pending",
+        gap,
+        status or "not recorded",
+    ]
+
+
 @generator("benefits-review")
 def generate_benefits_review(ctx: Ctx) -> Filled:
-    benefits = sorted(ctx.data.get("benefits", []), key=lambda b: id_number(b.get("id")))
+    entries = sorted(ctx.data.get("benefits", []), key=lambda b: id_number(b.get("id")))
+    benefits = [b for b in entries if b.get("effect") != "disbenefit"]
+    disbenefits = [b for b in entries if b.get("effect") == "disbenefit"]
     reg_dir = ctx.cfg.get("paths", {}).get("registers", "pmo/registers")
     reg_file = ctx.cfg.get("registers", {}).get("benefits", {}).get("file", "benefits.yaml")
     reg_path = f"{reg_dir}/{reg_file}"
 
-    def count(status):
-        return str(sum(1 for b in benefits if b.get("status") == status))
+    def count(items, status):
+        return str(sum(1 for b in items if b.get("status") == status))
 
-    rows, notes = [], []
-    for b in benefits:
-        actual = b.get("actual")
-        has_actual = actual not in (None, "")
-        target, got = _number(b.get("target")), _number(actual)
-        gap = f"{got - target:+g}" if target is not None and got is not None else ("pending" if not has_actual else "not recorded")
-        rows.append([
-            f"`{b.get('id')}`" if b.get("id") else "not set",
-            b.get("title") or "not recorded",
-            b.get("metric") or "not recorded",
-            b.get("baseline") if b.get("baseline") not in (None, "") else "not recorded",
-            b.get("target") if b.get("target") not in (None, "") else "not recorded",
-            actual if has_actual else "pending",
-            gap,
-            b.get("status") or "not recorded",
-        ])
-    if not benefits:
+    benefit_cols = ["ID", "Benefit", "Metric", "Baseline", "Target", "Actual", "Gap", "Status"]
+    disbenefit_cols = ["ID", "Dis-benefit", "Metric", "Baseline", "Expected", "Actual", "Gap", "Status"]
+    notes = []
+    benefit_rows = [_benefit_row(b) for b in benefits]
+    disbenefit_rows = [_benefit_row(b, DISBENEFIT_STATUS) for b in disbenefits]
+
+    if not entries:
         notes.append(f"benefits register has no entries; add entries to {reg_path}")
-        table = f"No benefits recorded in `{reg_path}` yet. Add entries to the benefits register and regenerate."
+        benefit_table = f"No benefits recorded in `{reg_path}` yet. Add entries to the benefits register and regenerate.\n\n" + pc.md_table(benefit_cols, []).strip()
     else:
-        table = pc.md_table(["ID", "Benefit", "Metric", "Baseline", "Target", "Actual", "Gap", "Status"], rows).strip()
+        benefit_table = pc.md_table(benefit_cols, benefit_rows).strip()
+
+    disbenefit_table = pc.md_table(disbenefit_cols, disbenefit_rows).strip()
 
     return Filled(
         values={
             "total": str(len(benefits)),
-            "realised": count("realised"),
-            "tracking": count("tracking"),
-            "missed": count("missed"),
+            "realised": count(benefits, "realised"),
+            "tracking": count(benefits, "tracking"),
+            "missed": count(benefits, "missed"),
             "pending": str(sum(1 for b in benefits if b.get("actual") in (None, ""))),
+            "dis_total": str(len(disbenefits)),
+            "dis_occurred": count(disbenefits, "realised"),
+            "dis_tracking": count(disbenefits, "tracking"),
+            "dis_avoided": count(disbenefits, "missed"),
+            "dis_pending": str(sum(1 for b in disbenefits if b.get("actual") in (None, ""))),
         },
-        sections={"Benefit table": table},
+        sections={
+            "Benefit table": benefit_table,
+            "Dis-benefits": disbenefit_table,
+        },
         slots={},
         notes=notes,
+        optional={"Dis-benefits"},  # added in template_version 2; an older override still generates
     )
 
 

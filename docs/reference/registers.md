@@ -64,7 +64,7 @@ Templates live in `assets/starter/optional-registers/` and are created on first 
 | `permissions` | `permissions.yaml` | `PERM` | Access rules mapping `resource` and `action` to `roles` (map of role name in `domain.roles` to condition text, or `""` for unconditional). |
 | `facts` | `facts.yaml` | `FACT` | Key/value rows (`item`, `value`) that fit no other register, such as test-data prerequisites (never secret values). |
 | `lessons` | `lessons.yaml` | `LL` | Whole-project lessons learned with `phase`, `category`, summary, `root_cause` and `recommendation`. |
-| `benefits` | `benefits.yaml` | `BEN` | Promised project benefits with `kind`, `metric`, `baseline`, `target`, `actual` and `review_date`. |
+| `benefits` | `benefits.yaml` | `BEN` | Promised project benefits and expected dis-benefits with optional `effect` (`benefit` when empty, or `disbenefit`), `kind` (category), `metric`, `baseline`, `target`, `actual` and `review_date`. |
 | `stakeholders` | `stakeholders.yaml` | `STK` | People or groups outside the delivery team with influence, interest, expectations, channel and cadence (roles or channel names only; no personal contact details). |
 | `vendors` | `vendors.yaml` | `VND` | Vendor contracts with `vendor`, `item`, `contract_ref`, `start`, `end`, `renewal`, numeric `value` and `currency` (contract references only; no contract copies or credentials). Open vendors with a renewal or end date past or near appear in the overdue report. |
 | `questions` | `questions.yaml` | `Q` | Questions for the client with `topic`, `status` (`open`, `sent`, `answered`, `dropped`), `sent_on`, `answered_on`, a short `answer` and the ids it changed in `updates`. |

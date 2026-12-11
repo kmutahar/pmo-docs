@@ -79,9 +79,9 @@ Trigger: the project is ending or the user asks for the lessons learned document
 Trigger: the project closed 3, 6 or 12 months ago and the user asks whether the promised value arrived. Follows `project-closure`.
 
 1. Check the `benefits` register. With no entries, say so, offer to capture benefits first (`references/track.md`) and stop. Never invent benefits.
-2. Ask for the actual value of each benefit that has none, one at a time; a value the user does not give stays empty and reads `pending`, never zero. Write given actuals to the register only after a yes (`references/track.md`).
-3. Draft `benefits-review` (`references/draft.md`): `generate.py benefits-review` pre-fills the counts and `## Benefit table`. If `Benefits review.md` already exists, follow `references/draft.md` step 6.
-4. Fill Summary, Adoption and Variances and reasons only from the table and what the user says. Add a Follow-up actions row for each lagging benefit, owner from the user. Leave Sign-off blank (`SKILL.md`, Working rules: never sign for a person).
+2. Ask for the actual value of each benefit or dis-benefit that has none, one at a time; a value the user does not give stays empty and reads `pending`, never zero. Write given actuals to the register only after a yes (`references/track.md`).
+3. Draft `benefits-review` (`references/draft.md`): `generate.py benefits-review` pre-fills the counts, `## Benefit table` and `## Dis-benefits` (dis-benefits stay apart, with status worded for a harm: `planned` as `expected`, `realised` as `occurred`, `missed` as `avoided`). If `Benefits review.md` already exists, follow `references/draft.md` step 6.
+4. Fill Summary, Adoption and Variances and reasons only from the tables and what the user says (never report an occurred dis-benefit as success). Add a Follow-up actions row for each lagging benefit or occurred dis-benefit, owner from the user. Leave Sign-off blank (`SKILL.md`, Working rules: never sign for a person).
 
 ## Promote a pre-project
 

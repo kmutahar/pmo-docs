@@ -31,7 +31,7 @@ Where each planning document gets its content and what to ask. Producing the doc
 | discovery-notes | the user's brief; no registers | the problem or opportunity |
 | project-proposal | the discovery notes or the user's brief; no registers | purpose, recommendation |
 | feasibility-study | `objectives`, `assumptions`, `risks`, the proposal or notes; at least two approaches (one may be do nothing); a rating nobody gave is `not assessed` | the question, the approaches |
-| business-case | `objectives`, `budget`, `risks`, `benefits` when it exists, the feasibility study; always keep Do nothing; a figure nobody gave is `not set`; Gate 0 stays blank | the options, costs, benefits and their measures |
+| business-case | `objectives`, `budget`, `risks`, `benefits` when it exists (`effect: disbenefit` entries go under costs or risks), the feasibility study; always keep Do nothing; a figure nobody gave is `not set`; Gate 0 stays blank | the options, costs, benefits and their measures |
 | project-charter | `objectives`, `goals`, `budget`, `assumptions`, `roster`, `stakeholders` when present | purpose, in and out of scope, who approves |
 | stakeholder-plan | generated (`generate.py` pre-fills summary and communication matrix); `stakeholders`, `roster` | message or document per audience, engagement approach, escalation path |
 | project-plan | generated (`generate.py` pre-fills tables from registers); `tasks`, `milestones`, `goals`, `teams`, `risks`, `assumptions`, `dependencies`, `changes`, `roster` | the objective of the period |
