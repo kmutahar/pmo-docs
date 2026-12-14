@@ -1,6 +1,6 @@
 # pmo-docs documentation
 
-Welcome to the `pmo-docs` documentation. Pick the section that matches what you need right now — whether you are trying `pmo-docs` for the first time, solving a concrete project task, looking up a script or config key, or understanding how the design holds together.
+Pick the section that matches what you need right now — whether you are trying `pmo-docs` for the first time, solving a concrete project task, looking up a script or config key, or understanding how the design holds together.
 
 ## Learn by doing
 
