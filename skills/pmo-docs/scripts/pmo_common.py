@@ -870,7 +870,7 @@ def requote_count(root):
         import register
         with contextlib.redirect_stderr(io.StringIO()):
             plan, _ = register.requote_plan(Path(root).resolve(), load_config(root))
-    except (yaml.YAMLError, ValueError, OSError, KeyError, TypeError, SystemExit):
+    except (yaml.YAMLError, ValueError, OSError, KeyError, TypeError, AttributeError, SystemExit):
         return 0
     return sum(n for _, n, _ in plan)
 

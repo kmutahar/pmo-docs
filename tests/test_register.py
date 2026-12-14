@@ -67,6 +67,25 @@ class RegisterSet(unittest.TestCase):
                                 capture_output=True, text=True, encoding="utf-8")
         self.assertEqual(rv_chk.returncode, 0, rv_chk.stdout + rv_chk.stderr)
 
+    def test_set_keeps_a_trailing_comment(self):
+        p = self.root / "pmo/registers/tasks.yaml"
+        orig = p.read_text(encoding="utf-8").splitlines()
+        for comment in ("  # waiting on vendor", " # {see: T-002} }"):
+            p.write_text("\n".join(ln + comment if "id: T-001," in ln else ln for ln in orig) + "\n", encoding="utf-8")
+            code, _, err = run(self.root, "set", "tasks", "T-001", "notes=a } # b")
+            self.assertEqual(code, 0, err)
+            line = next(ln for ln in p.read_text(encoding="utf-8").splitlines() if "id: T-001," in ln)
+            self.assertTrue(line.endswith('notes: "a } # b"}' + comment), line)
+
+    def test_set_and_requote_keep_the_comment_of_a_block_style_entry(self):
+        p = self.root / "pmo/registers/roster.yaml"
+        p.write_text(p.read_text(encoding="utf-8") + "  - slug: zed  # lead\n", encoding="utf-8")
+        self.assertEqual(run(self.root, "requote", "--apply")[0], 0)
+        self.assertIn("  - slug: zed  # lead\n", p.read_text(encoding="utf-8"))
+        code, _, err = run(self.root, "set", "roster", "zed", "name=Zed Example")
+        self.assertEqual(code, 0, err)
+        self.assertIn('  - {slug: zed, name: "Zed Example"}  # lead\n', p.read_text(encoding="utf-8"))
+
     def test_set_keeps_crlf_line_endings(self):
         p = self.root / "pmo/registers/tasks.yaml"
         p.write_bytes(p.read_bytes().replace(b"\n", b"\r\n"))

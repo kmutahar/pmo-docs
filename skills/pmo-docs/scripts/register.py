@@ -107,6 +107,17 @@ def format_entry(entry: dict, reg: dict, old_line: str) -> str:
     return f"{prefix}{{{', '.join(items)}}}"
 
 
+def _trailing_comment(line: str) -> str:
+    """The white space and comment after the entry on its line; "" when there is none."""
+    if "#" not in line:
+        return ""
+    node = pc.yaml.compose(line).value[0]
+    if not node.flow_style:  # `- slug: x  # c`: the end of a block map comes after the comment
+        node = node.value[-1][1]
+    tail = line[node.end_mark.index:].rstrip()
+    return tail if tail.lstrip().startswith("#") else ""
+
+
 def parse_value(reg_name: str, reg: dict, field: str, raw: str):
     """Parse a FIELD=VALUE string safely without accidental YAML 1.1 type coercion."""
     if raw in ("null", "~"):
@@ -273,7 +284,7 @@ def _cmd_set(args) -> int:
 
     lines = raw_text.split("\n")
     old_line = lines[lineno - 1]
-    new_line = format_entry(new_entry, reg, old_line)
+    new_line = format_entry(new_entry, reg, old_line) + _trailing_comment(old_line)
     lines[lineno - 1] = new_line
     new_text = "\n".join(lines)
 
@@ -327,7 +338,7 @@ def requote_plan(root: Path, cfg: dict):
         n = 0
         for entry, lineno in zip(entries, elines):
             old = lines[lineno - 1]
-            if re.search(r"\}\s*#", old):  # a trailing comment would be lost
+            if _trailing_comment(old):  # a commented line is the user's own: left alone
                 continue
             new = format_entry(entry, reg, old)
             if new != old:
