@@ -17,9 +17,26 @@ Every check below writes its output to `.logs/` in the repo (git-ignored); `rm -
 - Command: `dev/run-evals [--case <name>]... [--runs N] [--jobs N] [--out DIR]` (all cases, 4 at once, Sonnet as agent and judge; estimated ~$5 for a full run; Haiku fails 5 of 9 and splits judge votes).
 - Incremental runs: `dev/eval-sync` keeps `.eval-runs/status.md` (gitignored, created on first run) and runs due cases in priority order: `not-run`, then `partial` (to `pass` or `fail`), then `fail` (fewest `runs_done` first, then alphabetical), then `stale`; a `notes` cell starting with `skip` in `status.md` leaves an accepted failure out of default runs (`--case` still runs it); `--new`, `--failed` and `--only-stale` (combinable) run only those tiers; `--plan` previews, `--case CASE` limits to named cases, `--force CASE`, `--stale CASE` / `--stale-all` (a skill change only prints a warning), `--import RUN_DIR` records an old run into due rows (or `pass` rows with `--force`). Cases needing more than one pass are listed in `dev/eval-runs-needed.txt`. A usage-limit error stops the sync and leaves those cases not-run.
 - Output folder: `.logs/evals/<UTC time>/` in the repo (`eval-sync` adds `b<batch>/`; `.eval-runs/status.md` stays outside `.logs/`, so `rm -rf .logs` never resets it) holding `summary.log`, a throwaway plugin copy, and `plugin/`, and per case `cases/<case>/` with `eval.log`, `report.html`, `aggregate-result.json` and `sandbox-<n>/` (never run git inside a sandbox).
+- Other agents and judges: see "Evals on another agent or judge" below.
 - Why a throwaway copy: the plugin root is `skills/pmo-docs` and `claude plugin eval` needs `evals/` inside the plugin; running `claude plugin eval` from the repo root never fires the skill.
 - Single samples can flip: re-run a failing case before changing `SKILL.md`.
 - Authoring rules: pin today's date in prompts; name output files in prompts; `llm` graders see paths, not file text (unless `focus: {source: file}` is used); `max: 0` needs `min: 0`; keep grader text short and positive. Bash fails in the eval sandbox (`apply-seccomp ... setgroups`), so graders must not rely on Bash; `dontAsk` mode denies Glob/Grep in the skill folder, so playbooks name skill files by exact `${CLAUDE_SKILL_DIR}/...` path.
+
+### Evals on another agent or judge
+Use this to spend another plan's quota, or to check the skill on another agent. You need Python 3.10+ and the CLI of the agent, signed in.
+
+| Name | Runs a case | Judges | Default model |
+|---|---|---|---|
+| `claude` | yes | yes | `sonnet` |
+| `codex` | yes | yes | Codex's own |
+| `agy` | yes | yes | `gemini-4-hydrogen-medium` |
+| `openai-compat` | no | yes | none: pass `--judge-model` |
+
+- One run: `dev/run-evals-multi --agent claude --case ask-dont-guess` (`--help` lists the flags). Without `--case` it runs every case.
+- Incremental: `dev/eval-sync --agent codex --judge agy` keeps its own table, `.eval-runs/status-<profile>.md`, and takes the same tier and case flags as above. It runs one case at a time unless you pass `--jobs`. `--profile NAME` names the table; `dev/eval-sync --matrix` prints all tables side by side.
+- `openai-compat` is any OpenAI-compatible endpoint (Ollama, LM Studio, OpenRouter). Set `EVAL_JUDGE_URL` to its base URL (without `/chat/completions`) and, if it asks for one, `EVAL_JUDGE_API_KEY`. The judge receives the graded text.
+- `claude` and `agy` get no shell commands. `codex` runs commands inside its workspace sandbox, which can still read outside it.
+- Results from different agents or judges are not comparable one to one. A grader that fails only on one of them may be judge variance: read `report.md` and `trace.jsonl` in the case folder before changing the skill.
 
 ### SkillSpector (heavy check)
 - Before each release, run the free static scan (`--no-llm`, no usage) on a clean copy of the tracked files; a working tree with `__pycache__` gives false findings. From the repo root:

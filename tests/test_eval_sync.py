@@ -333,6 +333,35 @@ class EvalSync(unittest.TestCase):
         self.assertIn("imported 1", r2.stdout)
         self.assertEqual(self.table()["d"][1:5], ["pass", "1", "1", "1"])
 
+    def test_another_agent_keeps_its_own_table_and_gets_the_flags(self):
+        (self.root / "args.py").write_text(STUB.replace('a = sys.argv[1:]', 'a = sys.argv[1:]\nprint("args " + " ".join(a))'))
+        args = ("--agent", "claude", "--judge", "openai-compat", "--judge-model", "org/m:1", "--case", "a")
+        p = self.sync(*args, "--runner", f"{sys.executable} {self.root / 'args.py'}")
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertIn("args --agent claude --judge-votes 1 --judge openai-compat --judge-model org/m:1 --case a", p.stdout)
+        self.assertTrue((self.root / ".eval-runs/status-claude+openai-compat-org-m-1.md").is_file())
+        self.assertFalse((self.root / ".eval-runs/status.md").exists())
+
+    def test_matrix(self):
+        self.sync("--case", "a")
+        self.sync("--agent", "codex", "--profile", "mine", "--case", "b")
+        p = self.sync("--matrix")
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertIn("| case | claude-eval | mine |", p.stdout)
+        self.assertIn("| a | pass | not-run |", p.stdout)
+        self.assertIn("| b | not-run | pass |", p.stdout)
+
+    def test_a_quota_error_kind_stops_the_sync(self):
+        stub = STUB.replace('"graders": []}', '"graders": [], "errorKind": "quota" if kind == "error" else None}')
+        (self.root / "quota.py").write_text(stub)
+        self.stub(a="error")
+        p = self.sync("--agent", "agy", "--runner", f"{sys.executable} {self.root / 'quota.py'}", jobs=1)
+        self.assertIn("usage limit hit; stopped", p.stdout)
+        self.assertNotIn("stub ran b", p.stdout)
+
+    def test_judge_flags_need_an_agent(self):
+        p = self.sync("--judge", "agy")
+        self.assertEqual(p.returncode, 2, p.stdout + p.stderr)
 
 if __name__ == "__main__":
     unittest.main()

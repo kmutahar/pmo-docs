@@ -21,10 +21,16 @@ Use --case CASE (repeatable) to limit planning, running or importing to named ca
 updates due rows (or pass rows with --force).
 Counts above 1 come from dev/eval-runs-needed.txt (lines "case count"). Runs go in batches of --jobs
 cases within one tier; a batch that hits the usage limit stops the sync and its cases stay not-run.
+
+--agent agy|claude|codex runs the cases with dev/run-evals-multi instead, one at a time by default, and keeps
+a table of its own, .eval-runs/status-<profile>.md, so results of different agents and judges stay apart.
+The default profile is built from the agent, model and judge; --profile names one. --matrix prints every table
+side by side.
 """
 import argparse
 import hashlib
 import json
+import re
 import shlex
 import subprocess
 import sys
@@ -167,12 +173,42 @@ def read_runs(case_dir):
     for r in runs:
         judge = [g.get("explanation", "") for g in r.get("graders", []) if "judge call failed" in str(g.get("explanation", ""))]
         if r.get("error"):
-            out.append(("error", str(r["error"])))
+            quota = "usage limit: " if r.get("errorKind") == "quota" else ""
+            out.append(("error", quota + str(r["error"])))
         elif judge:
             out.append(("error", judge[0]))
         else:
             out.append(("pass" if r.get("passed") else "fail", ""))
     return out
+
+
+def profile_name(a):
+    """The status table a run belongs to; None is the claude-eval table, status.md."""
+    if a.profile:
+        name = a.profile
+    elif a.agent == "claude-eval":
+        return None
+    else:
+        name = "-".join(x for x in (a.agent, a.model) if x)
+        if a.judge and (a.judge != a.agent or a.judge_model):
+            name += "+" + "-".join(x for x in (a.judge, a.judge_model) if x)
+        name = re.sub(r"[^\w.+\-]+", "-", name)
+    if not re.fullmatch(r"[\w.+\-]+", name):
+        sys.exit(f"eval-sync: --profile {name!r}: use letters, digits, . _ + -")
+    return name
+
+
+def matrix(root, cases):
+    tables = {}
+    for path in sorted((root / ".eval-runs").glob("status*.md"), key=lambda p: (p.stem != "status", p.name)):
+        tables["claude-eval" if path.stem == "status" else path.stem.removeprefix("status-")] = read_table(path)
+    if not tables:
+        sys.exit("eval-sync: no status tables yet")
+    out = ["| case | " + " | ".join(tables) + " |", "|" + "---|" * (len(tables) + 1)]
+    out += [f"| {c} | " + " | ".join(t.get(c, {}).get("status", "-") for t in tables.values()) + " |" for c in cases]
+    out.append("| passed | " + " | ".join(f"{sum(t.get(c, {}).get('status') == 'pass' for c in cases)}/{len(cases)}"
+                                         for t in tables.values()) + " |")
+    print("\n".join(out))
 
 
 def record(row, runs, chash, shash):
@@ -200,10 +236,22 @@ def main():
     ap.add_argument("--only-stale", action="store_true", help="run only stale cases (--stale CASE marks one instead)")
     ap.add_argument("--stale-all", action="store_true", help="mark every case for retest")
     ap.add_argument("--import", dest="import_dir", metavar="RUN_DIR", help="record results from an old run-evals folder into due rows (or pass rows with --force), then stop (spends nothing)")
-    ap.add_argument("--jobs", type=int, default=4, help="cases per batch and at once (default 4)")
+    ap.add_argument("--jobs", type=int, help="cases per batch and at once (default 4; 1 with another agent)")
+    ap.add_argument("--agent", default="claude-eval", choices=["claude-eval", "agy", "claude", "codex"], help="default: claude-eval (dev/run-evals)")
+    ap.add_argument("--model", help="agent model (with --agent)")
+    ap.add_argument("--judge", choices=["agy", "claude", "codex", "openai-compat"], help="default: the agent (with --agent)")
+    ap.add_argument("--judge-model", help="judge model (with --agent)")
+    ap.add_argument("--judge-votes", type=int, help="votes per llm grader (with --agent; default 1)")
+    ap.add_argument("--profile", metavar="NAME", help="status table to use: .eval-runs/status-NAME.md")
+    ap.add_argument("--matrix", action="store_true", help="print every status table side by side and stop")
     ap.add_argument("--root", default=str(Path(__file__).resolve().parent.parent), help="repo root (for tests)")
     ap.add_argument("--runner", default=None, help="command that runs cases (default: dev/run-evals)")
     a = ap.parse_args()
+    multi = a.agent != "claude-eval"
+    if not multi and (a.model or a.judge or a.judge_model or a.judge_votes):
+        ap.error("--model, --judge, --judge-model and --judge-votes need --agent agy, claude or codex")
+    a.jobs = a.jobs or (1 if multi else 4)
+    profile = profile_name(a)
 
     root = Path(a.root)
     # Every call appends what it prints, run-evals output included, to .logs/eval-sync.log.
@@ -212,10 +260,13 @@ def main():
     log.write(f"\n== {time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())} eval-sync {shlex.join(sys.argv[1:])}\n")
     sys.stdout, sys.stderr = Tee(sys.stdout, log), Tee(sys.stderr, log)
     evals = root / "evals"
-    table = root / ".eval-runs" / "status.md"
+    table = root / ".eval-runs" / (f"status-{profile}.md" if profile else "status.md")
     cases = list_cases(evals)
     if not cases:
         sys.exit(f"eval-sync: no cases in {evals}")
+    if a.matrix:
+        matrix(root, cases)
+        return 0
     for c in a.case + a.force + a.stale:
         if c not in cases:
             sys.exit(f"eval-sync: no case {c}")
@@ -287,7 +338,12 @@ def main():
     if a.plan or not due:
         return 0 if all(rows[c]["status"] == "pass" for c in selected) else 1
 
-    runner = shlex.split(a.runner) if a.runner else [str(root / "dev" / "run-evals")]
+    name = "run-evals-multi" if multi else "run-evals"
+    runner = shlex.split(a.runner) if a.runner else [str(root / "dev" / name)]
+    if multi:  # --judge-votes is always passed: run-evals-multi would otherwise ask, unseen behind the pipe
+        runner += ["--agent", a.agent, "--judge-votes", str(a.judge_votes or 1)]
+        for flag, value in (("--model", a.model), ("--judge", a.judge), ("--judge-model", a.judge_model)):
+            runner += [flag, value] if value else []
     stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
     initial_fail = {c for c in selected if rows[c]["status"] == "fail"}
     forced_pass = {c for c in forced if c in selected and rows[c]["status"] == "pass"}
@@ -298,14 +354,14 @@ def main():
         if not batch:
             break
         batch_num += 1
-        out = root / ".logs" / "evals" / stamp / f"b{batch_num}"
+        out = root / ".logs" / "evals" / (f"{stamp}-{profile}" if profile else stamp) / f"b{batch_num}"
         cmd = runner + [x for c in batch for x in ("--case", c)] + ["--jobs", str(a.jobs), "--out", str(out)]
         p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         for line in p.stdout:
             print(line, end="", flush=True)
         rc = p.wait()
         if rc == 2:
-            sys.exit("eval-sync: run-evals rejected its arguments (exit 2); table kept as is")
+            sys.exit(f"eval-sync: {name} rejected its arguments (exit 2); table kept as is")
         if tier == "fail":
             fail_ran.update(batch)
         elif tier == "forced":
@@ -317,7 +373,7 @@ def main():
             record(rows[c], runs, hashes[c], sh)
             if rows[c]["runs_done"] == before:
                 errored.add(c)
-            quota = quota or any(k == "error" and "limit" in m.lower() for k, m in runs)
+            quota = quota or any(k == "error" and re.search("limit|quota", m, re.I) for k, m in runs)
         write_table(table, rows)
         if quota:
             print("eval-sync: usage limit hit; stopped. Run again after the reset to continue.")
