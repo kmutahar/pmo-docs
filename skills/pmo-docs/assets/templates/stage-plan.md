@@ -25,7 +25,7 @@ checks:
 {{stage goal}}
 
 ## Tolerances
-<!-- Time, cost, scope or quality tolerances for this stage, from the user. No register field holds tolerances: write "not set" for any tolerance not given and list it under Open questions. Never invent a threshold or figure. -->
+<!-- Time, cost, scope or quality tolerances for this stage, from the user. No register field holds tolerances: write "not recorded" for any tolerance not given and list it under Open questions. Never invent a threshold or figure. -->
 - {{tolerance}}
 
 ## Deliverables

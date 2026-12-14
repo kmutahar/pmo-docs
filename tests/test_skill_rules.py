@@ -69,6 +69,13 @@ class SkillRules(unittest.TestCase):
         self.assertIn("only when the user says there is no evidence", text)
         self.assertIn("the user agrees to record that it was not tested", text)
 
+    def test_as_of_rule_names_every_script_that_takes_it(self):
+        _, text = self._skill()
+        rule = next(line for line in text.splitlines() if "every script that takes it" in line)
+        for script in (pc.SKILL / "scripts").glob("*.py"):
+            if '"--as-of"' in script.read_text(encoding="utf-8"):
+                self.assertIn(f"`{script.name}`", rule)
+
     def test_track_has_no_second_done_rule(self):
         text = self._playbook("track.md")
         self.assertNotIn("or log a decision", text)

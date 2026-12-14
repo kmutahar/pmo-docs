@@ -13,7 +13,7 @@ checks:
 ---
 
 <!-- Reads: vendors, requirements, milestones, budget, goals -->
-<!-- This document is a statement of work, not a legal contract. The user names the vendor; if no vendor is named, ask before drafting. vendors.contract_ref may be shown, but contract terms stay out unless the user gives them. Only budget.vendor links a register entry to a vendor; confirm with the user which goals, requirements and milestones belong to this vendor's work. Never invent a name, figure, date, threshold or frequency: write "not recorded" in prose, "not set" in table cells ("not provided" for missing budget amounts), and list gaps under Open questions. -->
+<!-- This document is a statement of work, not a legal contract. {{title}} is the vendor or the work, without the type name. The user names the vendor; if no vendor is named, ask before drafting. vendors.contract_ref may be shown, but contract terms stay out unless the user gives them. Only budget.vendor links a register entry to a vendor; confirm with the user which goals, requirements and milestones belong to this vendor's work. Never invent a name, figure, date, threshold or frequency: write "not recorded" in prose, "not set" in table cells ("not provided" for missing budget amounts), and list gaps under Open questions. -->
 
 # Statement of work - {{title}}
 

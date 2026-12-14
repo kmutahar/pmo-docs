@@ -19,7 +19,7 @@ Where each planning document gets its content and what to ask. Producing the doc
 3. **Apply the planning rules** in `SKILL.md` while you draft.
 
 4. **Draft**
-   Follow `references/draft.md` from step 2.
+   Follow `references/draft.md` from step 1.
 
 5. **Reply**
    Add to the usual reply: the registers read, and which of their entries are still `origin: proposed`.
@@ -52,7 +52,7 @@ Where each planning document gets its content and what to ask. Producing the doc
 | procurement-management-plan | `vendors`, `budget`, house rules; link to the `vendors` view | supplier selection criteria, contract kinds, renewal tracking, escalation thresholds |
 | change-management-plan | `changes`, config (`vocab.change_status`), house rules; link to `change-request` | who decides, change steps, escalation thresholds, review rhythm |
 | configuration-management-plan | `environments`, house rules | what is under version control, naming and versions, which copy is current, escalation thresholds |
-| statement-of-work | `vendors` (`contract_ref` only; not a legal contract), `requirements`, `milestones`, `budget` (linked by `budget.vendor`), `goals`; one per vendor: `--title "Statement of work <VND-id>"`, at Draft and Finish | the vendor, scope in and out, payment terms, standards |
+| statement-of-work | `vendors` (`contract_ref` only; not a legal contract), `requirements`, `milestones`, `budget` (linked by `budget.vendor`), `goals`; one per vendor: `--title "Statement of work <VND-id>"`, at Draft and Finish (the document's own `{{title}}` is the vendor or the work, without the type name) | the vendor, which goals, requirements and milestones belong to it, scope in and out, payment terms, standards |
 | product-description | one `goals` entry (`owner`, `accepted_by`, `acceptance`), linked `tasks`, `requirements`, `tests`, `roster`; one per goal: `--title "Product description <GL-id>"`, at Draft and Finish | the deliverable (goal), format, tolerance, check method, reviewer |
 | development-approach | `goals`, `milestones` (`exit_criteria`) | approach (predictive, adaptive or hybrid) and why, delivery rhythm, per-deliverable differences |
 | stage-plan | recipe `references/stage-plan.md` (`generate.py` pre-fills stage dates, `goals`, `milestones`, `tasks`, `roster`, `capacity`, `budget`, `tests`; agent fills prose and `risks`) | stage dates (`--from`/`--to`) or end milestone (`--milestone`), stage goal, tolerances |

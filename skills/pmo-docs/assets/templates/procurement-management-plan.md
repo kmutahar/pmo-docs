@@ -32,7 +32,7 @@ checks:
 | {{role}} | {{lead}} | {{responsibility}} |
 
 ## Records used
-<!-- List the vendors and budget registers and a relative Markdown link to the vendors view (pmo/views/vendors.md). Never repeat the vendors table here. Link only a file that exists; otherwise name the document in plain text. -->
+<!-- List the vendors and budget registers and a relative Markdown link to the vendors view (../views/vendors.md). Never repeat the vendors table here. Link only a file that exists; otherwise name the document in plain text. -->
 - {{record}}
 
 ## Choosing a supplier

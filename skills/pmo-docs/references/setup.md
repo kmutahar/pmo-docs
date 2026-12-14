@@ -22,7 +22,7 @@ Set up a project's `pmo/` folder and starter registers.
 2. **Gather configuration and confirm**
    Ask the user for initial project details: project name, project manager, priority order, week start and stage. Show every choice with its options and mark the default, so the user does not have to know what exists. Never only say what will be used. List them in one message, for example:
    - Project name: free text (default: the folder name)
-   - Project manager: free text, or `unknown` to leave it blank
+   - Project manager: free text, or `unknown` to leave it blank (then run `setup.py` without `--manager`, and say in the reply that the manager is an open question)
    - Priority order, most urgent first, any comma-separated levels: `high, medium, low` (default); or for example `critical, high, medium, low` or `p0, p1, p2, p3`
    - Week start: `monday` (default), `tuesday`, `wednesday`, `thursday`, `friday`, `saturday` or `sunday`
    - Stage: `active` (default), `pre-project` (idea not yet approved; no manager or team needed), `closing` or `closed`
@@ -49,7 +49,7 @@ Set up a project's `pmo/` folder and starter registers.
        ├── risks.yaml         ├── roster.yaml        ├── tasks.yaml
        └── teams.yaml
    ```
-   Setup copies the project launcher `pmo/bin/pmo` (mode 755). On an existing project, `setup.py --launcher` writes only the launcher and replaces one that differs from the skill's: ask first when the project already has one (`SKILL.md`, Safety rule 3). Optional registers (`requirements`, `tests`, `environments`, `permissions`, `facts`, `lessons`, `benefits`, `stakeholders`, `raci`, `vendors`) are not created at setup; they are copied on their first entry (`references/track.md`).
+   Setup copies the project launcher `pmo/bin/pmo` (mode 755). On an existing project, `setup.py --launcher` writes only the launcher and replaces one that differs from the skill's: ask first when the project already has one (`SKILL.md`, Safety rule 3). Optional registers (`requirements`, `tests`, `environments`, `permissions`, `facts`, `lessons`, `benefits`, `stakeholders`, `raci`, `vendors`, `questions`) are not created at setup; they are copied on their first entry (`references/track.md`).
 
 3. **Run setup script**
    Execute `scripts/setup.py` with the chosen flags:

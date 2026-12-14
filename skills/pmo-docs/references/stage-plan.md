@@ -23,10 +23,10 @@ Drafts a `stage-plan` document for one delivery stage (follows PRINCE2 names). `
    Leave the script's tables (`Deliverables`, `Milestones`, `Tasks`, `Team and capacity`, `Budget`, `Tests`) and stage dates unchanged; to change a register fact, update the register first (`references/track.md`). Add `editor: <slug>` from `pmo/.me` when applicable (`SKILL.md`, Documents, Editor), and fill only the remaining parts from the user, `risks.yaml`, `goals.yaml`, `tests.yaml` and house rules without inventing facts (`SKILL.md`, Safety rule 2):
    - `{{title}}` (front matter and `#` heading)
    - `Stage goal`
-   - `Tolerances` (no register field holds tolerances; write `not set` for any not given and list it under Open questions)
+   - `Tolerances` (no register field holds tolerances; write `not recorded` for any not given and list it under Open questions)
    - `Quality checks` (prose drawing on linked tests, acceptance criteria and house rules)
    - `Risks` (which open risks from `risks.yaml` matter for this stage, citing ids in backticks)
-   - `Open questions` (including every `note:` line from `generate.py` and every missing tolerance, capacity or budget figure)
+   - `Open questions` (replace the script's `- None` when there is anything to list, including every `note:` line from `generate.py` and every missing tolerance, capacity or budget figure)
 
 5. **Check**
    Run `python3 ${CLAUDE_SKILL_DIR}/scripts/structure_check.py "<file>"`.
