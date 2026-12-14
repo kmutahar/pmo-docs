@@ -1,4 +1,4 @@
-# How to update pmo-docs and bring pmo/ up to date
+# Update pmo-docs and bring pmo/ up to date
 
 Use this guide when a new version of `pmo-docs` is released, or when a script reports `pmo/ is behind the skill`. Updating is a two-step process: update the installed skill first, then bring each project's `pmo/` folder up to date.
 
@@ -75,7 +75,7 @@ If your project overrides any templates, playbooks or stack files under `pmo/tem
 pmo/bin/pmo docs_audit
 ```
 
-If **Override drift** reports findings, follow [How to override templates, playbooks and extend pmo-docs](override-templates-and-extend-pmo.md#4-resolve-override-drift-after-a-skill-update).
+If **Override drift** reports findings, follow [Override templates, playbooks and extend pmo-docs](override-templates-and-extend-pmo.md#4-resolve-override-drift-after-a-skill-update).
 
 ## Verify the result
 
@@ -99,4 +99,4 @@ Expect `setup --update --dry-run` to report nothing pending, `render_views --che
 
 - Reference: [Scripts reference](../reference/scripts.md), [Stability and limits reference](../reference/stability-and-limits.md)
 - Explanation: [About how pmo-docs works](../explanation/how-it-works.md)
-- Next step: [How to audit your documents and fix findings](audit-your-documents.md)
+- Next step: [Audit your documents and fix findings](audit-your-documents.md)

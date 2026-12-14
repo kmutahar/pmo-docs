@@ -55,7 +55,7 @@ Outside `pmo/`, approving `setup.py --permissions --yes` creates or updates `.cl
 
 ## Related
 
-- How-to: [How to work with git and multiple writers](../how-to/work-with-git.md), [How to update pmo-docs and bring pmo/ up to date](../how-to/update.md)
+- How-to: [Work with git and multiple writers](../how-to/work-with-git.md), [Update pmo-docs and bring pmo/ up to date](../how-to/update.md)
 - Explanation: [About how pmo-docs works](../explanation/how-it-works.md), [About safety, consent and data](../explanation/safety-and-data.md)
 - Tutorial: [Walkthrough: the Acme project](../tutorials/walkthrough.md)
 - Sibling reference: [Configuration reference](configuration.md), [Registers reference](registers.md), [`PRIVACY.md`](../../PRIVACY.md)

@@ -72,7 +72,7 @@ Templates live in `assets/starter/optional-registers/` and are created on first 
 
 ## Related
 
-- How-to: [How to track tasks, risks and other register entries](../how-to/track-tasks-and-risks.md), [How to take tasks and decisions from chat exports](../how-to/take-tasks-from-chat-exports.md)
+- How-to: [Track tasks, risks and other register entries](../how-to/track-tasks-and-risks.md), [Take tasks and decisions from chat exports](../how-to/take-tasks-from-chat-exports.md)
 - Explanation: [About how pmo-docs works](../explanation/how-it-works.md)
 - Tutorial: [Walkthrough: the Acme project](../tutorials/walkthrough.md)
 - Sibling reference: [Configuration reference](configuration.md), [`config.default.yaml`](../../skills/pmo-docs/assets/config.default.yaml), [`conventions.md`](../../skills/pmo-docs/references/conventions.md), [`GLOSSARY.md`](../../GLOSSARY.md)

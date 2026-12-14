@@ -1,4 +1,4 @@
-# How to translate documents with a glossary
+# Translate documents with a glossary
 
 Use this guide to configure a translation language, translate a document with a controlled glossary and names file, bring a behind translation back in step after the original changes, or draft original documents directly in another language.
 
@@ -95,4 +95,4 @@ Expect `0 file(s) differ from their originals` from `parity_check`, `0 file(s) w
 - Reference: [Configuration reference](../reference/configuration.md), [Scripts reference](../reference/scripts.md), [Stability and limits reference](../reference/stability-and-limits.md)
 - Explanation: [About how pmo-docs works](../explanation/how-it-works.md)
 - Tutorial: [Walkthrough: the Acme project](../tutorials/walkthrough.md)
-- Next step: [How to publish finished documents](publish-documents.md)
+- Next step: [Publish finished documents](publish-documents.md)

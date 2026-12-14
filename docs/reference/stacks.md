@@ -48,6 +48,6 @@ technical:
 
 ## Related
 
-- How-to: [How to draft technical documents from code](../how-to/draft-technical-documents.md), [How to override templates, playbooks and extend pmo-docs](../how-to/override-templates-and-extend-pmo.md)
+- How-to: [Draft technical documents from code](../how-to/draft-technical-documents.md), [Override templates, playbooks and extend pmo-docs](../how-to/override-templates-and-extend-pmo.md)
 - Explanation: [About safety, consent and data](../explanation/safety-and-data.md)
 - Sibling reference: [Configuration reference](configuration.md), [`extend.md`](../../skills/pmo-docs/references/extend.md), [`draft-technical.md`](../../skills/pmo-docs/references/draft-technical.md)

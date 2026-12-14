@@ -182,6 +182,6 @@ schedule:
 
 ## Related
 
-- How-to: [How to override templates, playbooks and extend pmo-docs](../how-to/override-templates-and-extend-pmo.md), [How to publish finished documents](../how-to/publish-documents.md), [How to translate documents with a glossary](../how-to/translate-documents.md)
+- How-to: [Override templates, playbooks and extend pmo-docs](../how-to/override-templates-and-extend-pmo.md), [Publish finished documents](../how-to/publish-documents.md), [Translate documents with a glossary](../how-to/translate-documents.md)
 - Explanation: [About how pmo-docs works](../explanation/how-it-works.md)
 - Sibling reference: [Registers reference](registers.md), [Document types reference](document-types.md), [`config.default.yaml`](../../skills/pmo-docs/assets/config.default.yaml), [`conventions.md`](../../skills/pmo-docs/references/conventions.md)

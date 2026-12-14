@@ -90,7 +90,7 @@ A recipe is a named request with fixed inputs and a dedicated playbook in `skill
 
 ## Related
 
-- How-to: [How to draft and finish a document](../how-to/draft-and-finish-a-document.md), [How to audit your documents and fix findings](../how-to/audit-your-documents.md), [How to update pmo-docs and bring pmo/ up to date](../how-to/update.md)
+- How-to: [Draft and finish a document](../how-to/draft-and-finish-a-document.md), [Audit your documents and fix findings](../how-to/audit-your-documents.md), [Update pmo-docs and bring pmo/ up to date](../how-to/update.md)
 - Explanation: [About how pmo-docs works](../explanation/how-it-works.md)
 - Tutorial: [Walkthrough: the Acme project](../tutorials/walkthrough.md)
 - Canonical terminology and normative rules: [`GLOSSARY.md`](../../GLOSSARY.md), [`SKILL.md`](../../skills/pmo-docs/SKILL.md), [`conventions.md`](../../skills/pmo-docs/references/conventions.md)

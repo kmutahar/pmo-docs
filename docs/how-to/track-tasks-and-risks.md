@@ -1,4 +1,4 @@
-# How to track tasks, risks and other register entries
+# Track tasks, risks and other register entries
 
 Use this guide for day-to-day project tracking: adding new entries, updating fields, closing tasks under the definition of done, handling date or owner changes, and checking overdue work. It keeps your registers valid and your views current.
 
@@ -89,7 +89,7 @@ Expect `registers valid, views current` (exit `0`). If you updated registers tha
 
 - **Validation rejects a status word (for example `postponed` or `pending`):** Check the allowed values in [`config.default.yaml`](../../skills/pmo-docs/assets/config.default.yaml) (`vocab`) and map it to a configured status (such as `not-started` with a new `due` date, `blocked` or `dropped`).
 - **YAML parse error on a line you edited:** Quote any open-text value containing spaces, commas, colons, `#`, `?`, braces or brackets in double quotes, or run `pmo/bin/pmo register requote` to preview quoting fixes.
-- **Validation reports `duplicate id`:** Follow [How to work with git and multiple writers](work-with-git.md) to resolve duplicates with `renumber.py`.
+- **Validation reports `duplicate id`:** Follow [Work with git and multiple writers](work-with-git.md) to resolve duplicates with `renumber.py`.
 - **Credential validation error:** Remove the password, token, key or URL credential from the entry immediately and re-run `render_views`.
 
 ## Related
@@ -97,4 +97,4 @@ Expect `registers valid, views current` (exit `0`). If you updated registers tha
 - Reference: [Registers reference](../reference/registers.md), [Scripts reference](../reference/scripts.md)
 - Explanation: [About how pmo-docs works](../explanation/how-it-works.md)
 - Tutorial: [Walkthrough: the Acme project](../tutorials/walkthrough.md)
-- Next step: [How to draft and finish a document](draft-and-finish-a-document.md), [How to review open work with the team](review-open-work-with-the-team.md)
+- Next step: [Draft and finish a document](draft-and-finish-a-document.md), [Review open work with the team](review-open-work-with-the-team.md)

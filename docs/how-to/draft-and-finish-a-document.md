@@ -1,4 +1,4 @@
-# How to draft and finish a document
+# Draft and finish a document
 
 Use this guide to create a new document draft from your registers, refresh it if registers move during review, and Finish it once approved. It produces a validated, finished document with recorded register hashes and a snapshot for future delta tracking.
 
@@ -35,7 +35,7 @@ pmo/bin/pmo where status-report 2026-03 --hashes
 pmo/bin/pmo generate status-report 2026-03
 ```
 
-- If you are drafting a document read from source code (`api-reference`, `architecture-overview`, `integration-guide`, `user-guide`, `entity-lifecycle`), use [How to draft technical documents from code](draft-technical-documents.md) instead.
+- If you are drafting a document read from source code (`api-reference`, `architecture-overview`, `integration-guide`, `user-guide`, `entity-lifecycle`), use [Draft technical documents from code](draft-technical-documents.md) instead.
 - If the agent cannot run scripts in your environment, it reads the registers and template directly and marks the document as a draft without hashes; do not Finish a document until the scripts can run and verify it.
 
 Review the generated draft under `pmo/documents/`, fill in any items listed under `## Open questions` (updating the underlying registers first if a project fact changed), and leave template HTML comments in place until Finish.
@@ -86,7 +86,7 @@ Or run the script steps from the terminal:
    pmo/bin/pmo snapshot
    ```
 
-If your project configures translations for this doc type with `translate: in-period`, the agent asks once whether to translate and finish each configured language now (see [How to translate documents](translate-documents.md)).
+If your project configures translations for this doc type with `translate: in-period`, the agent asks once whether to translate and finish each configured language now (see [Translate documents](translate-documents.md)).
 
 ## Verify the result
 
@@ -111,4 +111,4 @@ Expect `0 file(s) with structure errors` from `structure_check`, `status: finish
 - Reference: [Document types reference](../reference/document-types.md), [Scripts reference](../reference/scripts.md)
 - Explanation: [About how pmo-docs works](../explanation/how-it-works.md)
 - Tutorial: [Walkthrough: the Acme project](../tutorials/walkthrough.md)
-- Next step: [How to translate documents with a glossary](translate-documents.md), [How to publish finished documents](publish-documents.md)
+- Next step: [Translate documents with a glossary](translate-documents.md), [Publish finished documents](publish-documents.md)

@@ -1,4 +1,4 @@
-# How to review open work with the team
+# Review open work with the team
 
 Use this guide before a weekly sync or review round to collect status updates from every owner — either as a readable Markdown checklist or as a CSV spreadsheet they fill in and return for preview and batch import.
 
@@ -20,11 +20,11 @@ Choose the format that fits how your team replies:
 
 The output groups every open task, risk, issue, action and requirement by owner (in roster order), lists `Proposed` translation glossary rows under the project manager, and places entries with no owner (or an owner missing from `roster.yaml`) under an unassigned heading.
 
-> **Tip:** To include plain-language review prompts on registers that do not have a `question` field by default, add `question` to `registers.<name>.fields` in `pmo/config.yaml` (see [How to override templates, playbooks and extend pmo-docs](override-templates-and-extend-pmo.md)).
+> **Tip:** To include plain-language review prompts on registers that do not have a `question` field by default, add `question` to `registers.<name>.fields` in `pmo/config.yaml` (see [Override templates, playbooks and extend pmo-docs](override-templates-and-extend-pmo.md)).
 
 ## 2. Assign any unowned entries and share the checklist
 
-1. If the output lists entries with no owner, assign them in the registers first (see [How to track tasks, risks and other register entries](track-tasks-and-risks.md)).
+1. If the output lists entries with no owner, assign them in the registers first (see [Track tasks, risks and other register entries](track-tasks-and-risks.md)).
 2. Share each person's section or CSV manually — the agent never emails, messages or sends files on your behalf.
 3. Ask reviewers filling in the CSV to keep the `register` and `id` columns intact, put `x`, `yes`, `true` or `1` in the `done` column for completed items, and add any free-text update in the `answer` column.
 
@@ -70,4 +70,4 @@ Expect `registers valid, views current` (exit `0`), and confirm the closed entri
 
 - Reference: [Scripts reference](../reference/scripts.md), [Registers reference](../reference/registers.md)
 - Explanation: [About how pmo-docs works](../explanation/how-it-works.md)
-- Next step: [How to track tasks, risks and other register entries](track-tasks-and-risks.md), [How to draft and finish a document](draft-and-finish-a-document.md)
+- Next step: [Track tasks, risks and other register entries](track-tasks-and-risks.md), [Draft and finish a document](draft-and-finish-a-document.md)

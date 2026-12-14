@@ -1,4 +1,4 @@
-# How to draft technical documents from code
+# Draft technical documents from code
 
 Use this guide to draft code-derived technical documents — `api-reference`, `integration-guide`, `architecture-overview`, `user-guide` or `entity-lifecycle` — directly from your repository and technical registers. It produces a cited draft grounded in real files and lines, with `code_ref` set to the commit read.
 
@@ -21,7 +21,7 @@ Ask your agent to draft the document (for example `"draft the API reference"` or
 
 - **If `technical.stacks` is set:** the agent opens `<paths.playbooks>/stacks/<stack>.md` if you overrode it, otherwise the shipped stack file in `skills/pmo-docs/references/stacks/<stack>.md`.
 - **If `technical.stacks` is empty:** the agent checks your repository manifests against `Detected by:` lines across the 16 shipped stacks and asks you to confirm the match before reading further.
-- **If your framework is not in the 16 shipped stacks:** confirm when the agent asks to create `pmo/playbooks/stacks/<stack>.md`. If it needs public framework docs to write the stack file, review and approve the specific web pages it lists before it fetches them (see [How to override templates, playbooks and extend pmo-docs](override-templates-and-extend-pmo.md)).
+- **If your framework is not in the 16 shipped stacks:** confirm when the agent asks to create `pmo/playbooks/stacks/<stack>.md`. If it needs public framework docs to write the stack file, review and approve the specific web pages it lists before it fetches them (see [Override templates, playbooks and extend pmo-docs](override-templates-and-extend-pmo.md)).
 
 ## 3. Review the code inventory and proposed register entries
 
@@ -46,7 +46,7 @@ To cross-check routes against the running framework:
 
 ## 5. Review and finish the draft
 
-Inspect the draft under `pmo/documents/`, resolve any `not recorded` items listed under `## Open questions`, and follow [How to draft and finish a document](draft-and-finish-a-document.md) to Finish it when ready.
+Inspect the draft under `pmo/documents/`, resolve any `not recorded` items listed under `## Open questions`, and follow [Draft and finish a document](draft-and-finish-a-document.md) to Finish it when ready.
 
 ## Verify the result
 
@@ -68,4 +68,4 @@ Expect `0 file(s) with structure errors`, a quoted git commit SHA in front-matte
 
 - Reference: [Stacks reference](../reference/stacks.md), [Configuration reference](../reference/configuration.md), [Document types reference](../reference/document-types.md)
 - Explanation: [About safety, consent and data](../explanation/safety-and-data.md)
-- Next step: [How to draft and finish a document](draft-and-finish-a-document.md), [How to audit your documents and fix findings](audit-your-documents.md)
+- Next step: [Draft and finish a document](draft-and-finish-a-document.md), [Audit your documents and fix findings](audit-your-documents.md)

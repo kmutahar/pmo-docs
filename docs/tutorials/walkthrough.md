@@ -338,6 +338,6 @@ The rules behind these (definition of done, what the agent never does) are in [`
 
 ## Next steps
 
-- Apply this on your own project: [How to track tasks, risks and other register entries](../how-to/track-tasks-and-risks.md), [How to draft and finish a document](../how-to/draft-and-finish-a-document.md), [How to work with git and multiple writers](../how-to/work-with-git.md)
+- Apply this on your own project: [Track tasks, risks and other register entries](../how-to/track-tasks-and-risks.md), [Draft and finish a document](../how-to/draft-and-finish-a-document.md), [Work with git and multiple writers](../how-to/work-with-git.md)
 - Look up scripts, registers and config: [Scripts reference](../reference/scripts.md), [Registers reference](../reference/registers.md)
 - Understand why it works this way: [About how pmo-docs works](../explanation/how-it-works.md)

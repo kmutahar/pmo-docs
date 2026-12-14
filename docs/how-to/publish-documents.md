@@ -1,4 +1,4 @@
-# How to publish finished documents
+# Publish finished documents
 
 Use this guide to copy finished documents from `pmo/documents/` to a folder inside your project (`folder` mode) or to another local git repository (`repo` mode) without modifying the source documents or pushing anything automatically.
 
@@ -62,7 +62,7 @@ Add `--overwrite <REL>` or `--include <REL>` only for the specific files you rev
 
 ## 5. Commit the published copies
 
-- **In `folder` mode:** the files are inside your project. Review `git status -sb` and commit them when ready (see [How to work with git and multiple writers](work-with-git.md)).
+- **In `folder` mode:** the files are inside your project. Review `git status -sb` and commit them when ready (see [Work with git and multiple writers](work-with-git.md)).
 - **In `repo` mode:** `publish.py` only copies files. When using an agent, it runs `git -C <path> status --short`, warns about any unrelated pre-existing changes, and asks a **second** explicit yes/no before committing only the copied files (`git -C <path> add -- <paths>` and `commit`). It never pushes; push manually when ready:
   ```sh
   git -C ../company-docs-repo push
@@ -82,10 +82,10 @@ Expect every published document to report `unchanged` (exit `0`), zero unexpecte
 
 - **`publish` prints mode is `none`:** Add `publish.mode` (`folder` or `repo`) and `publish.path` to `pmo/config.yaml`.
 - **`publish` exits `2` (`invalid target`):** In `folder` mode, `publish.path` must stay inside the project root. In `repo` mode, `publish.path` must exist and be the root of a valid git repository.
-- **Drafts do not appear in the publish list:** Only documents with `status: finished` are eligible. Finish the draft first (see [How to draft and finish a document](draft-and-finish-a-document.md)).
+- **Drafts do not appear in the publish list:** Only documents with `status: finished` are eligible. Finish the draft first (see [Draft and finish a document](draft-and-finish-a-document.md)).
 
 ## Related
 
 - Reference: [Configuration reference](../reference/configuration.md#publish), [Scripts reference](../reference/scripts.md)
 - Explanation: [About safety, consent and data](../explanation/safety-and-data.md)
-- Next step: [How to draft and finish a document](draft-and-finish-a-document.md), [How to work with git and multiple writers](work-with-git.md)
+- Next step: [Draft and finish a document](draft-and-finish-a-document.md), [Work with git and multiple writers](work-with-git.md)

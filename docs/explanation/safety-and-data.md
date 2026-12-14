@@ -41,8 +41,8 @@ Asking for confirmation before every trivial read would make the tool unusable; 
 ## Connections
 
 - **Architecture and deterministic scripts ([About how pmo-docs works](how-it-works.md)):** Keeping checks inside offline Python scripts with no third-party dependencies is what makes the zero-network and project-boundary guarantees auditable directly in the repository.
-- **Unattended scheduled runs ([How to schedule a recurring recipe](../how-to/schedule-a-recipe.md)):** Scheduled runs are the one deliberate relaxation of interactive consent. Although the prompt restricts them to drafting only, granting an unattended agent `Write` and `Edit` tools still allows writes anywhere in the workspace, which is why scheduling carries an explicit trust warning.
-- **Chat export intake ([How to take tasks and decisions from chat exports](../how-to/take-tasks-from-chat-exports.md)):** The `pmo/inbox/` folder uses both `.gitignore` (so raw exports never enter git) and `.ignore` (so search tools can still read them in place), operationalising the rule that untrusted exports are read once and never committed.
+- **Unattended scheduled runs ([Schedule a recurring recipe](../how-to/schedule-a-recipe.md)):** Scheduled runs are the one deliberate relaxation of interactive consent. Although the prompt restricts them to drafting only, granting an unattended agent `Write` and `Edit` tools still allows writes anywhere in the workspace, which is why scheduling carries an explicit trust warning.
+- **Chat export intake ([Take tasks and decisions from chat exports](../how-to/take-tasks-from-chat-exports.md)):** The `pmo/inbox/` folder uses both `.gitignore` (so raw exports never enter git) and `.ignore` (so search tools can still read them in place), operationalising the rule that untrusted exports are read once and never committed.
 
 ## Alternatives and trade-offs
 
@@ -54,4 +54,4 @@ Asking for confirmation before every trivial read would make the tool unusable; 
 
 - Reference: [`PRIVACY.md`](../../PRIVACY.md), [`SECURITY.md`](../../SECURITY.md), [Stability and limits reference](../reference/stability-and-limits.md)
 - Explanation: [About how pmo-docs works](how-it-works.md)
-- How-to: [How to take tasks and decisions from chat exports](../how-to/take-tasks-from-chat-exports.md), [How to publish finished documents](../how-to/publish-documents.md), [How to schedule a recurring recipe](../how-to/schedule-a-recipe.md)
+- How-to: [Take tasks and decisions from chat exports](../how-to/take-tasks-from-chat-exports.md), [Publish finished documents](../how-to/publish-documents.md), [Schedule a recurring recipe](../how-to/schedule-a-recipe.md)

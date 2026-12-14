@@ -1,4 +1,4 @@
-# How to track a budget and report on it
+# Track a budget and report on it
 
 Use this guide to record what you planned, approved and spent, then draft a budget report that rates the forecast red, amber or green.
 
@@ -102,4 +102,4 @@ Expect `registers valid, views current` and `0 file(s) with structure errors`. I
 ## Related
 
 - Reference: [Registers reference](../reference/registers.md), [Configuration reference](../reference/configuration.md#project), [Document types reference](../reference/document-types.md)
-- How-to: [How to track tasks, risks and other register entries](track-tasks-and-risks.md), [How to draft and finish a document](draft-and-finish-a-document.md)
+- How-to: [Track tasks, risks and other register entries](track-tasks-and-risks.md), [Draft and finish a document](draft-and-finish-a-document.md)

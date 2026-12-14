@@ -53,7 +53,7 @@ Several structural choices shape day-to-day life with `pmo-docs`:
 
 - **Safety and consent model ([About safety, consent and data](safety-and-data.md)):** The split between read-only checks and consent-gated writes directly reinforces the data-safety model: deterministic scripts keep data local, while explicit approval gates stop unreviewed changes from reaching registers, git history or external publish repositories.
 - **Canonical vocabulary ([`GLOSSARY.md`](../../GLOSSARY.md)):** Distinguishing terms such as *stale* (a finished document or view whose register moved) from *behind* (a draft or translation that has not caught up) reflects the exact lifecycle boundaries enforced by `docs_audit.py` and `finish.py`.
-- **Multi-writer git workflow ([How to work with git and multiple writers](../how-to/work-with-git.md)):** One-line YAML entries, deterministic views, `renumber.py` and the `editor` warning field all stem from the decision to treat git as the only collaboration backend with no central server.
+- **Multi-writer git workflow ([Work with git and multiple writers](../how-to/work-with-git.md)):** One-line YAML entries, deterministic views, `renumber.py` and the `editor` warning field all stem from the decision to treat git as the only collaboration backend with no central server.
 
 ## Alternatives and trade-offs
 
@@ -66,5 +66,5 @@ Several structural choices shape day-to-day life with `pmo-docs`:
 
 - Reference: [Project folder reference](../reference/project-folder.md), [Registers reference](../reference/registers.md), [Stability and limits reference](../reference/stability-and-limits.md)
 - Explanation: [About safety, consent and data](safety-and-data.md)
-- How-to: [How to draft and finish a document](../how-to/draft-and-finish-a-document.md), [How to override templates, playbooks and extend pmo-docs](../how-to/override-templates-and-extend-pmo.md)
+- How-to: [Draft and finish a document](../how-to/draft-and-finish-a-document.md), [Override templates, playbooks and extend pmo-docs](../how-to/override-templates-and-extend-pmo.md)
 - Tutorial: [Walkthrough: the Acme project](../tutorials/walkthrough.md)

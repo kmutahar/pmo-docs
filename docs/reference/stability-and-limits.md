@@ -32,6 +32,6 @@ This page specifies the `1.x` compatibility contract, schema versioning rules, p
 
 ## Related
 
-- How-to: [How to update pmo-docs and bring pmo/ up to date](../how-to/update.md), [How to work with git and multiple writers](../how-to/work-with-git.md)
+- How-to: [Update pmo-docs and bring pmo/ up to date](../how-to/update.md), [Work with git and multiple writers](../how-to/work-with-git.md)
 - Explanation: [About how pmo-docs works](../explanation/how-it-works.md), [About safety, consent and data](../explanation/safety-and-data.md)
 - Sibling reference: [Scripts reference](scripts.md), [Configuration reference](configuration.md), [`PRIVACY.md`](../../PRIVACY.md), [`CHANGELOG.md`](../../CHANGELOG.md)

@@ -1,4 +1,4 @@
-# How to work with git and multiple writers
+# Work with git and multiple writers
 
 Use this guide to enforce valid registers and current views in pre-commit hooks or CI, ask the agent to commit `pmo/` changes safely, and resolve merge conflicts or duplicate ids when two or more people update the project concurrently.
 
@@ -102,4 +102,4 @@ Expect `registers valid, views current` (exit `0`), `0 file(s) with structure er
 
 - Reference: [Project folder reference](../reference/project-folder.md), [Scripts reference](../reference/scripts.md), [Stability and limits reference](../reference/stability-and-limits.md)
 - Explanation: [About how pmo-docs works](../explanation/how-it-works.md), [About safety, consent and data](../explanation/safety-and-data.md)
-- Next step: [How to publish finished documents](publish-documents.md)
+- Next step: [Publish finished documents](publish-documents.md)

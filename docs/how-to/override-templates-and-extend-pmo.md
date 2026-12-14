@@ -1,4 +1,4 @@
-# How to override templates, playbooks and extend pmo-docs
+# Override templates, playbooks and extend pmo-docs
 
 Use this guide to adapt `pmo-docs` to your project without editing the installed skill: adding house rules, creating whole-file template or playbook overrides, resolving override drift, adding custom stack files, adding fields or registers, or configuring sub-projects.
 
@@ -95,4 +95,4 @@ Expect `registers valid; wrote ... views` (exit `0`), `0 file(s) with structure 
 
 - Reference: [Configuration reference](../reference/configuration.md), [Registers reference](../reference/registers.md), [Stacks reference](../reference/stacks.md)
 - Explanation: [About how pmo-docs works](../explanation/how-it-works.md)
-- Next step: [How to audit your documents and fix findings](audit-your-documents.md)
+- Next step: [Audit your documents and fix findings](audit-your-documents.md)

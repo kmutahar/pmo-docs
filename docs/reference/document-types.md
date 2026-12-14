@@ -123,6 +123,6 @@ pmo/bin/pmo generate status-report 2026-03
 
 ## Related
 
-- How-to: [How to draft and finish a document](../how-to/draft-and-finish-a-document.md), [How to draft technical documents from code](../how-to/draft-technical-documents.md)
+- How-to: [Draft and finish a document](../how-to/draft-and-finish-a-document.md), [Draft technical documents from code](../how-to/draft-technical-documents.md)
 - Explanation: [About how pmo-docs works](../explanation/how-it-works.md)
 - Sibling reference: [Configuration reference](configuration.md), [Scripts reference](scripts.md), [`config.default.yaml`](../../skills/pmo-docs/assets/config.default.yaml)

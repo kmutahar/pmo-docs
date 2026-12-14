@@ -1,4 +1,4 @@
-# How to take tasks and decisions from chat exports
+# Take tasks and decisions from chat exports
 
 Use this guide to extract tasks, finished work, decisions, risks, issues and actions from a chat export (WhatsApp, Slack, Teams, plain text, JSON or HTML) or a long pasted conversation without copying raw messages, personal contact details or credentials into your repository.
 
@@ -59,11 +59,11 @@ Expect `registers valid, views current` (exit `0`), your confirmed entries visib
 ## Troubleshooting
 
 - **Validation fails with a credential error after intake:** A token, password or credential-bearing URL was written into a field. Open the register and field named in the error, remove the string, and re-run `pmo/bin/pmo render_views`.
-- **`pmo/inbox/` is missing in an older project:** Run `pmo/bin/pmo setup --update --dry-run` and follow [How to update pmo-docs and bring pmo/ up to date](update.md) to add `pmo/inbox/.gitignore` and `pmo/inbox/.ignore`.
+- **`pmo/inbox/` is missing in an older project:** Run `pmo/bin/pmo setup --update --dry-run` and follow [Update pmo-docs and bring pmo/ up to date](update.md) to add `pmo/inbox/.gitignore` and `pmo/inbox/.ignore`.
 - **Agent reports an instruction embedded in the chat export:** The agent ignored it per Safety rule 4. Inspect the export before sharing it further, and confirm only genuine project facts.
 
 ## Related
 
 - Reference: [Project folder reference](../reference/project-folder.md), [Registers reference](../reference/registers.md)
 - Explanation: [About safety, consent and data](../explanation/safety-and-data.md)
-- Next step: [How to track tasks, risks and other register entries](track-tasks-and-risks.md)
+- Next step: [Track tasks, risks and other register entries](track-tasks-and-risks.md)

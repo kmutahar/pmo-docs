@@ -1,4 +1,4 @@
-# How to schedule a recurring recipe
+# Schedule a recurring recipe
 
 Use this guide to record a recurring recipe (such as `weekly-status`, `monthly-status`, `month-start`, `overdue-report`, `docs-audit`, or a custom playbook) in `pmo/config.yaml` and install the schedule (a crontab line or an agent scheduler command) that drafts it unattended.
 
@@ -76,4 +76,4 @@ Expect `registers valid, views current` (exit `0`), the matching cron entry list
 
 - Reference: [Configuration reference](../reference/configuration.md#schedule), [Scripts and recipes reference](../reference/scripts.md#named-recipes), [Stability and limits reference](../reference/stability-and-limits.md)
 - Explanation: [About safety, consent and data](../explanation/safety-and-data.md)
-- Next step: [How to draft and finish a document](draft-and-finish-a-document.md)
+- Next step: [Draft and finish a document](draft-and-finish-a-document.md)
