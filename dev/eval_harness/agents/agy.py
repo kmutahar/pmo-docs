@@ -96,14 +96,19 @@ ANSWER>>>
 Reply with exactly one word on the first line: PASS or FAIL."""
 
 
+def verdict(answer: str):
+    """True for PASS, False for FAIL, None for anything else."""
+    words = answer.split()
+    return {"PASS": True, "FAIL": False}.get(words[0].strip("*.:`").upper() if words else "")
+
+
 def judge(rubric: str, text: str, model: str = DEFAULT_MODEL, timeout: int = 300) -> bool:
     # shortcut: the answer goes on the command line (limit about 128 KB), use stdin if a graded file ever gets that big
     with tempfile.TemporaryDirectory() as empty:
         p = subprocess.run(command(JUDGE.format(rubric=rubric, text=text), model, timeout), cwd=empty,
                            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout + 30)
     trace, problems = parse(p.stdout)
-    words = trace.last_message.split()
-    verdict = words[0].strip("*.:`").upper() if words else ""
-    if p.returncode or problems or verdict not in ("PASS", "FAIL"):
+    passed = verdict(trace.last_message)
+    if p.returncode or problems or passed is None:
         raise RuntimeError("; ".join(problems) or p.stderr.strip()[:300] or f"no PASS or FAIL: {trace.last_message[:80]!r}")
-    return verdict == "PASS"
+    return passed

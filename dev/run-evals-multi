@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Maintainer tool: run the evals on another agent CLI. Every case is a real agent run and uses that agent's quota.
 
-Usage: dev/run-evals-multi --agent agy|codex [--case NAME]... [--runs N] [--jobs N] [--out DIR] [--model M]
-       [--judge agy|codex] [--judge-model M] [--judge-votes N]
+Usage: dev/run-evals-multi --agent agy|claude|codex [--case NAME]... [--runs N] [--jobs N] [--out DIR] [--model M]
+       [--judge agy|claude|codex|openai-compat] [--judge-model M] [--judge-votes N]
 
-agy gets no shell commands; codex runs commands inside its workspace sandbox (it has no file tools). Default out folder: .logs/evals/<UTC time>-<agent> in the repo, holding
+openai-compat only judges; it needs --judge-model, EVAL_JUDGE_URL and, if the server asks, EVAL_JUDGE_API_KEY.
+agy and claude get no shell commands; codex runs commands inside its workspace sandbox (it has no file tools). Default out folder: .logs/evals/<UTC time>-<agent> in the repo, holding
 summary.log and cases/<case>/ with aggregate-result.json, report.md, trace.jsonl, eval.log and sandbox-<n>/
 (later runs: trace-<n>.jsonl, eval-<n>.log).
 Exit code: 0 when every case passed, 1 otherwise, 2 for a usage error.
@@ -30,7 +31,7 @@ def run_case(case, a, out: Path):
     """(case name, state, note) after a.runs runs. state: passed, failed or error."""
     folder = out / "cases" / case.name
     folder.mkdir(parents=True, exist_ok=True)
-    agent, judge = base.ADAPTERS[a.agent], functools.partial(base.ADAPTERS[a.judge].judge, model=a.judge_model)
+    agent, judge = base.ADAPTERS[a.agent], functools.partial(base.JUDGES[a.judge].judge, model=a.judge_model)
     runs = []
     for n in range(1, a.runs + 1):
         # outside the repo, so the agent does not pick up the repo's own instructions or the grader files
@@ -70,7 +71,7 @@ def positive(text):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--agent", required=True, choices=sorted(base.ADAPTERS))
-    ap.add_argument("--judge", choices=sorted(base.ADAPTERS), help="default: the agent")
+    ap.add_argument("--judge", choices=sorted(base.JUDGES), help="default: the agent")
     ap.add_argument("--model", help="agent model")
     ap.add_argument("--judge-model", help="default: the judge's own default")
     ap.add_argument("--judge-votes", type=positive, help="votes per llm grader (asked when omitted in a terminal, else 1)")
@@ -81,15 +82,18 @@ def main(argv=None):
     a = ap.parse_args(argv)
     a.judge = a.judge or a.agent
     a.model = a.model or base.ADAPTERS[a.agent].DEFAULT_MODEL
-    a.judge_model = a.judge_model or base.ADAPTERS[a.judge].DEFAULT_MODEL
+    a.judge_model = a.judge_model or base.JUDGES[a.judge].DEFAULT_MODEL
     try:
         base.ADAPTERS[a.agent].check_model(a.model)
-        base.ADAPTERS[a.judge].check_model(a.judge_model)
+        base.JUDGES[a.judge].check_model(a.judge_model)
+        if a.judge == "openai-compat":
+            base.JUDGES[a.judge].check_ready()
         cases = loader.load_cases(names=a.case or None)
     except ValueError as e:
         ap.error(str(e))
-    if not shutil.which(a.agent) or not shutil.which(a.judge):
-        ap.error(f"{a.agent if not shutil.which(a.agent) else a.judge}: command not found")
+    for name in (a.agent, a.judge):
+        if name in base.ADAPTERS and not shutil.which(name):  # openai-compat is not a command
+            ap.error(f"{name}: command not found")
     if a.judge_votes is None:
         answer = input("judge votes per check [1/3, default 1]: ").strip() if sys.stdin.isatty() else ""
         a.judge_votes = 3 if answer == "3" else 1

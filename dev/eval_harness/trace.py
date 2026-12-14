@@ -30,7 +30,7 @@ class RunTrace:
 
 # first match wins
 ERROR_PATTERNS = (
-    ("quota", r"usage limit|5-hour limit|weekly limit|rate.?limit|quota|\b429\b|resource.?exhausted"),
+    ("quota", r"usage limit|session limit|hit your [\w ]*limit|5-hour limit|weekly limit|rate.?limit|quota|\b429\b|resource.?exhausted"),
     ("auth", r"oauth|not logged in|unauthori[sz]ed|invalid api key|\b401\b|\b403\b"),
     ("denied", r"denied_actions|permission denied|auto-denied"),
     ("timeout", r"timed? ?out|deadline exceeded"),
