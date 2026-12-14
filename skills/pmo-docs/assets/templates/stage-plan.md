@@ -41,7 +41,7 @@ checks:
 | `{{id}}` | {{title}} | {{start}} | {{due}} | {{lead}} | {{exit_criteria}} | {{status}} |
 
 ## Tasks
-<!-- Pre-filled by generate.py: open tasks due within the stage window. Undated open tasks are printed on stderr as note: lines and go under Open questions. Leave the script's rows unchanged. -->
+<!-- Pre-filled by generate.py: open tasks due within the stage window. Open tasks with no due date or due before the stage are printed on stderr as note: lines and go under Open questions. Leave the script's rows unchanged. -->
 | ID | Task | Goal | Owner | Start | Due | Priority | Status |
 |---|---|---|---|---|---|---|---|
 | `{{id}}` | {{title}} | {{goal}} | {{lead}} | {{start}} | {{due}} | {{priority}} | {{status}} |
@@ -73,5 +73,5 @@ checks:
 - {{risk}}
 
 ## Open questions
-<!-- Gaps to settle before or during the stage, including any note: lines from generate.py (such as undated open tasks), missing tolerances and unprovided capacity or budget figures. -->
+<!-- Gaps to settle before or during the stage, including any note: lines from generate.py (such as open tasks the stage leaves out), missing tolerances and unprovided capacity or budget figures. -->
 - {{question}}

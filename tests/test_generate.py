@@ -98,6 +98,8 @@ class TestGenerate(unittest.TestCase):
         code, out, err = tool("generate.py", self.root, "decision-log")
         self.assertEqual(code, 3)
         self.assertIn("already exists", err)
+        self.assertIn("--stdout", err)
+        self.assertNotIn("delete", err)
         self.assertEqual(doc.read_bytes(), before)
 
     def test_stdout_writes_nothing(self):
@@ -609,6 +611,14 @@ class TestGenerate(unittest.TestCase):
         self.assertIn("`T-002`", out)
         self.assertNotIn("`T-001`", out)
         self.assertNotIn("`T-004`", out)
+
+    def test_work_order_unknown_task_exits_2_and_a_closed_one_is_noted(self):
+        code, out, err = tool("generate.py", self.root, "work-order", "--stdout", "--task", "T-002", "--task", "T-999")
+        self.assertEqual((code, out), (2, ""))
+        self.assertIn("unknown task 'T-999'", err)
+        code, out, err = tool("generate.py", self.root, "work-order", "--stdout", "--task", "T-003")
+        self.assertEqual(code, 0, err)
+        self.assertIn("note: task T-003 is done, so it is left out", err)
 
     def test_work_order_title_flag_names_the_file(self):
         code, out, err = tool("generate.py", self.root, "work-order", "--as-of", "2026-03-15", "--title", "Work order - Login", "--task", "T-002")

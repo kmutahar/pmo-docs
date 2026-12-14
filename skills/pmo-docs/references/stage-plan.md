@@ -17,7 +17,7 @@ Drafts a `stage-plan` document for one delivery stage (follows PRINCE2 names). `
    Run `python3 ${CLAUDE_SKILL_DIR}/scripts/where.py stage-plan [--title TEXT]`. A second stage plan needs its own `--title`, and the same title goes to `generate.py` in step 3. `--title` names the file only: the document's own `{{title}}` (the stage name, for example `Beta launch`) is filled from the request, without the type name (the heading adds it). If the document exists, follow `references/draft.md` step 2.
 
 3. **Generate**
-   Run `python3 ${CLAUDE_SKILL_DIR}/scripts/generate.py stage-plan` with `--milestone ID` (adding `--from YYYY-MM-DD` when the milestone has no `start`) or `--from YYYY-MM-DD --to YYYY-MM-DD`, plus the same `--title TEXT` as in step 2 when you gave one. Note any `note:` lines printed to stderr (such as undated open tasks).
+   Run `python3 ${CLAUDE_SKILL_DIR}/scripts/generate.py stage-plan` with `--milestone ID` (adding `--from YYYY-MM-DD` when the milestone has no `start`) or `--from YYYY-MM-DD --to YYYY-MM-DD`, plus the same `--title TEXT` as in step 2 when you gave one. Note any `note:` lines printed to stderr (such as open tasks that have no due date or are due before the stage).
 
 4. **Fill the agent sections**
    Leave the script's tables (`Deliverables`, `Milestones`, `Tasks`, `Team and capacity`, `Budget`, `Tests`) and stage dates unchanged; to change a register fact, update the register first (`references/track.md`). Add `editor: <slug>` from `pmo/.me` when applicable (`SKILL.md`, Documents, Editor), and fill only the remaining parts from the user, `risks.yaml`, `goals.yaml`, `tests.yaml` and house rules without inventing facts (`SKILL.md`, Safety rule 2):
@@ -32,7 +32,7 @@ Drafts a `stage-plan` document for one delivery stage (follows PRINCE2 names). `
    Run `python3 ${CLAUDE_SKILL_DIR}/scripts/structure_check.py "<file>"`.
 
 6. **Reply**
-   Report the document path, the stage window, counts of deliverables, milestones, open tasks and linked tests, any undated open tasks or open questions, and the next step: review, edit, then Finish (`references/finish.md`).
+   Report the document path, the stage window, counts of deliverables, milestones, open tasks and linked tests, any open tasks the stage leaves out, open questions, and the next step: review, edit, then Finish (`references/finish.md`).
 
 ## Do not
 

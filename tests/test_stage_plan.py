@@ -164,6 +164,19 @@ class TestStagePlan(unittest.TestCase):
         cfg["doc_types"]["stage-plan"]["quoted_settings"] = ["vocabb.risk_level"]
         self.assertTrue(any("unknown config section" in e for e in pc.config_type_errors(cfg)))
 
+    def test_open_tasks_due_before_the_stage_emit_a_note(self):
+        code, out, err = tool("generate.py", self.root, "stage-plan", "--milestone", "M-002", "--from", "2026-03-21", "--as-of", "2026-03-15", "--stdout")
+        self.assertEqual(code, 0, err)
+        self.assertRegex(err, r"note: \d+ open tasks are due before the stage starts and are not in its tables: .*T-001")
+        self.assertNotIn("T-003", err)  # done
+        self.assertNotIn("`T-001`", section_body(out, "Tasks"))
+
+    def test_a_window_over_the_limit_is_refused(self):
+        code, _, err = tool("generate.py", self.root, "stage-plan", "--from", "2026-01-01", "--to", "2036-01-01", "--stdout")
+        self.assertEqual(code, 2)
+        self.assertIn("121 months", err)
+        self.assertEqual(tool("generate.py", self.root, "stage-plan", "--from", "2026-01-01", "--to", "2035-12-31", "--stdout")[0], 0)
+
     def test_undated_open_tasks_emit_note_only_for_open(self):
         tasks_file = self.reg / "tasks.yaml"
         tasks_file.write_text(

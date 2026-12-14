@@ -9,7 +9,7 @@ Usage:
 Exit codes:
     0 written (or printed with --stdout)
     1 register validation failed
-    2 usage, config error, or missing template section
+    2 usage, config error, unknown task or milestone, a stage window that is missing or too long, or missing template section
     3 document already exists
 """
 import argparse
@@ -1043,7 +1043,9 @@ def generate_scope_wbs(ctx: Ctx) -> Filled:
 def generate_work_order(ctx: Ctx) -> Filled:
     task_closed = pc.statuses(ctx.cfg, "tasks", "closed")
     open_tasks = [t for t in ctx.data.get("tasks", []) if t.get("status") not in task_closed]
+    notes = []
     if ctx.tasks:
+        notes += [f"task {t.get('id')} is {t.get('status')}, so it is left out" for t in ctx.data.get("tasks", []) if t.get("id") in ctx.tasks and t not in open_tasks]
         open_tasks = [t for t in open_tasks if t.get("id") in ctx.tasks]
     by_person = {}
     for t in open_tasks:
@@ -1066,7 +1068,6 @@ def generate_work_order(ctx: Ctx) -> Filled:
             for p in order for t in sorted(by_person[p], key=task_key)]
 
     dues = [str(t["due"]) for t in open_tasks if t.get("due")]
-    notes = []
     if missing_due := sum(1 for t in open_tasks if not t.get("due")):
         notes.append(f"{missing_due} open tasks have no due date")
 
@@ -1595,6 +1596,9 @@ def _owner_slugs(val) -> list[str]:
     return [str(x).strip() for x in items if x is not None and str(x).strip()]
 
 
+MAX_STAGE_MONTHS = 120  # a longer window is a mistyped year
+
+
 def resolve_stage_window(data, milestone_id, from_date, to_date):
     """((start, end), error_message) for stage-plan."""
     if milestone_id is not None:
@@ -1616,6 +1620,8 @@ def resolve_stage_window(data, milestone_id, from_date, to_date):
         start, end = from_date, to_date
     if start > end:
         return None, f"stage start {start} is after end {end}"
+    if (months := (end.year - start.year) * 12 + end.month - start.month + 1) > MAX_STAGE_MONTHS:
+        return None, f"the stage {start} to {end} covers {months} months (at most {MAX_STAGE_MONTHS}): check the years"
     return (start, end), None
 
 
@@ -1654,19 +1660,22 @@ def generate_stage_plan(ctx: Ctx) -> Filled:
         for m in ms_entries
     ]
 
-    # 2. Open tasks due in window; undated open tasks become a note:
+    # 2. Open tasks due in window; undated ones and those due before it become a note:
     task_closed = set(pc.statuses(ctx.cfg, "tasks", "closed"))
     prio_list = ctx.cfg.get("vocab", {}).get("priority_order") or []
     prio_rank = {p: i for i, p in enumerate(prio_list)}
 
     stage_tasks = []
     undated_open = []
+    earlier_open = []
     for t in ctx.data.get("tasks", []):
         if t.get("status") in task_closed:
             continue
         d = pc.to_date(t.get("due"))
         if d is None:
             undated_open.append(t)
+        elif d < w_start:
+            earlier_open.append(t)
         elif w_start <= d <= w_end:
             stage_tasks.append((d, prio_rank.get(t.get("priority"), len(prio_list)), id_number(t.get("id")), t))
 
@@ -1688,12 +1697,13 @@ def generate_stage_plan(ctx: Ctx) -> Filled:
     ]
 
     notes = []
-    if undated_open:
-        undated_open.sort(key=lambda t: id_number(t.get("id")))
-        count = len(undated_open)
-        sample = [str(t.get("id")) for t in undated_open[:10]]
-        more = f", and {count - 10} more" if count > 10 else ""
-        notes.append(f"{count} open tasks have no due date: {', '.join(sample)}{more}")
+    for left_out, why in ((undated_open, "have no due date"), (earlier_open, "are due before the stage starts and are not in its tables")):
+        if left_out:
+            left_out.sort(key=lambda t: id_number(t.get("id")))
+            count = len(left_out)
+            sample = [str(t.get("id")) for t in left_out[:10]]
+            more = f", and {count - 10} more" if count > 10 else ""
+            notes.append(f"{count} open tasks {why}: {', '.join(sample)}{more}")
 
     # 3. Goals pointed to by stage open tasks (deliverables)
     goal_ids = set()
@@ -1925,6 +1935,10 @@ def main(argv=None) -> int:
     if args.subproject:
         data = pc.for_subproject(cfg, data, args.subproject)
 
+    if unknown := [t for t in args.task if t not in {e.get("id") for e in data.get("tasks", [])}]:
+        print(f"ERROR unknown task {', '.join(map(repr, unknown))}" + (f" in sub-project {args.subproject}" if args.subproject else ""), file=sys.stderr)
+        return 2
+
     milestone_id = args.milestone.strip() if args.milestone is not None else None
     if args.type == "stage-plan":
         stage_window, stage_err = resolve_stage_window(data, milestone_id, args.from_date, args.to_date)
@@ -2004,7 +2018,7 @@ def main(argv=None) -> int:
     target_path = root / rel_path
 
     if not args.stdout and target_path.exists():
-        print(f"ERROR {rel_path} already exists; edit it, or delete or rename it to regenerate (see draft.md step 2)", file=sys.stderr)
+        print(f"ERROR {rel_path} already exists, nothing written; run again with --stdout and merge the generated sections into it (references/draft.md, step 6)", file=sys.stderr)
         return 3
 
     if args.stdout:
