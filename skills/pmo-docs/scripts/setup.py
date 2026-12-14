@@ -3,7 +3,7 @@
 
 On a project that exists, it changes nothing and says whether pmo/ is behind the skill. `--update` brings it up to date (`--update --dry-run` lists the changes and writes nothing):
 due migrations, missing inbox files, the launcher, old quoting, the views, then skill_version. It stops at the first failure and sets skill_version last, so a rerun redoes what is left.
-Exit codes: 0 ok, 1 the new registers failed validation or pmo/bin/pmo exists and differs from the skill's, 2 usage, a schema_version or skill_version newer than the skill, config paths that leave the project, a config the skill refuses, a skill_version that cannot be written, or a migration that failed (its own exit code; a failed requote returns register.py's).
+Exit codes: 0 ok, 1 the new registers failed validation, --update found a file in the views folder that the skill did not write (nothing is updated), or pmo/bin/pmo exists and differs from the skill's, 2 usage, a schema_version or skill_version newer than the skill, config paths that leave the project, a config the skill refuses, a skill_version that cannot be written, or a migration that failed (its own exit code; a failed requote returns register.py's).
 """
 import argparse
 import contextlib
@@ -101,6 +101,15 @@ def update(root, v, dry):
             return 1
     if not due and (code := check_config()):  # migrations may rewrite old config keys first (e.g. 0002)
         return code
+
+    try:  # before a migration rewrites anything: the views come last and would stop there
+        with contextlib.redirect_stderr(io.StringIO()):
+            blocked = render_views.handwritten_views(root, pc.load_config(root), renamed=("goals",) if due else ())
+    except (SystemExit, KeyError, TypeError):  # an old config a migration still has to fix
+        blocked = []
+    if blocked:
+        print("\n".join("ERROR " + e for e in blocked) + "\nnothing was updated", file=sys.stderr)
+        return 1
 
     if dry:
         print("dry run, nothing is written; --update would:")
