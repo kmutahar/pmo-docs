@@ -1,4 +1,5 @@
 """Tests for SKILL.md and playbook rules. Run from the repo root: python3 -m unittest discover tests"""
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -104,6 +105,11 @@ class SkillRules(unittest.TestCase):
     def test_no_grep_pre_approval(self):
         fm, _ = self._skill()
         self.assertNotIn("Bash(grep", fm["allowed-tools"])
+
+    def test_every_pre_approved_script_is_named(self):
+        fm, _ = self._skill()
+        for rule in re.findall(r"scripts/([^ )]*)", fm["allowed-tools"]):
+            self.assertRegex(rule, r"^[a-z_]+\.py$")
 
     def test_publish_command_pre_approves_only_the_dry_run(self):
         fm, _ = pc.split_front_matter(

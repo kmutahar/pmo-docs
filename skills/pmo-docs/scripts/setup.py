@@ -171,7 +171,7 @@ def main(argv=None):
     ap.add_argument("--launcher", action="store_true",
                     help="write or replace only pmo/bin/pmo")
     ap.add_argument("--permissions", action="store_true",
-                    help="show the allow rules for this skill's read-only scripts; with --yes, add them to the project's .claude/settings.local.json and ignore it in git")
+                    help="show the allow rules for this skill's own scripts (some of them write inside the project); with --yes, add them to the project's .claude/settings.local.json and ignore it in git")
     ap.add_argument("--yes", action="store_true", help="with --permissions: write the rules (ask the user first)")
     ap.add_argument("--update", action="store_true",
                     help="bring an existing project up to date with the skill: due migrations, missing inbox files, the launcher, old quoting, the views, then skill_version (it rewrites data: ask the user first)")
@@ -222,7 +222,7 @@ def main(argv=None):
             _requote_hint(Path(args.project))
         else:
             scripts = [s for target, ss in MIGRATIONS.items() if v < target for s in ss]
-            print(f"a migration is due: run scripts/migrate/{', then '.join(scripts)}")
+            print(f"a migration is due ({', then '.join(scripts)}): {pc.setup_cmd(args.project)} --update runs it, add --dry-run to see the changes first")
         if pc.version_cmp(args.project) < 0:
             print(f"pmo/ is behind the skill: run {pc.setup_cmd(args.project)} --update --dry-run to see what an update changes")
         return 0
