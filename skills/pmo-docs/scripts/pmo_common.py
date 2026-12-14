@@ -508,16 +508,18 @@ def as_of(s):
 
 
 # Link destinations are allowlisted: only http(s), mailto, #anchors and relative paths survive.
-_LINK_DEST = re.compile(r"\]\((?=([^)]{0,100}))")
-_REF_DEF = re.compile(r"\[[^\]]*\]:(?=(.{0,100}))")
+# At most _DEST_CAP characters are read, so a long text stays fast; one that shows no scheme by then counts as unsafe.
+_DEST_CAP = 2000
+_LINK_DEST = re.compile(r"\]\((?=([^)]{0,%d}))" % _DEST_CAP)
+_REF_DEF = re.compile(r"\[(?:\\.|[^\\\[\]]){0,999}\]:(?=(.{0,%d}))" % _DEST_CAP)  # 999: the longest label CommonMark accepts
 _SAFE_SCHEMES = ("http", "https", "mailto")
 
 
 def _unsafe_dest(dest: str) -> bool:
-    """True when the destination starts with a scheme outside the allowlist, after entities are decoded and white space and control characters removed."""
-    d = "".join(c for c in html.unescape(dest) if c.isprintable() and not c.isspace()).lower()
+    """True when the destination starts with a scheme outside the allowlist, after entities are decoded and backslashes, white space and control characters removed."""
+    d = "".join(c for c in html.unescape(dest) if c.isprintable() and not c.isspace() and c != BACKSLASH).lower()
     m = re.match(r"[a-z][a-z0-9+.-]*:", d)
-    return bool(m) and m.group(0)[:-1] not in _SAFE_SCHEMES
+    return m.group(0)[:-1] not in _SAFE_SCHEMES if m else len(dest) == _DEST_CAP
 
 
 def _defang_links(s: str) -> str:
@@ -532,9 +534,9 @@ def cell(v):
     if isinstance(v, (list, tuple)):
         return ", ".join(cell(x) for x in v)
     if isinstance(v, dict):
-        return "; ".join(f"{k}: {cell(x)}" for k, x in v.items())
+        return "; ".join(f"{cell(k)}: {cell(x)}" for k, x in v.items())
     s = _defang_links(str(v).replace("\r\n", " ").replace("\r", " ").replace("\n", " ").replace("<", "&lt;"))
-    return re.sub(r"(\\*)\|", lambda m: m.group(1) * 2 + "\\|", s)
+    return re.sub(r"(?<!\\)(\\*)\|", lambda m: m.group(1) * 2 + "\\|", s)
 
 
 def inline(v):
@@ -647,9 +649,9 @@ def fmt_amount(v):
 
 
 def md_table(headers: list[str], rows: list[list]) -> str:
-    """A pipe table: '| a | b |', '|---|---|', one line per row, every cell through cell(). No rows gives one row whose first cell is 'None' and the rest empty (SKILL.md, Empty tables). Ends with a newline."""
+    """A pipe table: '| a | b |', '|---|---|', one line per row, every header and cell through cell(). No rows gives one row whose first cell is 'None' and the rest empty (SKILL.md, Empty tables). Ends with a newline."""
     rows = rows or [["None"] + [""] * (len(headers) - 1)]
-    out = ["| " + " | ".join(headers) + " |", "|" + "---|" * len(headers)]
+    out = ["| " + " | ".join(cell(h) for h in headers) + " |", "|" + "---|" * len(headers)]
     out += ["| " + " | ".join(cell(c) for c in r) + " |" for r in rows]
     return "\n".join(out) + "\n"
 

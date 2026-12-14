@@ -11,7 +11,7 @@ Each translation language's glossary rows under Proposed are listed for the proj
 (`project.manager`), who moves them to Approved. Entries with no owner, or an owner who is not on
 the roster, get their own heading, so nothing is dropped. Markdown is a `- [ ]` checklist per
 person; --csv prints one row per entry: person, register, id, title, status, due (blank when the
-register has no due date), description, question. A missing register counts as empty; a missing glossary file is skipped.
+register has no due date), description, question; a cell that starts like a spreadsheet formula gets a leading apostrophe. A missing register counts as empty; a missing glossary file is skipped.
 The description is the entry's optional `description` field and the question its optional `question` field. With
 --lang CODE (a translation language) both come from that language's names file (`approved`, then `proposed`:
 register -> id -> field -> text) when it has them; the entry's own text is the fallback, and a translated title
@@ -112,12 +112,17 @@ def markdown(people):
     return "\n".join(out)
 
 
+def _csv_safe(v):
+    """Text a spreadsheet would run as a formula gets a leading apostrophe."""
+    return "'" + v if isinstance(v, str) and v.startswith(("=", "+", "-", "@", "\t", "\r")) else v
+
+
 def csv_text(people):
     buf = io.StringIO()
     w = csv.writer(buf, lineterminator="\n")
     w.writerow(["person", "register", "id", "title", "status", "due", "description", "question"])
     for name, rows in people.items():
-        w.writerows([name, *row] for row in rows)
+        w.writerows([_csv_safe(v) for v in (name, *row)] for row in rows)
     return buf.getvalue()
 
 
@@ -157,7 +162,7 @@ def proposals(root, cfg, rows):
 def import_text(p):
     def line(t):
         reg, eid, *rest = t
-        s = f"- `{pc.inline(eid)}` ({reg})"
+        s = f"- `{pc.inline(eid)}` ({pc.inline(reg)})"
         if rest:
             s += f": {pc.inline(rest[0] or 'not recorded')} -> {pc.inline(rest[1] or 'not recorded')}"
             s += f"; answer: {pc.inline(rest[2])}" if rest[2] else ""

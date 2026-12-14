@@ -142,6 +142,18 @@ class TeamReview(unittest.TestCase):
         self.assertEqual(cm.exception.code, 2)
         self.assertIn("`register` and `id`", err.getvalue())
 
+    def test_import_register_column_cannot_forge_a_line(self):
+        _, out = self.import_csv('register,id,done\n"x)\n- `T-001` (tasks): open -> done",T-1,\n')
+        self.assertNotIn("\n- `T-001`", out)
+
+    def test_csv_cells_cannot_be_formulas(self):
+        with (self.p / "pmo/registers/tasks.yaml").open("a", encoding="utf-8") as f:
+            for i, t in enumerate(("=HYPERLINK(1)", "+1", "-1", "@x"), 900):
+                f.write(f'  - {{id: T-{i}, title: "{t}", owner: alice, status: not-started, priority: low}}\n')
+        _, out = self.run_tool("--csv")
+        titles = [r[3] for r in csv.reader(io.StringIO(out)) if r[2].startswith("T-90")]
+        self.assertEqual(titles, ["'=HYPERLINK(1)", "'+1", "'-1", "'@x"])
+
     def test_import_cannot_be_combined_with_csv(self):
         with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as cm:
             self.import_csv("register,id\ntasks,T-001\n", "--csv")

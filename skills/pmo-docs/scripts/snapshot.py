@@ -69,7 +69,7 @@ def delta(root, cfg, as_of):
     if since is None:
         return ["delta: no snapshot"]
     show = {"changed": lambda i, o, n: f"{i} {o}->{n}", "added": lambda i, o, n: f"{i} {n}", "removed": lambda i, o, n: f"{i} {o}"}
-    return [f"delta: since {since}"] + [f"{k}_{r}: {', '.join(show[k](*row) for row in rows)}" for (k, r), rows in found.items()]
+    return [f"delta: since {since}"] + [f"{k}_{r}: {', '.join(show[k](*map(pc.inline, row)) for row in rows)}" for (k, r), rows in found.items()]
 
 
 def main(argv=None):

@@ -483,8 +483,8 @@ class Audit(unittest.TestCase):
         tpl_dir = self.p / "pmo/templates"
         tpl_dir.mkdir(parents=True)
         tpl = tpl_dir / "decision-log.md"
-        for based_on, expect in (("decision-log", "is not <type>@<number>"), ("decision-log@x", "is not <type>@<number>"),
-                                 ("decision-log@2", "newer than the default (v1)"), ("' '", "is not <type>@<number>"), ("5", "is not <type>@<number>")):
+        for based_on, expect in (("decision-log", "is not in the form TYPE@NUMBER"), ("decision-log@x", "is not in the form TYPE@NUMBER"),
+                                 ("decision-log@2", "newer than the default (v1)"), ("' '", "is not in the form TYPE@NUMBER"), ("5", "is not in the form TYPE@NUMBER")):
             with self.subTest(based_on=based_on):
                 tpl.write_text(f"---\ntype: decision-log\nbased_on: {based_on}\n---\n# x\n", encoding="utf-8")
                 self.assertIn(expect, self.run_audit()[1])
@@ -593,6 +593,12 @@ class Audit(unittest.TestCase):
         h1 = da.setting_hash({"vocab": {"risk_level": ["low", "medium", "high"]}}, "vocab.risk_level")
         h2 = da.setting_hash({"vocab": {"risk_level": ["high", "medium", "low"]}}, "vocab.risk_level")
         self.assertNotEqual(h1, h2)
+
+    def test_closing_report_escapes_register_text(self):
+        with (self.p / "pmo/registers/tasks.yaml").open("a", encoding="utf-8") as f:
+            f.write('  - {id: T-900, title: "<b>x</b>\\n- forged", owner: alice, status: not-started, priority: low}\n')
+        out, _ = da.closing_report(self.p, pc.load_config(self.p), datetime.date(2026, 3, 15))
+        self.assertIn("- T-900 &lt;b>x&lt;/b> - forged (not-started)", out)
 
     def test_quoted_settings_stale_missing_and_unquoted_on_finished_and_draft(self):
         cfg_file = self.p / "pmo/config.yaml"

@@ -263,7 +263,7 @@ def _drift(rel_str: str, own_fm: dict | None, default_fm: dict | None, version_k
     val_str = str(raw_based_on).strip()
     m = re.match(r"^([^@]+)@(\d+)$", val_str)
     if not m:
-        return f"`{rel_str}` - based_on {val_str} is not <type>@<number>"
+        return f"`{rel_str}` - based_on {val_str} is not in the form TYPE@NUMBER"
 
     name, ver_str = m.group(1).strip(), m.group(2)
     if name != expected_name:
@@ -613,7 +613,7 @@ def closing_report(root, cfg, today):
     lines += [f"- {name}: {len(items)}" for name, items in groups]
     for name, items in groups:
         if items:
-            lines += ["", f"## {name.capitalize()} ({len(items)})", ""] + [f"- {x}" for x in items]
+            lines += ["", f"## {name.capitalize()} ({len(items)})", ""] + [f"- {pc.inline(x)}" for x in items]
     lines += ["", f"**Blockers: {total}**" if total else "**Nothing blocks closing.**"]
     return "\n".join(lines), total
 
@@ -642,11 +642,11 @@ def main(argv=None):
     for check, items in found.items():
         total += len(items)
         print(f"## {check.capitalize()} ({len(items)})\n")
-        print("\n".join(f"- {x}" for x in items) if items else "None")
+        print("\n".join(f"- {pc.inline(x)}" for x in items) if items else "None")
         print()
     if waiting:
         print(f"## Waiting for period close ({len(waiting)}, not counted)\n")
-        print("\n".join(f"- {x}" for x in waiting))
+        print("\n".join(f"- {pc.inline(x)}" for x in waiting))
         print()
     print(f"**Total findings: {total}**")
     return 1 if total else 0

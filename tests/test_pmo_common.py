@@ -1132,6 +1132,28 @@ class ConfigGuards(unittest.TestCase):
             self.assertEqual(pc.cell(ok), ok)
             self.assertEqual(pc.inline(ok), ok)
 
+    def test_link_filter_is_not_bypassed_by_padding_or_backslashes(self):
+        entities = "".join(f"&#{ord(c):07d};" for c in "javascript") + ":alert(1)"
+        for dest in (" " * 101 + "javascript:alert(1)", entities, "java" + "&Tab;" * 900 + "script:alert(1)", "javascript\\:alert(1)"):
+            for fn in (pc.cell, pc.inline):
+                self.assertTrue(fn(f"[x]({dest})").startswith("[x]\\("), (fn.__name__, dest[:30]))
+        long_url = "[x](https://example.com/" + "a" * 3000 + ")"
+        self.assertEqual(pc.cell(long_url), long_url)
+
+    def test_map_keys_and_odd_reference_labels_are_escaped(self):
+        self.assertEqual(pc.cell({"<b>|": "a"}), "&lt;b>\\|: a")
+        for label in (r"a\]b", "a"):
+            self.assertEqual(pc.inline(f"[{label}]: javascript:alert(1)"), f"\\[{label}]: javascript:alert(1)")
+
+    def test_escaping_stays_fast_on_hostile_text(self):
+        start = time.monotonic()
+        for text in ("[" * 50000, "\\" * 50000, "](" * 2000):
+            pc.cell(text)
+        self.assertLess(time.monotonic() - start, 5)
+
+    def test_md_table_headers_are_escaped(self):
+        self.assertTrue(pc.md_table(["<b>A</b>", "x|y"], []).startswith("| &lt;b>A&lt;/b> | x\\|y |\n"))
+
     def test_write_keeps_mode_symlink_and_line_endings_and_the_old_file_on_error(self):
         d = self.root / "w"
         d.mkdir()

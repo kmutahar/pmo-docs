@@ -36,6 +36,11 @@ class RenderViews(unittest.TestCase):
         with open(self.reg / f"{name}.yaml", "a", encoding="utf-8") as f:
             f.write(line + "\n")
 
+    def test_team_and_group_headings_are_escaped(self):
+        self.append("tasks", '  - {id: T-900, title: x, group: "<img src=x>", owner: alice, status: not-started, priority: low}')
+        self.assertEqual(run(self.root)[0], 0)
+        self.assertIn("**&lt;img src=x>**", (self.views / "tasks.md").read_text(encoding="utf-8"))
+
     def test_acme_is_valid_and_renders(self):
         code, out = run(self.root)
         self.assertEqual(code, 0, out)

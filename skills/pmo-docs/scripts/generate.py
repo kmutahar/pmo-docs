@@ -125,7 +125,7 @@ def format_id_list(val):
         items = [str(val)]
     if not items:
         return "none"
-    return ", ".join(f"`{x}`" for x in items)
+    return ", ".join(f"`{pc.inline(x)}`" for x in items)
 
 
 def period_tasks(ctx: Ctx) -> tuple[list[dict], list[str]]:
@@ -871,7 +871,7 @@ def generate_status_report(ctx: Ctx) -> Filled:
                         what = "removed from the register"
                     else:
                         what = f"{'closed' if new in closed else 'changed'} ({pc.inline(old)}->{pc.inline(new)})"
-                    ri_lines.append(f"- {pc.inline(titles.get(i, 'not recorded'))} `{i}` - {what}")
+                    ri_lines.append(f"- {pc.inline(titles.get(i, 'not recorded'))} `{pc.inline(i)}` - {what}")
         if not ri_lines:
             ri_lines.append(f"- No risks or issues added, closed or changed since {since}.")
     risks_issues_body = "\n".join(ri_lines)
