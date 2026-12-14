@@ -1,6 +1,6 @@
 # Document types reference
 
-This page specifies all 56 built-in doc types grouped by lifecycle category and lists the 14 doc types backed by `generate.py`. Per-project timing, regeneration notes, staleness windows (`stale_days`), `generated_from` lists and publish flags are rendered into each project's `pmo/views/catalogue.md` from [`config.default.yaml`](../../skills/pmo-docs/assets/config.default.yaml) and `pmo/config.yaml`.
+This page specifies all 56 built-in doc types grouped by `family` (the five PMI process group names, plus Product) and lists the 14 doc types backed by `generate.py`. Per-project timing, regeneration notes, staleness windows (`stale_days`), `generated_from` lists and publish flags are rendered into each project's `pmo/views/catalogue.md` from [`config.default.yaml`](../../skills/pmo-docs/assets/config.default.yaml) and `pmo/config.yaml`.
 
 ## Naming and period conventions
 
@@ -9,7 +9,7 @@ This page specifies all 56 built-in doc types grouped by lifecycle category and 
 - **Generators:** `generate.py` writes English only (`languages.draft: en`) and pre-fills register-derived sections; the agent completes remaining prose placeholders and open questions.
 - **Internal-only defaults:** `overdue-report` and `docs-audit-report` default to `publish: false` and `translations: []`; `client-questions` and `meeting-agenda` default to `publish: false` only.
 
-## Pre-project
+## Initiating
 
 | Doc type | Title | Filename pattern | Made by |
 | --- | --- | --- | --- |
@@ -18,15 +18,14 @@ This page specifies all 56 built-in doc types grouped by lifecycle category and 
 | `feasibility-study` | Feasibility study | `{title}.md` | agent |
 | `business-case` | Business case | `{title}.md` | agent |
 | `benefits-management-plan` | Benefits management plan | `{title}.md` | agent |
+| `project-charter` | Project charter | `{title}.md` | agent |
 
 ## Planning
 
 | Doc type | Title | Filename pattern | Made by |
 | --- | --- | --- | --- |
-| `project-charter` | Project charter | `{title}.md` | agent |
 | `stakeholder-plan` | Stakeholder plan | `{title}.md` | generator |
 | `scope-wbs` | Scope and work breakdown | `{title}.md` | generator |
-| `work-order` | Work order | `{title}.md` | generator |
 | `project-plan` | Project plan | `{period} - {title}.md` | generator |
 | `roadmap` | Roadmap | `{title}.md` | agent |
 | `weekly-plan` | Weekly plan | `{period} - {title}.md` | agent |
@@ -47,6 +46,7 @@ This page specifies all 56 built-in doc types grouped by lifecycle category and 
 | `product-description` | Product description | `{title}.md` | agent |
 | `development-approach` | Development approach | `{title}.md` | agent |
 | `stage-plan` | Stage plan | `{title}.md` | generator |
+| `raci-matrix` | RACI matrix | `{title}.md` | generator |
 
 `scope-wbs` carries a numbered WBS tree (goals, then their tasks and subtasks) and a WBS dictionary with one row per goal; the generator fills both from the `goals` and `tasks` registers.
 
@@ -56,42 +56,47 @@ The ten management plans (`risk-` through `configuration-management-plan`) follo
 
 `statement-of-work` scopes work for a named vendor (not a legal contract; links to a vendor through `budget.vendor` and may show `vendors.contract_ref`). `product-description` describes one deliverable (`goals` entry) per document. `development-approach` records whether delivery is predictive, adaptive or hybrid and its phase exit criteria. `stage-plan` follows PRINCE2 names; `generate.py` pre-fills its register tables for a `--milestone ID` or `--from YYYY-MM-DD --to YYYY-MM-DD` window.
 
-## Status and delivery
+## Executing
+
+| Doc type | Title | Filename pattern | Made by |
+| --- | --- | --- | --- |
+| `work-order` | Work order | `{title}.md` | generator |
+| `client-questions` | Client questions | `{date} - {title}.md` | agent |
+| `delivery-report` | Delivery report | `{period} - {title}.md` | generator |
+| `release-notes` | Release notes | `{period} - {title}.md` | agent |
+| `meeting-agenda` | Meeting agenda | `{date} - {title}.md` | agent |
+
+`client-questions` is the numbered list of the `open` entries of the `questions` register (not sent yet), one section per topic; ask for everything to add the `sent` ones still unanswered. It is never reported stale. It is not published; send it yourself.
+
+## Monitoring and Controlling
 
 | Doc type | Title | Filename pattern | Made by |
 | --- | --- | --- | --- |
 | `status-report` | Status report | `{period} - {title}.md` | generator |
 | `stakeholder-update` | Stakeholder update | `{period} - {title}.md` | agent |
 | `client-summary` | Client summary | `{period} - {title}.md` | agent |
-| `client-questions` | Client questions | `{date} - {title}.md` | agent |
-| `delivery-report` | Delivery report | `{period} - {title}.md` | generator |
 | `budget-report` | Budget report | `{period} - {title}.md` | generator |
-| `release-notes` | Release notes | `{period} - {title}.md` | agent |
 | `overdue-report` | Overdue report | `{period} - {title}.md` | agent |
-| `retrospective` | Retrospective | `{period} - {title}.md` | agent |
+| `change-request` | Change request | `{date} - {title}.md` | agent |
+| `meeting-minutes` | Meeting minutes | `{date} - {title}.md` | agent |
+| `decision-log` | Decision log | `{title}.md` | generator |
+| `docs-audit-report` | Documentation audit | `{date} - {title}.md` | agent |
 
 `budget-report` shows baseline, approved, actual, committed, forecast and variance per budget row, with sums by category and period. Its RAG compares the forecast total with the approved total: green when not above, amber up to `project.rag_amber_budget_over_percent`% (default `10`) above, red beyond.
 
-`client-questions` is the numbered list of the `open` entries of the `questions` register (not sent yet), one section per topic; ask for everything to add the `sent` ones still unanswered. It is never reported stale. It is not published; send it yourself.
-
 `overdue-report` includes vendor renewals and contract ends, and risks and issues open past the limit when `project.overdue_after_days` is set.
 
-## Governance and closing
+## Closing
 
 | Doc type | Title | Filename pattern | Made by |
 | --- | --- | --- | --- |
-| `change-request` | Change request | `{date} - {title}.md` | agent |
-| `meeting-agenda` | Meeting agenda | `{date} - {title}.md` | agent |
-| `meeting-minutes` | Meeting minutes | `{date} - {title}.md` | agent |
-| `decision-log` | Decision log | `{title}.md` | generator |
-| `raci-matrix` | RACI matrix | `{title}.md` | generator |
+| `retrospective` | Retrospective | `{period} - {title}.md` | agent |
 | `project-closure` | Project closure | `{title}.md` | agent |
 | `handover-plan` | Handover plan | `{title}.md` | agent |
 | `lessons-learned` | Lessons learned | `{title}.md` | generator |
 | `benefits-review` | Benefits review | `{title}.md` | generator |
-| `docs-audit-report` | Documentation audit | `{date} - {title}.md` | agent |
 
-## Technical
+## Product
 
 | Doc type | Title | Filename pattern | Made by |
 | --- | --- | --- | --- |
