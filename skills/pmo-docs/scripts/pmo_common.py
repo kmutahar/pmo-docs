@@ -108,6 +108,23 @@ def enum_source_ok(v) -> bool:
             and (v.get("extra") is None or isinstance(v["extra"], list) and all(isinstance(x, str) for x in v["extra"])))
 
 
+def _has_path(cfg, dotted) -> bool:
+    for key in dotted.split("."):
+        if not isinstance(cfg, dict) or key not in cfg:
+            return False
+        cfg = cfg[key]
+    return True
+
+
+def unset_settings(cfg, paths) -> list[str]:
+    """The dotted config paths that neither the config nor the defaults have. A default the project turned off with null is gone from cfg, but known."""
+    missing = [p for p in paths if not _has_path(cfg, p)]
+    if not missing:
+        return []
+    defaults = yaml.safe_load(read(SKILL / "assets" / "config.default.yaml"))
+    return [p for p in missing if not _has_path(defaults, p)]
+
+
 def config_type_errors(cfg) -> list[str]:
     """Type checks on cfg: project, registers, vocab, doc_types. Returns list of messages without prefix."""
     errors = []

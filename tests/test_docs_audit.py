@@ -594,6 +594,13 @@ class Audit(unittest.TestCase):
         h2 = da.setting_hash({"vocab": {"risk_level": ["high", "medium", "low"]}}, "vocab.risk_level")
         self.assertNotEqual(h1, h2)
 
+    def test_quoted_setting_typo_is_a_finding_and_a_null_default_is_not(self):
+        cfg = pc.load_config(self.p)
+        cfg["project"].pop("currency", None)  # what `currency: null` in a project config leaves after the merge
+        cfg["doc_types"]["decision-log"]["quoted_settings"] = ["project.currency", "vocab.budget_category", "vocab.budget_categry"]
+        found = [x for x in da.registry_integrity(self.p, cfg) if "quoted_settings" in x]
+        self.assertEqual(found, ["`doc_types.decision-log.quoted_settings` - `vocab.budget_categry` is not a setting in the config; check the spelling"])
+
     def test_closing_report_escapes_register_text(self):
         with (self.p / "pmo/registers/tasks.yaml").open("a", encoding="utf-8") as f:
             f.write('  - {id: T-900, title: "<b>x</b>\\n- forged", owner: alice, status: not-started, priority: low}\n')

@@ -464,7 +464,7 @@ def xref_problems(root, cfg) -> list[str]:
                 gone_set = _gone_statuses(cfg, target)
                 gone[target] = {str(e.get(tkey)): e.get("status") for e in pc.load_register(root, cfg, target)
                                 if isinstance(e, dict) and e.get("status") in gone_set}
-        except (pc.yaml.YAMLError, AttributeError, ValueError):
+        except (pc.yaml.YAMLError, AttributeError, ValueError, TypeError):
             continue  # render_views.py reports an unreadable register
         for e in entries:
             if e.get("status") in pc.statuses(cfg, name, "closed"):
@@ -492,6 +492,8 @@ def registry_integrity(root, cfg) -> list[str]:
         referenced.add(tpl_name)
         if not (isinstance(info, dict) and info.get("family")):
             out.append(f"`doc_types.{ty}.family` - not set")
+        for path in pc.unset_settings(cfg, (info.get("quoted_settings") or []) if isinstance(info, dict) else []):
+            out.append(f"`doc_types.{ty}.quoted_settings` - `{path}` is not a setting in the config; check the spelling")
         try:
             tpl_path, _ = pc.find_asset(root, cfg, "templates", tpl_name)
         except ValueError as e:
