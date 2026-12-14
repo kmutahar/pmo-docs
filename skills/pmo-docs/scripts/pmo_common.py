@@ -46,7 +46,26 @@ def read(path):
 
 
 def write(path, text):
-    Path(path).write_text(text, encoding="utf-8")
+    """Write UTF-8 text through a temp file, so a crash leaves the old file whole. A symlink is followed; the file's mode and its CRLF line endings stay."""
+    path = Path(path).resolve()
+    try:
+        with path.open("r+b") as fh:  # r+ also refuses a read-only file, which os.replace would not
+            old = fh.read()
+    except FileNotFoundError:
+        old = None
+    if old and "\r\n" not in text and 0 < old.count(b"\n") == old.count(b"\r\n"):
+        text = text.replace("\n", "\r\n")
+    tmp = path.with_name(f".{path.name}.{os.urandom(4).hex()}.tmp")
+    with tmp.open("xb") as fh:  # x: never over a file we did not make
+        try:
+            if old is not None:
+                shutil.copymode(path, tmp)  # before the text goes in: a private file stays private
+            fh.write(text.encode("utf-8"))
+            fh.close()
+            os.replace(tmp, path)
+        except BaseException:
+            tmp.unlink(missing_ok=True)
+            raise
 
 
 def merge(base, over):

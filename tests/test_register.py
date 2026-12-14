@@ -67,6 +67,15 @@ class RegisterSet(unittest.TestCase):
                                 capture_output=True, text=True, encoding="utf-8")
         self.assertEqual(rv_chk.returncode, 0, rv_chk.stdout + rv_chk.stderr)
 
+    def test_set_keeps_crlf_line_endings(self):
+        p = self.root / "pmo/registers/tasks.yaml"
+        p.write_bytes(p.read_bytes().replace(b"\n", b"\r\n"))
+        before = p.read_bytes().split(b"\r\n")
+        self.assertEqual(run(self.root, "set", "tasks", "T-001", "notes=x")[0], 0)
+        after = p.read_bytes()
+        self.assertEqual(after.count(b"\n"), after.count(b"\r\n"))
+        self.assertEqual(sum(a != b for a, b in zip(before, after.split(b"\r\n"))), 1)
+
     def test_short_unpadded_id_resolves(self):
         code, out, err = run(self.root, "set", "tasks", "T-1", "status=done")
         self.assertEqual(code, 0, err)

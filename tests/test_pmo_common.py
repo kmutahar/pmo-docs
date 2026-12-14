@@ -1132,6 +1132,21 @@ class ConfigGuards(unittest.TestCase):
             self.assertEqual(pc.cell(ok), ok)
             self.assertEqual(pc.inline(ok), ok)
 
+    def test_write_keeps_mode_symlink_and_line_endings_and_the_old_file_on_error(self):
+        d = self.root / "w"
+        d.mkdir()
+        f, link = d / "a.md", d / "link.md"
+        f.write_bytes(b"a\r\nb\r\n")
+        f.chmod(0o640)
+        link.symlink_to("a.md")
+        pc.write(link, "c\nd\n")
+        self.assertTrue(link.is_symlink())
+        self.assertEqual((f.read_bytes(), f.stat().st_mode & 0o777), (b"c\r\nd\r\n", 0o640))
+        with unittest.mock.patch.object(pc.os, "replace", side_effect=OSError("disk full")), self.assertRaises(OSError):
+            pc.write(f, "new\n")
+        self.assertEqual(f.read_bytes(), b"c\r\nd\r\n")
+        self.assertEqual(sorted(p.name for p in d.iterdir()), ["a.md", "link.md"])
+
     def test_load_register_applies_defaults(self):
         cfg = pc.load_config(self.root)
         (self.root / "pmo/registers/tests.yaml").write_text(
