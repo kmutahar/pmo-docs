@@ -81,7 +81,7 @@ Expect every published document to report `unchanged` (exit `0`), zero unexpecte
 ## Troubleshooting
 
 - **`publish` prints mode is `none`:** Add `publish.mode` (`folder` or `repo`) and `publish.path` to `pmo/config.yaml`.
-- **`publish` exits `2` (`invalid target`):** In `folder` mode, `publish.path` must stay inside the project root. In `repo` mode, `publish.path` must exist and be the root of a valid git repository.
+- **`publish` exits `2` on the target (the message names `publish.path` or a repo folder):** In `folder` mode, `publish.path` must stay inside the project root and must not be or contain `paths.documents`. In `repo` mode, it must exist, be the top level of a git repository and not be the project repository itself.
 - **Drafts do not appear in the publish list:** Only documents with `status: finished` are eligible. Finish the draft first (see [Draft and finish a document](draft-and-finish-a-document.md)).
 
 ## Related
