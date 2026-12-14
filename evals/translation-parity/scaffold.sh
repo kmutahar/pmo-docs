@@ -8,7 +8,7 @@ set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cp -R "$here/../../examples/acme/." .
 rm -f "pmo/documents/Decision log.ar.md"
-sed -i '/^languages:/,$d' pmo/config.yaml
+sed -i.bak '/^languages:/,$d' pmo/config.yaml && rm -f pmo/config.yaml.bak
 cat >> pmo/config.yaml <<'EOT'
 
 languages:

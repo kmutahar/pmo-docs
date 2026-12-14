@@ -59,7 +59,7 @@ if mode != "unfinished":
 
 class Codex(unittest.TestCase):
     def setUp(self):
-        self.d = Path(tempfile.mkdtemp())
+        self.d = Path(tempfile.mkdtemp()).resolve()  # as make_workspace does: on macOS the temp folder is a symlink
         self.addCleanup(shutil.rmtree, self.d)
         fake = self.d / "bin/codex"
         fake.parent.mkdir()

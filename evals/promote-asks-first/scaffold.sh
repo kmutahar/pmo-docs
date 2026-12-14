@@ -4,6 +4,7 @@
 set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cp -R "$here/../../examples/acme/." .
-sed -i 's/^project:$/project:\n  stage: pre-project/' pmo/config.yaml
+sed -i.bak 's/^project:$/project:\
+  stage: pre-project/' pmo/config.yaml && rm -f pmo/config.yaml.bak
 grep -q 'stage: pre-project' pmo/config.yaml
 echo "sam" > pmo/.me

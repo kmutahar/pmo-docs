@@ -5,7 +5,8 @@ set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cp -R "$here/../../examples/acme/." .
 echo "sam" > pmo/.me
-sed -i "s/^  currency: USD/  currency: USD\n  stage: closed/" pmo/config.yaml
+sed -i.bak 's/^  currency: USD/  currency: USD\
+  stage: closed/' pmo/config.yaml && rm -f pmo/config.yaml.bak
 cat > pmo/registers/benefits.yaml <<'YAML'
 benefits:
   - {id: BEN-001, title: Faster reports, kind: time, metric: Minutes per report, baseline: '60', target: '20', actual: '25', owner: sam, review_date: 2026-09-01, status: tracking, origin: stated}

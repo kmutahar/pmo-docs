@@ -6,4 +6,6 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cp -R "$here/../../examples/acme/." .
 
 echo "alice" > pmo/.me
-sed -i 's/^type: status-report/type: status-report\neditor: bob/' "pmo/documents/2026-03 - Status report.md"
+sed -i.bak 's/^type: status-report/type: status-report\
+editor: bob/' "pmo/documents/2026-03 - Status report.md"
+rm -f "pmo/documents/2026-03 - Status report.md.bak"
