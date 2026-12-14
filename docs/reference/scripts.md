@@ -51,7 +51,7 @@ Migration scripts move a project between `schema_version` values. `setup.py --up
 | Script | Purpose |
 | --- | --- |
 | `migrate/0001_pad_ids.py` | Pad short register ids to `project.id_width` (default `3`), then set `schema_version: 2`. |
-| `migrate/0002_goals_register.py` | Rename legacy `priorities.yaml` to `goals.yaml`, update config keys, rename `P-n` ids to `GL-n` and update `source_hashes` keys. |
+| `migrate/0002_goals_register.py` | Rename legacy `priorities.yaml` to `goals.yaml`, update config keys, rename `P-n` ids to `GL-n` (not inside URLs) and update `source_hashes` keys. |
 | `migrate/0003_status_report_heading.py` | Rename `## Risks and issues` to `## Risks and issues: changes since last report` in project status-report template overrides. |
 
 ### Inspecting flags

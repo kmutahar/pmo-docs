@@ -40,7 +40,7 @@ def main(argv=None):
         if TRANSLATION.search(f.name):
             continue
         text = read_raw(f)
-        front = pc.FRONT_MATTER.match(text)
+        front = pc.FRONT_MATTER.match(text.replace("\r\n", "\n"))
         if not (f.name.startswith("status-report") or front and front[1] and TYPE.search(front[1])):
             continue
         if not OLD.search(text) or re.search("^" + re.escape(NEW) + r"[ \t]*\r?$", text, re.M):

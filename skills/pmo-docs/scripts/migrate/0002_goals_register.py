@@ -7,9 +7,9 @@ Usage:
 Part of the move from schema_version 1 to 2, with 0001_pad_ids.py (either order works). It
   - renames the register file (priorities.yaml -> goals.yaml), its top-level key and the entry field `goals` (a list of objective ids) to `objectives`,
   - rewrites the config: the `registers.priorities` key, and the `generated_from`, `refs` and `enums` entries that name it,
-  - renames the ids P-n to GL-n (padded to project.id_width) in registers, documents and their translations, views, snapshots and names files, never inside code fences,
+  - renames the ids P-n to GL-n (padded to project.id_width) in registers, documents and their translations, views, snapshots and names files, never inside code fences or URLs,
   - renames `priorities` in the front matter `source_hashes` of documents and moves the recorded hashes along, so a current document stays current,
-  - deletes the old view and writes the new views.
+  - deletes the old view (kept when this skill did not write it) and writes the new views.
 It asks nothing. A project that set its own file name, view name or prefix for the register keeps them.
 The script can be repeated: every step looks at what is left to do, and schema_version is not touched.
 Exit codes: 0 migrated or nothing to do, 1 the registers failed validation afterwards, 2 usage, a config the skill refuses, or both priorities.yaml and goals.yaml exist.
@@ -25,6 +25,7 @@ if sys.version_info < (3, 10):
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import pmo_common as pc  # noqa: E402
+import render_views  # noqa: E402
 import renumber  # noqa: E402
 
 OLD_PREFIX = "P"
@@ -93,7 +94,7 @@ def hashes_text(text):
 
 
 def rename_ids(text, rx, prefix, width, fenced):
-    """(new text, count) with every old id renamed to the new prefix and its number padded to width; lines inside code fences stay."""
+    """(new text, count) with every old id renamed to the new prefix and its number padded to width; URLs and lines inside code fences stay."""
     count, out, fence = 0, [], None
 
     def sub(m):
@@ -105,8 +106,8 @@ def rename_ids(text, rx, prefix, width, fenced):
         marker = re.match(r"\s*(```|~~~)", line) if fenced else None
         if marker and fence in (None, marker[1]):
             fence = None if fence else marker[1]
-        elif not fence:
-            line = rx.sub(sub, line)
+        elif not fence:  # a URL stays as it is
+            line = "".join(p if i % 2 else rx.sub(sub, p) for i, p in enumerate(renumber.URL_RX.split(line)))
         out.append(line)
     return "\n".join(out), count
 
@@ -156,13 +157,23 @@ def main(argv=None):
         print(f"registers: renamed {old_file} to {goals['file']}")
     old_view_path = root / view_dir / old_view
     if old_view != goals["view"] and old_view_path.is_file():
-        old_view_path.unlink()
-        print(f"views: removed {old_view}")
+        if render_views.generated(old_view_path):
+            old_view_path.unlink()
+            print(f"views: removed {old_view}")
+        else:
+            print(f"views: kept {old_view}, it was not written by this skill")
 
-    files = renumber.pad_files(root, cfg)
+    files = []
+    for rel in renumber.pad_files(root, cfg):
+        try:
+            raw(root, rel)
+        except UnicodeDecodeError:
+            print(f"skipped (not UTF-8 text): {rel}")
+            continue
+        files.append(rel)
     for rel in files:  # first, so that refresh_hashes finds the recorded hashes under their new name
         if rel.startswith(docs + "/") and rel.endswith(".md"):
-            text = raw(root, rel)
+            text = pc.read(root / rel)  # plain line endings for the front matter; safe_write puts CRLF back
             if hashes_text(text) != text:
                 pc.safe_write(root, rel, hashes_text(text))
     pending = {}
@@ -172,12 +183,12 @@ def main(argv=None):
             if config_text(text, {})[0] != text:
                 pending[rel] = config_text(text, {})[0]
     rel = f"{reg_dir}/{goals['file']}"
-    if (root / rel).is_file():
+    if rel in files:
         text = raw(root, rel)
         if register_text(text) != text:
             pending[rel] = register_text(text)
         rx = re.compile(r"(?<![A-Za-z0-9])" + re.escape(old_prefix) + r"-([0-9]+)(?![A-Za-z0-9])")
-        if old_prefix != new_prefix and (moved or rx.search(text)):
+        if old_prefix != new_prefix and (moved or rename_ids(text, rx, new_prefix, 0, False)[1]):
             total = 0
             for f in files:
                 cur = pending[f] if f in pending else raw(root, f)
