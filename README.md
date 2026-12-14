@@ -104,7 +104,7 @@ Paste this into any coding agent. It reads [`docs/INSTALL_FOR_AGENTS.md`](docs/I
 Read the raw text of https://raw.githubusercontent.com/kmutahar/pmo-docs/v1.6.0/docs/INSTALL_FOR_AGENTS.md (curl it, do not work from a summary), then follow it exactly to install and verify the pmo-docs skill for the agent you are running in. Respond in the user's language.
 ```
 
-To upgrade an existing installation and bring `pmo/` up to date, see [How to update pmo-docs and bring `pmo/` up to date](docs/how-to/update.md).
+To upgrade an existing installation and bring `pmo/` up to date, see [Update pmo-docs and bring `pmo/` up to date](docs/how-to/update.md).
 
 ## Quick start
 
