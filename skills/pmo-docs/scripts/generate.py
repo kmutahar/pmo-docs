@@ -53,7 +53,7 @@ class Ctx:
     data: dict[str, list[dict]]
     names: dict[str, str]
     tasks: tuple = ()  # --task ids (work-order only)
-    milestone: str | None = None  # --milestone id (stage-plan only)
+    milestone: str | None = None  # --milestone id (stage-plan and gate-review only)
 
 
 @dataclass
@@ -1610,11 +1610,12 @@ def _owner_slugs(val) -> list[str]:
     return [str(x).strip() for x in items if x is not None and str(x).strip()]
 
 
+STAGE_TYPES = ("stage-plan", "gate-review")  # doc types that take --milestone, --from and --to
 MAX_STAGE_MONTHS = 120  # a longer window is a mistyped year
 
 
-def resolve_stage_window(data, milestone_id, from_date, to_date):
-    """((start, end), error_message) for stage-plan."""
+def resolve_stage_window(data, milestone_id, from_date, to_date, doc_type="stage-plan"):
+    """((start, end), error_message) for a stage window (stage-plan, gate-review)."""
     if milestone_id is not None:
         ms = next((m for m in data.get("milestones", []) if m.get("id") == milestone_id), None)
         if ms is None:
@@ -1630,7 +1631,7 @@ def resolve_stage_window(data, milestone_id, from_date, to_date):
             return None, f"milestone {milestone_id} is due {due}, outside the stage {start} to {end}"
     else:
         if from_date is None or to_date is None:
-            return None, "stage-plan needs a window: pass --from YYYY-MM-DD --to YYYY-MM-DD, or --milestone ID"
+            return None, f"{doc_type} needs a window: pass --from YYYY-MM-DD --to YYYY-MM-DD, or --milestone ID"
         start, end = from_date, to_date
     if start > end:
         return None, f"stage start {start} is after end {end}"
@@ -1851,6 +1852,119 @@ def generate_stage_plan(ctx: Ctx) -> Filled:
     )
 
 
+def _end_milestone_label(ctx: Ctx) -> str:
+    if not ctx.milestone:
+        return "not set"
+    ms = next((m for m in ctx.data.get("milestones", []) if m.get("id") == ctx.milestone), None)
+    return f"`{ctx.milestone}` {pc.inline(ms.get('title') or 'not recorded') if ms else 'not recorded'}"
+
+
+def _open_entries(ctx: Ctx, register: str) -> list[dict]:
+    closed = set(pc.statuses(ctx.cfg, register, "closed"))
+    return sorted((e for e in ctx.data.get(register, []) if e.get("status") not in closed), key=lambda e: id_number(e.get("id")))
+
+
+def _id_cell(e) -> str:
+    return f"`{e.get('id')}`" if e.get("id") else "not set"
+
+
+def _risk_issue_tables(ctx: Ctx) -> dict[str, str]:
+    """The 'Open risks' and 'Open issues' sections shared by gate-review and exception-report."""
+    risks = [[_id_cell(r), r.get("title") or "not recorded", r.get("probability") or "not set", r.get("impact") or "not set",
+              pc.person(r.get("owner"), ctx.names), r.get("status") or "not recorded"] for r in _open_entries(ctx, "risks")]
+    issues = [[_id_cell(i), i.get("title") or "not recorded", i.get("severity") or "not set",
+               pc.person(i.get("owner"), ctx.names), i.get("status") or "not recorded"] for i in _open_entries(ctx, "issues")]
+    return {
+        "Open risks": pc.md_table(["ID", "Risk", "Probability", "Impact", "Owner", "Status"], risks).strip(),
+        "Open issues": pc.md_table(["ID", "Issue", "Severity", "Owner", "Status"], issues).strip(),
+    }
+
+
+def _budget_totals(ctx: Ctx, lines: list[dict]) -> list[list[str]]:
+    """Rows [measure, amount] for approved, actual, committed and forecast over the budget lines; 'not provided' when no line has the figure."""
+    currency = (ctx.cfg.get("project") or {}).get("currency")
+    amounts = [_budget_amounts(b, ctx.cfg) for b in lines]
+    show = lambda v: "not provided" if v is None else _shown(v) + (f" {currency}" if currency else "")  # noqa: E731
+    return [[name, show(_total(a[i] for a in amounts))] for name, i in (("Budget approved", 1), ("Budget actual", 2), ("Budget committed", 3), ("Budget forecast", 4))]
+
+
+@generator("gate-review")
+def generate_gate_review(ctx: Ctx) -> Filled:
+    w_start, w_end = ctx.window
+    month_set = set(_window_months(w_start, w_end))
+    ms_closed = set(pc.statuses(ctx.cfg, "milestones", "closed"))
+    task_closed = set(pc.statuses(ctx.cfg, "tasks", "closed"))
+
+    stage_ms = sorted(
+        ((pc.to_date(m.get("due")), id_number(m.get("id")), m) for m in ctx.data.get("milestones", []) if (d := pc.to_date(m.get("due"))) is not None and w_start <= d <= w_end),
+        key=lambda x: (x[0], x[1]),
+    )
+    stage_tasks = [t for t in ctx.data.get("tasks", []) if (d := pc.to_date(t.get("due"))) is not None and w_start <= d <= w_end]
+    ms_done = sum(1 for _, _, m in stage_ms if m.get("status") in ms_closed)
+    t_done = sum(1 for t in stage_tasks if t.get("status") in task_closed)
+    budget_closed = set(pc.statuses(ctx.cfg, "budget", "closed"))
+    budget_lines = [b for b in ctx.data.get("budget", []) if b.get("status") not in budget_closed and b.get("period") in month_set]
+
+    results = [
+        ["Milestones due in the stage", f"{len(stage_ms)} ({ms_done} closed, {len(stage_ms) - ms_done} open)"],
+        ["Tasks due in the stage", f"{len(stage_tasks)} ({t_done} closed, {len(stage_tasks) - t_done} open)"],
+        *_budget_totals(ctx, budget_lines),
+    ]
+    ms_rows = [[_id_cell(m), m.get("title") or "not recorded", str(m.get("due")), m.get("exit_criteria") or "not set", m.get("status") or "not recorded"] for _, _, m in stage_ms]
+    return Filled(
+        values={"start": str(w_start), "end": str(w_end), "milestone": _end_milestone_label(ctx)},
+        sections={
+            "Stage results": pc.md_table(["Measure", "Figure"], results).strip(),
+            "Milestones": pc.md_table(["ID", "Milestone", "Due", "Exit criteria", "Status"], ms_rows).strip(),
+            **_risk_issue_tables(ctx),
+        },
+        slots={},
+    )
+
+
+@generator("exception-report")
+def generate_exception_report(ctx: Ctx) -> Filled:
+    today = ctx.as_of
+    open_tasks = _open_entries(ctx, "tasks")
+    overdue = [t for t in open_tasks if (d := pc.to_date(t.get("due"))) is not None and d < today]
+    open_changes = [c for c in ctx.data.get("changes", []) if c.get("status") not in set(pc.statuses(ctx.cfg, "changes", "closed"))]
+    budget_closed = set(pc.statuses(ctx.cfg, "budget", "closed"))
+    amounts = [_budget_amounts(b, ctx.cfg) for b in ctx.data.get("budget", []) if b.get("status") not in budget_closed]
+    approved, forecast = _total(a[1] for a in amounts), _total(a[4] for a in amounts)
+    currency = (ctx.cfg.get("project") or {}).get("currency")
+    over = "not provided" if approved is None or forecast is None else _shown(round(forecast - approved, 2)) + (f" {currency}" if currency else "")
+    position = [
+        ["Open tasks", str(len(open_tasks))],
+        ["Open tasks past their due date", f"{len(overdue)}" + (": " + ", ".join(f"`{t.get('id')}`" for t in sorted(overdue, key=lambda t: id_number(t.get("id")))) if overdue else "")],
+        ["Open risks", str(len(_open_entries(ctx, "risks")))],
+        ["Open issues", str(len(_open_entries(ctx, "issues")))],
+        ["Open change requests", str(len(open_changes))],
+        *_budget_totals(ctx, [b for b in ctx.data.get("budget", []) if b.get("status") not in budget_closed]),
+        ["Forecast minus approved", over],
+    ]
+    return Filled(
+        values={},
+        sections={"Current position": pc.md_table(["Measure", "Figure"], position).strip(), **_risk_issue_tables(ctx)},
+        slots={},
+    )
+
+
+@generator("acceptance-certificate")
+def generate_acceptance_certificate(ctx: Ctx) -> Filled:
+    goals = sorted(ctx.data.get("goals", []), key=lambda g: id_number(g.get("id")))
+    rows = [[_id_cell(g), g.get("title") or "not recorded", g.get("output") or "not recorded", g.get("acceptance") or "not set",
+             pc.person(g.get("accepted_by"), ctx.names), str(g.get("accepted_on")) if g.get("accepted_on") else "not accepted",
+             g.get("status") or "not recorded"] for g in goals]
+    accepted = sum(1 for g in goals if g.get("accepted_on"))
+    notes = [f"{len(goals) - accepted} of {len(goals)} goals have no `accepted_on` date; the certificate lists them as not accepted"] if len(goals) > accepted else []
+    return Filled(
+        values={"goals": str(len(goals)), "accepted": str(accepted)},
+        sections={"Deliverables": pc.md_table(["ID", "Goal", "Output", "Acceptance criteria", "Acceptor", "Accepted on", "Status"], rows).strip()},
+        slots={},
+        notes=notes,
+    )
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     pc.add_project_arg(ap)
@@ -1862,9 +1976,9 @@ def main(argv=None) -> int:
     ap.add_argument("--subproject", metavar="ID", help="for a per_subproject doc type: the sub-project the document is about")
     ap.add_argument("--title", help="file name title, as for where.py --title (a second document of one type, e.g. another work order)")
     ap.add_argument("--task", action="append", default=[], metavar="ID", help="work-order only: list just this task (repeatable)")
-    ap.add_argument("--milestone", metavar="ID", help="stage-plan only: end milestone id whose start..due sets the stage window")
-    ap.add_argument("--from", dest="from_date", type=pc.as_of, metavar="YYYY-MM-DD", help="stage-plan only: stage start date (YYYY-MM-DD)")
-    ap.add_argument("--to", dest="to_date", type=pc.as_of, metavar="YYYY-MM-DD", help="stage-plan only: stage end date (YYYY-MM-DD)")
+    ap.add_argument("--milestone", metavar="ID", help="stage-plan and gate-review only: end milestone id whose start..due sets the stage window")
+    ap.add_argument("--from", dest="from_date", type=pc.as_of, metavar="YYYY-MM-DD", help="stage-plan and gate-review only: stage start date (YYYY-MM-DD)")
+    ap.add_argument("--to", dest="to_date", type=pc.as_of, metavar="YYYY-MM-DD", help="stage-plan and gate-review only: stage end date (YYYY-MM-DD)")
     ap.add_argument("--stdout", action="store_true", help="print document to stdout instead of writing to disk")
     args = ap.parse_args(argv)
 
@@ -1891,20 +2005,20 @@ def main(argv=None) -> int:
 
     if args.task and args.type != "work-order":
         ap.error("--task is for work-order only")
-    if args.type != "stage-plan" and (args.milestone is not None or args.from_date is not None or args.to_date is not None):
-        ap.error("--milestone, --from and --to are for stage-plan only")
+    if args.type not in STAGE_TYPES and (args.milestone is not None or args.from_date is not None or args.to_date is not None):
+        ap.error("--milestone, --from and --to are for stage-plan and gate-review only")
 
     info = doc_types[args.type]
     if info.get("generator") is not True or args.type not in GENERATORS:
         print(f"ERROR doc type `{args.type}` has no generator configured; the agent drafts this document from its template (references/draft.md)", file=sys.stderr)
         return 2
 
-    if args.type == "stage-plan":
+    if args.type in STAGE_TYPES:
         if args.milestone is not None and not args.milestone.strip():
             ap.error("milestone cannot be empty")
         if args.milestone is None:
             if args.from_date is None and args.to_date is None:
-                ap.error("stage-plan needs a window: pass --from YYYY-MM-DD --to YYYY-MM-DD, or --milestone ID")
+                ap.error(f"{args.type} needs a window: pass --from YYYY-MM-DD --to YYYY-MM-DD, or --milestone ID")
             if args.from_date is None:
                 ap.error("--to requires --from (or --milestone)")
             if args.to_date is None:
@@ -1956,8 +2070,8 @@ def main(argv=None) -> int:
         return 2
 
     milestone_id = args.milestone.strip() if args.milestone is not None else None
-    if args.type == "stage-plan":
-        stage_window, stage_err = resolve_stage_window(data, milestone_id, args.from_date, args.to_date)
+    if args.type in STAGE_TYPES:
+        stage_window, stage_err = resolve_stage_window(data, milestone_id, args.from_date, args.to_date, args.type)
         if stage_err:
             print(f"ERROR {stage_err}", file=sys.stderr)
             return 2

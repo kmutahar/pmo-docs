@@ -60,3 +60,6 @@
 | product-description | Product description | Planning | agent | before building a deliverable, one per goal | when the goal's acceptance criteria, linked tasks, requirements or tests change | 90 days | yes |
 | development-approach | Development approach | Planning | agent | at project planning, before delivery starts | when the delivery approach, phases or milestone exit criteria change | 90 days | yes |
 | stage-plan | Stage plan | Planning | generator | before each delivery stage starts | when tasks, milestones, capacity, budget or tests in the stage change | 30 days | yes |
+| gate-review | Gate review | Monitoring and Controlling | generator | at the end of each delivery stage, before the next stage starts (also the end-stage report) | when milestones, tasks, budget, risks or issues in the stage change | 30 days | yes |
+| exception-report | Exception report | Monitoring and Controlling | generator | when a tolerance is forecast to be breached | when tasks, budget, risks, issues or changes change | 14 days | yes |
+| acceptance-certificate | Acceptance certificate | Closing | generator | when the customer or sponsor accepts the deliverables | when a goal's acceptance changes | 30 days | yes |

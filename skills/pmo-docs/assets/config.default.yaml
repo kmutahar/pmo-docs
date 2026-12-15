@@ -863,6 +863,36 @@ doc_types:
     generator: true
     when: before each delivery stage starts
     regenerate: when tasks, milestones, capacity, budget or tests in the stage change
+  gate-review:
+    title: Gate review
+    family: Monitoring and Controlling
+    template: gate-review.md
+    name: "{title}.md"
+    generated_from: [milestones, tasks, budget, risks, issues]
+    stale_days: 30
+    generator: true
+    when: at the end of each delivery stage, before the next stage starts (also the end-stage report)
+    regenerate: when milestones, tasks, budget, risks or issues in the stage change
+  exception-report:
+    title: Exception report
+    family: Monitoring and Controlling
+    template: exception-report.md
+    name: "{date} - {title}.md"
+    generated_from: [tasks, budget, risks, issues, changes]
+    stale_days: 14
+    generator: true
+    when: when a tolerance is forecast to be breached
+    regenerate: when tasks, budget, risks, issues or changes change
+  acceptance-certificate:
+    title: Acceptance certificate
+    family: Closing
+    template: acceptance-certificate.md
+    name: "{title}.md"
+    generated_from: [goals]
+    stale_days: 30
+    generator: true
+    when: when the customer or sponsor accepts the deliverables
+    regenerate: when a goal's acceptance changes
 
 # Publishing: copies finished documents after /pmo-docs:publish, or after a yes to the dry-run listing.
 # mode: none (default, nothing is published), folder (a folder inside this project) or repo (the top folder of

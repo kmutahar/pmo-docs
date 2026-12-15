@@ -22,6 +22,15 @@ Trigger: anything that changes the scope, priority, owner or date of committed w
    Run `python3 ${CLAUDE_SKILL_DIR}/scripts/docs_audit.py`, name the finished documents it reports as stale, and offer to redraft them.
    A rejected request stays in the register.
 
+## Gate review, exception report and acceptance certificate
+
+Trigger: a stage ends (`gate-review`, also the end-stage report), a tolerance is forecast to be breached (`exception-report`), or the customer or sponsor accepts deliverables (`acceptance-certificate`). All three follow PRINCE2 names and are generated: `generate.py` fills every register figure and table, so never recount them. The agent writes only judgement text and proposes; people decide and sign.
+
+1. **Gate review.** Get the stage window as for `stage-plan` (`--milestone ID`, or `--from` and `--to`; `references/stage-plan.md` step 1) and a stage name for `{{title}}`. Run `generate.py gate-review` with the window and `--title TEXT` for the file name (`where.py gate-review --title TEXT` gives the path). Fill Achievements and gaps from Stage results and Milestones, one to three Options and a Recommendation: only a proposal of Go, Conditional Go or Hold, with the reasons and conditions.
+2. **Exception report.** Ask which tolerance is forecast to be breached and by how much; write `not recorded` for what the user does not give. Run `generate.py exception-report --title TEXT`. Fill Cause, Options and Recommendation from the user and the tables.
+3. **Acceptance certificate.** Run `generate.py acceptance-certificate`. Fill Conditions and exceptions only as the user states them. A goal without `accepted_on` stays `not accepted`; record an acceptance in `goals` first (`references/track.md`), never in the document.
+4. Leave Decision and Sign-off empty (`SKILL.md`, Working rules: never sign for a person). Put every `note:` line from `generate.py` and every gap into Open questions. Run `structure_check.py`. If the document exists, follow `references/draft.md` step 6.
+
 ## Definition of done
 
 Defined once in `SKILL.md` (Definition of done).

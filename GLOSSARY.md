@@ -385,6 +385,18 @@ _Avoid_: history, burn-down
 The `stage-plan` document (follows PRINCE2 names) for one time-bounded delivery stage (defined by dates or an end milestone, distinct from `project.stage`): `generate.py` pre-fills stage dates, deliverables, milestones, open tasks, team capacity, budget lines and linked tests, and the agent drafts stage goal, tolerances, quality checks and risks.
 _Avoid_: phase plan, sprint plan
 
+**Gate review**:
+The `gate-review` document (follows PRINCE2 names) that closes one delivery stage (same window as a stage plan) and is also the end-stage report, through its "Stage results" section: `generate.py` fills stage results, milestones, open risks and open issues, and the agent proposes options and a Go, Conditional Go or Hold recommendation; the decision, names, dates and signatures stay empty for people.
+_Avoid_: end-stage report (a separate type), phase gate
+
+**Exception report**:
+The `exception-report` document (follows PRINCE2 names) that raises a forecast breach of a tolerance: `generate.py` fills the current position (open tasks, overdue tasks, open risks, issues and changes, budget approved against forecast), and the agent writes cause, options and a recommendation; the decision stays empty for people.
+_Avoid_: escalation, incident report
+
+**Acceptance certificate**:
+The `acceptance-certificate` document listing every goal with its output, acceptance criteria, acceptor and `accepted_on` date from the `goals` register (`not accepted` when no date is set); signatures stay empty for people.
+_Avoid_: sign-off sheet, completion certificate
+
 ## Languages
 
 **Language**:

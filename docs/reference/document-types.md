@@ -1,6 +1,6 @@
 # Document types reference
 
-This page specifies all 56 built-in doc types grouped by `family` (the five PMI process group names, plus Product) and lists the 14 doc types backed by `generate.py`. Per-project timing, regeneration notes, staleness windows (`stale_days`), `generated_from` lists and publish flags are rendered into each project's `pmo/views/catalogue.md` from [`config.default.yaml`](../../skills/pmo-docs/assets/config.default.yaml) and `pmo/config.yaml`.
+This page specifies all 59 built-in doc types grouped by `family` (the five PMI process group names, plus Product) and lists the 17 doc types backed by `generate.py`. Per-project timing, regeneration notes, staleness windows (`stale_days`), `generated_from` lists and publish flags are rendered into each project's `pmo/views/catalogue.md` from [`config.default.yaml`](../../skills/pmo-docs/assets/config.default.yaml) and `pmo/config.yaml`.
 
 ## Naming and period conventions
 
@@ -80,11 +80,15 @@ The ten management plans (`risk-` through `configuration-management-plan`) follo
 | `change-request` | Change request | `{date} - {title}.md` | agent |
 | `meeting-minutes` | Meeting minutes | `{date} - {title}.md` | agent |
 | `decision-log` | Decision log | `{title}.md` | generator |
+| `gate-review` | Gate review | `{title}.md` | generator |
+| `exception-report` | Exception report | `{date} - {title}.md` | generator |
 | `docs-audit-report` | Documentation audit | `{date} - {title}.md` | agent |
 
 `status-report` (template version 3) ends its status tables with a `## Trend` section: one row per snapshot dated in the period (a weekly report looks back four weeks; a monthly one uses its month) with the task, risk, issue and action counts per status. With fewer than two snapshots it holds one `None` row.
 
 `budget-report` shows baseline, approved, actual, committed, forecast and variance per budget row, with sums by category and period. Its RAG compares the forecast total with the approved total: green when not above, amber up to `project.rag_amber_budget_over_percent`% (default `10`) above, red beyond.
+
+`gate-review` closes one stage (a `--milestone ID` or `--from`/`--to` window, as for `stage-plan`) and is also the end-stage report; `exception-report` raises a tolerance breach as of the report date. Both follow PRINCE2 names: `generate.py` fills the register figures and tables, the agent writes options and a recommendation, and the decision and signatures stay empty.
 
 `overdue-report` includes vendor renewals and contract ends, and risks and issues open past the limit when `project.overdue_after_days` is set.
 
@@ -97,6 +101,7 @@ The ten management plans (`risk-` through `configuration-management-plan`) follo
 | `handover-plan` | Handover plan | `{title}.md` | agent |
 | `lessons-learned` | Lessons learned | `{title}.md` | generator |
 | `benefits-review` | Benefits review | `{title}.md` | generator |
+| `acceptance-certificate` | Acceptance certificate | `{title}.md` | generator |
 
 ## Product
 
@@ -115,9 +120,9 @@ Doc types that include `per_subproject: false` in the default config (ready to e
 
 ## Generators
 
-The 14 doc types with `generator: true` in [`config.default.yaml`](../../skills/pmo-docs/assets/config.default.yaml):
+The 17 doc types with `generator: true` in [`config.default.yaml`](../../skills/pmo-docs/assets/config.default.yaml):
 
-`benefits-review`, `budget-report`, `decision-log`, `defect-gap-report`, `delivery-report`, `lessons-learned`, `project-plan`, `raci-matrix`, `scope-wbs`, `stage-plan`, `stakeholder-plan`, `status-report`, `team-checklist`, `work-order`.
+`acceptance-certificate`, `benefits-review`, `budget-report`, `decision-log`, `defect-gap-report`, `delivery-report`, `exception-report`, `gate-review`, `lessons-learned`, `project-plan`, `raci-matrix`, `scope-wbs`, `stage-plan`, `stakeholder-plan`, `status-report`, `team-checklist`, `work-order`.
 
 Set `doc_types.<type>.generator: null` in `pmo/config.yaml` to disable the generator for a doc type.
 
