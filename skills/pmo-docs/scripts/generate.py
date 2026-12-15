@@ -175,8 +175,11 @@ def fill(template_text: str, filled: Filled) -> str:
         fm_text = m.group(1) or ""
         body = template_text[m.end():]
 
+    # One line per value: a newline in a name must not end the front matter or open a heading
+    values = {k: " ".join(str(v).split()) for k, v in filled.values.items()}
+
     # Replace placeholders in front matter text
-    for k, v in filled.values.items():
+    for k, v in values.items():
         fv = str(v).replace("\\", "\\\\").replace('"', '\\"')  # the templates put values in double quotes
         fm_text = fm_text.replace(f"{{{{{k}}}}}", fv)
     if "date" in filled.values:
@@ -197,8 +200,8 @@ def fill(template_text: str, filled: Filled) -> str:
             blocks.append(lines[start:end])
 
     # Replace placeholders in preamble text
-    for k, v in filled.values.items():
-        preamble = preamble.replace(f"{{{{{k}}}}}", str(v))
+    for k, v in values.items():
+        preamble = preamble.replace(f"{{{{{k}}}}}", pc.inline(v))
 
     seen_sections = set()
     seen_slots = set()

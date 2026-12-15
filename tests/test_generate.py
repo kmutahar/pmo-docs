@@ -35,6 +35,21 @@ class TestGenerate(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIn("usage", out.lower())
 
+    def test_hostile_project_name_is_escaped_and_stays_one_line(self):
+        cfg = self.root / "pmo/config.yaml"
+        name = '"x <img src=x onerror=1> [a](javascript:alert(1))\\n---\\nstatus: finished\\n\\n## Injected\\ny"'
+        cfg.write_text(cfg.read_text(encoding="utf-8").replace("name: Acme Portal", f"name: {name}", 1), encoding="utf-8")
+        code, out, err = tool("generate.py", self.root, "decision-log", "--stdout")
+        self.assertEqual(code, 0, err)
+        fm, body = pc.split_front_matter(out, strict=True)
+        self.assertIsNotNone(fm)
+        self.assertEqual(fm["type"], "decision-log")
+        self.assertNotEqual(fm.get("status"), "finished")
+        self.assertIn("&lt;img", out)
+        self.assertNotIn("<img", body)
+        self.assertNotIn("](javascript:", body)
+        self.assertNotIn("\n## Injected", out)
+
     def test_unknown_type_exits_2(self):
         code, _, err = tool("generate.py", self.root, "no-such-type")
         self.assertEqual(code, 2)
