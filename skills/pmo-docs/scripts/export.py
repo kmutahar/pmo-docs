@@ -40,7 +40,7 @@ TABS = (("tasks", "Tasks"), ("milestones", "Milestones"), ("raid", "RAID"), ("bu
 TAB_LABELS = {"raci": "RACI"}
 NS = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
 REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
-XML_BAD = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f￾￿]")  # characters XML 1.0 cannot hold
+XML_BAD = dict.fromkeys((*range(0x00, 0x09), 0x0B, 0x0C, *range(0x0E, 0x20), 0xFFFE, 0xFFFF))  # characters XML 1.0 cannot hold
 
 
 def flat(v):
@@ -177,7 +177,7 @@ def sheet_xml(head, rows, formulas=()):
             sub(cell, "v", repr(v) if isinstance(v, float) else str(v))
         elif v not in ("", None):
             cell = sub(row, "c", r=ref, t="inlineStr", **({"s": style} if style else {}))
-            sub(sub(cell, "is"), "t", XML_BAD.sub("", str(v)), xml_space="preserve")
+            sub(sub(cell, "is"), "t", str(v).translate(XML_BAD), xml_space="preserve")
 
     for n, vals in enumerate([head] + rows, 1):
         row = sub(data, "row", r=n)
