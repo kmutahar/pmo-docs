@@ -196,6 +196,10 @@ class Evals(unittest.TestCase):
             self.assertEqual(p.returncode, 1)
             self.assertIn("merge conflict markers", p.stdout.decode("utf-8"))
             return
+        if scaffold.parent.name == "draft-capacity-plan":  # estimate_days is added by sed, so only the tasks view is stale
+            self.assertEqual(p.returncode, 1)
+            self.assertEqual(p.stdout.decode("utf-8").strip(), "ERROR stale view: pmo/views/tasks.md")
+            return
         self.assertEqual(p.returncode, 0)
 
 

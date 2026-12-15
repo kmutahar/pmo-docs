@@ -25,6 +25,8 @@ paths:
   documents: pmo/documents
   # snapshots of register hashes and entry statuses, written by Finish for where.py --delta
   snapshots: pmo/snapshots
+  # CSV and XLSX files written by export.py (generated views, never the truth)
+  exports: pmo/exports
   house_rules: pmo/house-rules.md
   # project playbooks that replace the skill playbook of the same path
   playbooks: pmo/playbooks
@@ -79,7 +81,7 @@ vocab:
   requirement_status: [proposed, accepted, implemented, verified, dropped]
   requirement_kind: [functional, quality, constraint]
   test_status: [planned, passed, failed, blocked, skipped]
-  test_kind: [acceptance, regression, smoke, exploratory]
+  test_kind: [acceptance, regression, smoke, exploratory, unit, integration, e2e, security, performance]
   environment_kind: [local, test, staging, production]
   environment_status: [planned, active, retired]
   fact_status: [active, outdated]
@@ -103,8 +105,10 @@ registers:
     file: tasks.yaml
     view: tasks.md
     prefix: T
-    fields: [id, title, wbs, team, group, priority, goal, parent, depends_on, dependency, owner, status, start, due, done_on, period, notes, related_change, origin, tests]
-    enums: {status: task_status, priority: priority_order, origin: origin}
+    fields: [id, title, wbs, team, group, priority, goal, parent, depends_on, dependency, owner, status, start, due, done_on, period, notes, related_change, origin, tests, tags, subproject, estimate_days]
+    # estimate_days: optional effort in working days (a number above 0); capacity-plan sums it per owner
+    numbers: [estimate_days]
+    enums: {status: task_status, priority: priority_order, origin: origin, subproject: subprojects}
     dates: [start, due, done_on]
     # months: fields that hold a month, YYYY-MM
     months: [period]
@@ -121,7 +125,7 @@ registers:
     file: goals.yaml
     view: goals.md
     prefix: GL
-    fields: [id, title, parent, wbs, objectives, output, depends_on, blocks, owner, acceptance, accepted_by, accepted_on, status, note, due, origin]
+    fields: [id, title, parent, wbs, objectives, output, depends_on, blocks, owner, acceptance, accepted_by, accepted_on, status, note, due, origin, tags]
     enums: {status: task_status, origin: origin}
     dates: [due, accepted_on]
     refs: {depends_on: goals, blocks: goals, parent: goals}
@@ -130,7 +134,7 @@ registers:
     file: milestones.yaml
     view: milestones.md
     prefix: M
-    fields: [id, title, period, start, due, status, owner, exit_criteria, depends_on, origin]
+    fields: [id, title, period, start, due, status, owner, exit_criteria, depends_on, origin, tags]
     enums: {status: task_status, origin: origin}
     dates: [start, due]
     refs: {depends_on: milestones}
@@ -140,7 +144,7 @@ registers:
     file: risks.yaml
     view: risks.md
     prefix: R
-    fields: [id, title, description, probability, impact, owner, mitigation, status, origin, raised, closed, handed_to]
+    fields: [id, title, description, probability, impact, owner, mitigation, status, origin, raised, closed, handed_to, tags]
     enums: {status: risk_status, probability: risk_level, impact: risk_level, origin: origin}
     dates: [raised, closed]
     closed: [closed, occurred]
@@ -148,8 +152,8 @@ registers:
     file: issues.yaml
     view: issues.md
     prefix: I
-    fields: [id, title, description, severity, owner, status, origin, raised, resolved, related_tasks, related_risk, handed_to]
-    enums: {status: issue_status, severity: issue_severity, origin: origin}
+    fields: [id, title, description, severity, owner, status, origin, raised, resolved, related_tasks, related_risk, handed_to, tags, subproject]
+    enums: {status: issue_status, severity: issue_severity, origin: origin, subproject: subprojects}
     dates: [raised, resolved]
     refs: {related_tasks: tasks, related_risk: risks}
     closed: [resolved, closed]
@@ -157,21 +161,21 @@ registers:
     file: assumptions.yaml
     view: assumptions.md
     prefix: A
-    fields: [id, text, owner, status, validate_by, origin]
+    fields: [id, text, owner, status, validate_by, origin, tags]
     enums: {origin: origin}
     dates: [validate_by]
   dependencies:
     file: dependencies.yaml
     view: dependencies.md
     prefix: D
-    fields: [id, type, from, to, text, status, origin]
+    fields: [id, type, from, to, text, status, origin, tags]
     enums: {origin: origin}
     closed: [done, dropped]
   decisions:
     file: decisions.yaml
     view: decisions.md
     prefix: DEC
-    fields: [id, title, context, decision, options, consequences, decided_by, date, status, supersedes, related, related_change, origin]
+    fields: [id, title, context, decision, options, consequences, decided_by, date, status, supersedes, related, related_change, origin, tags]
     enums: {status: decision_status, origin: origin}
     dates: [date]
     refs: {supersedes: decisions, related: decisions, related_change: changes}
@@ -182,7 +186,7 @@ registers:
     file: actions.yaml
     view: actions.md
     prefix: ACT
-    fields: [id, text, owner, due, status, source, origin]
+    fields: [id, text, owner, due, status, source, origin, tags]
     enums: {status: action_status, origin: origin}
     dates: [due]
     closed: [done, dropped]
@@ -190,7 +194,7 @@ registers:
     file: changes.yaml
     view: changes.md
     prefix: CR
-    fields: [id, title, requested_by, date, description, impact, status, decided_by, decided_on, related_tasks, origin]
+    fields: [id, title, requested_by, date, description, impact, status, decided_by, decided_on, related_tasks, origin, tags]
     enums: {status: change_status, origin: origin}
     dates: [date, decided_on]
     refs: {related_tasks: tasks}
@@ -203,14 +207,14 @@ registers:
     file: meetings.yaml
     view: meetings.md
     prefix: MTG
-    fields: [id, title, date, attendees, decisions, actions, minutes_doc, origin]
+    fields: [id, title, date, attendees, decisions, actions, minutes_doc, origin, tags]
     enums: {origin: origin}
     dates: [date]
   teams:
     file: teams.yaml
     view: teams.md
     prefix: TM
-    fields: [id, order, heading, owners, note, output, origin]
+    fields: [id, order, heading, owners, note, output, origin, tags]
     enums: {origin: origin}
   capacity:
     file: capacity.yaml
@@ -221,14 +225,14 @@ registers:
     file: objectives.yaml
     view: objectives.md
     prefix: O
-    fields: [id, title, kind, measure, target, due, status, origin]
+    fields: [id, title, kind, measure, target, due, status, origin, tags]
     enums: {origin: origin}
     dates: [due]
   budget:
     file: budget.yaml
     view: budget.md
     prefix: B
-    fields: [id, item, category, low, medium, high, approved, actual, committed, currency, rate, period, vendor, status, note, origin]
+    fields: [id, item, category, low, medium, high, approved, actual, committed, currency, rate, period, vendor, status, note, origin, tags]
     enums: {category: budget_category, status: budget_status, origin: origin}
     defaults: {status: planned}
     numbers: [low, medium, high, approved, actual, committed, rate]
@@ -245,38 +249,38 @@ registers:
     file: requirements.yaml
     view: requirements.md
     prefix: REQ
-    fields: [id, title, description, kind, priority, source, owner, acceptance, status, related_tasks, origin]
-    enums: {kind: requirement_kind, priority: priority_order, status: requirement_status, origin: origin}
+    fields: [id, title, description, kind, priority, source, owner, acceptance, status, related_tasks, origin, tags, subproject]
+    enums: {kind: requirement_kind, priority: priority_order, status: requirement_status, origin: origin, subproject: subprojects}
     refs: {related_tasks: tasks}
     closed: [verified, dropped]
   tests:
     file: tests.yaml
     view: tests.md
     prefix: TST
-    fields: [id, title, kind, requirement, task, issue, steps, expected, area, label, regression, status, run_on, owner, evidence, notes, origin]
-    enums: {kind: test_kind, status: test_status, origin: origin}
+    fields: [id, title, kind, scenario, priority, requirement, task, related_tasks, issue, steps, expected, area, label, regression, status, run_on, owner, evidence, notes, origin, tags]
+    enums: {kind: test_kind, priority: priority_order, status: test_status, origin: origin}
     defaults: {status: planned}
     dates: [run_on]
-    refs: {requirement: requirements, task: tasks, issue: issues}
+    refs: {requirement: requirements, task: tasks, related_tasks: tasks, issue: issues}
     closed: [passed, skipped]
   environments:
     file: environments.yaml
     view: environments.md
     prefix: ENV
-    fields: [id, name, kind, location, branch, deploy, variables, owner, status, notes, origin]
+    fields: [id, name, kind, location, branch, deploy, variables, owner, status, notes, origin, tags]
     enums: {kind: environment_kind, status: environment_status, origin: origin}
     closed: [retired]
   permissions:
     file: permissions.yaml
     view: permissions.md
     prefix: PERM
-    fields: [id, resource, action, roles, condition, source, notes, origin]
+    fields: [id, resource, action, roles, condition, source, notes, origin, tags]
     enums: {roles: domain.roles, origin: origin}
   facts:
     file: facts.yaml
     view: facts.md
     prefix: FACT
-    fields: [id, item, value, owner, status, notes, origin]
+    fields: [id, item, value, owner, status, notes, origin, tags]
     enums: {status: fact_status, origin: origin}
     closed: [outdated]
   # phase is free text: the part of the work the lesson came from (design, build, test).
@@ -284,7 +288,7 @@ registers:
     file: lessons.yaml
     view: lessons.md
     prefix: LL
-    fields: [id, phase, category, summary, root_cause, recommendation, owner, status, origin]
+    fields: [id, phase, category, summary, root_cause, recommendation, owner, status, origin, tags]
     enums: {category: lesson_category, status: lesson_status, origin: origin}
     defaults: {status: open}
     closed: [applied, dropped]
@@ -293,7 +297,7 @@ registers:
     file: benefits.yaml
     view: benefits.md
     prefix: BEN
-    fields: [id, title, effect, kind, metric, baseline, target, actual, owner, review_date, status, origin]
+    fields: [id, title, effect, kind, metric, baseline, target, actual, owner, review_date, status, origin, tags]
     enums: {effect: benefit_effect, kind: benefit_kind, status: benefit_status, origin: origin}
     defaults: {status: planned}
     dates: [review_date]
@@ -303,7 +307,7 @@ registers:
     file: stakeholders.yaml
     view: stakeholders.md
     prefix: STK
-    fields: [id, name, org, role, influence, interest, expectations, channel, cadence, owner, status, origin]
+    fields: [id, name, org, role, influence, interest, expectations, channel, cadence, owner, status, origin, tags]
     enums: {influence: stakeholder_level, interest: stakeholder_level, status: stakeholder_status, origin: origin}
     defaults: {status: active}
     closed: [inactive]
@@ -312,7 +316,7 @@ registers:
     file: vendors.yaml
     view: vendors.md
     prefix: VND
-    fields: [id, vendor, item, contract_ref, owner, start, end, renewal, value, currency, status, notes, origin]
+    fields: [id, vendor, item, contract_ref, owner, start, end, renewal, value, currency, status, notes, origin, tags]
     enums: {status: vendor_status, origin: origin}
     defaults: {status: planned}
     dates: [start, end, renewal]
@@ -323,7 +327,7 @@ registers:
     file: questions.yaml
     view: questions.md
     prefix: Q
-    fields: [id, text, topic, owner, raised, sent_on, answered_on, answer, updates, status, source, origin]
+    fields: [id, text, topic, owner, raised, sent_on, answered_on, answer, updates, status, source, origin, tags]
     enums: {status: question_status, origin: origin}
     defaults: {status: open}
     dates: [raised, sent_on, answered_on]
@@ -334,7 +338,7 @@ registers:
     file: raci.yaml
     view: raci.md
     prefix: RACI
-    fields: [id, deliverable, responsible, accountable, consulted, informed, notes, origin]
+    fields: [id, deliverable, responsible, accountable, consulted, informed, notes, origin, tags]
     enums: {origin: origin}
 
 # Doc types. name is the file name; {period} is the month (YYYY-MM) or the week.
@@ -547,6 +551,7 @@ doc_types:
     name: "{period} - {title}.md"
     generated_from: [capacity, tasks, roster]
     stale_days: 30
+    generator: true
     when: monthly during resource planning
     regenerate: when leave or staffing changes
   weekly-plan:

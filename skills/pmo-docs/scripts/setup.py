@@ -25,7 +25,7 @@ import render_views  # noqa: E402
 
 
 ALLOW_SCRIPTS = ("where", "render_views", "structure_check", "docs_audit", "parity_check",
-                 "overdue", "health", "team_review", "generate", "snapshot", "finish", "register")
+                 "overdue", "health", "query", "team_review", "generate", "snapshot", "finish", "register", "read_sheet", "export")
 IGNORE_NOTE = "# Claude Code permission rules for pmo-docs: they hold this machine's paths, so each person keeps their own"
 SETTINGS = ".claude/settings.local.json"  # per-person: the rules hold this machine's skill path
 # target schema_version -> its migration scripts, in the order --update runs them. 0001 comes last: it is the only one that sets schema_version

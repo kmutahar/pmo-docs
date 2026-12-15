@@ -47,7 +47,7 @@ class Common(unittest.TestCase):
                     for part in v.split("."):
                         node = node.get(part) if isinstance(node, dict) else None
                     self.assertIsInstance(node, list)
-                else:
+                elif v != "subprojects":  # the project's own `subprojects:` map, empty by default
                     self.assertIn(v, c["vocab"])
 
     def test_paths_that_leave_the_project_exit_2(self):
@@ -777,7 +777,7 @@ class Languages(unittest.TestCase):
 
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "skills/pmo-docs/scripts"
-TOOLS = ["docs_audit.py", "generate.py", "health.py", "overdue.py", "parity_check.py", "render_views.py", "setup.py", "snapshot.py", "structure_check.py", "team_review.py", "where.py"]
+TOOLS = ["docs_audit.py", "generate.py", "health.py", "overdue.py", "parity_check.py", "query.py", "render_views.py", "setup.py", "snapshot.py", "structure_check.py", "team_review.py", "where.py"]
 
 
 class EveryTool(unittest.TestCase):
@@ -786,7 +786,7 @@ class EveryTool(unittest.TestCase):
         return p.returncode, p.stdout + p.stderr
 
     def test_every_tool_answers_help(self):
-        for name in TOOLS + ["renumber.py", "publish.py", "finish.py", "register.py"]:
+        for name in TOOLS + ["renumber.py", "publish.py", "finish.py", "register.py", "read_sheet.py"]:
             code, out = self.run_tool(name, "--help")
             self.assertEqual(code, 0, name)
             self.assertIn("usage", out.lower(), name)

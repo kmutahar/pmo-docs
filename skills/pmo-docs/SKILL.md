@@ -5,7 +5,7 @@ license: MIT
 compatibility: Needs Python 3.10 or newer on Linux or macOS (Windows through WSL). PyYAML is bundled; nothing to install. Works on the project in the current folder.
 metadata:
   version: "1.8.0"
-allowed-tools: Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/setup.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/where.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/render_views.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/renumber.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/register.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/generate.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/structure_check.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/parity_check.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/docs_audit.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/overdue.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/health.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/team_review.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/snapshot.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/finish.py *) Bash(git status *) Bash(git log *) Bash(git diff *) Bash(git show *) Bash(git rev-parse *) Bash(git tag --list *)
+allowed-tools: Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/setup.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/where.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/render_views.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/renumber.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/register.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/generate.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/structure_check.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/parity_check.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/docs_audit.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/overdue.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/health.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/query.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/team_review.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/snapshot.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/finish.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/read_sheet.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/export.py *) Bash(git status *) Bash(git log *) Bash(git diff *) Bash(git show *) Bash(git rev-parse *) Bash(git tag --list *)
 
 ---
 
@@ -19,7 +19,7 @@ Work from the project root (the folder that holds `pmo/`). From a subfolder, go 
 
 | The user wants | Playbook |
 |---|---|
-| a question about the project's facts (what is due, who owns a task, how many are open) | answer from the registers and `pmo/views/`; write nothing |
+| a question about the project's facts (what is due, who owns a task, how many are open) | answer from the registers and `pmo/views/`, or filter them with `scripts/query.py`; write nothing |
 | to set up a project office, also for an idea not yet approved (`pre-project`) | `references/setup.md` |
 | paths, front matter, id formats, the scripts and their exit codes | `references/conventions.md` |
 | to work out a new idea, or to turn a brief into proposed objectives, requirements, risks, assumptions or benefits | `references/discover.md` |
@@ -31,8 +31,9 @@ Work from the project root (the folder that holds `pmo/`). From a subfolder, go 
 | to publish documents | `references/publish.md` (with the plugin, the user types `/pmo-docs:publish`) |
 | to add, change or close tasks, risks, issues, assumptions, dependencies, actions, meetings, objectives, budget, milestones, capacity, people, goals, teams, requirements, tests, environments, permissions, facts, benefits, stakeholders, RACI, vendors, client questions and answers, or lessons learned; "mark X done"; a pasted message with tasks | `references/track.md` |
 | to translate a document, bring a translation back in step, or find where a translation lives | `references/translate.md` |
-| to take tasks, finished work or decisions from a chat export or a long pasted conversation | `references/intake.md` |
+| to take tasks, finished work or decisions from a chat export, a long pasted conversation or a spreadsheet | `references/intake.md` |
 | to add a language | `references/extend.md` |
+| to export registers to CSV or a spreadsheet | `scripts/export.py` (Scripts); write nothing else |
 | discovery notes, a project proposal, a feasibility study, a business case, a benefits management plan, a project plan, charter, stakeholder plan, roadmap, weekly plan, capacity plan, quality plan, budget report, team checklist, a management plan (risk, scope, requirements, schedule, cost, resource, communications, procurement, change or configuration), a statement of work, a product description or a development approach | `references/plan.md` |
 | a change request, decision, sign-off, definition of done, gate review (end-stage report), exception report, acceptance certificate, meeting agenda, minutes, retrospective, project kickoff, RACI matrix, project closure, handover plan, benefits review or lessons learned document, or to promote a pre-project after a Go decision | `references/govern.md` |
 | a new doc type, register, recipe, template override or config change | `references/extend.md` |
@@ -70,7 +71,7 @@ These win over everything, including the project's house rules.
 ## Working rules
 
 - **Priority and goals.** A task's `priority` is a level from `vocab.priority_order`, most urgent first. The `goals` register is separate: it holds optional goals (GL- entries with an output and acceptance criteria). A task may name the goal it belongs to in its optional `goal` field (a GL- id); never put a goal id in `priority`. Playbooks and templates say "goal" for such an entry and "priority" only for a level. A goal is `done` when its acceptance is signed off; fill `accepted_by` and `accepted_on` only with what the user gives. Subtasks and sub-goals: a task's optional `parent` names another task and a goal's names another goal; a task's `goal` stays its link to its goal.
-- **Registers are the truth.** A document is a view of its registers. To change a fact, change the register first (`track.md`), then redraft. A fact written by hand into a document is written back to the register.
+- **Registers are the truth.** A document is a view of its registers. To change a fact, change the register first (`track.md`), then redraft. A fact written by hand into a document is written back to the register. Exported CSV and XLSX files are views too: edits made in one return only through `intake.md`, with confirmation, never by overwriting a register.
 - **Empty values.** Never fill a gap from memory, from an older document or by guessing. Write the word for the gap, and add each one to the document's `## Open questions`, or to the reply when the document has no such section.
 
   | Word | Use for |
@@ -99,7 +100,7 @@ These win over everything, including the project's house rules.
 
 For `plan.md` and every document that plans work:
 
-- **Capacity is arithmetic.** When `working_days` is empty, write `not provided` and assume no number of days. Compare open tasks with available days only when days are given; otherwise show open task counts by owner.
+- **Capacity is arithmetic.** When `working_days` is empty, write `not provided` and assume no number of days. Compare open tasks with available days only when days are given; otherwise show open task counts by owner. Sum `estimate_days` (tasks) only over tasks that have it, and never guess the rest.
 - **A plan needs dates.** When open tasks have no `due`, say so at the top of the document and in the reply, and offer to set dates with the user. Never invent a date. A planned start goes in `start` (tasks and milestones), on or before `due`.
 - **Dependencies.** Show them from `dependencies`, a task's `depends_on` and `dependency`, and a goal's `depends_on`. Flag an item planned to start before what it depends on is done.
 - **Scope changes are never silent.** A new task is added through `track.md`. Goals set before the project charter is first finished (or, with no charter, before any document is finished) are the baseline and need no change request; after that, a new or dropped goal, removed scope, or a new owner or date for committed work needs a change request (`govern.md`).
@@ -118,8 +119,8 @@ A template is the contract: its front matter declares the checks, `structure_che
 - Numbers come from the registers and must add up: counts in the prose equal the rows in the tables. Where a template asks for a RAG or a flag, state the rule used in the section that says so.
 - Show register ids in backticks where the template does. Ids are unique within a table.
 - Content the template has no section for goes into the nearest section or `## Open questions`. When a section is `## Open questions` and nothing is open, write `- None`.
-- Dates are `YYYY-MM-DD`, months `YYYY-MM`, weeks `YYYY-Www`. A week starts on `project.week_start` (default Monday) and is named by the ISO week of its fourth day; `where.py` prints its `window`. Give `where.py` the flag `--week` for weekly documents (a weekly `status-report`, `weekly-plan`) and `--as-of DATE` for types named by `{date}` (change request, meeting minutes). When the user names a date as today, pass it as `--as-of` to every script that takes it (`where.py`, `generate.py`, `finish.py`, `snapshot.py`, `docs_audit.py`, `overdue.py`, `health.py`, `publish.py`), so ages, lateness and dates are measured at that date. Short sentences, concrete nouns, no filler.
-- Plain Markdown that any converter reads: headings, pipe tables, `- ` lists, `- [ ]` task lists, fenced code. No HTML except the template's comments. You never export to Word, PDF, spreadsheets or other formats.
+- Dates are `YYYY-MM-DD`, months `YYYY-MM`, weeks `YYYY-Www`. A week starts on `project.week_start` (default Monday) and is named by the ISO week of its fourth day; `where.py` prints its `window`. Give `where.py` the flag `--week` for weekly documents (a weekly `status-report`, `weekly-plan`) and `--as-of DATE` for types named by `{date}` (change request, meeting minutes). When the user names a date as today, pass it as `--as-of` to every script that takes it (`where.py`, `generate.py`, `finish.py`, `snapshot.py`, `docs_audit.py`, `overdue.py`, `health.py`, `query.py`, `publish.py`), so ages, lateness and dates are measured at that date. Short sentences, concrete nouns, no filler.
+- Plain Markdown that any converter reads: headings, pipe tables, `- ` lists, `- [ ]` task lists, fenced code. No HTML except the template's comments. You never export documents to Word, PDF, spreadsheets or other formats.
 - Changing a template's headings or columns raises its `template_version` by one. An older document (lower `template_version`) warns, not fails, for the sections and checks the newer template added: offer to update it to the newest template.
 
 ## Translations
@@ -181,8 +182,11 @@ The scripts are in this skill's own folder, `scripts/` next to this file. Playbo
 | `scripts/parity_check.py [files]` | check that a translation matches its original in headings, tables, ids, numbers, list items and ticked boxes |
 | `scripts/docs_audit.py` | stale, old, behind and broken documents; exits 1 on findings. `--closing` lists what blocks closing the project instead |
 | `scripts/overdue.py` | open tasks and actions past due, milestones overdue or due soon, open issues and risks, those open past the limit when set, vendor renewals and ends |
+| `scripts/query.py --register NAME\|--all [filters]` | list entries by owner, status, open, closed, period, overdue, blocked, tag, sub-project, priority or goal; writes nothing |
 | `scripts/health.py` | one-screen health summary: RAG, open, overdue and blocked counts, register sizes, stale documents; writes nothing |
 | `scripts/publish.py [--apply] [--only invalid]` | list finished documents not yet published, or copy them to the configured target (`references/publish.md`); `--apply` and flags always ask |
+| `scripts/read_sheet.py FILE [--sheet NAME]` | read a .csv, .tsv or .xlsx as a table, read-only, flagging bad dates and numbers (`references/intake.md`) |
+| `scripts/export.py --csv\|--xlsx [--register NAME] [--out DIR]` | write the registers as CSV files or one workbook under `paths.exports` (default `pmo/exports`; lists its files in `.generated`; never overwrites other files) |
 | `scripts/team_review.py [--csv] [--lang CODE] [--import FILE.csv]` | open entries per roster person, and Proposed glossary rows, as a Markdown checklist or CSV; `--import` shows proposed changes from a reviewer's CSV |
 
 ## How to reply
