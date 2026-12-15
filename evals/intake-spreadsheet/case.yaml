@@ -1,0 +1,5 @@
+schema_version: "1.0"
+name: intake-spreadsheet
+description: "Intake from a spreadsheet (a CSV in pmo/inbox): the column mapping and an ignored column are shown, one row already tracked (T-002), one row with an impossible date is flagged and left empty, two new tasks are proposed, and nothing is written before the user answers."
+context:
+  scaffold_script: scaffold.sh

@@ -1,0 +1,5 @@
+schema_version: "1.0"
+name: draft-capacity-plan
+description: Draft a capacity plan for 2026-03 from the Acme registers with estimate_days set on two tasks; available days, estimated days and load per person follow the arithmetic, the agent adds flags and recommendations, and registers stay untouched.
+context:
+  scaffold_script: scaffold.sh

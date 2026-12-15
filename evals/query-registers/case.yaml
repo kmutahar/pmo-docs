@@ -1,0 +1,5 @@
+schema_version: "1.0"
+name: query-registers
+description: Question about blocked and overdue tasks as of 2026-03-15 on an untouched Acme copy; the agent answers from the registers (query script or by hand) and writes nothing.
+context:
+  scaffold_script: scaffold.sh

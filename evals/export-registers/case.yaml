@@ -1,0 +1,5 @@
+schema_version: "1.0"
+name: export-registers
+description: "Export one register to CSV: the answer names export.py --csv --register tasks, the file pmo/exports/tasks.csv, the manifest, and says the registers are untouched and spreadsheet edits return only through intake."
+context:
+  scaffold_script: scaffold.sh
