@@ -4,7 +4,7 @@ type: status-report
 project: "Acme Portal"
 manager: "Sam Example"
 period: "2026-03"
-template_version: 2
+template_version: 3
 status: draft
 last_updated: "2026-03-15"
 ---
@@ -56,6 +56,11 @@ Staging is late and the vendor choice is blocked. The API outline is done. Next 
 ## Risks and issues: changes since last report
 - Vendor delay is open `R-001`
 - Login fails on staging is open `I-003`
+
+## Trend
+| Snapshot | Tasks | Risks | Issues | Actions |
+|---|---|---|---|---|
+| None |  |  |  |  |
 
 ## Milestones
 | ID | Milestone | Due | Status |

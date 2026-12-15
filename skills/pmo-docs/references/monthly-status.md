@@ -25,6 +25,7 @@ Run as `monthly-status [--period YYYY-MM]`. Produces a draft `status-report` for
    - Milestones: each milestone due in the month, with its result.
    - Decisions and changes: approved changes and decisions dated in the month.
    - Risks and issues (changes since last report): opened, closed and still open in the month.
+   - Trend: a table of task, risk, issue and action counts per status from the snapshots dated in the month (up to the as-of date); with fewer than two, one `None` row.
    - Forecast, as one line in Summary: tasks still open against the weeks left, flagged when the open count is more than the pace of recent weeks would finish. Label it an estimate and give the method in Notes on data.
 
 4. **Draft**

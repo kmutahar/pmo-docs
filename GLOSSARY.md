@@ -374,6 +374,10 @@ _Avoid_: deliverable spec, product spec
 The `development-approach` document: whether delivery is predictive, adaptive or hybrid and why, the phases and milestone exit criteria that end each, delivery rhythm and per-deliverable differences.
 _Avoid_: delivery methodology, SDLC doc
 
+**Trend**:
+The `## Trend` section of the `status-report`: one row per snapshot dated in the period (a weekly report looks back four weeks, a monthly one uses its month) with the count of tasks, risks, issues and actions per status, read from the snapshots when the report is generated. With fewer than two snapshots it holds one `None` row.
+_Avoid_: history, burn-down
+
 **Stage plan**:
 The `stage-plan` document (follows PRINCE2 names) for one time-bounded delivery stage (defined by dates or an end milestone, distinct from `project.stage`): `generate.py` pre-fills stage dates, deliverables, milestones, open tasks, team capacity, budget lines and linked tests, and the agent drafts stage goal, tolerances, quality checks and risks.
 _Avoid_: phase plan, sprint plan

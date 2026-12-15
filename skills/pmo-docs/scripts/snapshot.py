@@ -63,6 +63,30 @@ def changes(root, cfg, as_of):
     return files[-1].stem, out
 
 
+def trend(root, cfg, start, end):
+    """[(date, {register: {status: count}})] for the snapshots dated start..end (inclusive), oldest first.
+    Registers missing from a snapshot are left out of its dict."""
+    d = Path(root) / cfg["paths"]["snapshots"]
+    rows = []
+    for f in sorted(d.glob("????-??-??.json")) if d.is_dir() else []:
+        if not str(start) <= f.stem <= str(end):
+            continue
+        try:
+            entries = json.loads(pc.read(f)).get("entries")
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError, AttributeError) as e:
+            raise ValueError(f"{f.name}: corrupt snapshot ({str(e).splitlines()[0]})") from e
+        if not isinstance(entries, dict) or not all(isinstance(entries[r], dict) for r in TRACKED if r in entries):
+            raise ValueError(f"{f.name}: corrupt snapshot (each register in `entries` must be an id-to-status map)")
+        counts = {}
+        for r in TRACKED:
+            if r in entries:
+                counts[r] = {}
+                for st in entries[r].values():
+                    counts[r][str(st)] = counts[r].get(str(st), 0) + 1
+        rows.append((f.stem, counts))
+    return rows
+
+
 def delta(root, cfg, as_of):
     """Output lines for what changed since the latest snapshot dated before as_of; one line `delta: no snapshot` when there is none."""
     since, found = changes(root, cfg, as_of)

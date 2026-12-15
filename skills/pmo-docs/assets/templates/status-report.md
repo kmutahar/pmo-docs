@@ -4,7 +4,7 @@ type: status-report
 project: "{{project}}"
 manager: "{{manager}}"
 period: "{{period}}"
-template_version: 2
+template_version: 3
 status: draft
 last_updated: "{{date}}"
 ---
@@ -54,6 +54,12 @@ last_updated: "{{date}}"
 ## Risks and issues: changes since last report
 <!-- risks and issues added, closed or changed in status since the last snapshot (`where.py --delta`); with no snapshot, every open one -->
 - {{new, changed or closed risk or issue}} `{{id}}`
+
+## Trend
+<!-- task, risk, issue and action status counts in the snapshots of the period (a weekly report looks back four weeks); fewer than two snapshots give one `None` row -->
+| Snapshot | Tasks | Risks | Issues | Actions |
+|---|---|---|---|---|
+| {{date}} | {{status counts}} | {{status counts}} | {{status counts}} | {{status counts}} |
 
 ## Milestones
 | ID | Milestone | Due | Status |

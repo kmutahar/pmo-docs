@@ -879,6 +879,15 @@ def generate_status_report(ctx: Ctx) -> Filled:
             ri_lines.append(f"- No risks or issues added, closed or changed since {since}.")
     risks_issues_body = "\n".join(ri_lines)
 
+    # 6c. Trend: status counts in the snapshots (a week looks back four weeks, a month is its own window)
+    t_start = window[0] - datetime.timedelta(days=21) if ctx.window else window[0]
+    trend_rows = []
+    for day, counts in snapshot.trend(ctx.root, ctx.cfg, t_start, at):
+        trend_rows.append([day] + [", ".join(f"{st} {n}" for st, n in sorted(counts[r].items())) or "none" if r in counts else "not recorded" for r in snapshot.TRACKED])
+    if len(trend_rows) < 2:
+        trend_rows = []
+    trend_body = pc.md_table(["Snapshot", "Tasks", "Risks", "Issues", "Actions"], trend_rows).strip()
+
     # 7. Notes on data
     notes_on_data_lines = [
         f"- RAG rule: weekly-status; overdue measured at {at}; registers read on {ctx.as_of}.",
@@ -897,11 +906,13 @@ def generate_status_report(ctx: Ctx) -> Filled:
             "Decisions and changes": decisions_changes_body,
             "Milestones": milestones_body,
             "Risks and issues: changes since last report": risks_issues_body,
+            "Trend": trend_body,
             "Notes on data": notes_on_data_body,
         },
         slots={},
         notes=notes,
         extra=extra,
+        optional={"Trend"},  # added in template_version 3; an older override still generates
     )
 
 

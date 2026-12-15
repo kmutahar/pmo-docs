@@ -82,6 +82,8 @@ The ten management plans (`risk-` through `configuration-management-plan`) follo
 | `decision-log` | Decision log | `{title}.md` | generator |
 | `docs-audit-report` | Documentation audit | `{date} - {title}.md` | agent |
 
+`status-report` (template version 3) ends its status tables with a `## Trend` section: one row per snapshot dated in the period (a weekly report looks back four weeks; a monthly one uses its month) with the task, risk, issue and action counts per status. With fewer than two snapshots it holds one `None` row.
+
 `budget-report` shows baseline, approved, actual, committed, forecast and variance per budget row, with sums by category and period. Its RAG compares the forecast total with the approved total: green when not above, amber up to `project.rag_amber_budget_over_percent`% (default `10`) above, red beyond.
 
 `overdue-report` includes vendor renewals and contract ends, and risks and issues open past the limit when `project.overdue_after_days` is set.
