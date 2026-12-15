@@ -5,7 +5,7 @@ license: MIT
 compatibility: Needs Python 3.10 or newer on Linux or macOS (Windows through WSL). PyYAML is bundled; nothing to install. Works on the project in the current folder.
 metadata:
   version: "1.7.0"
-allowed-tools: Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/setup.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/where.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/render_views.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/renumber.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/register.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/generate.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/structure_check.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/parity_check.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/docs_audit.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/overdue.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/team_review.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/snapshot.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/finish.py *) Bash(git status *) Bash(git log *) Bash(git diff *) Bash(git show *) Bash(git rev-parse *) Bash(git tag --list *)
+allowed-tools: Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/setup.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/where.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/render_views.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/renumber.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/register.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/generate.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/structure_check.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/parity_check.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/docs_audit.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/overdue.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/health.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/team_review.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/snapshot.py *) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/finish.py *) Bash(git status *) Bash(git log *) Bash(git diff *) Bash(git show *) Bash(git rev-parse *) Bash(git tag --list *)
 
 ---
 
@@ -40,6 +40,7 @@ Work from the project root (the folder that holds `pmo/`). From a subfolder, go 
 | `monthly-status` | `references/monthly-status.md` |
 | `month-start` | `references/month-start.md` |
 | `overdue-report` | `references/overdue-report.md` |
+| a project health summary (RAG, open and overdue counts, stale documents) | run `scripts/health.py`; it writes nothing |
 | `docs-audit` | `references/docs-audit.md` |
 | `team-review` (a review checklist per person, as Markdown or CSV) | `references/team-review.md` |
 | `work-order` (open tasks per person, ordered by priority and due date) | `references/work-order.md` |
@@ -117,7 +118,7 @@ A template is the contract: its front matter declares the checks, `structure_che
 - Numbers come from the registers and must add up: counts in the prose equal the rows in the tables. Where a template asks for a RAG or a flag, state the rule used in the section that says so.
 - Show register ids in backticks where the template does. Ids are unique within a table.
 - Content the template has no section for goes into the nearest section or `## Open questions`. When a section is `## Open questions` and nothing is open, write `- None`.
-- Dates are `YYYY-MM-DD`, months `YYYY-MM`, weeks `YYYY-Www`. A week starts on `project.week_start` (default Monday) and is named by the ISO week of its fourth day; `where.py` prints its `window`. Give `where.py` the flag `--week` for weekly documents (a weekly `status-report`, `weekly-plan`) and `--as-of DATE` for types named by `{date}` (change request, meeting minutes). When the user names a date as today, pass it as `--as-of` to every script that takes it (`where.py`, `generate.py`, `finish.py`, `snapshot.py`, `docs_audit.py`, `overdue.py`, `publish.py`), so ages, lateness and dates are measured at that date. Short sentences, concrete nouns, no filler.
+- Dates are `YYYY-MM-DD`, months `YYYY-MM`, weeks `YYYY-Www`. A week starts on `project.week_start` (default Monday) and is named by the ISO week of its fourth day; `where.py` prints its `window`. Give `where.py` the flag `--week` for weekly documents (a weekly `status-report`, `weekly-plan`) and `--as-of DATE` for types named by `{date}` (change request, meeting minutes). When the user names a date as today, pass it as `--as-of` to every script that takes it (`where.py`, `generate.py`, `finish.py`, `snapshot.py`, `docs_audit.py`, `overdue.py`, `health.py`, `publish.py`), so ages, lateness and dates are measured at that date. Short sentences, concrete nouns, no filler.
 - Plain Markdown that any converter reads: headings, pipe tables, `- ` lists, `- [ ]` task lists, fenced code. No HTML except the template's comments. You never export to Word, PDF, spreadsheets or other formats.
 - Changing a template's headings or columns raises its `template_version` by one. An older document (lower `template_version`) warns, not fails, for the sections and checks the newer template added: offer to update it to the newest template.
 
@@ -180,6 +181,7 @@ The scripts are in this skill's own folder, `scripts/` next to this file. Playbo
 | `scripts/parity_check.py [files]` | check that a translation matches its original in headings, tables, ids, numbers, list items and ticked boxes |
 | `scripts/docs_audit.py` | stale, old, behind and broken documents; exits 1 on findings. `--closing` lists what blocks closing the project instead |
 | `scripts/overdue.py` | open tasks and actions past due, milestones overdue or due soon, open issues and risks, those open past the limit when set, vendor renewals and ends |
+| `scripts/health.py` | one-screen health summary: RAG, open, overdue and blocked counts, register sizes, stale documents; writes nothing |
 | `scripts/publish.py [--apply] [--only invalid]` | list finished documents not yet published, or copy them to the configured target (`references/publish.md`); `--apply` and flags always ask |
 | `scripts/team_review.py [--csv] [--lang CODE] [--import FILE.csv]` | open entries per roster person, and Proposed glossary rows, as a Markdown checklist or CSV; `--import` shows proposed changes from a reviewer's CSV |
 

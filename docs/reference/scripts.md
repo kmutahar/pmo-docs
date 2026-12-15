@@ -17,6 +17,7 @@ Common exit codes: `0` on success, `1` on validation or check findings, `2` on u
 | `generate.py` | Pre-fill a document from registers for doc types with `generator: true`. Never overwrites an existing file (exits `3`). Exits `2` when `languages.draft` is not `en`. |
 | `finish.py` | Run Finish steps 5 to 7 on one draft: strip HTML comments (outside code fences) and the `checks:` block, run the structure check, and set `status: finished` and `last_updated` only when the structure check passes with zero errors. |
 | `health.py` | Print a one-screen health summary: RAG with reason, open, overdue and blocked counts, entries per register, stale documents. |
+| `snapshot.py` | Write `<paths.snapshots>/<date>.json` containing each register's hash plus ids and statuses (no text) for tasks, risks, issues and actions. Replaces the same day's file if run again. `generate.py` also reads these files (module `snapshot`) for the Trend section of the status report. |
 | `overdue.py` | Print Markdown tables of overdue tasks, open actions past due, milestones overdue or due soon, open issues, open risks, risks and issues open past the limit (when `project.overdue_after_days` is set) and vendor renewals or contract ends (when the vendors register exists). |
 | `team_review.py` | Print a per-person review checklist of open entries (and Proposed glossary rows) as Markdown or CSV (`--csv`, `--lang CODE`). `--import FILE.csv` previews status changes proposed in a filled-in CSV without writing. |
 | `renumber.py` | Resolve duplicate register ids after a git merge (dry run by default; `--apply` rewrites duplicates, confirmed references and views). `--pad` pads short ids to `project.id_width`. |
@@ -37,6 +38,7 @@ Common exit codes: `0` on success, `1` on validation or check findings, `2` on u
 | `finish.py` | The named draft file (unchanged on error). |
 | `snapshot.py` | One JSON file under `paths.snapshots`. |
 | `overdue.py` | None (read-only). |
+| `health.py` | None (read-only). |
 | `team_review.py` | None (read-only). |
 | `renumber.py` | Registers, confirmed references, documents, views and snapshots (only with `--apply` or confirmed `--pad`). |
 | `publish.py` | Target files in `publish.path` (only with `--apply`). |
