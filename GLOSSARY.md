@@ -266,6 +266,10 @@ _Avoid_: subtask (for the field), epic
 A kind of document the project produces, such as a project charter or a weekly status report.
 _Avoid_: document kind, template type
 
+**Timeline**:
+The generated view (`pmo/views/timeline.md`): a Mermaid gantt of tasks (bars), milestones and goals (points on `due`), with entries that have no `due` listed below the chart.
+_Avoid_: schedule, gantt view
+
 **Template**:
 The skeleton and contract of one doc type: the sections a document must have and the checks it must pass. The checks are declared in the template's own front matter, so an override carries its own.
 _Avoid_: form, skeleton, boilerplate

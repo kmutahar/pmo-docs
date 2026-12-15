@@ -64,7 +64,7 @@ registers valid, views current
 
 ## 2. Change a register, then render
 
-**Do:** edit one task, check, render, check again. **You should see:** `ERROR stale view`, then `wrote 27 views`, then `views current`.
+**Do:** edit one task, check, render, check again. **You should see:** `ERROR stale view`, then `wrote 29 views`, then `views current`.
 
 Mark the login page design (`T-002`) done by editing its entry in `pmo/registers/tasks.yaml`: change `status: not-started` to `status: done`. The view still shows the old state, so the check fails:
 
@@ -79,7 +79,7 @@ Render the views again. Views are never edited by hand:
 
 ```
 $ python3 "$SKILL/scripts/render_views.py"
-registers valid; wrote 28 views to pmo/views
+registers valid; wrote 29 views to pmo/views
 [exit 0]
 
 $ python3 "$SKILL/scripts/render_views.py" --check

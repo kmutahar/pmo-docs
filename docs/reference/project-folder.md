@@ -17,7 +17,7 @@ pmo/
 │   └── .ignore          # keeps dropped files visible to search tools (!*)
 ├── data/                # translation glossaries and names files (created when needed)
 ├── registers/           # one YAML file per register (core at setup; optional on first use)
-├── views/               # generated Markdown views and catalogue.md (read-only)
+├── views/               # generated Markdown views, catalogue.md and timeline.md (read-only)
 ├── documents/           # drafts and finished documents
 │   └── .gitkeep
 ├── snapshots/           # Finish snapshot JSON files (<YYYY-MM-DD>.json; created on Finish)
