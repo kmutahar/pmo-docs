@@ -1861,6 +1861,8 @@ def main(argv=None) -> int:
         ap.error("title cannot be empty")
     if args.title is not None and ("/" in args.title or pc.BACKSLASH in args.title or ".." in args.title):
         ap.error("title cannot contain '/', '\\' or '..'")
+    if args.title is not None and (c := pc.bad_title_chars(args.title)):
+        ap.error(f"title cannot contain {c!r} (control characters and ` $ ; & | < > are not allowed)")
 
     root = Path(args.project).resolve()
     if not root.is_dir():

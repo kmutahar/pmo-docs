@@ -17,6 +17,7 @@ import math
 import os
 import re
 import shutil
+import unicodedata
 from pathlib import Path
 
 SKILL = Path(__file__).resolve().parents[1]
@@ -100,6 +101,11 @@ def check_inside(root, rel):
 def md_files(root, base):
     """The `*.md` files under `base` that are real files inside the project (no symlink out, none through .git), sorted."""
     return [p for p in sorted(Path(base).rglob("*.md")) if p.is_file() and not p.is_symlink() and not outside(root, p)]
+
+
+def bad_title_chars(title):
+    """The first character of a --title that a shell would act on (control character or one of `$;&|<>), or None."""
+    return next((c for c in title if c in "`$;&|<>" or unicodedata.category(c) == "Cc"), None)
 
 
 def safe_write(root, rel, text):

@@ -298,6 +298,17 @@ class Cli(unittest.TestCase):
         self.assertEqual(sorted(p.name for p in self.docs.iterdir()), before)
         self.assertFalse((self.root / "escape.md").exists())
 
+    def test_shell_characters_in_title_exit_2_and_unicode_letters_work(self):
+        before = sorted(p.name for p in self.docs.iterdir())
+        for bad in ("a;b", "$(id)", "a`b`", "a&b", "a|b", "a<b", "a>b", "a\nb", "a\x07b"):
+            with self.subTest(title=bad):
+                code, _, err = run(self.root, "work-order", "--title", bad)
+                self.assertEqual(code, 2, err)
+                self.assertIn("title cannot contain", err)
+        self.assertEqual(sorted(p.name for p in self.docs.iterdir()), before)
+        code, _, err = run(self.root, "work-order", "--title", "أمر عمل")
+        self.assertEqual(code, 0, err)
+
 
 class Odd(unittest.TestCase):
     """Registers with entries the Acme data does not have: missing fields, odd shapes, dates outside the period."""
