@@ -1,6 +1,7 @@
 """Shared types, registry, template filler and helpers for scripts/generate.py."""
 import datetime
 import re
+import unicodedata
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -29,6 +30,31 @@ class Ctx:
     names: dict[str, str]
     tasks: tuple = ()  # --task ids (work-order only)
     milestone: str | None = None  # --milestone id (stage-plan and gate-review only)
+    i18n: pc.I18n | None = None
+
+    def t(self, key: str, **kwargs) -> str:
+        if self.i18n is not None:
+            return self.i18n.t(key, **kwargs)
+        return key.format(**kwargs) if kwargs else key
+
+    def enum(self, vocab_name: str, value, default: str | None = None) -> str:
+        if self.i18n is not None:
+            return self.i18n.enum(vocab_name, value, default)
+        if value is None or value == "":
+            return default if default is not None else ""
+        return str(value)
+
+    def num(self, value) -> str:
+        return self.i18n.num(value) if self.i18n is not None else str(value)
+
+    def fmt_amount(self, value) -> str:
+        return pc.fmt_amount(value, i18n=self.i18n)
+
+    def person(self, value) -> str:
+        return pc.person(value, self.names, i18n=self.i18n)
+
+    def md_table(self, headers: list[str], rows: list[list]) -> str:
+        return pc.md_table([self.t(h) for h in headers], rows, i18n=self.i18n)
 
 
 @dataclass
@@ -91,15 +117,16 @@ def partition_tasks_by_team(tasks, teams_reg):
     return teams_sorted, team_tasks, no_team_tasks
 
 
-def format_id_list(val):
+def format_id_list(val, i18n=None):
+    empty = i18n.t("none") if i18n is not None else "none"
     if not val:
-        return "none"
+        return empty
     if isinstance(val, (list, tuple)):
         items = [str(x) for x in val if x]
     else:
         items = [str(val)]
     if not items:
-        return "none"
+        return empty
     return ", ".join(f"`{pc.inline(x)}`" for x in items)
 
 
@@ -151,7 +178,11 @@ def extract_comments(text: str) -> str:
     return "\n\n".join(c.strip() for c in comments)
 
 
-def fill(template_text: str, filled: Filled) -> str:
+def _nfc(s: str) -> str:
+    return unicodedata.normalize("NFC", s)
+
+
+def fill(template_text: str, filled: Filled, i18n=None) -> str:
     """Apply a Filled to a template. Raises MissingSection(heading) for a section or slot not in the template."""
     m = pc.FRONT_MATTER.match(template_text)
     if not m:
@@ -189,6 +220,21 @@ def fill(template_text: str, filled: Filled) -> str:
     for k, v in values.items():
         preamble = preamble.replace(f"{{{{{k}}}}}", pc.inline(v))
 
+    # Build localized/reverse lookup maps so both localized default templates and hand-translated overrides match
+    sec_by_loc = {}
+    extra_by_loc = {}
+    if i18n is not None and not i18n.english:
+        for k in filled.sections:
+            sec_by_loc[_nfc(i18n.t(k)).casefold()] = k
+        for k in filled.extra:
+            extra_by_loc[_nfc(i18n.t(k)).casefold()] = k
+
+    open_q_headings = {"Open questions"}
+    none_word = "None"
+    if i18n is not None and not i18n.english:
+        open_q_headings.add(i18n.t("Open questions"))
+        none_word = i18n.t("None")
+
     seen_sections = set()
     seen_slots = set()
     out_blocks = []
@@ -196,11 +242,17 @@ def fill(template_text: str, filled: Filled) -> str:
     for block_lines in blocks:
         heading_line = block_lines[0]
         heading_title = heading_line[3:].strip()
+        heading_cf = _nfc(heading_title).casefold()
         block_text = "\n".join(block_lines)
         old_body = "\n".join(block_lines[1:])
 
+        extra_key = None
         if heading_title in filled.extra:
-            out_blocks.append(filled.extra[heading_title])
+            extra_key = heading_title
+        elif heading_cf in extra_by_loc:
+            extra_key = extra_by_loc[heading_cf]
+        if extra_key is not None:
+            out_blocks.append(filled.extra[extra_key])
 
         # Check slots first
         slot_key = None
@@ -220,12 +272,14 @@ def fill(template_text: str, filled: Filled) -> str:
                     out_blocks.append(replacement)
             continue
 
-        # Check sections
+        # Check sections (exact key, or localized key so a hand-translated override matches)
         sec_key = None
         if heading_title in filled.sections:
             sec_key = heading_title
         elif heading_line in filled.sections:
             sec_key = heading_line
+        elif heading_cf in sec_by_loc:
+            sec_key = sec_by_loc[heading_cf]
 
         if sec_key is not None:
             seen_sections.add(sec_key)
@@ -240,8 +294,8 @@ def fill(template_text: str, filled: Filled) -> str:
             continue
 
         # Untouched section: copy byte for byte, except an empty Open questions list (SKILL.md: write `- None`)
-        if heading_title == "Open questions":
-            block_text = block_text.replace("- {{question}}", "- None")
+        if heading_cf in {_nfc(h).casefold() for h in open_q_headings}:
+            block_text = block_text.replace("- {{question}}", f"- {none_word}")
         out_blocks.append(block_text.rstrip("\n"))
 
     for k in filled.sections:
@@ -263,8 +317,9 @@ def fill(template_text: str, filled: Filled) -> str:
     return "\n\n".join(parts).rstrip("\n") + "\n"
 
 
-def code_list(ids):
-    return ", ".join(f"`{x}`" for x in ids) or "none"
+def code_list(ids, i18n=None):
+    empty = i18n.t("none") if i18n is not None else "none"
+    return ", ".join(f"`{x}`" for x in ids) or empty
 
 
 BUDGET_COLUMNS = ("medium", "approved", "actual", "committed")
@@ -276,8 +331,8 @@ def _total(values):
     return sum(vals) if vals else None
 
 
-def _shown(v):
-    return "" if v is None else pc.fmt_amount(v)
+def _shown(v, i18n=None):
+    return "" if v is None else pc.fmt_amount(v, i18n=i18n)
 
 
 def _budget_amounts(row, cfg):
@@ -341,9 +396,9 @@ def resolve_stage_window(data, milestone_id, from_date, to_date, doc_type="stage
 
 def _end_milestone_label(ctx: Ctx) -> str:
     if not ctx.milestone:
-        return "not set"
+        return ctx.t("not set")
     ms = next((m for m in ctx.data.get("milestones", []) if m.get("id") == ctx.milestone), None)
-    return f"`{ctx.milestone}` {pc.inline(ms.get('title') or 'not recorded') if ms else 'not recorded'}"
+    return f"`{ctx.milestone}` {pc.inline(ms.get('title') or ctx.t('not recorded')) if ms else ctx.t('not recorded')}"
 
 
 def _open_entries(ctx: Ctx, register: str) -> list[dict]:
@@ -351,19 +406,21 @@ def _open_entries(ctx: Ctx, register: str) -> list[dict]:
     return sorted((e for e in ctx.data.get(register, []) if e.get("status") not in closed), key=lambda e: id_number(e.get("id")))
 
 
-def _id_cell(e) -> str:
-    return f"`{e.get('id')}`" if e.get("id") else "not set"
+def _id_cell(e, ctx: Ctx | None = None) -> str:
+    unset = ctx.t("not set") if ctx is not None else "not set"
+    return f"`{e.get('id')}`" if e.get("id") else unset
 
 
 def _risk_issue_tables(ctx: Ctx) -> dict[str, str]:
     """The 'Open risks' and 'Open issues' sections shared by gate-review and exception-report."""
-    risks = [[_id_cell(r), r.get("title") or "not recorded", r.get("probability") or "not set", r.get("impact") or "not set",
-              pc.person(r.get("owner"), ctx.names), r.get("status") or "not recorded"] for r in _open_entries(ctx, "risks")]
-    issues = [[_id_cell(i), i.get("title") or "not recorded", i.get("severity") or "not set",
-               pc.person(i.get("owner"), ctx.names), i.get("status") or "not recorded"] for i in _open_entries(ctx, "issues")]
+    risks = [[_id_cell(r, ctx), r.get("title") or ctx.t("not recorded"), ctx.enum("risk_level", r.get("probability"), "not set"),
+              ctx.enum("risk_level", r.get("impact"), "not set"), ctx.person(r.get("owner")),
+              ctx.enum("risk_status", r.get("status"), "not recorded")] for r in _open_entries(ctx, "risks")]
+    issues = [[_id_cell(i, ctx), i.get("title") or ctx.t("not recorded"), ctx.enum("issue_severity", i.get("severity"), "not set"),
+               ctx.person(i.get("owner")), ctx.enum("issue_status", i.get("status"), "not recorded")] for i in _open_entries(ctx, "issues")]
     return {
-        "Open risks": pc.md_table(["ID", "Risk", "Probability", "Impact", "Owner", "Status"], risks).strip(),
-        "Open issues": pc.md_table(["ID", "Issue", "Severity", "Owner", "Status"], issues).strip(),
+        "Open risks": ctx.md_table(["ID", "Risk", "Probability", "Impact", "Owner", "Status"], risks).strip(),
+        "Open issues": ctx.md_table(["ID", "Issue", "Severity", "Owner", "Status"], issues).strip(),
     }
 
 
@@ -371,5 +428,5 @@ def _budget_totals(ctx: Ctx, lines: list[dict]) -> list[list[str]]:
     """Rows [measure, amount] for approved, actual, committed and forecast over the budget lines; 'not provided' when no line has the figure."""
     currency = (ctx.cfg.get("project") or {}).get("currency")
     amounts = [_budget_amounts(b, ctx.cfg) for b in lines]
-    show = lambda v: "not provided" if v is None else _shown(v) + (f" {currency}" if currency else "")  # noqa: E731
-    return [[name, show(_total(a[i] for a in amounts))] for name, i in (("Budget approved", 1), ("Budget actual", 2), ("Budget committed", 3), ("Budget forecast", 4))]
+    show = lambda v: ctx.t("not provided") if v is None else _shown(v, ctx.i18n) + (f" {currency}" if currency else "")  # noqa: E731
+    return [[ctx.t(name), show(_total(a[i] for a in amounts))] for name, i in (("Budget approved", 1), ("Budget actual", 2), ("Budget committed", 3), ("Budget forecast", 4))]

@@ -366,19 +366,34 @@ def config_errors(cfg, root=None):
 
             for code in sorted(codes_to_check):
                 block = langs.get(code)
-                if not isinstance(block, dict):
+                shipped_meta = pc.shipped_i18n_meta(code)
+                if block is None and shipped_meta:
+                    eff = shipped_meta
+                elif not isinstance(block, dict):
                     errors.append(f"config: languages.{code} must be a map with label and dir")
+                    continue
                 else:
-                    label = block.get("label")
-                    if not isinstance(label, str) or not label.strip():
-                        errors.append(f"config: languages.{code}.label must be a non-empty string")
-                    d = block.get("dir")
-                    if d not in ("ltr", "rtl"):
-                        errors.append(f"config: languages.{code}.dir `{d}` must be ltr or rtl")
+                    eff = {**shipped_meta, **block}
+                label = eff.get("label")
+                if not isinstance(label, str) or not label.strip():
+                    errors.append(f"config: languages.{code}.label must be a non-empty string")
+                d = eff.get("dir")
+                if d not in ("ltr", "rtl"):
+                    errors.append(f"config: languages.{code}.dir `{d}` must be ltr or rtl")
 
             for code, block in langs.items():
                 if code in ("draft", "translations") or not isinstance(block, dict):
                     continue
+                if "strings" in block:
+                    sv = block.get("strings")
+                    if not isinstance(sv, str) or not sv.strip() or not sv.endswith((".yaml", ".yml")):
+                        errors.append(f"config: languages.{code}.strings `{sv}` must be a string ending in .yaml")
+                    elif root is not None and pc.outside(root, sv):
+                        errors.append(f"config: languages.{code}.strings `{sv}` must stay inside the project")
+                if "decimal" in block:
+                    dec = block.get("decimal")
+                    if not isinstance(dec, str) or len(dec) != 1:
+                        errors.append(f"config: languages.{code}.decimal `{dec}` must be a single character")
                 if "glossary" in block:
                     g = block.get("glossary")
                     if not isinstance(g, str) or not g.endswith(".md"):
@@ -776,10 +791,15 @@ def shown(cols, rows):
     return [c for c in cols if c not in ("tags", "subproject", "estimate_days") or any(r.get(c) for r in rows)]
 
 
-def table(rows, cols):
+def table(rows, cols, i18n=None, enums=None):
     if not rows:
-        return "_No entries._\n"
-    return pc.md_table(cols, [[r.get(c) for c in cols] for r in rows])
+        return (i18n.t("_No entries._") if i18n is not None else "_No entries._") + "\n"
+    headers = [i18n.t(c) for c in cols] if i18n is not None and not i18n.english else cols
+    if i18n is not None and not i18n.english and enums:
+        body = [[i18n.enum(enums[c], r.get(c)) if c in enums and isinstance(enums[c], str) and r.get(c) not in (None, "") else r.get(c) for c in cols] for r in rows]
+    else:
+        body = [[r.get(c) for c in cols] for r in rows]
+    return pc.md_table(headers, body, i18n=i18n)
 
 
 _id_num = pc.id_num
@@ -859,98 +879,125 @@ def done_without_test(cfg, data) -> list[str]:
     return sorted(missing, key=lambda x: (_id_num(x), str(x)))
 
 
-def view_tasks(rows, cfg, missing=None):
+def view_tasks(rows, cfg, missing=None, i18n=None):
+    t = i18n.t if i18n is not None else (lambda s, **kw: s.format(**kw) if kw else s)
+    en = i18n.enum if i18n is not None else (lambda _v, x, d=None: (d if x in (None, "") and d is not None else ("" if x is None else str(x))))
+    num = i18n.num if i18n is not None else str
     reg = cfg["registers"]["tasks"]
     statuses, closed = cfg["vocab"].get(reg.get("enums", {}).get("status")) or [], reg.get("closed", [])
     n = lambda rs, s: sum(1 for r in rs if r.get("status") == s)
     done = sum(1 for r in rows if r.get("status") in closed)
-    counts = ", ".join(f"{s} {n(rows, s)}" for s in statuses)
-    prog = f"**Progress:** {done}/{len(rows)} closed ({round(100 * done / len(rows)) if rows else 0}%). {counts}"
+    counts = ", ".join(f"{en('task_status', s)} {num(n(rows, s))}" for s in statuses)
+    prog = t("**Progress:** {done}/{total} closed ({pct}%). {counts}", done=num(done), total=num(len(rows)), pct=num(round(100 * done / len(rows)) if rows else 0), counts=counts)
     if missing is not None:
-        items = ", ".join(str(x) for x in missing) if missing else "none"
-        prog += f"\n\n**Done without a linked test:** {items}"
-    out = [f"# Tasks\n\n{prog}\n"]
+        items = ", ".join(str(x) for x in missing) if missing else t("none")
+        prog += "\n\n" + t("**Done without a linked test:** {items}", items=items)
+    out = [f"# {t('Tasks')}\n\n{prog}\n"]
     order = cfg["vocab"].get("priority_order") or []
     key = lambda p: (p is None, order.index(p) if p in order else len(order), str(p))
-    pri = [{"priority": p or "not set", "total": len(rs := [r for r in rows if r.get("priority") == p]),
-            **{s: n(rs, s) for s in statuses}} for p in sorted({r.get("priority") for r in rows}, key=key)]
-    out += ["## By priority\n", table(pri, ["priority", "total", *statuses])]
+    status_headers = [en("task_status", s) for s in statuses]
+    pri_rows = [[en("priority_order", p, "not set"), num(len(rs := [r for r in rows if r.get("priority") == p])),
+                 *(num(n(rs, s)) for s in statuses)] for p in sorted({r.get("priority") for r in rows}, key=key)]
+    pri_hdrs = [t("priority"), t("total"), *status_headers] if i18n is not None and not i18n.english else ["priority", "total", *statuses]
+    out += [f"## {t('By priority')}\n", pc.md_table(pri_hdrs, pri_rows, i18n=i18n) if pri_rows else t("_No entries._") + "\n"]
     if any(r.get("subproject") for r in rows):
-        sp = [{"subproject": s or "not set", "total": len(rs := [r for r in rows if (r.get("subproject") or "") == s]),
-               **{st: n(rs, st) for st in statuses}} for s in sorted({r.get("subproject") or "" for r in rows}, key=lambda s: (s == "", s))]
-        out += ["## By sub-project\n", table(sp, ["subproject", "total", *statuses])]
-    out.append("## By team and group\n")
+        sp_rows = [[s or t("not set"), num(len(rs := [r for r in rows if (r.get("subproject") or "") == s])),
+                    *(num(n(rs, st)) for st in statuses)] for s in sorted({r.get("subproject") or "" for r in rows}, key=lambda s: (s == "", s))]
+        sp_hdrs = [t("subproject"), t("total"), *status_headers] if i18n is not None and not i18n.english else ["subproject", "total", *statuses]
+        out += [f"## {t('By sub-project')}\n", pc.md_table(sp_hdrs, sp_rows, i18n=i18n)]
+    out.append(f"## {t('By team and group')}\n")
     dates = ["start", "due"] if any(r.get("start") for r in rows) else ["due"]
     links = ["related_change"] if any(r.get("related_change") for r in rows) else []
     links += shown(["tags", "subproject", "estimate_days"], rows)
+    task_enums = reg.get("enums") or {}
     for team in sorted({r.get("team") or "" for r in rows}, key=str):
-        out.append(f"### {pc.inline(team or 'no team')}\n")
+        out.append(f"### {pc.inline(team or t('no team'))}\n")
         for g in sorted({r.get("group") or "" for r in rows if (r.get("team") or "") == team}, key=str):
-            out.append(f"**{pc.inline(g or 'no group')}**\n")
+            out.append(f"**{pc.inline(g or t('no group'))}**\n")
             sub = [r for r in rows if (r.get("team") or "") == team and (r.get("group") or "") == g]
             sub.sort(key=lambda r: (key(r.get("priority")), _id_num(r.get("id"))))
-            out.append(table(nest(sub), ["id", "title", "priority", "goal", "owner", "status", *dates, *links]))
+            out.append(table(nest(sub), ["id", "title", "priority", "goal", "owner", "status", *dates, *links], i18n=i18n, enums=task_enums))
     return "\n".join(out)
 
 
-def view_tests(rows, cfg):
+def view_tests(rows, cfg, i18n=None):
     """The tests table without the optional columns no row uses, then `## By priority` and `## Regression pack` when used."""
+    t = i18n.t if i18n is not None else (lambda s, **kw: s.format(**kw) if kw else s)
+    en = i18n.enum if i18n is not None else (lambda _v, x, d=None: (d if x in (None, "") and d is not None else ("" if x is None else str(x))))
+    num = i18n.num if i18n is not None else str
+    test_enums = cfg["registers"]["tests"].get("enums") or {}
     cols = [c for c in shown(cfg["registers"]["tests"]["fields"], rows) if c not in ("scenario", "priority", "related_tasks") or any(r.get(c) for r in rows)]
-    out = [table(rows, cols)]
+    out = [table(rows, cols, i18n=i18n, enums=test_enums)]
     order = cfg["vocab"].get("priority_order") or []
     if any(r.get("priority") for r in rows):
         key = lambda p: (p is None, order.index(p) if p in order else len(order), str(p))
-        pri = [{"priority": p or "not set", "total": sum(1 for r in rows if r.get("priority") == p)} for p in sorted({r.get("priority") for r in rows}, key=key)]
-        out += ["## By priority\n", table(pri, ["priority", "total"])]
+        pri_rows = [[en("priority_order", p, "not set"), num(sum(1 for r in rows if r.get("priority") == p))] for p in sorted({r.get("priority") for r in rows}, key=key)]
+        pri_hdrs = [t("priority"), t("total")] if i18n is not None and not i18n.english else ["priority", "total"]
+        out += [f"## {t('By priority')}\n", pc.md_table(pri_hdrs, pri_rows, i18n=i18n)]
     reg = [r for r in rows if r.get("regression") is True]
     if reg:
-        out += ["## Regression pack\n", table(reg, ["id", "title", "status", "run_on"])]
+        out += [f"## {t('Regression pack')}\n", table(reg, ["id", "title", "status", "run_on"], i18n=i18n, enums=test_enums)]
     return "\n".join(out)
 
 
-def view_goals(rows, tasks, cfg):
+def view_goals(rows, tasks, cfg, i18n=None):
     """The goals table, then one line per goal that has tasks: how many of its tasks (dropped ones left out) are done."""
-    body = table(nest(rows), shown(cfg["registers"]["goals"]["fields"], rows))
+    t = i18n.t if i18n is not None else (lambda s, **kw: s.format(**kw) if kw else s)
+    num = i18n.num if i18n is not None else str
+    goal_enums = cfg["registers"]["goals"].get("enums") or {}
+    body = table(nest(rows), shown(cfg["registers"]["goals"]["fields"], rows), i18n=i18n, enums=goal_enums)
     done = set(pc.statuses(cfg, "tasks", "done"))
     dropped = set(pc.statuses(cfg, "tasks", "closed")) - done
     lines = []
     for g in rows:
-        mine = [t for t in tasks if t.get("goal") == g.get("id") and t.get("status") not in dropped]
+        mine = [x for x in tasks if x.get("goal") == g.get("id") and x.get("status") not in dropped]
         if mine:
-            lines.append(f"- {g.get('id')}: {sum(1 for t in mine if t.get('status') in done)} of {len(mine)} tasks done ({', '.join(str(t.get('id')) for t in mine)})")
-    return body + ("\n## Tasks by goal\n\n" + "\n".join(lines) + "\n" if lines else "")
+            lines.append(t("- {id}: {done} of {total} tasks done ({ids})", id=g.get("id"), done=num(sum(1 for x in mine if x.get("status") in done)), total=num(len(mine)), ids=", ".join(str(x.get("id")) for x in mine)))
+    return body + (f"\n## {t('Tasks by goal')}\n\n" + "\n".join(lines) + "\n" if lines else "")
 
 
-def view_permissions(rows, cfg):
+def view_permissions(rows, cfg, i18n=None):
     """One column per role (domain.roles, else the roles found); a cell holds the role's condition, or x for a bare role. A list of roles counts as roles with no condition."""
+    t = i18n.t if i18n is not None else (lambda s, **kw: s.format(**kw) if kw else s)
     as_map = lambda r: r["roles"] if isinstance(r.get("roles"), dict) else {x: None for x in (r.get("roles") or []) if isinstance(x, str)}
     roles = list((cfg.get("domain") or {}).get("roles") or []) or list(dict.fromkeys(k for r in rows for k in as_map(r)))
     fields = shown(cfg["registers"]["permissions"]["fields"], rows)
-    head = [c for f in fields for c in (roles if f == "roles" else [f])]
+    head = [c for f in fields for c in (roles if f == "roles" else [t(f) if i18n is not None and not i18n.english else f])]
     body = [[c for f in fields for c in ([(as_map(r)[k] or "x") if k in as_map(r) else "" for k in roles] if f == "roles" else [r.get(f)])] for r in rows]
-    return "# Permissions\n\n" + pc.md_table(head, body)
+    return f"# {t('Permissions')}\n\n" + pc.md_table(head, body, i18n=i18n)
 
 
 COST_COLUMNS = ("category", "approved", "actual", "committed", "rate", "period", "vendor", "status")
 AMOUNT_COLUMNS = ("low", "medium", "high", "approved", "actual", "committed")
 
 
-def view_budget(rows, cfg):
+def view_budget(rows, cfg, i18n=None):
     """The budget table without the cost columns no row uses (a default value does not count as use), and a Total row in the project currency."""
+    t = i18n.t if i18n is not None else (lambda s, **kw: s.format(**kw) if kw else s)
     reg = cfg["registers"]["budget"]
     defaults = reg.get("defaults") or {}
     cols = [c for c in shown(reg["fields"], rows) if c not in COST_COLUMNS or any(r.get(c) not in (None, "", defaults.get(c)) for r in rows)]
-    body = [[r.get(c) for c in cols] for r in rows]
+    b_enums = reg.get("enums") or {}
+    if i18n is not None and not i18n.english:
+        body = [[
+            pc.fmt_amount(r.get(c), i18n=i18n) if c in AMOUNT_COLUMNS and pc.is_number(r.get(c))
+            else i18n.enum(b_enums[c], r.get(c)) if c in b_enums and isinstance(b_enums[c], str) and r.get(c) not in (None, "")
+            else r.get(c)
+            for c in cols
+        ] for r in rows]
+    else:
+        body = [[r.get(c) for c in cols] for r in rows]
     cur = (cfg.get("project") or {}).get("currency")
     if rows and cur:
         live = [r for r in rows if r.get("status") not in (reg.get("closed") or [])]
-        total = [f"Total ({cur})"] + [""] * (len(cols) - 1)
+        total = [t("Total ({currency})", currency=cur)] + [""] * (len(cols) - 1)
         for i, c in enumerate(cols):
             if c in AMOUNT_COLUMNS:
                 vals = [v for r in live if (v := pc.in_project_currency(r, c, cfg)) is not None]
-                total[i] = pc.fmt_amount(sum(vals)) if vals else ""
+                total[i] = pc.fmt_amount(sum(vals), i18n=i18n) if vals else ""
         body.append(total)
-    return pc.md_table(cols, body) if rows else "_No entries._\n"
+    headers = [t(c) for c in cols] if i18n is not None and not i18n.english else cols
+    return pc.md_table(headers, body, i18n=i18n) if rows else t("_No entries._") + "\n"
 
 
 def _safe_date(v):
@@ -980,8 +1027,9 @@ def risk_rating(row, levels):
     return band, score
 
 
-def view_risks(rows, cfg):
+def view_risks(rows, cfg, i18n=None):
     """The risks table with a view-only `rating` column right after `impact`, open risks first by score, oldest `raised`, then id, followed by closed risks by id."""
+    t = i18n.t if i18n is not None else (lambda s, **kw: s.format(**kw) if kw else s)
     reg = cfg["registers"]["risks"]
     fields = list(reg["fields"])
     levels = (cfg.get("vocab") or {}).get("risk_level") or []
@@ -997,9 +1045,9 @@ def view_risks(rows, cfg):
         else:
             d = _safe_date(r.get("raised"))
             key = (0, score is None, -(score or 0), d is None, d or datetime.date.max, id_key)
-        rated.append((key, r if "rating" in fields else {**r, "rating": band}))
+        rated.append((key, r if "rating" in fields else {**r, "rating": t(band)}))
     rated.sort(key=lambda x: x[0])
-    return table([row for _, row in rated], cols)
+    return table([row for _, row in rated], cols, i18n=i18n, enums=reg.get("enums") or {})
 
 
 TIMELINE_HEADER = "<!-- GENERATED by render_views.py from the tasks, milestones and goals registers. Do not edit; edit the registers. -->\n\n"
@@ -1010,8 +1058,9 @@ def _gantt(text):
     return " ".join(str(text).split()).translate({35: "#35;", 58: "#58;", 59: "#59;", 60: "#lt;"})
 
 
-def view_timeline(data, cfg):
+def view_timeline(data, cfg, i18n=None):
     """A Mermaid gantt of dated tasks, milestones and goals (goals and milestones as points on `due`); entries with no `due` are listed below."""
+    t = i18n.t if i18n is not None else (lambda s, **kw: s.format(**kw) if kw else s)
     lines, undated = [], []
     for name, label, point in (("tasks", "Tasks", False), ("milestones", "Milestones", True), ("goals", "Goals", True)):
         reg = cfg["registers"].get(name) or {}
@@ -1020,23 +1069,28 @@ def view_timeline(data, cfg):
         for i, r in enumerate(rows, 1):
             due = _safe_date(r.get("due"))
             if due is None:
-                undated.append(f"- {label[:-1]}: {pc.inline(r.get('id') or '')} {pc.inline(r.get('title') or '')}")
+                undated.append(f"- {t(label[:-1])}: {pc.inline(r.get('id') or '')} {pc.inline(r.get('title') or '')}")
                 continue
             start = _safe_date(r.get("start"))
             tag = "done, " if r.get("status") in (reg.get("done") or []) else "active, " if r.get("status") in (reg.get("active") or []) else ""
             when = f"milestone, {name[0]}{i}, {due}, 0d" if point else f"{tag}{name[0]}{i}, {min(start or due, due)}, {due}"
             bars.append("    " + _gantt(f"{r.get('id') or ''} {r.get('title') or ''}".strip()) + f" :{when}")
         if bars:
-            lines += [f"    section {label}", *bars]
-    body = "# Timeline\n\n"
-    body += "```mermaid\ngantt\n    dateFormat YYYY-MM-DD\n" + "\n".join(lines) + "\n```\n" if lines else "_No dated entries._\n"
+            lines += [f"    section {t(label)}", *bars]
+    body = f"# {t('Timeline')}\n\n"
+    body += "```mermaid\ngantt\n    dateFormat YYYY-MM-DD\n" + "\n".join(lines) + "\n```\n" if lines else t("_No dated entries._") + "\n"
     if undated:
-        body += "\n## Not on the chart (no due date)\n\n" + "\n".join(undated) + "\n"
+        body += f"\n## {t('Not on the chart (no due date)')}\n\n" + "\n".join(undated) + "\n"
     return body
 
 
-def render(data, cfg):
+def render(data, cfg, root=None, i18n=None):
     """{view file name: text}, in config order."""
+    if i18n is None:
+        i18n = pc.load_i18n(root, cfg, strict=False)
+    t = i18n.t
+    en = i18n.enum
+    num = i18n.num
     views = {}
     missing = done_without_test(cfg, data) if tests_in_use(data) else None
     for name, rows in data.items():
@@ -1045,36 +1099,36 @@ def render(data, cfg):
         if "id" in fields:
             rows = [r for _, r in sorted(enumerate(rows), key=lambda x: (_id_num(x[1].get("id")), x[0]))]
         if name == "tasks":
-            body = view_tasks(rows, cfg, missing=missing)
+            body = view_tasks(rows, cfg, missing=missing, i18n=i18n)
         elif name == "goals" and "tasks" in data:
-            body = "# Goals\n\n" + view_goals(rows, data["tasks"], cfg)
+            body = f"# {t('Goals')}\n\n" + view_goals(rows, data["tasks"], cfg, i18n=i18n)
         elif name == "budget":
-            body = "# Budget\n\n" + view_budget(rows, cfg)
+            body = f"# {t('Budget')}\n\n" + view_budget(rows, cfg, i18n=i18n)
         elif name == "permissions" and "roles" in fields:
-            body = view_permissions(rows, cfg)
+            body = view_permissions(rows, cfg, i18n=i18n)
         elif name == "tests" and "priority" in fields:
-            body = "# Tests\n\n" + view_tests(rows, cfg)
+            body = f"# {t('Tests')}\n\n" + view_tests(rows, cfg, i18n=i18n)
         elif name == "risks" and "probability" in fields and "impact" in fields:
-            body = "# Risks\n\n" + view_risks(rows, cfg)
+            body = f"# {t('Risks')}\n\n" + view_risks(rows, cfg, i18n=i18n)
         else:
-            body = f"# {name.capitalize()}\n\n" + table(rows, shown(reg["fields"], rows))
+            body = f"# {t(name.capitalize())}\n\n" + table(rows, shown(reg["fields"], rows), i18n=i18n, enums=reg.get("enums") or {})
         views[reg["view"]] = HEADER.format(f=f"{cfg['paths']['registers']}/{reg['file']}") + body
-    cat_headers = ["Doc type", "Title", "Family", "Made by", "When", "Regenerate", "Stale after", "Published"]
+    cat_headers = [t(h) for h in ("Doc type", "Title", "Family", "Made by", "When", "Regenerate", "Stale after", "Published")]
     cat_rows = []
     for dt, info in (cfg.get("doc_types") or {}).items():
         if not isinstance(info, dict):
             continue
-        title = info.get("title") or "not set"
-        family = info.get("family") or "not set"
-        made_by = "generator" if info.get("generator") is True else "agent"
-        when = str(info.get("when")) if info.get("when") else "not set"
-        regen = str(info.get("regenerate")) if info.get("regenerate") else "not set"
-        stale = f"{info['stale_days']} days" if info.get("stale_days") is not None else "not set"
-        pub = "no" if info.get("publish") is False else "yes"
+        title = info.get("title") or t("not set")
+        family = en("doc_family", info.get("family"), "not set")
+        made_by = t("generator") if info.get("generator") is True else t("agent")
+        when = str(info.get("when")) if info.get("when") else t("not set")
+        regen = str(info.get("regenerate")) if info.get("regenerate") else t("not set")
+        stale = t("{days} days", days=num(info["stale_days"])) if info.get("stale_days") is not None else t("not set")
+        pub = t("no") if info.get("publish") is False else t("yes")
         cat_rows.append([dt, title, family, made_by, when, regen, stale, pub])
-    cat_body = "# Catalogue\n\n" + pc.md_table(cat_headers, cat_rows)
+    cat_body = f"# {t('Catalogue')}\n\n" + pc.md_table(cat_headers, cat_rows, i18n=i18n)
     views["catalogue.md"] = CATALOGUE_HEADER + cat_body
-    views["timeline.md"] = TIMELINE_HEADER + view_timeline(data, cfg)
+    views["timeline.md"] = TIMELINE_HEADER + view_timeline(data, cfg, i18n=i18n)
     return views
 
 
@@ -1094,13 +1148,18 @@ def main(argv=None):
     if bad := config_errors(cfg, root=args.project):
         print("\n".join("ERROR " + pc.inline(e) for e in bad))
         return 2
+    try:
+        i18n = pc.load_i18n(args.project, cfg, fallback=True)
+    except (pc.MissingStringsError, ValueError) as e:
+        print(f"ERROR {e}", file=sys.stderr)
+        return 2
     data, errors = read_registers(args.project, cfg)
     errors += validate(data, cfg, root=args.project)
     folder = Path(args.project) / cfg["paths"]["views"]
     views = {}
     orphans = []
     if not errors:
-        views = render(data, cfg)
+        views = render(data, cfg, root=args.project, i18n=i18n)
         if not args.check:
             for n in views:  # before anything is read or written through a link
                 pc.check_inside(args.project, f"{cfg['paths']['views']}/{n}")
@@ -1130,6 +1189,8 @@ def main(argv=None):
     for n in orphans:
         (folder / n).unlink()
     print(f"registers valid; wrote {len(views)} views to {cfg['paths']['views']}")
+    if notice := i18n.fallback_notice():
+        print(notice, file=sys.stderr)
     return 0
 
 

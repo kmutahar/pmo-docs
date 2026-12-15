@@ -1047,6 +1047,18 @@ class ConfigGuards(unittest.TestCase):
                 self.assertIn("doc_types.decision-log.quoted_settings", stderr)
                 self.assertNotIn("Traceback", stderr)
 
+    def test_language_strings_and_decimal_config_validation(self):
+        ok = {"project": {}, "languages": {"draft": "ar", "ar": {"strings": "pmo/data/ar.yaml", "decimal": ","}}}
+        self.assertEqual(pc.config_type_errors(ok), [])
+        for bad_strings in ("pmo/data/ar.md", "", 123, "../escape.yaml", "/abs/ar.yaml", "pmo\\ar.yaml"):
+            with self.subTest(strings=bad_strings):
+                errs = pc.config_type_errors({"project": {}, "languages": {"draft": "ar", "ar": {"strings": bad_strings}}})
+                self.assertTrue(any("languages.ar.strings" in e for e in errs), (bad_strings, errs))
+        for bad_dec in ("", "..", 1, True):
+            with self.subTest(decimal=bad_dec):
+                errs = pc.config_type_errors({"project": {}, "languages": {"draft": "ar", "ar": {"decimal": bad_dec}}})
+                self.assertTrue(any("languages.ar.decimal" in e for e in errs), (bad_dec, errs))
+
     def test_safe_write_refuses_a_symlink_out(self):
         outside_file = self.tmp / "outside.md"
         outside_file.write_text("keep", encoding="utf-8")

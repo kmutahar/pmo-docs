@@ -53,7 +53,10 @@ subprojects: {}
 
 # Languages. A project that does not set this block writes English only.
 # draft: the code of the language documents are written in. translations: the codes of the other languages.
-# Every code has a block: label (short name) and dir (ltr or rtl). Optional keys per language:
+# A strings file has a meta: block (label, dir, optional digits/separators/decimal/complete): the shipped assets/i18n/<code>.yaml,
+# then the strings file in the project, then keys in languages.<code>, each overriding the one before. Optional keys per language:
+#   strings: a YAML strings file inside the project (merged key by key over the shipped file, or providing a new language)
+#   decimal: single-character decimal mark for writing numbers (also counted in separators by parity_check.py)
 #   glossary: term list, a Markdown file inside the project with an Approved and a Proposed section, and an optional Do not translate list
 #   names: a YAML file inside the project with register text in that language (roster names, task titles)
 #   digits: the ten characters for 0 to 9, when the language does not write 0123456789

@@ -58,6 +58,7 @@ Exit codes: 0 clean (warnings allowed), 1 findings, 2 usage (including a project
 import argparse
 import re
 import sys
+import unicodedata
 from pathlib import Path
 
 sys.dont_write_bytecode = True
@@ -109,12 +110,13 @@ def tables(text):
 
 
 def norm(s):
-    return re.sub(r"\s+", " ", re.sub(r"[`*_]", "", s)).strip().lower()
+    return re.sub(r"\s+", " ", re.sub(r"[`*_]", "", unicodedata.normalize("NFC", s))).strip().lower()
 
 
-def is_none_row(row):
+def is_none_row(row, none_words=None):
     full = [c for c in row if c]
-    return len(full) == 1 and full[0].strip("_*. ").lower() == "none"
+    allowed = {"none"} | ({norm(w) for w in none_words if w} if none_words else set())
+    return len(full) == 1 and norm(full[0].strip("_*. ")) in allowed
 
 
 def heading_rx(title):
@@ -139,15 +141,15 @@ def span(dsec, name):
     return None
 
 
-def data_rows(sp):
-    return [r for s in sp for _, rows in tables(s[2]) for r in rows if not is_none_row(r)]
+def data_rows(sp, none_words=None):
+    return [r for s in sp for _, rows in tables(s[2]) for r in rows if not is_none_row(r, none_words)]
 
 
 def id_matches(x, y):
     return bool(x and y and (re.match(re.escape(x) + r"(?!\w)", y) or re.match(re.escape(y) + r"(?!\w)", x)))
 
 
-def run_checks(checks, dsec, cfg=None, older=None, warns=None):
+def run_checks(checks, dsec, cfg=None, older=None, warns=None, none_words=None):
     """Errors from the template's declared checks, run on the document's sections (cfg: the project config, for `register`).
     A check naming a section the document lacks is a warning in `warns`, ending in the text `older`, when `older` is set."""
     errors = []
@@ -204,10 +206,10 @@ def run_checks(checks, dsec, cfg=None, older=None, warns=None):
                         continue
                     i = h.index(norm(col))
                     for r in rows:
-                        if not is_none_row(r) and (i >= len(r) or not r[i]):
+                        if not is_none_row(r, none_words) and (i >= len(r) or not r[i]):
                             errors.append(f"`{c['section']}` row `{pc.inline(r[0] or '?')}`: {col} empty (write \"not set\" + open question, or \"none\" when there is nothing to list)")
         elif kind == "equal_count":
-            rows = len(data_rows(spans[c["rows_in"]]))
+            rows = len(data_rows(spans[c["rows_in"]], none_words))
             heads = sum(1 for lv, _, _ in spans[c["headings_in"]] if lv == c["level"])
             if rows != heads:
                 errors.append(f"`{c['rows_in']}` has {rows} rows but `{c['headings_in']}` has {heads} level-{c['level']} headings (must be equal)")
@@ -216,7 +218,7 @@ def run_checks(checks, dsec, cfg=None, older=None, warns=None):
             if not isinstance(prefix, str) or not prefix:
                 errors.append(f"{tag} ({kind}): register `{c['register']}` has no prefix in the config")
                 continue
-            have = {r[0].strip("`") for r in data_rows(spans[c["rows_in"]]) if r}
+            have = {r[0].strip("`") for r in data_rows(spans[c["rows_in"]], none_words) if r}
             named = re.compile(rf"\(({re.escape(prefix)}-[0-9]+)\)\s*$")  # the trailing (ID); a title may mention another id
             for s in spans[c["listed_in"]]:
                 for line in s[2].splitlines():
@@ -232,7 +234,7 @@ def run_checks(checks, dsec, cfg=None, older=None, warns=None):
                     errors.append(f"`{c['section']}`: table must have at least one role column")
                     continue
                 for r in rows:
-                    if is_none_row(r):
+                    if is_none_row(r, none_words):
                         continue
                     label = pc.inline((r[0] if r and r[0] else "?").strip("`"))
                     a_count = 0
@@ -256,7 +258,7 @@ def run_checks(checks, dsec, cfg=None, older=None, warns=None):
                         errors.append(f"`{c['section']}` row `{label}`: must have at least one R (found 0)")
         else:
             heads = [norm(t) for lv, t, _ in spans[c["sections_in"]] if lv == c["level"]]
-            for r in data_rows(spans[c["listed_in"]]):
+            for r in data_rows(spans[c["listed_in"]], none_words):
                 x = norm(r[0]) if r and r[0] else ""
                 if x and not any(id_matches(x, y) for y in heads):
                     errors.append(f"`{c['sections_in']}` has no level-{c['level']} heading for `{pc.inline(r[0])}` (listed in `{c['listed_in']}`)")
@@ -337,14 +339,29 @@ def check(root, cfg, text, hints=None):
     if not dt:
         return [f"front matter type `{pc.inline(tid)}` is not a doc type in the config"], warns
     try:
-        tpl, _ = pc.find_asset(root, cfg, "templates", dt.get("template", f"{tid}.md"))
+        tpl, tpl_source = pc.find_asset(root, cfg, "templates", dt.get("template", f"{tid}.md"))
     except ValueError as e:
         return [str(e)], warns
     tpl_name = dt.get("template", f"{tid}.md")
     if not tpl.exists():
         return [f"template {tpl_name} not found"], warns
+    draft_lang = pc.languages(cfg)["draft"]
+    none_words = None
     try:
-        tfm, tbody = pc.split_front_matter(pc.read(tpl), strict=True)
+        if tpl_source == "skill" and not pc.is_english(draft_lang):
+            i18n = pc.load_i18n(root, cfg, draft_lang, strict=False)
+            if i18n.has_file:
+                tpl_text = pc.localize_template(cfg, tid, draft_lang, root=root, i18n=i18n)
+                none_words = {i18n.t("None"), i18n.t("none")}
+            else:
+                tpl_text = pc.read(tpl)
+        else:
+            tpl_text = pc.read(tpl)
+            if not pc.is_english(draft_lang):
+                i18n = pc.load_i18n(root, cfg, draft_lang, strict=False)
+                if i18n.has_file:
+                    none_words = {i18n.t("None"), i18n.t("none")}
+        tfm, tbody = pc.split_front_matter(tpl_text, strict=True)
     except UnicodeDecodeError:
         return [f"template {tpl_name}: not UTF-8 text"], warns
     except pc.yaml.YAMLError:
@@ -416,7 +433,7 @@ def check(root, cfg, text, hints=None):
     warns += [f"`{t}`: empty table (keep the header and add one row: None)" for lv, t, txt in dsec if lv == 2 for _, rows in tables(txt) if not rows]
 
     check_tail(text, body, errors, warns, fm.get("status") == "draft", cfg)
-    return errors + run_checks(tfm.get("checks"), dsec, cfg, older, warns), warns
+    return errors + run_checks(tfm.get("checks"), dsec, cfg, older, warns, none_words=none_words), warns
 
 
 def main(argv=None):
@@ -463,6 +480,8 @@ def main(argv=None):
         rel = f.resolve().relative_to(root) if root in f.resolve().parents else f
         print("\n".join([f"ERROR {rel}: {e}" for e in errors] + [f"warn  {rel}: {w}" for w in warns] + [f"hint  {rel}: {h}" for h in hints or ()]) or f"ok    {rel}")
         bad += bool(errors)
+    for rel_str, unused in pc.unused_project_strings(root, cfg):
+        print(f"warn  {rel_str}: unused key(s) in strings file: {', '.join(unused[:10])}" + (f" (+{len(unused) - 10} more)" if len(unused) > 10 else ""))
     print(f"\n{bad} file(s) with structure errors")
     return 1 if bad else 0
 

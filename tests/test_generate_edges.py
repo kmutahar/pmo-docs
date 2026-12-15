@@ -486,9 +486,14 @@ class Odd(unittest.TestCase):
         self.assertIn("Decision log", out)
 
         cfg_file.write_text(orig_cfg + "\nlanguages:\n  draft: ar\n  ar: {label: AR, dir: rtl}\n", encoding="utf-8")
+        code, out_ar, err_ar = run(self.root, "decision-log", "--stdout")
+        self.assertEqual(code, 0, err_ar)
+        self.assertIn("## الملخص", out_ar)
+
+        cfg_file.write_text(orig_cfg + "\nlanguages:\n  draft: xx\n  xx: {label: XX, dir: ltr}\n", encoding="utf-8")
         code, _, err = run(self.root, "decision-log", "--stdout")
         self.assertEqual(code, 2)
-        self.assertIn("generators write English only; this project's draft language is ar", err)
+        self.assertIn("languages.xx.strings", err)
 
     def test_blockers_use_pending_status_not_first_vocab_value(self):
         cfg_file = self.root / "pmo/config.yaml"

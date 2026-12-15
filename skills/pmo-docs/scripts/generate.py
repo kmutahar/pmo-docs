@@ -78,8 +78,10 @@ def main(argv=None) -> int:
 
     cfg = pc.load_config(root)
     draft_lang = pc.languages(cfg)["draft"]
-    if draft_lang.split("-")[0] != "en":
-        print(f"generators write English only; this project's draft language is {draft_lang}. Set generator: null for each doc type in pmo/config.yaml and draft with references/draft.md.", file=sys.stderr)
+    try:
+        i18n = pc.load_i18n(root, cfg, draft_lang)
+    except (pc.MissingStringsError, ValueError) as e:
+        print(f"ERROR {e}", file=sys.stderr)
         return 2
 
     doc_types = cfg.get("doc_types", {})
@@ -162,7 +164,7 @@ def main(argv=None) -> int:
 
     tpl_name = info.get("template", f"{args.type}.md")
     try:
-        tpl_path, _ = pc.find_asset(root, cfg, "templates", tpl_name)
+        tpl_path, tpl_source = pc.find_asset(root, cfg, "templates", tpl_name)
     except ValueError as e:
         print(f"ERROR {e}", file=sys.stderr)
         return 2
@@ -170,7 +172,10 @@ def main(argv=None) -> int:
         print(f"ERROR template {tpl_name} not found", file=sys.stderr)
         return 2
 
-    template_text = pc.read(tpl_path)
+    if tpl_source == "skill" and not i18n.english:
+        template_text = pc.localize_template(cfg, args.type, draft_lang, root=root, i18n=i18n)
+    else:
+        template_text = pc.read(tpl_path)
     names = pc.roster_names(root, cfg)
 
     ctx = Ctx(
@@ -184,14 +189,15 @@ def main(argv=None) -> int:
         names=names,
         tasks=tuple(args.task),
         milestone=milestone_id,
+        i18n=i18n,
     )
 
     gen_fn = GENERATORS[args.type]
     filled = gen_fn(ctx)
 
     # Standard placeholders
-    proj_name = cfg.get("project", {}).get("name") or "not set"
-    proj_manager = pc.person(cfg.get("project", {}).get("manager"), names)
+    proj_name = cfg.get("project", {}).get("name") or i18n.t("not set")
+    proj_manager = pc.person(cfg.get("project", {}).get("manager"), names, i18n=i18n)
     std_values = {
         "project": proj_name,
         "manager": proj_manager,
@@ -201,7 +207,7 @@ def main(argv=None) -> int:
     filled.values = {**std_values, **filled.values}
 
     try:
-        doc_text = fill(template_text, filled)
+        doc_text = fill(template_text, filled, i18n=i18n)
     except MissingSection as e:
         print(f"ERROR template missing section `{e}` required by generator; set `generator: null` in config to draft manually", file=sys.stderr)
         if str(e) == "Risks and issues: changes since last report" and re.search(r"^## Risks and issues[ \t]*$", template_text, re.M):
@@ -243,6 +249,8 @@ def main(argv=None) -> int:
 
     for note in filled.notes:
         print(f"note: {note}", file=sys.stderr)
+    if notice := i18n.fallback_notice():
+        print(notice, file=sys.stderr)
 
     return 0
 

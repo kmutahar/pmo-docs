@@ -1,0 +1,68 @@
+# Synthetic test-only language (LTR, comma decimal, partial) used by tests/test_i18n_generators.py
+# to prove that adding a language is data-only and nothing assumes Arabic or RTL.
+meta:
+  label: ZZ
+  dir: ltr
+  decimal: ","
+  complete: false
+
+strings:
+  "Decision log - {{project}}": "ZZ-Decision-Log - {{project}}"
+  "Summary": "ZZ-Summary"
+  "Decisions": "ZZ-Decisions"
+  "Open questions": "ZZ-Open-Questions"
+  "ID": "ZZ-ID"
+  "Decision": "ZZ-Decision"
+  "Status": "ZZ-Status"
+  "Date": "ZZ-Date"
+  "Decided by": "ZZ-Decided-By"
+  "None": "ZZ-None"
+  "none": "zz-none"
+  "not set": "zz-not-set"
+  "not provided": "zz-not-provided"
+  "not recorded": "zz-not-recorded"
+  "- **Status:** {status} - **Date:** {date} - **Decided by:** {decided_by}": "- **ZZ-Status:** {status} - **ZZ-Date:** {date} - **ZZ-By:** {decided_by}"
+  "- **Context:** {context}": "- **ZZ-Context:** {context}"
+  "- **Decision:** {decision}": "- **ZZ-Decision:** {decision}"
+  "- **Options considered:** {options}": "- **ZZ-Options:** {options}"
+  "- **Consequences:** {consequences}": "- **ZZ-Consequences:** {consequences}"
+  # Intentionally omit "- **Supersedes / related:** {related}" to exercise complete: false fallback notice
+  "Budget report - {{project}}": "ZZ-Budget-Report - {{project}}"
+  "Budget lines": "ZZ-Budget-Lines"
+  "Variance by category": "ZZ-Variance-Category"
+  "Variance by period": "ZZ-Variance-Period"
+  "Over budget": "ZZ-Over-Budget"
+  "Item": "ZZ-Item"
+  "Category": "ZZ-Category"
+  "Period": "ZZ-Period"
+  "Baseline": "ZZ-Baseline"
+  "Approved": "ZZ-Approved"
+  "Actual": "ZZ-Actual"
+  "Committed": "ZZ-Committed"
+  "Forecast": "ZZ-Forecast"
+  "Variance": "ZZ-Variance"
+  "**RAG:** {rag} - forecast total {forecast} vs approved total {approved}": "**ZZ-RAG:** {rag} - {forecast} / {approved}"
+  "Amounts in {currency}.": "ZZ-Amounts {currency}."
+  "Tasks": "ZZ-Tasks"
+  "By priority": "ZZ-By-Priority"
+  "By team and group": "ZZ-By-Team"
+  "Catalogue": "ZZ-Catalogue"
+  "Timeline": "ZZ-Timeline"
+  "priority": "zz-priority"
+  "total": "zz-total"
+  "id": "zz-id"
+  "title": "zz-title"
+  "goal": "zz-goal"
+  "owner": "zz-owner"
+  "status": "zz-status"
+  "due": "zz-due"
+
+enums:
+  decision_status:
+    proposed: "zz-proposed"
+    accepted: "zz-accepted"
+    superseded: "zz-superseded"
+  rag:
+    green: "zz-green"
+    amber: "zz-amber"
+    red: "zz-red"

@@ -31,9 +31,11 @@ def normalise(text: str, info: dict) -> str:
     if isinstance(digits, str) and len(digits) == 10:
         text = text.translate({ord(ch): str(i) for i, ch in enumerate(digits)})  # one pass: a digit set that reuses 0-9 stays correct
 
-    separators = info.get("separators")
-    if isinstance(separators, str):
-        text = text.translate({ord(ch): "." for ch in separators})
+    separators = info.get("separators") or ""
+    decimal = info.get("decimal") or ""
+    all_seps = (separators if isinstance(separators, str) else "") + (decimal if isinstance(decimal, str) else "")
+    if all_seps:
+        text = text.translate({ord(ch): "." for ch in all_seps})
 
     # Punctuation connectors between two digits
     text = re.sub(r"(?<=\d)\s*[-/:\u2013\u2014]\s*(?=\d)", "~", text)
@@ -98,7 +100,21 @@ def list_counts(text: str) -> tuple[int, int, int]:
     return items, ticked, unticked
 
 
-def compare(original: str, translation: str, info: dict, cfg) -> list[str]:
+def empty_row_markers(cfg, lang: str, root=None) -> set[str]:
+    """Empty-row markers ('None' and its translation) for lang."""
+    markers = {"none"}
+    if cfg and lang and not pc.is_english(lang):
+        try:
+            i18n = pc.load_i18n(root, cfg, lang, strict=False)
+            if i18n.has_file:
+                markers.add(sc.norm(i18n.t("None")))
+                markers.add(sc.norm(i18n.t("none")))
+        except (ValueError, pc.yaml.YAMLError, UnicodeDecodeError):
+            pass
+    return markers
+
+
+def compare(original: str, translation: str, info: dict, cfg, root=None) -> list[str]:
     """Differences, [] when they match. Uses structure_check.sections and structure_check.tables."""
     errors = []
     idrx = id_regex(cfg)
@@ -109,6 +125,9 @@ def compare(original: str, translation: str, info: dict, cfg) -> list[str]:
     trans_fm, trans_body = pc.split_front_matter(translation)
     orig_fm = orig_fm or {}
     trans_fm = trans_fm or {}
+    trans_lang = trans_fm.get("lang") if isinstance(trans_fm.get("lang"), str) else ""
+    orig_none = empty_row_markers(cfg, draft_lang, root=root)
+    trans_none = empty_row_markers(cfg, trans_lang, root=root)
 
     # 1. Front matter: type equal; period and template_version equal when original has them
     if orig_fm.get("type") != trans_fm.get("type"):
@@ -154,6 +173,8 @@ def compare(original: str, translation: str, info: dict, cfg) -> list[str]:
                     if on != tn:
                         errors.append(f"`{otitle}` table {t_idx} header cell {c_idx}: numbers differ: {tn} != {on}{CONNECTOR_HINT}")
                 for r_idx, (orow, trow) in enumerate(zip(orows, trows), 1):
+                    if sc.is_none_row(orow, orig_none) and sc.is_none_row(trow, trans_none):
+                        continue
                     for c_idx, (oc, tc) in enumerate(zip(orow, trow), 1):
                         on = numbers(oc, draft_info, idrx)
                         tn = numbers(tc, info, idrx)
@@ -220,7 +241,7 @@ def check_translation(root, cfg, path) -> list[str]:
         orig_text = pc.read(orig_file)
     except UnicodeDecodeError:
         return [f"original `{rel_orig}` is not UTF-8 text"]
-    return compare(orig_text, text, info, cfg)
+    return compare(orig_text, text, info, cfg, root=root)
 
 
 def main(argv=None):

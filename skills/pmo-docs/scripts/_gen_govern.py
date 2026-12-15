@@ -22,22 +22,22 @@ def generate_decision_log(ctx: Ctx) -> Filled:
     for d in decisions:
         did = d.get("id", "")
         dec_id_code = f"`{did}`"
-        decision_text = d.get("decision") or d.get("title") or "not recorded"
-        status = d.get("status") or "not recorded"
-        date_str = str(d.get("date")) if d.get("date") else "not set"
-        decided_by = pc.person(d.get("decided_by"), ctx.names)
+        decision_text = d.get("decision") or d.get("title") or ctx.t("not recorded")
+        status = ctx.enum("decision_status", d.get("status"), "not recorded")
+        date_str = str(d.get("date")) if d.get("date") else ctx.t("not set")
+        decided_by = ctx.person(d.get("decided_by"))
         sum_rows.append([dec_id_code, decision_text, status, date_str, decided_by])
 
-        context = d.get("context") or "not recorded"
+        context = d.get("context") or ctx.t("not recorded")
         opts = d.get("options")
         if isinstance(opts, (list, tuple)):
-            opts_str = ", ".join(str(x) for x in opts) if opts else "not recorded"
+            opts_str = ", ".join(str(x) for x in opts) if opts else ctx.t("not recorded")
         elif opts:
             opts_str = str(opts)
         else:
-            opts_str = "not recorded"
+            opts_str = ctx.t("not recorded")
 
-        consequences = d.get("consequences") or "not recorded"
+        consequences = d.get("consequences") or ctx.t("not recorded")
 
         sr_items = []
         for k in ("supersedes", "related"):
@@ -46,20 +46,21 @@ def generate_decision_log(ctx: Ctx) -> Filled:
                 sr_items.extend(str(x) for x in val if x)
             elif val:
                 sr_items.append(str(val))
-        sr_str = ", ".join(f"`{x}`" for x in sr_items) if sr_items else "none"
+        sr_str = ", ".join(f"`{x}`" for x in sr_items) if sr_items else ctx.t("none")
 
-        title = d.get("title") or "not recorded"
+        title = d.get("title") or ctx.t("not recorded")
         dec_blocks.append(
             f"### {did} - {pc.inline(title)}\n"
-            f"- **Status:** {pc.inline(status)} - **Date:** {date_str} - **Decided by:** {pc.inline(decided_by)}\n"
-            f"- **Context:** {pc.inline(context)}\n"
-            f"- **Decision:** {pc.inline(decision_text)}\n"
-            f"- **Options considered:** {pc.inline(opts_str)}\n"
-            f"- **Consequences:** {pc.inline(consequences)}\n"
-            f"- **Supersedes / related:** {pc.inline(sr_str)}"
+            + ctx.t("- **Status:** {status} - **Date:** {date} - **Decided by:** {decided_by}",
+                    status=pc.inline(status), date=date_str, decided_by=pc.inline(decided_by)) + "\n"
+            + ctx.t("- **Context:** {context}", context=pc.inline(context)) + "\n"
+            + ctx.t("- **Decision:** {decision}", decision=pc.inline(decision_text)) + "\n"
+            + ctx.t("- **Options considered:** {options}", options=pc.inline(opts_str)) + "\n"
+            + ctx.t("- **Consequences:** {consequences}", consequences=pc.inline(consequences)) + "\n"
+            + ctx.t("- **Supersedes / related:** {related}", related=pc.inline(sr_str))
         )
 
-    summary_table = pc.md_table(["ID", "Decision", "Status", "Date", "Decided by"], sum_rows)
+    summary_table = ctx.md_table(["ID", "Decision", "Status", "Date", "Decided by"], sum_rows)
     decisions_body = "\n\n".join(dec_blocks)
 
     return Filled(
@@ -87,14 +88,14 @@ def generate_stakeholder_plan(ctx: Ctx) -> Filled:
         inf = s.get("influence")
         intr = s.get("interest")
         if inf == top and intr == top:
-            return 0, "Manage closely"
+            return 0, ctx.t("Manage closely")
         if inf == top:
-            return 1, "Keep satisfied"
+            return 1, ctx.t("Keep satisfied")
         if intr == top:
-            return 2, "Keep informed"
+            return 2, ctx.t("Keep informed")
         if inf or intr:
-            return 3, "Monitor"
-        return 4, "not set"
+            return 3, ctx.t("Monitor")
+        return 4, ctx.t("not set")
 
     active_sorted = sorted(active, key=lambda s: (group_for(s)[0], id_number(s.get("id"))))
     reg_dir = ctx.cfg.get("paths", {}).get("registers", "pmo/registers")
@@ -105,24 +106,24 @@ def generate_stakeholder_plan(ctx: Ctx) -> Filled:
     sum_rows = []
     mat_rows = []
     for s in active_sorted:
-        sid = f"`{s.get('id')}`" if s.get("id") else "not set"
-        name = s.get("name") or "not recorded"
-        owner = pc.person(s.get("owner"), ctx.names)
+        sid = f"`{s.get('id')}`" if s.get("id") else ctx.t("not set")
+        name = s.get("name") or ctx.t("not recorded")
+        owner = ctx.person(s.get("owner"))
         sum_rows.append([
             sid,
             name,
-            s.get("org") or "not recorded",
-            s.get("role") or "not recorded",
-            s.get("influence") or "not set",
-            s.get("interest") or "not set",
+            s.get("org") or ctx.t("not recorded"),
+            s.get("role") or ctx.t("not recorded"),
+            ctx.enum("stakeholder_level", s.get("influence"), "not set"),
+            ctx.enum("stakeholder_level", s.get("interest"), "not set"),
             group_for(s)[1],
             owner,
         ])
         mat_rows.append([
             name,
             "{{message or document}}",
-            s.get("channel") or "not recorded",
-            s.get("cadence") or "not recorded",
+            s.get("channel") or ctx.t("not recorded"),
+            s.get("cadence") or ctx.t("not recorded"),
             owner,
         ])
 
@@ -131,19 +132,19 @@ def generate_stakeholder_plan(ctx: Ctx) -> Filled:
     if not stakeholders:
         notes.append(f"stakeholders register has no entries; add entries to {reg_path}")
     if not active_sorted:
-        summary_body = f"No active stakeholders recorded in `{reg_path}` yet. Add entries to the stakeholders register and regenerate.\n\n" + pc.md_table(summary_cols, []).strip()
+        summary_body = ctx.t("No active stakeholders recorded in `{path}` yet. Add entries to the stakeholders register and regenerate.", path=reg_path) + "\n\n" + ctx.md_table(summary_cols, []).strip()
     else:
-        summary_body = pc.md_table(summary_cols, sum_rows).strip()
+        summary_body = ctx.md_table(summary_cols, sum_rows).strip()
 
     return Filled(
         values={
-            "active": str(len(active_sorted)),
-            "total": str(len(stakeholders)),
-            "inactive": str(inactive_count),
+            "active": ctx.num(len(active_sorted)),
+            "total": ctx.num(len(stakeholders)),
+            "inactive": ctx.num(inactive_count),
         },
         sections={
             "Stakeholder summary": summary_body,
-            "Communication matrix": pc.md_table(matrix_cols, mat_rows).strip(),
+            "Communication matrix": ctx.md_table(matrix_cols, mat_rows).strip(),
         },
         slots={},
         notes=notes,
@@ -190,10 +191,10 @@ def generate_raci_matrix(ctx: Ctx) -> Filled:
 
     if not entries:
         return Filled(
-            values={"total": "0", "roles": "0"},
+            values={"total": ctx.num(0), "roles": ctx.num(0)},
             sections={
-                "Matrix": f"No RACI entries recorded in `{reg_path}` yet. Add entries to the raci register and regenerate.\n\n" + pc.md_table(["Deliverable", "Role"], []).strip(),
-                "Notes": "- None",
+                "Matrix": ctx.t("No RACI entries recorded in `{path}` yet. Add entries to the raci register and regenerate.", path=reg_path) + "\n\n" + ctx.md_table(["Deliverable", "Role"], []).strip(),
+                "Notes": f"- {ctx.t('None')}",
             },
             slots={},
             notes=[f"raci register has no entries; add entries to {reg_path}"],
@@ -201,14 +202,14 @@ def generate_raci_matrix(ctx: Ctx) -> Filled:
 
     role_count = len(columns)
     if not columns:
-        columns = ["Role"]
+        columns = [ctx.t("Role")]
 
     notes = []
     rows = []
     note_lines = []
     for e, role_sets in per_entry:
         eid = e.get("id")
-        deliv = pc.inline(e.get("deliverable") or "not recorded")
+        deliv = pc.inline(e.get("deliverable") or ctx.t("not recorded"))
         label = f"{deliv} `{eid}`" if eid else deliv
         if not role_sets["accountable"]:
             notes.append(f"raci {eid or deliv}: accountable is not set")
@@ -224,10 +225,10 @@ def generate_raci_matrix(ctx: Ctx) -> Filled:
             note_lines.append(f"- {prefix}{pc.inline(e['notes'])}")
 
     return Filled(
-        values={"total": str(len(entries)), "roles": str(role_count)},
+        values={"total": ctx.num(len(entries)), "roles": ctx.num(role_count)},
         sections={
-            "Matrix": pc.md_table(["Deliverable", *columns], rows).strip(),
-            "Notes": "\n".join(note_lines) if note_lines else "- None",
+            "Matrix": pc.md_table([ctx.t("Deliverable"), *columns], rows, i18n=ctx.i18n).strip(),
+            "Notes": "\n".join(note_lines) if note_lines else f"- {ctx.t('None')}",
         },
         slots={},
         notes=notes,
@@ -252,16 +253,16 @@ def generate_gate_review(ctx: Ctx) -> Filled:
     budget_lines = [b for b in ctx.data.get("budget", []) if b.get("status") not in budget_closed and b.get("period") in month_set]
 
     results = [
-        ["Milestones due in the stage", f"{len(stage_ms)} ({ms_done} closed, {len(stage_ms) - ms_done} open)"],
-        ["Tasks due in the stage", f"{len(stage_tasks)} ({t_done} closed, {len(stage_tasks) - t_done} open)"],
+        [ctx.t("Milestones due in the stage"), ctx.t("{total} ({closed} closed, {open} open)", total=ctx.num(len(stage_ms)), closed=ctx.num(ms_done), open=ctx.num(len(stage_ms) - ms_done))],
+        [ctx.t("Tasks due in the stage"), ctx.t("{total} ({closed} closed, {open} open)", total=ctx.num(len(stage_tasks)), closed=ctx.num(t_done), open=ctx.num(len(stage_tasks) - t_done))],
         *_budget_totals(ctx, budget_lines),
     ]
-    ms_rows = [[_id_cell(m), m.get("title") or "not recorded", str(m.get("due")), m.get("exit_criteria") or "not set", m.get("status") or "not recorded"] for _, _, m in stage_ms]
+    ms_rows = [[_id_cell(m, ctx), m.get("title") or ctx.t("not recorded"), str(m.get("due")), m.get("exit_criteria") or ctx.t("not set"), ctx.enum("task_status", m.get("status"), "not recorded")] for _, _, m in stage_ms]
     return Filled(
         values={"start": str(w_start), "end": str(w_end), "milestone": _end_milestone_label(ctx)},
         sections={
-            "Stage results": pc.md_table(["Measure", "Figure"], results).strip(),
-            "Milestones": pc.md_table(["ID", "Milestone", "Due", "Exit criteria", "Status"], ms_rows).strip(),
+            "Stage results": ctx.md_table(["Measure", "Figure"], results).strip(),
+            "Milestones": ctx.md_table(["ID", "Milestone", "Due", "Exit criteria", "Status"], ms_rows).strip(),
             **_risk_issue_tables(ctx),
         },
         slots={},
@@ -271,14 +272,20 @@ def generate_gate_review(ctx: Ctx) -> Filled:
 @generator("acceptance-certificate")
 def generate_acceptance_certificate(ctx: Ctx) -> Filled:
     goals = sorted(ctx.data.get("goals", []), key=lambda g: id_number(g.get("id")))
-    rows = [[_id_cell(g), g.get("title") or "not recorded", g.get("output") or "not recorded", g.get("acceptance") or "not set",
-             pc.person(g.get("accepted_by"), ctx.names), str(g.get("accepted_on")) if g.get("accepted_on") else "not accepted",
-             g.get("status") or "not recorded"] for g in goals]
+    rows = [[
+        _id_cell(g, ctx),
+        g.get("title") or ctx.t("not recorded"),
+        g.get("output") or ctx.t("not recorded"),
+        g.get("acceptance") or ctx.t("not set"),
+        ctx.person(g.get("accepted_by")),
+        str(g.get("accepted_on")) if g.get("accepted_on") else ctx.t("not accepted"),
+        ctx.enum("task_status", g.get("status"), "not recorded"),
+    ] for g in goals]
     accepted = sum(1 for g in goals if g.get("accepted_on"))
     notes = [f"{len(goals) - accepted} of {len(goals)} goals have no `accepted_on` date; the certificate lists them as not accepted"] if len(goals) > accepted else []
     return Filled(
-        values={"goals": str(len(goals)), "accepted": str(accepted)},
-        sections={"Deliverables": pc.md_table(["ID", "Goal", "Output", "Acceptance criteria", "Acceptor", "Accepted on", "Status"], rows).strip()},
+        values={"goals": ctx.num(len(goals)), "accepted": ctx.num(accepted)},
+        sections={"Deliverables": ctx.md_table(["ID", "Goal", "Output", "Acceptance criteria", "Acceptor", "Accepted on", "Status"], rows).strip()},
         slots={},
         notes=notes,
     )

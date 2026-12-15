@@ -35,6 +35,11 @@ STAGES = ("pre-project", "active", "closing", "closed")
 LANG_CODE = re.compile(r"[a-z]{2,3}(-[A-Za-z0-9]{2,8})?")
 BACKSLASH = chr(92)
 FRONT_MATTER = re.compile(r"\A---[ \t]*\n(?:(.*?)\n)?---[ \t]*(?:\n|\Z)", re.S)
+I18N_DIR = SKILL / "assets" / "i18n"
+
+
+class MissingStringsError(ValueError):
+    """Raised when a non-English draft language has no shipped or project strings file."""
 
 
 def add_project_arg(parser):
@@ -203,6 +208,22 @@ def config_type_errors(cfg) -> list[str]:
             else:
                 errors.extend(f"doc_types.{dtype}.quoted_settings: unknown config section in {x}" for x in val if x.split(".")[0] not in cfg)
 
+    langs = cfg.get("languages")
+    if isinstance(langs, dict):
+        for code, block in langs.items():
+            if code in ("draft", "translations") or not isinstance(block, dict):
+                continue
+            if "strings" in block:
+                sv = block.get("strings")
+                if not isinstance(sv, str) or not sv.strip() or not sv.endswith((".yaml", ".yml")):
+                    errors.append(f"languages.{code}.strings `{sv}` must be a string ending in .yaml")
+                elif Path(sv).is_absolute() or BACKSLASH in sv or ".." in Path(sv).parts:
+                    errors.append(f"languages.{code}.strings `{sv}` must stay inside the project")
+            if "decimal" in block:
+                dec = block.get("decimal")
+                if not isinstance(dec, str) or len(dec) != 1:
+                    errors.append(f"languages.{code}.decimal `{dec}` must be a single character")
+
     return errors
 
 
@@ -264,6 +285,29 @@ def drop_default_leftovers(cfg, mine):
                     r[k] = [f for f in r[k] if f in fields]
 
 
+META_KEYS = ("label", "dir", "digits", "separators", "decimal", "complete")
+
+
+def _merge_strings_meta(root, cfg):
+    """A project strings file's meta: fills the keys its languages.<code> block leaves unset, so every script reads one set of settings."""
+    langs = cfg.get("languages")
+    if not isinstance(langs, dict):
+        return
+    for block in langs.values():
+        rel = block.get("strings") if isinstance(block, dict) else None
+        if not isinstance(rel, str) or not rel.strip() or outside(root, rel):
+            continue
+        try:
+            data = load_yaml(read(Path(root) / rel))
+        except (OSError, ValueError, yaml.YAMLError):
+            continue  # load_i18n reports the file
+        meta = data.get("meta") if isinstance(data, dict) else None
+        if isinstance(meta, dict):
+            for k in META_KEYS:
+                if k in meta:
+                    block.setdefault(k, meta[k])
+
+
 def load_config(root=".", must_exist=True):
     """Skill defaults merged with the project's pmo/config.yaml. Exits 2 on a newer schema_version, missing/invalid config, or paths that leave the project."""
     cfg = yaml.safe_load(read(SKILL / "assets" / "config.default.yaml"))
@@ -313,6 +357,7 @@ def load_config(root=".", must_exist=True):
             print(f"{f}: paths.{key} is missing", file=sys.stderr)
             sys.exit(2)
 
+    _merge_strings_meta(root, cfg)
     errs = [f"ERROR config: {e}" for e in config_type_errors(cfg)]
 
     def is_outside(*parts):
@@ -385,8 +430,45 @@ def split_front_matter(text, strict=False):
         return {}, text[m.end():]
 
 
+def is_english(lang: str | None) -> bool:
+    """True when lang is absent or English (en or en-*)."""
+    return not lang or str(lang).split("-")[0].lower() == "en"
+
+
+def shipped_i18n_paths(lang: str) -> list[Path]:
+    """Existing shipped i18n YAML files for lang, ordered base language first then region file."""
+    if not lang or not isinstance(lang, str) or not LANG_CODE.fullmatch(lang):
+        return []
+    base = lang.split("-")[0]
+    paths = []
+    for code in ([base, lang] if base != lang else [lang]):
+        p = I18N_DIR / f"{code}.yaml"
+        if p.is_file():
+            paths.append(p)
+    return paths
+
+
+def _load_i18n_file(path: Path) -> dict:
+    raw = load_yaml(read(path))
+    if raw is None:
+        return {}
+    if not isinstance(raw, dict):
+        raise ValueError(f"{path}: strings file must be a YAML map")
+    return raw
+
+
+def shipped_i18n_meta(lang: str) -> dict:
+    """Merged meta defaults from shipped i18n files for lang; {} when none exist."""
+    meta = {}
+    for p in shipped_i18n_paths(lang):
+        data = _load_i18n_file(p)
+        if isinstance(data.get("meta"), dict):
+            meta.update(data["meta"])
+    return meta
+
+
 def languages(cfg) -> dict:
-    """{'draft': 'en', 'translations': ['xx'], 'info': {code: block}} from cfg['languages']. A missing or empty block gives English only; translations holds valid, non-repeated language codes different from draft; 'info' holds the draft code and every translation code (an absent block is {})."""
+    """{'draft': 'en', 'translations': ['xx'], 'info': {code: block}} from cfg['languages']. A missing or empty block gives English only; translations holds valid, non-repeated language codes different from draft; 'info' holds the draft code and every translation code, with shipped meta: defaults overridden key by key by the project's block."""
     block = cfg.get("languages") if isinstance(cfg, dict) else None
     if not isinstance(block, dict):
         block = {}
@@ -404,8 +486,11 @@ def languages(cfg) -> dict:
     codes = [draft] + translations
     info = {}
     for c in codes:
+        merged = shipped_i18n_meta(c)
         val = block.get(c)
-        info[c] = copy.deepcopy(val) if isinstance(val, dict) else {}
+        if isinstance(val, dict):
+            merged.update(copy.deepcopy(val))
+        info[c] = merged
     return {"draft": draft, "translations": translations, "info": info}
 
 
@@ -670,15 +755,21 @@ def in_project_currency(row, field, cfg):
     return v * rate if is_number(rate) else None
 
 
-def fmt_amount(v):
-    """A number rounded to 2 decimals, without a trailing .00 (150.0 -> 150, 1.5 -> 1.5)."""
+def fmt_amount(v, i18n=None):
+    """A number rounded to 2 decimals, without a trailing .00 (150.0 -> 150, 1.5 -> 1.5). Uses i18n decimal and digits when given."""
     v = round(v, 2)
-    return str(int(v)) if v == int(v) else str(v)
+    s = str(int(v)) if v == int(v) else str(v)
+    if i18n is not None:
+        if i18n.decimal and i18n.decimal != ".":
+            s = s.replace(".", i18n.decimal)
+        s = i18n.digits(s)
+    return s
 
 
-def md_table(headers: list[str], rows: list[list]) -> str:
-    """A pipe table: '| a | b |', '|---|---|', one line per row, every header and cell through cell(). No rows gives one row whose first cell is 'None' and the rest empty (SKILL.md, Empty tables). Ends with a newline."""
-    rows = rows or [["None"] + [""] * (len(headers) - 1)]
+def md_table(headers: list[str], rows: list[list], i18n=None) -> str:
+    """A pipe table: '| a | b |', '|---|---|', one line per row, every header and cell through cell(). No rows gives one row whose first cell is 'None' (localized when i18n is given) and the rest empty (SKILL.md, Empty tables). Ends with a newline."""
+    empty = i18n.t("None") if i18n is not None else "None"
+    rows = rows or [[empty] + [""] * (len(headers) - 1)]
     out = ["| " + " | ".join(cell(h) for h in headers) + " |", "|" + "---|" * len(headers)]
     out += ["| " + " | ".join(cell(c) for c in r) + " |" for r in rows]
     return "\n".join(out) + "\n"
@@ -693,17 +784,18 @@ def roster_names(root, cfg) -> dict[str, str]:
     return {r["slug"]: r["name"] for r in entries if isinstance(r, dict) and r.get("slug") and r.get("name")}
 
 
-def person(value, names: dict[str, str]) -> str:
-    """A slug, a list of slugs or free text as display text: slugs become names, other text is kept, lists are joined with ', ', empty is 'not set'."""
+def person(value, names: dict[str, str], i18n=None) -> str:
+    """A slug, a list of slugs or free text as display text: slugs become names, other text is kept, lists are joined with ', ', empty is 'not set' (localized when i18n is given)."""
+    unset = i18n.t("not set") if i18n is not None else "not set"
     if value is None or value == "" or value == []:
-        return "not set"
+        return unset
     if isinstance(value, list):
         items = [names.get(x, str(x)) for x in value if x is not None and x != ""]
-        return ", ".join(items) if items else "not set"
+        return ", ".join(items) if items else unset
     if isinstance(value, str):
         val = value.strip()
         if not val:
-            return "not set"
+            return unset
         return names.get(value, value)
     return names.get(str(value), str(value))
 
@@ -728,7 +820,7 @@ def project_int(cfg, key, default, minimum=0) -> int:
     return val if type(val) is int and val >= minimum else default
 
 
-def rag(cfg, as_of: datetime.date, tasks, milestones=(), issues=(), risks=()) -> tuple[str, str]:
+def rag(cfg, as_of: datetime.date, tasks, milestones=(), issues=(), risks=(), i18n=None) -> tuple[str, str]:
     """(value from vocab.rag, one-line reason). The weekly-status rule:
     red   - a task of the top priority (vocab.priority_order[0]) is blocked or overdue; or a milestone is overdue;
             or project.rag_red_task_count (default 3) or more tasks are blocked or overdue
@@ -765,10 +857,14 @@ def rag(cfg, as_of: datetime.date, tasks, milestones=(), issues=(), risks=()) ->
     prio_order = cfg.get("vocab", {}).get("priority_order") or []
     top_pri = prio_order[0] if prio_order else None
 
-    def say(noun, ids, verb, rest):
-        """'task T-001, T-002 are overdue': plural noun and verb when there is more than one id; at most three ids."""
-        many = len(ids) > 1
-        return f"{noun}{'s' if many else ''} {', '.join(str(x) for x in ids[:3])} {({'is': 'are', 'has': 'have'}[verb] if many else verb)} {rest}"
+    def tr(key, **kw):
+        return i18n.t(key, **kw) if i18n is not None else key.format(**kw)
+
+    num = i18n.num if i18n is not None else str
+
+    def say(one, many, ids, **kw):
+        """The one-id or many-ids sentence, naming at most three ids."""
+        return tr(one if len(ids) == 1 else many, ids=", ".join(str(x) for x in ids[:3]), **kw)
 
     def open_(t):
         return t.get("status") not in task_closed
@@ -778,45 +874,45 @@ def rag(cfg, as_of: datetime.date, tasks, milestones=(), issues=(), risks=()) ->
     top = [t for t in tasks if top_pri is not None and t.get("priority") == top_pri and open_(t)]
     top_overdue = [t["id"] for t in top if _is_overdue(t)]
     if top_overdue:
-        return red_val, say("top-priority task", top_overdue, "is", "overdue")
+        return red_val, say("top-priority task {ids} is overdue", "top-priority tasks {ids} are overdue", top_overdue)
     top_blocked = [t["id"] for t in top if t.get("status") in task_blocked]
     if top_blocked:
-        return red_val, say("top-priority task", top_blocked, "is", "blocked")
+        return red_val, say("top-priority task {ids} is blocked", "top-priority tasks {ids} are blocked", top_blocked)
 
     ms_overdue = [m["id"] for m in milestones if m.get("status") not in ms_closed and _is_overdue(m)]
     if ms_overdue:
-        return red_val, say("milestone", ms_overdue, "is", "overdue")
+        return red_val, say("milestone {ids} is overdue", "milestones {ids} are overdue", ms_overdue)
 
     all_bad_tasks = [t["id"] for t in tasks if open_(t) and (t.get("status") in task_blocked or _is_overdue(t))]
     if len(all_bad_tasks) >= red_task_count:
-        return red_val, f"{red_task_count} or more tasks are blocked or overdue ({', '.join(str(x) for x in all_bad_tasks[:3])})"
+        return red_val, tr("{count} or more tasks are blocked or overdue ({ids})", count=num(red_task_count), ids=", ".join(str(x) for x in all_bad_tasks[:3]))
 
     # Amber rules
     any_overdue = [t["id"] for t in tasks if open_(t) and _is_overdue(t)]
     if any_overdue:
-        return amber_val, say("task", any_overdue, "is", "overdue")
+        return amber_val, say("task {ids} is overdue", "tasks {ids} are overdue", any_overdue)
     any_blocked = [t["id"] for t in tasks if open_(t) and t.get("status") in task_blocked]
     if any_blocked:
-        return amber_val, say("task", any_blocked, "is", "blocked")
+        return amber_val, say("task {ids} is blocked", "tasks {ids} are blocked", any_blocked)
 
     issue_sev = cfg.get("vocab", {}).get("issue_severity") or []
     target_sev = set(issue_sev[-2:])
     bad_issues = [i["id"] for i in issues if i.get("status") not in issue_closed and i.get("severity") in target_sev]
     if bad_issues:
-        return amber_val, say("open issue", bad_issues, "has", "high severity")
+        return amber_val, say("open issue {ids} has high severity", "open issues {ids} have high severity", bad_issues)
 
     risk_levels = cfg.get("vocab", {}).get("risk_level") or []
     target_risk = risk_levels[-1] if risk_levels else None
     bad_risks = [r["id"] for r in risks if target_risk is not None and r.get("status") not in risk_closed and r.get("impact") == target_risk]
     if bad_risks:
-        return amber_val, say("open risk", bad_risks, "has", "high impact")
+        return amber_val, say("open risk {ids} has high impact", "open risks {ids} have high impact", bad_risks)
 
     soon_ms = [m["id"] for m in milestones if m.get("status") not in ms_closed
                and (d := _safe_date(m.get("due"))) is not None and as_of <= d <= as_of + datetime.timedelta(days=due_soon_days)]
     if soon_ms:
-        return amber_val, say("milestone", soon_ms, "is", f"due within {due_soon_days} days")
+        return amber_val, say("milestone {ids} is due within {days} days", "milestones {ids} are due within {days} days", soon_ms, days=num(due_soon_days))
 
-    return green_val, "all entries on track"
+    return green_val, tr("all entries on track")
 
 
 def id_width(cfg):
@@ -951,6 +1047,448 @@ def set_skill_version(root):
     if ok:
         safe_write(root, CONFIG.as_posix(), new)
     return ok
+
+
+CODE_STRINGS = (
+    # Empty words and common labels
+    "not set", "not provided", "not recorded", "none", "None", "not accepted", "pending",
+    "unassigned", "no group", "No team", "no team", "No goal", "Team", "Role", "yes", "no",
+    # Months (team-checklist)
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December",
+    # Generator sentences & sub-headings
+    "**Tasks:** {done} of {total} done",
+    "**Output:** {output}",
+    "**Depends on:** {depends}",
+    "**Owner:** {owner}",
+    "**Acceptance criteria:** {acceptance}",
+    "**Status:** {status} - **Due:** {due}",
+    "- **Status:** {status} - **Date:** {date} - **Decided by:** {decided_by}",
+    "- **Context:** {context}",
+    "- **Decision:** {decision}",
+    "- **Options considered:** {options}",
+    "- **Consequences:** {consequences}",
+    "- **Supersedes / related:** {related}",
+    "Progress by sub-project", "Sub-project", "Tasks", "Done", "Blocked",
+    "- No snapshot yet: every open risk and issue is listed.",
+    "added, {status}", "removed from the register", "closed ({old}->{new})", "changed ({old}->{new})",
+    "- No risks or issues added, closed or changed since {since}.",
+    "- RAG rule: weekly-status; overdue measured at {at}; registers read on {as_of}.",
+    "- Tasks counted: period {month}; completed before {month}: {count}.",
+    "- No git evidence used.",
+    "**Planned:** {total} tasks - **Delivered:** {delivered} ({pct}%) - **Dropped:** {dropped} - **Carried over:** {carried}",
+    "**RAG:** {rag} - forecast total {forecast} vs approved total {approved}",
+    "Amounts in {currency}.",
+    "- `{id}` {item}: forecast {forecast} vs approved {approved} ({over} over)",
+    "**Failed tests:** {failed} - **Open issues:** {issues} - **Requirements without a passing test:** {gaps}",
+    "no test", "test failed", "test not run",
+    "No lessons recorded in `{path}` yet. Add entries to the lessons register and regenerate.",
+    "No benefits recorded in `{path}` yet. Add entries to the benefits register and regenerate.",
+    "expected", "occurred", "avoided",
+    "Manage closely", "Keep satisfied", "Keep informed", "Monitor",
+    "No active stakeholders recorded in `{path}` yet. Add entries to the stakeholders register and regenerate.",
+    "No RACI entries recorded in `{path}` yet. Add entries to the raci register and regenerate.",
+    "Milestones due in the stage", "Tasks due in the stage", "{total} ({closed} closed, {open} open)",
+    "Budget approved", "Budget actual", "Budget committed", "Budget forecast",
+    "Open tasks", "Open tasks past their due date", "Open risks", "Open issues", "Open changes", "Forecast minus approved",
+    # Views (render_views.py)
+    "_No entries._", "_No dated entries._",
+    "**Progress:** {done}/{total} closed ({pct}%). {counts}",
+    "**Done without a linked test:** {items}",
+    "By priority", "By sub-project", "By team and group", "Tasks by goal", "Regression pack",
+    "Not on the chart (no due date)",
+    "Goals", "Milestones", "Risks", "Issues", "Assumptions", "Dependencies", "Decisions",
+    "Actions", "Changes", "Meetings", "Teams", "Capacity", "Objectives", "Budget", "Roster",
+    "Requirements", "Tests", "Environments", "Permissions", "Facts", "Lessons", "Benefits",
+    "Stakeholders", "Vendors", "Questions", "Raci", "Catalogue", "Timeline",
+    "Total ({currency})", "Critical", "High", "Medium", "Low",
+    "- {id}: {done} of {total} tasks done ({ids})",
+    "Doc type", "Title", "Family", "Made by", "When", "Regenerate", "Stale after", "Published",
+    "generator", "agent", "{days} days",
+    # RAG reason (rag)
+    "top-priority task {ids} is overdue",
+    "top-priority tasks {ids} are overdue",
+    "top-priority task {ids} is blocked",
+    "top-priority tasks {ids} are blocked",
+    "milestone {ids} is overdue",
+    "milestones {ids} are overdue",
+    "task {ids} is overdue",
+    "tasks {ids} are overdue",
+    "task {ids} is blocked",
+    "tasks {ids} are blocked",
+    "open issue {ids} has high severity",
+    "open issues {ids} have high severity",
+    "open risk {ids} has high impact",
+    "open risks {ids} have high impact",
+    "milestone {ids} is due within {days} days",
+    "milestones {ids} are due within {days} days",
+    "{count} or more tasks are blocked or overdue ({ids})",
+    "all entries on track",
+    # View-only headers; register field names come from config.default.yaml (known_english_keys)
+    "total", "rating",
+    # Overdue & docs_audit reports
+    "Overdue - as of {as_of}",
+    "Overdue tasks: {tasks}, open actions past due: {actions}, milestones due within {days} days or overdue: {milestones}, open issues: {issues}, open risks: {risks}",
+    "Milestones due within {days} days or overdue",
+    "Docs audit - {as_of}",
+    "Scanned {count} Markdown files.",
+    "Waiting for period close ({count}, not counted)",
+    "**Total findings: {total}**",
+    "Front matter", "Structure", "Stale", "Old", "Broken links", "Override drift",
+    "Missing translations", "Translation behind", "Parity", "Glossary", "Names",
+    "Registers_xref", "Registry integrity", "Strings",
+)
+
+_TPL_FENCE = re.compile(r"^ {0,3}(```|~~~).*?^ {0,3}\1[^\n]*$", re.S | re.M)
+
+
+def _is_pure_slot(text: str) -> bool:
+    bare = re.sub(r"\{\{.*?\}\}", "", text)
+    return text.strip().startswith(("{{", "`{{")) or not re.search(r"\w", bare)
+
+
+def template_english_keys(text: str) -> tuple[set[str], set[str]]:
+    """(heading_keys, other_keys) extracted from a template's front matter and body (excluding comments and code fences)."""
+    headings, other = set(), set()
+    fm, body = split_front_matter(text)
+    fm = fm or {}
+    if isinstance(fm.get("title"), str) and fm["title"].strip():
+        other.add(fm["title"].strip())
+    for c in fm.get("checks") or []:
+        if isinstance(c, dict):
+            for k in ("section", "rows_in", "headings_in", "listed_in", "sections_in"):
+                if isinstance(c.get(k), str):
+                    headings.add(c[k])
+            for col in c.get("columns") or []:
+                if isinstance(col, str):
+                    other.add(col)
+    clean = re.sub(r"<!--.*?-->", "", _TPL_FENCE.sub("", body), flags=re.S)
+    lines = clean.splitlines()
+    for i, line in enumerate(lines):
+        m = re.match(r"^(#{1,6})\s+(.+?)\s*$", line)
+        if m:
+            h = re.sub(r"\s+#+\s*$", "", m.group(2))
+            if not _is_pure_slot(h):
+                (headings if len(m.group(1)) >= 2 else other).add(h)
+        elif i + 1 < len(lines) and line.lstrip().startswith("|") and re.match(r"^\s*\|[\s:|-]+\|\s*$", lines[i + 1]):
+            s = line.strip()[1:]
+            if s.endswith("|") and not s.endswith("\\|"):
+                s = s[:-1]
+            for col in (c.strip() for c in re.split(r"(?<!\\)\|", s)):
+                if col and not _is_pure_slot(col):
+                    other.add(col)
+        elif re.match(r"^\*\*[^*]+:\*\*", line):
+            other.add(line.strip())
+    return headings, other
+
+
+def known_english_keys() -> tuple[set[str], set[str]]:
+    """(all_keys, heading_keys) across every shipped default template and CODE_STRINGS."""
+    all_keys, heading_keys = set(CODE_STRINGS), set()
+    registers = load_yaml(read(SKILL / "assets" / "config.default.yaml"))["registers"]
+    all_keys.update(f for r in registers.values() for f in r["fields"])
+    tpl_dir = SKILL / "assets" / "templates"
+    if tpl_dir.is_dir():
+        for p in sorted(tpl_dir.glob("*.md")):
+            h, o = template_english_keys(read(p))
+            heading_keys |= h
+            all_keys |= h | o
+    return all_keys, heading_keys
+
+
+class I18n:
+    """Loaded strings, meta defaults and enum display names for one language."""
+
+    def __init__(self, lang: str, meta: dict, strings: dict, enums: dict, *,
+                 has_file: bool = True, project_strings: dict | None = None, project_strings_path: str | None = None):
+        self.lang = lang
+        self.english = is_english(lang)
+        self.meta = dict(meta)
+        self.strings = dict(strings)
+        self.enums = {k: dict(v) for k, v in enums.items()}
+        self.has_file = has_file
+        self.complete = bool(self.meta.get("complete", True))
+        self.decimal = self.meta.get("decimal") if isinstance(self.meta.get("decimal"), str) and len(self.meta.get("decimal")) == 1 else None
+        digs = self.meta.get("digits")
+        self._digit_map = {ord("0") + i: ch for i, ch in enumerate(digs)} if isinstance(digs, str) and len(digs) == 10 else None
+        self.missing_keys: list[str] = []
+        self.project_strings = dict(project_strings or {})
+        self.project_strings_path = project_strings_path
+
+    def t(self, key: str, **kwargs) -> str:
+        if self.english:
+            text = key
+        elif key in self.strings:
+            text = self.strings[key]
+        else:
+            text = key
+            if key not in self.missing_keys:
+                self.missing_keys.append(key)
+        return text.format(**kwargs) if kwargs else text
+
+    def enum(self, vocab_name: str, value, default: str | None = None) -> str:
+        if value is None or value == "":
+            return self.t(default) if default is not None else ""
+        s = str(value)
+        if self.english:
+            return s
+        return self.enums.get(vocab_name, {}).get(s, s)
+
+    def digits(self, text) -> str:
+        s = str(text)
+        return s.translate(self._digit_map) if self._digit_map else s
+
+    def num(self, value) -> str:
+        return self.digits(value)
+
+    def fmt_amount(self, value) -> str:
+        return fmt_amount(value, i18n=self)
+
+    def fallback_notice(self) -> str | None:
+        if not self.has_file:
+            return f"note: no strings file for language `{self.lang}`; written in English"
+        if self.english or self.complete or not self.missing_keys:
+            return None
+        shown = ", ".join(self.missing_keys[:20])
+        more = f" (+{len(self.missing_keys) - 20} more)" if len(self.missing_keys) > 20 else ""
+        return f"note: language `{self.lang}` is partial; fell back to English for: {shown}{more}"
+
+
+def load_i18n(root, cfg, lang: str | None = None, *, strict: bool = True, fallback: bool = False) -> I18n:
+    """Load shipped + project strings for lang (default: draft language). A non-English language with no strings file raises MissingStringsError when strict, and reads as English when fallback (or not strict)."""
+    code = lang or languages(cfg)["draft"]
+    block = cfg.get("languages") if isinstance(cfg, dict) else None
+    raw = block.get(code) if isinstance(block, dict) else None
+    cfg_lang_block = copy.deepcopy(raw) if isinstance(raw, dict) else {}  # not languages()["info"]: that already holds the shipped meta
+
+    if is_english(code):
+        return I18n(code, cfg_lang_block, {}, {}, has_file=True)
+
+    meta, strings, enums = {}, {}, {}
+    found_any = False
+
+    for p in shipped_i18n_paths(code):
+        found_any = True
+        data = _load_i18n_file(p)
+        if isinstance(data.get("meta"), dict):
+            meta.update(data["meta"])
+        if isinstance(data.get("strings"), dict):
+            for k, v in data["strings"].items():
+                if isinstance(k, str) and isinstance(v, str):
+                    strings[k] = v
+        if isinstance(data.get("enums"), dict):
+            for vk, vm in data["enums"].items():
+                if isinstance(vm, dict):
+                    enums.setdefault(vk, {}).update({str(ek): str(ev) for ek, ev in vm.items()})
+
+    project_strings = {}
+    project_strings_path = None
+    rel_strings = cfg_lang_block.get("strings")
+    if not rel_strings and "-" in code and isinstance(cfg, dict) and isinstance(cfg.get("languages"), dict):
+        base_block = cfg["languages"].get(code.split("-")[0])
+        if isinstance(base_block, dict):
+            rel_strings = base_block.get("strings")
+
+    if isinstance(rel_strings, str) and rel_strings.strip() and root is not None:
+        if outside(root, rel_strings):
+            raise ValueError(f"languages.{code}.strings `{rel_strings}` must stay inside the project")
+        p_path = Path(root) / rel_strings
+        if not p_path.is_file():
+            if strict:
+                raise MissingStringsError(f"strings file `{rel_strings}` not found for language `{code}`")
+        else:
+            found_any = True
+            project_strings_path = rel_strings
+            pdata = _load_i18n_file(p_path)
+            if isinstance(pdata.get("meta"), dict):
+                meta.update(pdata["meta"])
+            if isinstance(pdata.get("strings"), dict):
+                for k, v in pdata["strings"].items():
+                    if isinstance(k, str) and isinstance(v, str):
+                        strings[k] = v
+                        project_strings[k] = v
+            if isinstance(pdata.get("enums"), dict):
+                for vk, vm in pdata["enums"].items():
+                    if isinstance(vm, dict):
+                        enums.setdefault(vk, {}).update({str(ek): str(ev) for ek, ev in vm.items()})
+
+    if not found_any and strict and not fallback:
+        raise MissingStringsError(
+            f"no strings file found for language `{code}`; set `languages.{code}.strings` in pmo/config.yaml to a YAML file in your project, set `generator: null` to draft manually, or open an issue on the pmo-docs repo to add `{code}`"
+        )
+
+    if not found_any:  # shortcut: v1.x keeps English views and reports here; v2.0 stops instead
+        english = I18n(code, {}, {}, {}, has_file=False)
+        english.english = True
+        return english
+
+    meta.update(cfg_lang_block)
+    return I18n(code, meta, strings, enums, has_file=found_any,
+                project_strings=project_strings, project_strings_path=project_strings_path)
+
+
+def unused_project_strings(root, cfg) -> list[tuple[str, list[str]]]:
+    """[(rel_path, [unused_keys])] for every project strings file configured under cfg['languages']."""
+    langs = cfg.get("languages") if isinstance(cfg, dict) else None
+    if not isinstance(langs, dict) or root is None:
+        return []
+    known, _ = known_english_keys()
+    out = []
+    seen_paths = set()
+    for code, block in langs.items():
+        if code in ("draft", "translations") or not isinstance(block, dict):
+            continue
+        rel = block.get("strings")
+        if not isinstance(rel, str) or not rel.strip() or rel in seen_paths:
+            continue
+        if outside(root, rel):
+            continue
+        p = Path(root) / rel
+        if not p.is_file():
+            continue
+        seen_paths.add(rel)
+        try:
+            pdata = _load_i18n_file(p)
+        except (yaml.YAMLError, ValueError, UnicodeDecodeError):
+            continue
+        pstrings = pdata.get("strings")
+        if isinstance(pstrings, dict):
+            unused = sorted(k for k in pstrings if isinstance(k, str) and k not in known)
+            if unused:
+                out.append((rel, unused))
+    return out
+
+
+def _localize_front_matter(fm_text: str, i18n: I18n) -> str:
+    """Localize title: and checks: section/column names in template front matter while preserving YAML layout."""
+    fm = yaml.safe_load(fm_text) or {}
+    if not isinstance(fm, dict):
+        return fm_text
+    lines = fm_text.splitlines()
+    out = []
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        m_title = re.match(r'^title:\s*"(.*)"\s*$', line)
+        if m_title and m_title.group(1) in i18n.strings:
+            tr = i18n.t(m_title.group(1)).replace("\\", "\\\\").replace('"', '\\"')
+            out.append(f'title: "{tr}"')
+            i += 1
+            continue
+        if line.strip() == "checks:" and isinstance(fm.get("checks"), list):
+            # Rewrite checks block with localized section and column names
+            i += 1
+            while i < len(lines) and (not lines[i].strip() or lines[i].startswith((" ", "\t", "-"))):
+                i += 1
+            new_checks = []
+            for c in fm["checks"]:
+                if isinstance(c, dict):
+                    nc = dict(c)
+                    for k in ("section", "rows_in", "headings_in", "listed_in", "sections_in"):
+                        if isinstance(nc.get(k), str):
+                            nc[k] = i18n.t(nc[k])
+                    if isinstance(nc.get("columns"), list):
+                        nc["columns"] = [i18n.t(col) if isinstance(col, str) else col for col in nc["columns"]]
+                    new_checks.append(nc)
+                else:
+                    new_checks.append(c)
+            dumped = yaml.safe_dump({"checks": new_checks}, allow_unicode=True, sort_keys=False).rstrip("\n")
+            out.extend(dumped.splitlines())
+            continue
+        out.append(line)
+        i += 1
+    return "\n".join(out)
+
+
+def localize_template(cfg, doc_type: str, lang: str, *, root=None, i18n: I18n | None = None) -> str:
+    """Map a default template's headings, table columns, label lines and checks: section/column names through the strings file; comments stay as written."""
+    dt = _doc_type(cfg, doc_type) or {}
+    tpl_name = dt.get("template", f"{doc_type}.md")
+    tpl_path = SKILL / "assets" / "templates" / tpl_name
+    text = read(tpl_path)
+    if is_english(lang):
+        return text
+    if i18n is None:
+        i18n = load_i18n(root, cfg, lang)
+    m = FRONT_MATTER.match(text)
+    if m:
+        fm_text = _localize_front_matter(m.group(1) or "", i18n)
+        body = text[m.end():]
+    else:
+        fm_text = None
+        body = text
+
+    lines = body.splitlines()
+    out = []
+    in_fence = None
+    in_comment = False
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        # Track HTML comments (keep verbatim)
+        if in_comment:
+            out.append(line)
+            if "-->" in line:
+                in_comment = False
+            i += 1
+            continue
+        if line.lstrip().startswith("<!--"):
+            out.append(line)
+            if "-->" not in line:
+                in_comment = True
+            i += 1
+            continue
+        # Track fenced code blocks (keep verbatim)
+        fm_fence = re.match(r"^ {0,3}(```|~~~)", line)
+        if fm_fence:
+            marker = fm_fence.group(1)
+            if in_fence is None:
+                in_fence = marker
+            elif in_fence == marker:
+                in_fence = None
+            out.append(line)
+            i += 1
+            continue
+        if in_fence is not None:
+            out.append(line)
+            i += 1
+            continue
+
+        # Headings
+        mh = re.match(r"^(#{1,6})\s+(.+?)\s*$", line)
+        if mh:
+            hashes, title = mh.group(1), re.sub(r"\s+#+\s*$", "", mh.group(2))
+            if not _is_pure_slot(title):
+                out.append(f"{hashes} {i18n.t(title)}")
+            else:
+                out.append(line)
+            i += 1
+            continue
+
+        # Table header row (followed by |---| separator)
+        if i + 1 < len(lines) and line.lstrip().startswith("|") and re.match(r"^\s*\|[\s:|-]+\|\s*$", lines[i + 1]):
+            s = line.strip()[1:]
+            if s.endswith("|") and not s.endswith("\\|"):
+                s = s[:-1]
+            cols = [c.strip() for c in re.split(r"(?<!\\)\|", s)]
+            new_cols = [c if _is_pure_slot(c) else i18n.t(c) for c in cols]
+            out.append("| " + " | ".join(new_cols) + " |")
+            i += 1
+            continue
+
+        # Label lines (**...:** ...)
+        if re.match(r"^\*\*[^*]+:\*\*", line):
+            out.append(i18n.t(line.strip()))
+            i += 1
+            continue
+
+        out.append(line)
+        i += 1
+
+    new_body = "\n".join(out) + ("\n" if body.endswith("\n") else "")
+    if fm_text is not None:
+        return f"---\n{fm_text}\n---\n{new_body}"
+    return new_body
 
 
 def run(main):

@@ -25,10 +25,10 @@ def generate_project_plan(ctx: Ctx) -> Filled:
     roster = ctx.data.get("roster", [])
     team_rows = []
     for r in roster:
-        role = r.get("role") or "not set"
-        name = r.get("name") or r.get("slug") or "not set"
+        role = r.get("role") or ctx.t("not set")
+        name = r.get("name") or r.get("slug") or ctx.t("not set")
         team_rows.append([role, name])
-    team_body = pc.md_table(["Role", "Name"], team_rows).strip()
+    team_body = ctx.md_table(["Role", "Name"], team_rows).strip()
 
     # 2. Goals
     goals = sorted(ctx.data.get("goals", []), key=lambda p: id_number(p.get("id")))
@@ -37,7 +37,7 @@ def generate_project_plan(ctx: Ctx) -> Filled:
     task_dropped = set(pc.statuses(ctx.cfg, "tasks", "closed")) - set(task_done)
     for p in goals:
         pid = p.get("id", "")
-        title = p.get("title") or "not recorded"
+        title = p.get("title") or ctx.t("not recorded")
         objectives = p.get("objectives")
         goal_lines = []
         if isinstance(objectives, (list, tuple)):
@@ -47,30 +47,30 @@ def generate_project_plan(ctx: Ctx) -> Filled:
         elif objectives:
             goal_lines.append(f"- {pc.inline(objectives)}")
         if not goal_lines:
-            goal_lines.append("- not recorded")
+            goal_lines.append(f"- {ctx.t('not recorded')}")
         goals_text = "\n".join(goal_lines)
 
-        output = p.get("output") or "not recorded"
-        dep_str = format_id_list(p.get("depends_on"))
-        owner = pc.person(p.get("owner"), ctx.names)
-        acceptance = p.get("acceptance") or "not recorded"
-        status = p.get("status") or "not recorded"
-        due = str(p.get("due")) if p.get("due") else "not set"
+        output = p.get("output") or ctx.t("not recorded")
+        dep_str = format_id_list(p.get("depends_on"), ctx.i18n)
+        owner = ctx.person(p.get("owner"))
+        acceptance = p.get("acceptance") or ctx.t("not recorded")
+        status = ctx.enum("task_status", p.get("status"), "not recorded")
+        due = str(p.get("due")) if p.get("due") else ctx.t("not set")
         linked = [t for t in ctx.data.get("tasks", []) if t.get("goal") == pid and t.get("status") not in task_dropped]
-        tasks_line = f"**Tasks:** {sum(1 for t in linked if t.get('status') in task_done)} of {len(linked)} done\n" if linked else ""
+        tasks_line = ctx.t("**Tasks:** {done} of {total} done", done=ctx.num(sum(1 for t in linked if t.get("status") in task_done)), total=ctx.num(len(linked))) + "\n" if linked else ""
 
         block = (
             f"### {pid} - {pc.inline(title)}\n"
             f"{goals_text}\n\n"
-            f"**Output:** {pc.inline(output)}\n"
-            f"**Depends on:** {dep_str}\n"
-            f"**Owner:** {pc.inline(owner)}\n"
-            f"{tasks_line}"
-            f"**Acceptance criteria:** {pc.inline(acceptance)}\n"
-            f"**Status:** {pc.inline(status)} - **Due:** {due}"
+            + ctx.t("**Output:** {output}", output=pc.inline(output)) + "\n"
+            + ctx.t("**Depends on:** {depends}", depends=dep_str) + "\n"
+            + ctx.t("**Owner:** {owner}", owner=pc.inline(owner)) + "\n"
+            + tasks_line
+            + ctx.t("**Acceptance criteria:** {acceptance}", acceptance=pc.inline(acceptance)) + "\n"
+            + ctx.t("**Status:** {status} - **Due:** {due}", status=pc.inline(status), due=due)
         )
         goal_blocks.append(block)
-    goals_body = "\n\n".join(goal_blocks) if goal_blocks else "- None"
+    goals_body = "\n\n".join(goal_blocks) if goal_blocks else f"- {ctx.t('None')}"
 
     # 3. Team assignments
     task_closed = pc.statuses(ctx.cfg, "tasks", "closed")
@@ -86,9 +86,9 @@ def generate_project_plan(ctx: Ctx) -> Filled:
         t_list = team_tasks[tm.get("id")]
         if not t_list:
             continue
-        heading = tm.get("heading") or tm.get("id") or "Team"
-        lead = pc.person(tm.get("owners"), ctx.names)
-        output_desc = tm.get("output") or "not recorded"
+        heading = tm.get("heading") or tm.get("id") or ctx.t("Team")
+        lead = ctx.person(tm.get("owners"))
+        output_desc = tm.get("output") or ctx.t("not recorded")
 
         groups = {}
         for t in t_list:
@@ -98,12 +98,13 @@ def generate_project_plan(ctx: Ctx) -> Filled:
         sorted_group_names = sorted(groups.keys(), key=lambda g: (g == "no group", str(g)))
         lines = [f"### {pc.inline(heading)} - {pc.inline(lead)}"]
         for g in sorted_group_names:
-            lines.append(f"\n**{pc.inline(g)}**")
+            g_label = ctx.t("no group") if g == "no group" else g
+            lines.append(f"\n**{pc.inline(g_label)}**")
             for t in sorted(groups[g], key=task_sort_key):
-                title = t.get("title") or "not recorded"
+                title = t.get("title") or ctx.t("not recorded")
                 tid = t.get("id", "")
                 lines.append(f"- {pc.inline(title)} `{tid}`")
-        lines.append(f"\n**Output:** {pc.inline(output_desc)}")
+        lines.append("\n" + ctx.t("**Output:** {output}", output=pc.inline(output_desc)))
         team_blocks.append("\n".join(lines))
 
     if no_team_tasks:
@@ -112,17 +113,18 @@ def generate_project_plan(ctx: Ctx) -> Filled:
             g = t.get("group") or "no group"
             groups.setdefault(g, []).append(t)
         sorted_group_names = sorted(groups.keys(), key=lambda g: (g == "no group", str(g)))
-        lines = ["### No team - not set"]
+        lines = [f"### {ctx.t('No team')} - {ctx.t('not set')}"]
         for g in sorted_group_names:
-            lines.append(f"\n**{pc.inline(g)}**")
+            g_label = ctx.t("no group") if g == "no group" else g
+            lines.append(f"\n**{pc.inline(g_label)}**")
             for t in sorted(groups[g], key=task_sort_key):
-                title = t.get("title") or "not recorded"
+                title = t.get("title") or ctx.t("not recorded")
                 tid = t.get("id", "")
                 lines.append(f"- {pc.inline(title)} `{tid}`")
-        lines.append("\n**Output:** not recorded")
+        lines.append("\n" + ctx.t("**Output:** {output}", output=ctx.t("not recorded")))
         team_blocks.append("\n".join(lines))
 
-    team_assignments_body = "\n\n".join(team_blocks) if team_blocks else "- None"
+    team_assignments_body = "\n\n".join(team_blocks) if team_blocks else f"- {ctx.t('None')}"
 
     # 4. Dependencies and sequencing
     dep_rows = []
@@ -132,22 +134,22 @@ def generate_project_plan(ctx: Ctx) -> Filled:
         has_deps = bool(deps if isinstance(deps, (list, tuple)) else (deps and str(deps).strip()))
         has_blks = bool(blks if isinstance(blks, (list, tuple)) else (blks and str(blks).strip()))
         if has_deps or has_blks:
-            dep_str = format_id_list(deps)
-            blk_str = format_id_list(blks)
-            pid = p.get("id") or "not set"
+            dep_str = format_id_list(deps, ctx.i18n)
+            blk_str = format_id_list(blks, ctx.i18n)
+            pid = p.get("id") or ctx.t("not set")
             dep_rows.append([pid, dep_str, blk_str])
-    dep_table = pc.md_table(["Goal", "Depends on", "Blocks"], dep_rows).strip()
+    dep_table = ctx.md_table(["Goal", "Depends on", "Blocks"], dep_rows).strip()
 
     # 5. Milestones
     milestones = sorted(ctx.data.get("milestones", []), key=lambda m: id_number(m.get("id")))
     ms_rows = []
     for m in milestones:
-        mid = m.get("id") or "not set"
-        m_title = m.get("title") or "not recorded"
-        m_due = str(m.get("due")) if m.get("due") else "not set"
-        m_status = m.get("status") or "not recorded"
+        mid = m.get("id") or ctx.t("not set")
+        m_title = m.get("title") or ctx.t("not recorded")
+        m_due = str(m.get("due")) if m.get("due") else ctx.t("not set")
+        m_status = ctx.enum("task_status", m.get("status"), "not recorded")
         ms_rows.append([mid, m_title, m_due, m_status])
-    ms_table = pc.md_table(["ID", "Milestone", "Due", "Status"], ms_rows).strip()
+    ms_table = ctx.md_table(["ID", "Milestone", "Due", "Status"], ms_rows).strip()
 
     # 6. Risks
     risks_closed = pc.statuses(ctx.cfg, "risks", "closed")
@@ -156,23 +158,23 @@ def generate_project_plan(ctx: Ctx) -> Filled:
     for r in all_risks:
         if r.get("status") in risks_closed:
             continue
-        rid = r.get("id") or "not set"
-        rtitle = r.get("title") or "not recorded"
-        prob = r.get("probability") or "not set"
-        impact = r.get("impact") or "not set"
-        owner = pc.person(r.get("owner"), ctx.names)
-        mit = r.get("mitigation") or "not recorded"
+        rid = r.get("id") or ctx.t("not set")
+        rtitle = r.get("title") or ctx.t("not recorded")
+        prob = ctx.enum("risk_level", r.get("probability"), "not set")
+        impact = ctx.enum("risk_level", r.get("impact"), "not set")
+        owner = ctx.person(r.get("owner"))
+        mit = r.get("mitigation") or ctx.t("not recorded")
         risk_rows.append([rid, rtitle, prob, impact, owner, mit])
-    risks_table = pc.md_table(["ID", "Risk", "Probability", "Impact", "Owner", "Mitigation"], risk_rows).strip()
+    risks_table = ctx.md_table(["ID", "Risk", "Probability", "Impact", "Owner", "Mitigation"], risk_rows).strip()
 
     # 7. Assumptions
     assumptions = sorted(ctx.data.get("assumptions", []), key=lambda a: id_number(a.get("id")))
     asm_lines = []
     for a in assumptions:
-        txt = a.get("text") or "not recorded"
+        txt = a.get("text") or ctx.t("not recorded")
         aid = a.get("id", "")
         asm_lines.append(f"- {pc.inline(txt)} `{aid}`")
-    assumptions_body = "\n".join(asm_lines) if asm_lines else "- None"
+    assumptions_body = "\n".join(asm_lines) if asm_lines else f"- {ctx.t('None')}"
 
     # 8. Change log
     changes_accepted = pc.statuses(ctx.cfg, "changes", "accepted")
@@ -181,11 +183,11 @@ def generate_project_plan(ctx: Ctx) -> Filled:
     for c in all_changes:
         if c.get("status") not in changes_accepted:
             continue
-        c_date = str(c.get("decided_on") or c.get("date") or "not set")
-        c_change = c.get("title") or "not recorded"
-        c_decided_by = pc.person(c.get("decided_by"), ctx.names)
+        c_date = str(c.get("decided_on") or c.get("date") or ctx.t("not set"))
+        c_change = c.get("title") or ctx.t("not recorded")
+        c_decided_by = ctx.person(c.get("decided_by"))
         change_rows.append([c_date, c_change, c_decided_by])
-    change_log_table = pc.md_table(["Date", "Change", "Decided by"], change_rows).strip()
+    change_log_table = ctx.md_table(["Date", "Change", "Decided by"], change_rows).strip()
 
     # Notes
     missing_due = sum(1 for t in open_tasks if not t.get("due"))
@@ -232,10 +234,11 @@ def _group_wbs(group_tasks):
     return ".".join(prefix) if prefix else min(codes, key=_wbs_key)
 
 
-def _wbs_tree(goals, tasks, names):
+def _wbs_tree(goals, tasks, names, i18n=None):
     """(tree lines, dictionary rows, notes) from the kept goals and tasks (dropped ones already left out).
     A number is its id-order position unless the entry has a typed `wbs`, which wins; a computed number skips numbers a typed wbs already holds.
     Siblings are listed in final-number order. A child of a dropped parent moves up to its goal."""
+    t_str = i18n.t if i18n is not None else (lambda s: s)
     pools = {"g": {g["id"]: g for g in goals if isinstance(g.get("id"), str)}, "t": {t["id"]: t for t in tasks if isinstance(t.get("id"), str)}}
 
     def parent_of(kind, e):
@@ -273,13 +276,13 @@ def _wbs_tree(goals, tasks, names):
             numbered.append((num, kind, e))
         for num, kind, e in sorted(numbered, key=lambda x: _wbs_key(x[0])):  # final-number order; a tie keeps id order
             if kind == "n":
-                lines.append(f"{'  ' * depth}- {num} No goal")
+                lines.append(f"{'  ' * depth}- {num} {t_str('No goal')}")
                 walk(children["nogoal"], num + ".", depth + 1)
                 continue
-            lines.append(f"{'  ' * depth}- {num} {pc.inline(e.get('title') or 'not recorded')} ({e['id']})")
+            lines.append(f"{'  ' * depth}- {num} {pc.inline(e.get('title') or t_str('not recorded'))} ({e['id']})")
             if kind == "g":
-                val = lambda v: v if v not in (None, "", []) else "not set"
-                rows.append([num, val(e.get("title")), val(e.get("output")), val(e.get("acceptance")), pc.person(e.get("owner"), names)])
+                val = lambda v: v if v not in (None, "", []) else t_str("not set")
+                rows.append([num, val(e.get("title")), val(e.get("output")), val(e.get("acceptance")), pc.person(e.get("owner"), names, i18n=i18n)])
             walk(children.get((kind, e["id"]), []), num + ".", depth + 1)
 
     walk(children.get("root", []) + ([("n", {})] if children.get("nogoal") else []), "", 0)
@@ -312,18 +315,19 @@ def generate_scope_wbs(ctx: Ctx) -> Filled:
     rows = []
     for g in ordered_groups:
         ts = groups[g]
-        owners = list(dict.fromkeys(pc.person(t.get("owner"), ctx.names) for t in ts if t.get("owner")))
+        owners = list(dict.fromkeys(ctx.person(t.get("owner")) for t in ts if t.get("owner")))
         ids = list(dict.fromkeys([t.get("id") for t in ts] + [r for t in ts for r in reqs_of_task.get(t.get("id"), [])]))
         parts = [
-            f"{t['wbs']} {pc.inline(t.get('title') or 'not recorded')}" if _wbs_key(t.get("wbs")) is not None
-            else pc.inline(t.get("title") or "not recorded")
+            f"{t['wbs']} {pc.inline(t.get('title') or ctx.t('not recorded'))}" if _wbs_key(t.get("wbs")) is not None
+            else pc.inline(t.get("title") or ctx.t("not recorded"))
             for t in ts
         ]
-        rows.append([group_wbs_map[g] or "not set", g, "; ".join(parts),
-                     ", ".join(owners) or "not set", "not set", code_list(ids)])
+        g_label = ctx.t("no group") if g == "no group" else g
+        rows.append([group_wbs_map[g] or ctx.t("not set"), g_label, "; ".join(parts),
+                     ", ".join(owners) or ctx.t("not set"), ctx.t("not set"), code_list(ids, ctx.i18n)])
 
     goal_dropped = set(pc.statuses(ctx.cfg, "goals", "closed")) - set(pc.statuses(ctx.cfg, "tasks", "done"))  # goals use the task statuses
-    tree, dictionary, tree_notes = _wbs_tree([g for g in ctx.data.get("goals", []) if g.get("status") not in goal_dropped], tasks, ctx.names)
+    tree, dictionary, tree_notes = _wbs_tree([g for g in ctx.data.get("goals", []) if g.get("status") not in goal_dropped], tasks, ctx.names, i18n=ctx.i18n)
 
     notes = ["Work breakdown: the Milestone column is not set because tasks carry no milestone link"] if rows else []
     notes += tree_notes
@@ -333,9 +337,9 @@ def generate_scope_wbs(ctx: Ctx) -> Filled:
     return Filled(
         values={},
         sections={
-            "Work breakdown": pc.md_table(["WBS", "Deliverable", "Parts", "Owner", "Milestone", "Tasks and requirements"], rows).strip(),
-            "WBS tree": "\n".join(tree) or "- None",
-            "WBS dictionary": pc.md_table(["WBS", "Deliverable", "Description", "Acceptance", "Owner"], dictionary).strip(),
+            "Work breakdown": ctx.md_table(["WBS", "Deliverable", "Parts", "Owner", "Milestone", "Tasks and requirements"], rows).strip(),
+            "WBS tree": "\n".join(tree) or f"- {ctx.t('None')}",
+            "WBS dictionary": ctx.md_table(["WBS", "Deliverable", "Description", "Acceptance", "Owner"], dictionary).strip(),
         },
         slots={},
         notes=notes,
@@ -352,12 +356,13 @@ def generate_work_order(ctx: Ctx) -> Filled:
         notes += [f"task {t.get('id')} is {t.get('status')}, so it is left out" for t in ctx.data.get("tasks", []) if t.get("id") in ctx.tasks and t not in open_tasks]
         open_tasks = [t for t in open_tasks if t.get("id") in ctx.tasks]
     by_person = {}
+    unset = ctx.t("not set")
     for t in open_tasks:
-        by_person.setdefault(pc.person(t.get("owner"), ctx.names), []).append(t)
+        by_person.setdefault(ctx.person(t.get("owner")), []).append(t)
 
-    roster_order = [pc.person(r.get("slug"), ctx.names) for r in ctx.data.get("roster", [])]
+    roster_order = [ctx.person(r.get("slug")) for r in ctx.data.get("roster", [])]
     order = [p for p in roster_order if p in by_person]
-    order += sorted(p for p in by_person if p not in order and p != "not set") + (["not set"] if "not set" in by_person else [])
+    order += sorted(p for p in by_person if p not in order and p != unset) + ([unset] if unset in by_person else [])
 
     prio_list = ctx.cfg.get("vocab", {}).get("priority_order") or []
     prio_rank = {p: i for i, p in enumerate(prio_list)}
@@ -368,7 +373,7 @@ def generate_work_order(ctx: Ctx) -> Filled:
         return (p, not d, d, id_number(t.get("id")))
 
     # one table (structure_check wants a table directly under `## Tasks`), grouped by person
-    rows = [[f"{t.get('title') or 'not recorded'} `{t.get('id', '')}`", p, str(t.get("due") or "not set")]
+    rows = [[f"{t.get('title') or ctx.t('not recorded')} `{t.get('id', '')}`", p, str(t.get("due")) if t.get("due") else unset]
             for p in order for t in sorted(by_person[p], key=task_key)]
 
     dues = [str(t["due"]) for t in open_tasks if t.get("due")]
@@ -376,8 +381,8 @@ def generate_work_order(ctx: Ctx) -> Filled:
         notes.append(f"{missing_due} open tasks have no due date")
 
     return Filled(
-        values={"lead": pc.inline(", ".join(order)) or "not set", "due date": max(dues) if dues else "not set"},
-        sections={"Tasks": pc.md_table(["Task", "Owner", "Due"], rows).strip()},
+        values={"lead": pc.inline(", ".join(order)) or unset, "due date": max(dues) if dues else unset},
+        sections={"Tasks": ctx.md_table(["Task", "Owner", "Due"], rows).strip()},
         slots={},
         notes=notes,
     )
@@ -391,10 +396,10 @@ def generate_stage_plan(ctx: Ctx) -> Filled:
 
     if ctx.milestone:
         end_ms = next((m for m in ctx.data.get("milestones", []) if m.get("id") == ctx.milestone), None)
-        ms_title = pc.inline(end_ms.get("title") or "not recorded") if end_ms else "not recorded"
+        ms_title = pc.inline(end_ms.get("title") or ctx.t("not recorded")) if end_ms else ctx.t("not recorded")
         end_ms_label = f"`{ctx.milestone}` {ms_title}"
     else:
-        end_ms_label = "not set"
+        end_ms_label = ctx.t("not set")
 
     # 1. Milestones due in window
     stage_milestones = []
@@ -407,13 +412,13 @@ def generate_stage_plan(ctx: Ctx) -> Filled:
 
     ms_rows = [
         [
-            f"`{m.get('id')}`" if m.get("id") else "not set",
-            m.get("title") or "not recorded",
-            str(m.get("start")) if m.get("start") else "not set",
-            str(m.get("due")) if m.get("due") else "not set",
-            pc.person(m.get("owner"), ctx.names),
-            m.get("exit_criteria") or "not set",
-            m.get("status") or "not recorded",
+            f"`{m.get('id')}`" if m.get("id") else ctx.t("not set"),
+            m.get("title") or ctx.t("not recorded"),
+            str(m.get("start")) if m.get("start") else ctx.t("not set"),
+            str(m.get("due")) if m.get("due") else ctx.t("not set"),
+            ctx.person(m.get("owner")),
+            m.get("exit_criteria") or ctx.t("not set"),
+            ctx.enum("task_status", m.get("status"), "not recorded"),
         ]
         for m in ms_entries
     ]
@@ -442,14 +447,14 @@ def generate_stage_plan(ctx: Ctx) -> Filled:
 
     task_rows = [
         [
-            f"`{t.get('id')}`" if t.get("id") else "not set",
-            t.get("title") or "not recorded",
-            format_id_list(t.get("goal")),
-            pc.person(t.get("owner"), ctx.names),
-            str(t.get("start")) if t.get("start") else "not set",
-            str(t.get("due")) if t.get("due") else "not set",
-            t.get("priority") or "not set",
-            t.get("status") or "not recorded",
+            f"`{t.get('id')}`" if t.get("id") else ctx.t("not set"),
+            t.get("title") or ctx.t("not recorded"),
+            format_id_list(t.get("goal"), ctx.i18n),
+            ctx.person(t.get("owner")),
+            str(t.get("start")) if t.get("start") else ctx.t("not set"),
+            str(t.get("due")) if t.get("due") else ctx.t("not set"),
+            ctx.enum("priority_order", t.get("priority"), "not set"),
+            ctx.enum("task_status", t.get("status"), "not recorded"),
         ]
         for t in task_entries
     ]
@@ -477,12 +482,12 @@ def generate_stage_plan(ctx: Ctx) -> Filled:
     )
     goal_rows = [
         [
-            f"`{g.get('id')}`" if g.get("id") else "not set",
-            g.get("title") or "not recorded",
-            g.get("output") or "not recorded",
-            g.get("acceptance") or "not set",
-            pc.person(g.get("owner"), ctx.names),
-            str(g.get("due")) if g.get("due") else "not set",
+            f"`{g.get('id')}`" if g.get("id") else ctx.t("not set"),
+            g.get("title") or ctx.t("not recorded"),
+            g.get("output") or ctx.t("not recorded"),
+            g.get("acceptance") or ctx.t("not set"),
+            ctx.person(g.get("owner")),
+            str(g.get("due")) if g.get("due") else ctx.t("not set"),
         ]
         for g in stage_goals
     ]
@@ -509,22 +514,22 @@ def generate_stage_plan(ctx: Ctx) -> Filled:
 
     cap_rows = []
     for slug in ordered_owners:
-        person_name = pc.person(slug, ctx.names)
-        role = roster_roles.get(slug) or "not set"
+        person_name = ctx.person(slug)
+        role = roster_roles.get(slug) or ctx.t("not set")
         for month in months:
             cap = cap_lookup.get((slug, month))
             wd = cap.get("working_days") if cap else None
             ld = cap.get("leave_days") if cap else None
             has_wd = pc.is_number(wd)
             has_ld = pc.is_number(ld)
-            wd_str = pc.fmt_amount(wd) if has_wd else "not provided"
-            ld_str = pc.fmt_amount(ld) if has_ld else "not provided"
-            avail_str = pc.fmt_amount(wd - ld) if (has_wd and has_ld) else "not provided"
+            wd_str = ctx.fmt_amount(wd) if has_wd else ctx.t("not provided")
+            ld_str = ctx.fmt_amount(ld) if has_ld else ctx.t("not provided")
+            avail_str = ctx.fmt_amount(wd - ld) if (has_wd and has_ld) else ctx.t("not provided")
             open_count = sum(
                 1 for d, _, _, t in stage_tasks
                 if d.strftime("%Y-%m") == month and slug in _owner_slugs(t.get("owner"))
             )
-            cap_rows.append([person_name, role, month, wd_str, ld_str, avail_str, str(open_count)])
+            cap_rows.append([person_name, role, month, wd_str, ld_str, avail_str, ctx.num(open_count)])
 
     # 5. Budget lines whose period month overlaps the window
     currency = (ctx.cfg.get("project") or {}).get("currency")
@@ -539,18 +544,18 @@ def generate_stage_plan(ctx: Ctx) -> Filled:
     budget_rows = []
     for b in stage_budget:
         _, appr, act, comm, forecast, _ = _budget_amounts(b, ctx.cfg)
-        amt = lambda v: pc.fmt_amount(v) if v is not None else "not provided"  # noqa: E731
+        amt = lambda v: ctx.fmt_amount(v) if v is not None else ctx.t("not provided")  # noqa: E731
         budget_rows.append([
-            f"`{b.get('id')}`" if b.get("id") else "not set",
-            b.get("item") or "not recorded",
-            b.get("category") or "not set",
+            f"`{b.get('id')}`" if b.get("id") else ctx.t("not set"),
+            b.get("item") or ctx.t("not recorded"),
+            ctx.enum("budget_category", b.get("category"), "not set"),
             str(b.get("period")),
             amt(appr),
             amt(act),
             amt(comm),
             amt(forecast),
         ])
-    budget_body = (f"Amounts in {currency}.\n\n" if currency else "") + pc.md_table(
+    budget_body = (ctx.t("Amounts in {currency}.", currency=currency) + "\n\n" if currency else "") + ctx.md_table(
         ["ID", "Item", "Category", "Period", "Approved", "Actual", "Committed", "Forecast"],
         budget_rows,
     ).strip()
@@ -568,12 +573,12 @@ def generate_stage_plan(ctx: Ctx) -> Filled:
         matched = [tid for tid in linked if tid in stage_task_ids]
         if matched:
             test_rows.append([
-                f"`{tst.get('id')}`" if tst.get("id") else "not set",
-                tst.get("title") or "not recorded",
-                format_id_list(matched),
-                tst.get("kind") or "not set",
-                tst.get("status") or "not recorded",
-                pc.person(tst.get("owner"), ctx.names),
+                f"`{tst.get('id')}`" if tst.get("id") else ctx.t("not set"),
+                tst.get("title") or ctx.t("not recorded"),
+                format_id_list(matched, ctx.i18n),
+                ctx.enum("test_kind", tst.get("kind"), "not set"),
+                ctx.enum("test_status", tst.get("status"), "not recorded"),
+                ctx.person(tst.get("owner")),
             ])
 
     return Filled(
@@ -583,12 +588,12 @@ def generate_stage_plan(ctx: Ctx) -> Filled:
             "milestone": end_ms_label,
         },
         sections={
-            "Deliverables": pc.md_table(["ID", "Deliverable", "Output", "Acceptance", "Owner", "Due"], goal_rows).strip(),
-            "Milestones": pc.md_table(["ID", "Milestone", "Start", "Due", "Owner", "Exit criteria", "Status"], ms_rows).strip(),
-            "Tasks": pc.md_table(["ID", "Task", "Goal", "Owner", "Start", "Due", "Priority", "Status"], task_rows).strip(),
-            "Team and capacity": pc.md_table(["Person", "Role", "Month", "Working days", "Leave", "Available days", "Open tasks"], cap_rows).strip(),
+            "Deliverables": ctx.md_table(["ID", "Deliverable", "Output", "Acceptance", "Owner", "Due"], goal_rows).strip(),
+            "Milestones": ctx.md_table(["ID", "Milestone", "Start", "Due", "Owner", "Exit criteria", "Status"], ms_rows).strip(),
+            "Tasks": ctx.md_table(["ID", "Task", "Goal", "Owner", "Start", "Due", "Priority", "Status"], task_rows).strip(),
+            "Team and capacity": ctx.md_table(["Person", "Role", "Month", "Working days", "Leave", "Available days", "Open tasks"], cap_rows).strip(),
             "Budget": budget_body,
-            "Tests": pc.md_table(["ID", "Test", "Task", "Kind", "Status", "Owner"], test_rows).strip(),
+            "Tests": ctx.md_table(["ID", "Test", "Task", "Kind", "Status", "Owner"], test_rows).strip(),
         },
         slots={},
         notes=notes,
@@ -623,25 +628,25 @@ def generate_capacity_plan(ctx: Ctx) -> Filled:
         wd, ld = c.get("working_days"), c.get("leave_days")
         avail = wd - ld if pc.is_number(wd) and pc.is_number(ld) else None
         n_open, est, n_est = per.get(slug, [0, 0, 0])
-        who = "unassigned" if slug is None else pc.person(slug, ctx.names)
+        who = ctx.t("unassigned") if slug is None else ctx.person(slug)
         if n_est < n_open:
             notes.append(f"{who}: {n_open - n_est} of {n_open} open tasks have no `estimate_days`")
         pos = avail is not None and avail > 0
         rows.append([
             who,
-            pc.fmt_amount(wd) if pc.is_number(wd) else "not provided",
-            pc.fmt_amount(ld) if pc.is_number(ld) else "not provided",
-            pc.fmt_amount(avail) if avail is not None else "not provided",
-            str(n_open),
-            pc.fmt_amount(est) if n_est else "not provided",
-            pc.fmt_amount(n_open / avail) if pos else "not provided",
-            f"{round(100 * est / avail)}%" if pos and n_est else "not provided",
+            ctx.fmt_amount(wd) if pc.is_number(wd) else ctx.t("not provided"),
+            ctx.fmt_amount(ld) if pc.is_number(ld) else ctx.t("not provided"),
+            ctx.fmt_amount(avail) if avail is not None else ctx.t("not provided"),
+            ctx.num(n_open),
+            ctx.fmt_amount(est) if n_est else ctx.t("not provided"),
+            ctx.fmt_amount(n_open / avail) if pos else ctx.t("not provided"),
+            f"{ctx.num(round(100 * est / avail))}%" if pos and n_est else ctx.t("not provided"),
         ])
     if shared:
         notes.append(f"tasks with several owners count in full for each owner: {', '.join(sorted(shared, key=id_number))}")
     return Filled(
         values={},
-        sections={"Capacity by person": pc.md_table(["Person", "Working days", "Leave", "Available days", "Open tasks", "Estimated days", "Tasks per available day", "Load"], rows).strip()},
+        sections={"Capacity by person": ctx.md_table(["Person", "Working days", "Leave", "Available days", "Open tasks", "Estimated days", "Tasks per available day", "Load"], rows).strip()},
         slots={},
         notes=notes,
     )

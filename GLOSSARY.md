@@ -434,6 +434,14 @@ _Avoid_: dictionary, term base
 The optional YAML file of one language with the wording of register text (roster names, task titles): `approved:` and `proposed:`, each register to id to field to text. Same rules as the translation glossary.
 _Avoid_: name map, side map
 
+**Strings file**:
+The YAML file (`assets/i18n/<code>.yaml`, optionally overridden key by key by `languages.<code>.strings`) that holds a language's `meta:` defaults, `strings:` translations of headings, columns, labels and empty words, and optional `enums:` display values.
+_Avoid_: locale file, i18n bundle, message catalog
+
+**Localized template**:
+A default template whose headings, table column headers, label lines and `checks:` section and column names have been mapped through a language's strings file (`localize_template`), keeping HTML comments as written.
+_Avoid_: translated template, i18n template
+
 **Sub-project**:
 A part of a project with its own stack or docs folder (api, web, mobile), listed under `subprojects` in the config. A register tags its entries with an optional `subproject` field whose values must be listed ids. A doc type with `per_subproject: true` has one document per sub-project.
 _Avoid_: module, component

@@ -75,14 +75,16 @@ Optional map of sub-project id (lowercase letters, digits and hyphens) to an obj
 
 ## `languages`
 
-Configures the draft language and zero or more translation languages. Omitting `languages` selects English only.
+Configures the draft language and zero or more translation languages. Omitting `languages` selects English only. A strings file's `meta:` block supplies the language's settings (`label`, `dir`, optional `digits`, `separators`, `decimal`, `complete`): the shipped `skills/pmo-docs/assets/i18n/<code>.yaml`, then the project's `languages.<code>.strings` file, then keys in `languages.<code>`, each overriding the one before; for a shipped language such as `ar`, the `languages.ar` block may be omitted.
 
 | Key | Type | Description |
 | --- | --- | --- |
-| `languages.draft` | string | Language code for original documents (generators require `en`). |
+| `languages.draft` | string | Language code for original documents. Non-English generators, views and reports read the language's strings file. With none, `generate.py` exits `2`, and views and `overdue.py` are written in English with a note. |
 | `languages.translations` | list of strings | Default translation language codes for doc types that do not override `translations`. |
-| `languages.<code>.label` | string | Short display label (for example `EN`, `AR`). |
-| `languages.<code>.dir` | string | Text direction: `ltr` or `rtl`. |
+| `languages.<code>.label` | string | Short display label (for example `EN`, `AR`). Defaults to `meta.label` when a strings file ships for `<code>`. |
+| `languages.<code>.dir` | string | Text direction: `ltr` or `rtl`. Defaults to `meta.dir` when a strings file ships for `<code>`. |
+| `languages.<code>.strings` | string (optional) | Project-relative path to a YAML strings file merged key by key over the shipped file (or supplying a language the skill does not ship). `enums:` translates vocabulary values for display only; registers keep English values. |
+| `languages.<code>.decimal` | string (optional) | Single character used as the decimal mark when writing numbers (for example `","`); also counted in `separators` by `parity_check.py`. |
 | `languages.<code>.glossary` | string (optional) | Project-relative path to the Markdown translation glossary (`## Approved`, `## Proposed`, optional `## Do not translate`). |
 | `languages.<code>.names` | string (optional) | Project-relative path to the YAML names file (`approved:` and `proposed:` register wording). |
 | `languages.<code>.digits` | string (optional) | Exactly 10 characters for digits `0` to `9` when the language does not use ASCII digits. |

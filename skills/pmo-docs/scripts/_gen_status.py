@@ -35,9 +35,13 @@ def generate_team_checklist(ctx: Ctx) -> Filled:
     total = sum(1 for t in tasks if t.get("status") not in task_dropped)
     done = sum(1 for t in tasks if t.get("status") in task_done)
     pct = percent(done, total)
+    if ctx.i18n is not None:
+        if ctx.i18n.decimal and ctx.i18n.decimal != ".":
+            pct = pct.replace(".", ctx.i18n.decimal)
+        pct = ctx.i18n.digits(pct)
     blocked = sum(1 for t in tasks if t.get("status") in task_blocked)
     month = majority_month(ctx.window) if ctx.window else ctx.period
-    month_title = f"{calendar.month_name[int(month[5:7])]} {month[:4]}"
+    month_title = f"{ctx.t(calendar.month_name[int(month[5:7])])} {month[:4]}"
 
     # Sort tasks by priority
     task_sort_key = task_sort_key_for(ctx.cfg)
@@ -51,9 +55,9 @@ def generate_team_checklist(ctx: Ctx) -> Filled:
         t_list = team_tasks[tm.get("id")]
         if not t_list:
             continue
-        heading = tm.get("heading") or tm.get("id") or "Team"
-        lead = pc.person(tm.get("owners"), ctx.names)
-        output_desc = tm.get("output") or "not recorded"
+        heading = tm.get("heading") or tm.get("id") or ctx.t("Team")
+        lead = ctx.person(tm.get("owners"))
+        output_desc = tm.get("output") or ctx.t("not recorded")
 
         # Groups alphabetical, 'no group' last
         groups = {}
@@ -64,16 +68,17 @@ def generate_team_checklist(ctx: Ctx) -> Filled:
         sorted_group_names = sorted(groups.keys(), key=lambda g: (g == "no group", str(g)))
         lines = [f"## {pc.inline(heading)} - {pc.inline(lead)}"]
         for g in sorted_group_names:
-            lines.append(f"\n**{pc.inline(g)}**")
+            g_label = ctx.t("no group") if g == "no group" else g
+            lines.append(f"\n**{pc.inline(g_label)}**")
             for t in sorted(groups[g], key=task_sort_key):
                 box = "[x]" if t.get("status") in task_done else "[ ]"
-                title = t.get("title") or "not recorded"
+                title = t.get("title") or ctx.t("not recorded")
                 tid = t.get("id", "")
-                prio = t.get("priority") or "not set"
-                due = str(t.get("due")) if t.get("due") else "not set"
+                prio = ctx.enum("priority_order", t.get("priority"), "not set")
+                due = str(t.get("due")) if t.get("due") else ctx.t("not set")
                 lines.append(f"- {box} {pc.inline(title)} `{tid}` - {pc.inline(prio)} - {due}")
 
-        lines.append(f"\n**Output:** {pc.inline(output_desc)}")
+        lines.append("\n" + ctx.t("**Output:** {output}", output=pc.inline(output_desc)))
         team_blocks.append("\n".join(lines))
 
     if no_team_tasks:
@@ -82,17 +87,18 @@ def generate_team_checklist(ctx: Ctx) -> Filled:
             g = t.get("group") or "no group"
             groups.setdefault(g, []).append(t)
         sorted_group_names = sorted(groups.keys(), key=lambda g: (g == "no group", str(g)))
-        lines = ["## No team - not set"]
+        lines = [f"## {ctx.t('No team')} - {ctx.t('not set')}"]
         for g in sorted_group_names:
-            lines.append(f"\n**{pc.inline(g)}**")
+            g_label = ctx.t("no group") if g == "no group" else g
+            lines.append(f"\n**{pc.inline(g_label)}**")
             for t in sorted(groups[g], key=task_sort_key):
                 box = "[x]" if t.get("status") in task_done else "[ ]"
-                title = t.get("title") or "not recorded"
+                title = t.get("title") or ctx.t("not recorded")
                 tid = t.get("id", "")
-                prio = t.get("priority") or "not set"
-                due = str(t.get("due")) if t.get("due") else "not set"
+                prio = ctx.enum("priority_order", t.get("priority"), "not set")
+                due = str(t.get("due")) if t.get("due") else ctx.t("not set")
                 lines.append(f"- {box} {pc.inline(title)} `{tid}` - {pc.inline(prio)} - {due}")
-        lines.append("\n**Output:** not recorded")
+        lines.append("\n" + ctx.t("**Output:** {output}", output=ctx.t("not recorded")))
         team_blocks.append("\n".join(lines))
 
     # Milestones for End-of-period target check
@@ -116,19 +122,19 @@ def generate_team_checklist(ctx: Ctx) -> Filled:
         ms_lines = []
         for m in matching_ms:
             box = "[x]" if m.get("status") in ms_closed else "[ ]"
-            title = m.get("title") or "not recorded"
+            title = m.get("title") or ctx.t("not recorded")
             mid = m.get("id", "")
             ms_lines.append(f"- {box} {pc.inline(title)} `{mid}`")
         ms_body = "\n".join(ms_lines)
     else:
-        ms_body = "- None"
+        ms_body = f"- {ctx.t('None')}"
 
     return Filled(
         values={
-            "done": str(done),
-            "total": str(total),
+            "done": ctx.num(done),
+            "total": ctx.num(total),
             "pct": pct,
-            "blocked": str(blocked),
+            "blocked": ctx.num(blocked),
             "month": month_title,
         },
         sections={
@@ -180,18 +186,18 @@ def generate_status_report(ctx: Ctx) -> Filled:
         all_issues = [i for i in all_issues if keep_raised(i)]
         all_risks = [r for r in all_risks if keep_raised(r)]
 
-    rag_color, rag_reason = pc.rag(ctx.cfg, at, counted, all_milestones, all_issues, all_risks)
+    rag_color, rag_reason = pc.rag(ctx.cfg, at, counted, all_milestones, all_issues, all_risks, i18n=ctx.i18n)
 
     total = sum(1 for t in counted if t.get("status") not in task_dropped)
     done = sum(1 for t in counted if t.get("status") in task_done)
     pct = round(100 * done / total) if total else 0
 
     values = {
-        "RAG": rag_color,
+        "RAG": ctx.enum("rag", rag_color),
         "one-sentence reason": rag_reason,
-        "done": str(done),
-        "total": str(total),
-        "pct": str(pct),
+        "done": ctx.num(done),
+        "total": ctx.num(total),
+        "pct": ctx.num(pct),
     }
 
     # 1. Progress by priority
@@ -206,7 +212,7 @@ def generate_status_report(ctx: Ctx) -> Filled:
         l_active = sum(1 for t in lvl_tasks if t.get("status") in task_active)
         l_blocked = sum(1 for t in lvl_tasks if t.get("status") in task_blocked)
         l_rag, _ = pc.rag(ctx.cfg, at, lvl_tasks, [], [], [])
-        prio_rows.append([level, f"{l_done} / {l_total}", str(l_active), str(l_blocked), l_rag, "{{comment}}"])
+        prio_rows.append([ctx.enum("priority_order", level), f"{ctx.num(l_done)} / {ctx.num(l_total)}", ctx.num(l_active), ctx.num(l_blocked), ctx.enum("rag", l_rag), "{{comment}}"])
 
     not_set_tasks = [t for t in counted if not t.get("priority") or t.get("priority") not in prio_order]
     if not_set_tasks:
@@ -215,9 +221,9 @@ def generate_status_report(ctx: Ctx) -> Filled:
         ns_active = sum(1 for t in not_set_tasks if t.get("status") in task_active)
         ns_blocked = sum(1 for t in not_set_tasks if t.get("status") in task_blocked)
         ns_rag, _ = pc.rag(ctx.cfg, at, not_set_tasks, [], [], [])
-        prio_rows.append(["not set", f"{ns_done} / {ns_total}", str(ns_active), str(ns_blocked), ns_rag, "{{comment}}"])
+        prio_rows.append([ctx.t("not set"), f"{ctx.num(ns_done)} / {ctx.num(ns_total)}", ctx.num(ns_active), ctx.num(ns_blocked), ctx.enum("rag", ns_rag), "{{comment}}"])
 
-    progress_by_priority_body = pc.md_table(["Priority", "Done / Total", "In progress", "Blocked", "RAG", "Comment"], prio_rows).strip()
+    progress_by_priority_body = ctx.md_table(["Priority", "Done / Total", "In progress", "Blocked", "RAG", "Comment"], prio_rows).strip()
 
     # 2. Progress by team
     teams_sorted, team_tasks, no_team_tasks = partition_tasks_by_team(counted, ctx.data.get("teams", []))
@@ -227,21 +233,21 @@ def generate_status_report(ctx: Ctx) -> Filled:
         t_list = team_tasks[tm.get("id")]
         if not t_list:
             continue
-        heading = tm.get("heading") or tm.get("id") or "Team"
+        heading = tm.get("heading") or tm.get("id") or ctx.t("Team")
         t_total = sum(1 for t in t_list if t.get("status") not in task_dropped)
         t_done = sum(1 for t in t_list if t.get("status") in task_done)
         t_active = sum(1 for t in t_list if t.get("status") in task_active)
         t_blocked = sum(1 for t in t_list if t.get("status") in task_blocked)
-        team_rows.append([heading, f"{t_done} / {t_total}", str(t_active), str(t_blocked), "{{changes}}"])
+        team_rows.append([heading, f"{ctx.num(t_done)} / {ctx.num(t_total)}", ctx.num(t_active), ctx.num(t_blocked), "{{changes}}"])
 
     if no_team_tasks:
         nt_total = sum(1 for t in no_team_tasks if t.get("status") not in task_dropped)
         nt_done = sum(1 for t in no_team_tasks if t.get("status") in task_done)
         nt_active = sum(1 for t in no_team_tasks if t.get("status") in task_active)
         nt_blocked = sum(1 for t in no_team_tasks if t.get("status") in task_blocked)
-        team_rows.append(["No team", f"{nt_done} / {nt_total}", str(nt_active), str(nt_blocked), "{{changes}}"])
+        team_rows.append([ctx.t("No team"), f"{ctx.num(nt_done)} / {ctx.num(nt_total)}", ctx.num(nt_active), ctx.num(nt_blocked), "{{changes}}"])
 
-    progress_by_team_body = pc.md_table(["Team", "Done / Total", "In progress", "Blocked", "Main changes"], team_rows).strip()
+    progress_by_team_body = ctx.md_table(["Team", "Done / Total", "In progress", "Blocked", "Main changes"], team_rows).strip()
 
     # 2b. Progress by sub-project: only when sub-projects are configured and tasks carry the field
     extra = {}
@@ -250,10 +256,10 @@ def generate_status_report(ctx: Ctx) -> Filled:
         for sp in [*ctx.cfg["subprojects"], None]:
             sp_tasks = [t for t in counted if (t.get("subproject") or None) == sp]
             if sp_tasks:
-                sp_rows.append([sp or "not set", str(sum(1 for t in sp_tasks if t.get("status") not in task_dropped)),
-                                str(sum(1 for t in sp_tasks if t.get("status") in task_done)),
-                                str(sum(1 for t in sp_tasks if t.get("status") in task_blocked))])
-        extra["Completed since last report"] = "## Progress by sub-project\n\n" + pc.md_table(["Sub-project", "Tasks", "Done", "Blocked"], sp_rows).strip()
+                sp_rows.append([sp or ctx.t("not set"), ctx.num(sum(1 for t in sp_tasks if t.get("status") not in task_dropped)),
+                                ctx.num(sum(1 for t in sp_tasks if t.get("status") in task_done)),
+                                ctx.num(sum(1 for t in sp_tasks if t.get("status") in task_blocked))])
+        extra["Completed since last report"] = f"## {ctx.t('Progress by sub-project')}\n\n" + ctx.md_table(["Sub-project", "Tasks", "Done", "Blocked"], sp_rows).strip()
 
     # 3. Planned next
     unclosed = [t for t in counted if t.get("status") not in task_closed]
@@ -265,42 +271,42 @@ def generate_status_report(ctx: Ctx) -> Filled:
     if unclosed_sorted:
         pn_lines = []
         for t in unclosed_sorted:
-            title = t.get("title") or "not recorded"
+            title = t.get("title") or ctx.t("not recorded")
             tid = t.get("id", "")
-            owner = pc.person(t.get("owner"), ctx.names)
-            due = str(t.get("due")) if t.get("due") else "not set"
+            owner = ctx.person(t.get("owner"))
+            due = str(t.get("due")) if t.get("due") else ctx.t("not set")
             pn_lines.append(f"- {pc.inline(title)} `{tid}` - {pc.inline(owner)} - {due}")
         planned_next_body = "\n".join(pn_lines)
     else:
-        planned_next_body = "- None"
+        planned_next_body = f"- {ctx.t('None')}"
 
     # 4. Blockers and decisions needed
     blocker_rows = []
     blocked_tasks = [t for t in all_tasks if t.get("status") in task_blocked and t.get("status") not in task_closed]
     for t in blocked_tasks:
-        tid = t.get("id") or "not set"
-        item = t.get("title") or "not recorded"
-        needed_from = pc.person(t.get("owner"), ctx.names)
-        by_when = str(t.get("due")) if t.get("due") else "not set"
+        tid = t.get("id") or ctx.t("not set")
+        item = t.get("title") or ctx.t("not recorded")
+        needed_from = ctx.person(t.get("owner"))
+        by_when = str(t.get("due")) if t.get("due") else ctx.t("not set")
         blocker_rows.append([tid, item, needed_from, by_when])
 
     dec_pending = pc.statuses(ctx.cfg, "decisions", "pending")
     for d in ctx.data.get("decisions", []):
         if d.get("status") in dec_pending:
-            did = d.get("id") or "not set"
-            item = d.get("title") or d.get("decision") or "not recorded"
-            needed_from = pc.person(d.get("decided_by"), ctx.names)
-            blocker_rows.append([did, item, needed_from, "not set"])
+            did = d.get("id") or ctx.t("not set")
+            item = d.get("title") or d.get("decision") or ctx.t("not recorded")
+            needed_from = ctx.person(d.get("decided_by"))
+            blocker_rows.append([did, item, needed_from, ctx.t("not set")])
 
     change_pending = pc.statuses(ctx.cfg, "changes", "pending")
     for c in ctx.data.get("changes", []):
         if c.get("status") in change_pending:
-            cid = c.get("id") or "not set"
-            item = c.get("title") or "not recorded"
-            needed_from = pc.person(c.get("decided_by"), ctx.names)
-            blocker_rows.append([cid, item, needed_from, "not set"])
+            cid = c.get("id") or ctx.t("not set")
+            item = c.get("title") or ctx.t("not recorded")
+            needed_from = ctx.person(c.get("decided_by"))
+            blocker_rows.append([cid, item, needed_from, ctx.t("not set")])
 
-    blockers_body = pc.md_table(["ID", "Item", "Needed from", "By when"], blocker_rows).strip()
+    blockers_body = ctx.md_table(["ID", "Item", "Needed from", "By when"], blocker_rows).strip()
 
     # 5. Decisions and changes
     w_start, w_end = window
@@ -308,21 +314,21 @@ def generate_status_report(ctx: Ctx) -> Filled:
     for d in ctx.data.get("decisions", []):
         dt = pc.to_date(d.get("date"))
         if dt and w_start <= dt <= w_end:
-            did = d.get("id") or "not set"
-            title = d.get("title") or d.get("decision") or "not recorded"
-            st = d.get("status") or "not recorded"
+            did = d.get("id") or ctx.t("not set")
+            title = d.get("title") or d.get("decision") or ctx.t("not recorded")
+            st = ctx.enum("decision_status", d.get("status"), "not recorded")
             dc_rows.append((dt, id_number(did), [did, title, st, str(dt)]))
 
     for c in ctx.data.get("changes", []):
         dt = pc.to_date(c.get("date"))
         if dt and w_start <= dt <= w_end:
-            cid = c.get("id") or "not set"
-            title = c.get("title") or "not recorded"
-            st = c.get("status") or "not recorded"
+            cid = c.get("id") or ctx.t("not set")
+            title = c.get("title") or ctx.t("not recorded")
+            st = ctx.enum("change_status", c.get("status"), "not recorded")
             dc_rows.append((dt, id_number(cid), [cid, title, st, str(dt)]))
 
     dc_rows.sort(key=lambda x: (x[0], x[1]))
-    decisions_changes_body = pc.md_table(["ID", "Title", "Status", "Date"], [r[2] for r in dc_rows]).strip()
+    decisions_changes_body = ctx.md_table(["ID", "Title", "Status", "Date"], [r[2] for r in dc_rows]).strip()
 
     # 6. Milestones
     ms_closed = pc.statuses(ctx.cfg, "milestones", "closed")
@@ -340,55 +346,58 @@ def generate_status_report(ctx: Ctx) -> Filled:
                 include = True
 
         if include:
-            mid = m.get("id") or "not set"
-            title = m.get("title") or "not recorded"
-            due_str = str(mdue) if mdue else "not set"
-            status_str = st or "not recorded"
+            mid = m.get("id") or ctx.t("not set")
+            title = m.get("title") or ctx.t("not recorded")
+            due_str = str(mdue) if mdue else ctx.t("not set")
+            status_str = ctx.enum("task_status", st, "not recorded")
             ms_rows.append((mdue is None, mdue, id_number(mid), [mid, title, due_str, status_str]))
 
     ms_rows.sort(key=lambda x: (x[0], x[1], x[2]))
-    milestones_body = pc.md_table(["ID", "Milestone", "Due", "Status"], [r[3] for r in ms_rows]).strip()
+    milestones_body = ctx.md_table(["ID", "Milestone", "Due", "Status"], [r[3] for r in ms_rows]).strip()
 
     # 6b. Risks and issues: changes since the last snapshot (all open ones when there is none)
     since, found = snapshot.changes(ctx.root, ctx.cfg, ctx.as_of)
     ri_lines = []
     if since is None:
-        ri_lines.append("- No snapshot yet: every open risk and issue is listed.")
-        for reg in ("risks", "issues"):
+        ri_lines.append(ctx.t("- No snapshot yet: every open risk and issue is listed."))
+        for reg, vocab_name in (("risks", "risk_status"), ("issues", "issue_status")):
             closed = pc.statuses(ctx.cfg, reg, "closed")
-            ri_lines += [f"- {pc.inline(e.get('title') or 'not recorded')} `{e.get('id')}` - {pc.inline(e.get('status') or 'not recorded')}"
+            ri_lines += [f"- {pc.inline(e.get('title') or ctx.t('not recorded'))} `{e.get('id')}` - {pc.inline(ctx.enum(vocab_name, e.get('status'), 'not recorded'))}"
                          for e in (all_risks if reg == "risks" else all_issues) if e.get("status") not in closed]
     else:
-        for reg in ("risks", "issues"):
-            titles = {str(e.get("id")): e.get("title") or "not recorded" for e in ctx.data.get(reg, [])}
+        for reg, vocab_name in (("risks", "risk_status"), ("issues", "issue_status")):
+            titles = {str(e.get("id")): e.get("title") or ctx.t("not recorded") for e in ctx.data.get(reg, [])}
             closed = pc.statuses(ctx.cfg, reg, "closed")
             for (kind, r), rows in found.items():
                 for i, old, new in rows if r == reg else ():
                     if kind == "added":
-                        what = f"added, {pc.inline(new)}"
+                        what = ctx.t("added, {status}", status=pc.inline(ctx.enum(vocab_name, new)))
                     elif kind == "removed":
-                        what = "removed from the register"
+                        what = ctx.t("removed from the register")
+                    elif new in closed:
+                        what = ctx.t("closed ({old}->{new})", old=pc.inline(ctx.enum(vocab_name, old)), new=pc.inline(ctx.enum(vocab_name, new)))
                     else:
-                        what = f"{'closed' if new in closed else 'changed'} ({pc.inline(old)}->{pc.inline(new)})"
-                    ri_lines.append(f"- {pc.inline(titles.get(i, 'not recorded'))} `{pc.inline(i)}` - {what}")
+                        what = ctx.t("changed ({old}->{new})", old=pc.inline(ctx.enum(vocab_name, old)), new=pc.inline(ctx.enum(vocab_name, new)))
+                    ri_lines.append(f"- {pc.inline(titles.get(i, ctx.t('not recorded')))} `{pc.inline(i)}` - {what}")
         if not ri_lines:
-            ri_lines.append(f"- No risks or issues added, closed or changed since {since}.")
+            ri_lines.append(ctx.t("- No risks or issues added, closed or changed since {since}.", since=since))
     risks_issues_body = "\n".join(ri_lines)
 
     # 6c. Trend: status counts in the snapshots (a week looks back four weeks, a month is its own window)
     t_start = window[0] - datetime.timedelta(days=21) if ctx.window else window[0]
     trend_rows = []
+    vocab_for_reg = {"tasks": "task_status", "risks": "risk_status", "issues": "issue_status", "actions": "action_status"}
     for day, counts in snapshot.trend(ctx.root, ctx.cfg, t_start, at):
-        trend_rows.append([day] + [", ".join(f"{st} {n}" for st, n in sorted(counts[r].items())) or "none" if r in counts else "not recorded" for r in snapshot.TRACKED])
+        trend_rows.append([day] + [", ".join(f"{ctx.enum(vocab_for_reg.get(r, ''), st)} {ctx.num(n)}" for st, n in sorted(counts[r].items())) or ctx.t("none") if r in counts else ctx.t("not recorded") for r in snapshot.TRACKED])
     if len(trend_rows) < 2:
         trend_rows = []
-    trend_body = pc.md_table(["Snapshot", "Tasks", "Risks", "Issues", "Actions"], trend_rows).strip()
+    trend_body = ctx.md_table(["Snapshot", "Tasks", "Risks", "Issues", "Actions"], trend_rows).strip()
 
     # 7. Notes on data
     notes_on_data_lines = [
-        f"- RAG rule: weekly-status; overdue measured at {at}; registers read on {ctx.as_of}.",
-        f"- Tasks counted: period {window_month}; completed before {window_month}: {completed_before_count}.",
-        "- No git evidence used.",
+        ctx.t("- RAG rule: weekly-status; overdue measured at {at}; registers read on {as_of}.", at=at, as_of=ctx.as_of),
+        ctx.t("- Tasks counted: period {month}; completed before {month}: {count}.", month=window_month, count=ctx.num(completed_before_count)),
+        ctx.t("- No git evidence used."),
     ]
     notes_on_data_body = "\n".join(notes_on_data_lines)
 
@@ -423,21 +432,28 @@ def generate_delivery_report(ctx: Ctx) -> Filled:
     total = len(counted)
     pct = round(100 * len(delivered) / total) if total else 0
 
-    summary = f"**Planned:** {total} tasks - **Delivered:** {len(delivered)} ({pct}%) - **Dropped:** {dropped} - **Carried over:** {len(carried)}"
+    summary = ctx.t(
+        "**Planned:** {total} tasks - **Delivered:** {delivered} ({pct}%) - **Dropped:** {dropped} - **Carried over:** {carried}",
+        total=ctx.num(total),
+        delivered=ctx.num(len(delivered)),
+        pct=ctx.num(pct),
+        dropped=ctx.num(dropped),
+        carried=ctx.num(len(carried)),
+    )
     if delivered:
         summary += "\n\n" + "\n".join(
-            f"- {pc.inline(t.get('title') or 'not recorded')} `{t.get('id', '')}` - {pc.inline(pc.person(t.get('owner'), ctx.names))} - {t.get('due') or 'not set'}"
+            f"- {pc.inline(t.get('title') or ctx.t('not recorded'))} `{t.get('id', '')}` - {pc.inline(ctx.person(t.get('owner')))} - {t.get('due') or ctx.t('not set')}"
             for t in delivered)
 
-    ms_rows = [[m.get("id") or "not set", m.get("title") or "not recorded", str(m.get("due") or "not set"), m.get("status") or "not recorded"]
+    ms_rows = [[m.get("id") or ctx.t("not set"), m.get("title") or ctx.t("not recorded"), str(m.get("due")) if m.get("due") else ctx.t("not set"), ctx.enum("task_status", m.get("status"), "not recorded")]
                for m in period_milestones(ctx)]
-    carry_body = "\n".join(f"- {pc.inline(t.get('title') or 'not recorded')} `{t.get('id', '')}`" for t in carried) or "- None"
+    carry_body = "\n".join(f"- {pc.inline(t.get('title') or ctx.t('not recorded'))} `{t.get('id', '')}`" for t in carried) or f"- {ctx.t('None')}"
 
     return Filled(
         values={},
         sections={
             "Summary": summary,
-            "Milestones": pc.md_table(["ID", "Milestone", "Due", "Result"], ms_rows).strip(),
+            "Milestones": ctx.md_table(["ID", "Milestone", "Due", "Result"], ms_rows).strip(),
             "Carried to next period": carry_body,
         },
         slots={},
@@ -457,21 +473,22 @@ def generate_budget_report(ctx: Ctx) -> Filled:
 
     def row_cells(label_cells, amounts):
         base, appr, act, comm, forecast, variance = amounts
-        return label_cells + [_shown(base), _shown(appr), _shown(act), _shown(comm), _shown(forecast), _shown(variance)]
+        return label_cells + [_shown(base, ctx.i18n), _shown(appr, ctx.i18n), _shown(act, ctx.i18n), _shown(comm, ctx.i18n), _shown(forecast, ctx.i18n), _shown(variance, ctx.i18n)]
 
-    line_rows = [row_cells([r.get("id") or "not set", r.get("item") or "not recorded", r.get("category") or "not set"], a) for r, a in lines]
+    line_rows = [row_cells([r.get("id") or ctx.t("not set"), r.get("item") or ctx.t("not recorded"), ctx.enum("budget_category", r.get("category"), "not set")], a) for r, a in lines]
 
-    def grouped(field, order):
+    def grouped(field, order, vocab_name=None):
         groups = {}
         for r, a in lines:
             groups.setdefault(r.get(field) or "not set", []).append(a)
         names = [n for n in order if n in groups] + sorted(n for n in groups if n not in order and n != "not set") + (["not set"] if "not set" in groups else [])
         out = []
         for n in names:
-            out.append(row_cells([n], tuple(_total(a[i] for a in groups[n]) for i in range(6))))  # variance is the sum of the lines' variances
+            label = ctx.t("not set") if n == "not set" else (ctx.enum(vocab_name, n) if vocab_name else n)
+            out.append(row_cells([label], tuple(_total(a[i] for a in groups[n]) for i in range(6))))  # variance is the sum of the lines' variances
         return out
 
-    by_category = grouped("category", ctx.cfg.get("vocab", {}).get("budget_category") or [])
+    by_category = grouped("category", ctx.cfg.get("vocab", {}).get("budget_category") or [], "budget_category")
     by_period = grouped("period", [])
 
     # RAG: whole cents, so exactly project.rag_amber_budget_over_percent over is amber without float error
@@ -481,27 +498,32 @@ def generate_budget_report(ctx: Ctx) -> Filled:
     words = ctx.cfg.get("vocab", {}).get("rag") or []
     green, amber, red = (words + ["green", "amber", "red"][len(words):])[:3]
     if approved_total is None or forecast_total is None:
-        rag = "not set"
+        rag = ctx.t("not set")
         notes.append("RAG not set: " + ("no approved amount" if approved_total is None else "no actual or committed amount") + " in the budget register")
     else:
         f, a = round(forecast_total * 100), round(approved_total * 100)
-        rag = green if f <= a else amber if f * 100 <= a * (100 + over_pct) else red
+        rag = ctx.enum("rag", green if f <= a else amber if f * 100 <= a * (100 + over_pct) else red)
     if unplanned := [a for _, a in lines if a[4] is not None and a[1] is None]:
         notes.append(f"{len(unplanned)} budget line(s) have a forecast but no approved amount; they count in the forecast total only")
-    total = lambda v: "not set" if v is None else _shown(v) + unit  # noqa: E731
-    summary = f"**RAG:** {rag} - forecast total {total(forecast_total)} vs approved total {total(approved_total)}"
+    total = lambda v: ctx.t("not set") if v is None else _shown(v, ctx.i18n) + unit  # noqa: E731
+    summary = ctx.t("**RAG:** {rag} - forecast total {forecast} vs approved total {approved}", rag=rag, forecast=total(forecast_total), approved=total(approved_total))
 
     over = [(r, a) for r, a in lines if a[5] is not None and round(a[5], 2) > 0]
-    over_body = "\n".join(f"- `{r.get('id')}` {pc.inline(r.get('item') or 'not recorded')}: forecast {_shown(a[4])} vs approved {_shown(a[1])} ({_shown(a[5])} over)" for r, a in over) or "- None"
+    over_body = "\n".join(
+        ctx.t("- `{id}` {item}: forecast {forecast} vs approved {approved} ({over} over)",
+              id=r.get("id"), item=pc.inline(r.get("item") or ctx.t("not recorded")),
+              forecast=_shown(a[4], ctx.i18n), approved=_shown(a[1], ctx.i18n), over=_shown(a[5], ctx.i18n))
+        for r, a in over
+    ) or f"- {ctx.t('None')}"
 
     head = ["Baseline", "Approved", "Actual", "Committed", "Forecast", "Variance"]
     return Filled(
         values={},
         sections={
             "Summary": summary,
-            "Budget lines": (f"Amounts in {currency}.\n\n" if currency else "") + pc.md_table(["ID", "Item", "Category"] + head, line_rows).strip(),
-            "Variance by category": pc.md_table(["Category"] + head, by_category).strip(),
-            "Variance by period": pc.md_table(["Period"] + head, by_period).strip(),
+            "Budget lines": (ctx.t("Amounts in {currency}.", currency=currency) + "\n\n" if currency else "") + ctx.md_table(["ID", "Item", "Category"] + head, line_rows).strip(),
+            "Variance by category": ctx.md_table(["Category"] + head, by_category).strip(),
+            "Variance by period": ctx.md_table(["Period"] + head, by_period).strip(),
             "Over budget": over_body,
         },
         slots={},
@@ -519,18 +541,18 @@ def generate_exception_report(ctx: Ctx) -> Filled:
     amounts = [_budget_amounts(b, ctx.cfg) for b in ctx.data.get("budget", []) if b.get("status") not in budget_closed]
     approved, forecast = _total(a[1] for a in amounts), _total(a[4] for a in amounts)
     currency = (ctx.cfg.get("project") or {}).get("currency")
-    over = "not provided" if approved is None or forecast is None else _shown(round(forecast - approved, 2)) + (f" {currency}" if currency else "")
+    over = ctx.t("not provided") if approved is None or forecast is None else _shown(round(forecast - approved, 2), ctx.i18n) + (f" {currency}" if currency else "")
     position = [
-        ["Open tasks", str(len(open_tasks))],
-        ["Open tasks past their due date", f"{len(overdue)}" + (": " + ", ".join(f"`{t.get('id')}`" for t in sorted(overdue, key=lambda t: id_number(t.get("id")))) if overdue else "")],
-        ["Open risks", str(len(_open_entries(ctx, "risks")))],
-        ["Open issues", str(len(_open_entries(ctx, "issues")))],
-        ["Open changes", str(len(open_changes))],
+        [ctx.t("Open tasks"), ctx.num(len(open_tasks))],
+        [ctx.t("Open tasks past their due date"), ctx.num(len(overdue)) + (": " + ", ".join(f"`{t.get('id')}`" for t in sorted(overdue, key=lambda t: id_number(t.get("id")))) if overdue else "")],
+        [ctx.t("Open risks"), ctx.num(len(_open_entries(ctx, "risks")))],
+        [ctx.t("Open issues"), ctx.num(len(_open_entries(ctx, "issues")))],
+        [ctx.t("Open changes"), ctx.num(len(open_changes))],
         *_budget_totals(ctx, [b for b in ctx.data.get("budget", []) if b.get("status") not in budget_closed]),
-        ["Forecast minus approved", over],
+        [ctx.t("Forecast minus approved"), over],
     ]
     return Filled(
         values={},
-        sections={"Current position": pc.md_table(["Measure", "Figure"], position).strip(), **_risk_issue_tables(ctx)},
+        sections={"Current position": ctx.md_table(["Measure", "Figure"], position).strip(), **_risk_issue_tables(ctx)},
         slots={},
     )

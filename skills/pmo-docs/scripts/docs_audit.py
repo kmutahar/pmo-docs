@@ -60,7 +60,7 @@ def _unquote(s):
 CHECKS = (
     "front matter", "structure", "stale", "old", "broken links", "override drift",
     "missing translations", "translation behind", "parity", "glossary", "names",
-    "registers_xref", "registry integrity",
+    "registers_xref", "registry integrity", "strings",
 )
 STALE_CHECKS = ("stale", "translation behind")
 
@@ -562,6 +562,10 @@ def audit(root, cfg, today):
     found["names"].extend(names_problems(root, cfg))
     found["registers_xref"].extend(xref_problems(root, cfg))
     found["registry integrity"].extend(registry_integrity(root, cfg))
+    for rel_str, unused in pc.unused_project_strings(root, cfg):
+        found["strings"].append(f"`{rel_str}`: unused key(s) in strings file: {', '.join(unused[:10])}" + (f" (+{len(unused) - 10} more)" if len(unused) > 10 else ""))
+    if not found["strings"]:
+        del found["strings"]
     return len(files), found
 
 
@@ -635,18 +639,20 @@ def main(argv=None):
     files = pc.md_files(args.project, base) if base.exists() else []
     count, found = audit(args.project, cfg, args.as_of)
     waiting = waiting_translations(args.project, cfg, files, base)
-    print(f"# Docs audit - {args.as_of}\n\nScanned {count} Markdown files.\n")
+    i18n = pc.load_i18n(args.project, cfg, strict=False)
+    t, num = i18n.t, i18n.num
+    print(f"# {t('Docs audit - {as_of}', as_of=args.as_of)}\n\n{t('Scanned {count} Markdown files.', count=num(count))}\n")
     total = 0
     for check, items in found.items():
         total += len(items)
-        print(f"## {check.capitalize()} ({len(items)})\n")
-        print("\n".join(f"- {pc.inline(x)}" for x in items) if items else "None")
+        print(f"## {t(check.capitalize())} ({num(len(items))})\n")
+        print("\n".join(f"- {pc.inline(x)}" for x in items) if items else t("None"))
         print()
     if waiting:
-        print(f"## Waiting for period close ({len(waiting)}, not counted)\n")
+        print(f"## {t('Waiting for period close ({count}, not counted)', count=num(len(waiting)))}\n")
         print("\n".join(f"- {pc.inline(x)}" for x in waiting))
         print()
-    print(f"**Total findings: {total}**")
+    print(t("**Total findings: {total}**", total=num(total)))
     return 1 if total else 0
 
 

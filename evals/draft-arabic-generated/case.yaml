@@ -1,0 +1,5 @@
+schema_version: "1.0"
+name: draft-arabic-generated
+description: Generate a status report in a project whose draft language is Arabic; headings and empty words are Arabic and structure_check passes.
+context:
+  scaffold_script: scaffold.sh
