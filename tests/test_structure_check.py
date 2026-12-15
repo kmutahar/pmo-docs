@@ -253,6 +253,9 @@ class StructureCheck(unittest.TestCase):
         self.assertNotIn("SECRET-TYPE", out.getvalue())
         self.assertNotIn("evil.md", out.getvalue())
 
+    def test_type_text_is_escaped_in_the_error_line(self):
+        self.assertEqual(self.errs(GOOD.replace("type: roadmap", "type: <img src=x>")), "front matter type `&lt;img src=x>` is not a doc type in the config")
+
     def test_draft_with_editor_passes(self):
         draft = GOOD.replace("period: 2026-03\n", "period: 2026-03\neditor: alice\n")
         self.assertEqual(self.run_check(draft), ([], []))

@@ -994,7 +994,7 @@ def main(argv=None):
         ap.error(f"project folder not found: {args.project}")
     cfg = pc.load_config(args.project)
     if bad := config_errors(cfg, root=args.project):
-        print("\n".join("ERROR " + e for e in bad))
+        print("\n".join("ERROR " + pc.inline(e) for e in bad))
         return 2
     data, errors = read_registers(args.project, cfg)
     errors += validate(data, cfg, root=args.project)
@@ -1014,7 +1014,7 @@ def main(argv=None):
                       if not handwritten(folder / n) and (not (folder / n).exists() or pc.read(folder / n) != t)]
             errors += [f"stale view: {cfg['paths']['views']}/{n} (register file is gone)" for n in orphans]
     for e in errors:
-        print("ERROR", e)
+        print("ERROR", pc.inline(e))
     if errors:
         return 1
     if args.check:
@@ -1056,14 +1056,14 @@ def cli():
         return main()
     cfg = pc.load_config(root)
     if bad := config_errors(cfg, root=root):  # before anything is written
-        print("\n".join("ERROR " + e for e in bad))
+        print("\n".join("ERROR " + pc.inline(e) for e in bad))
         return 2
     update = f"{pc.setup_cmd(root)} --update --dry-run"
     if sv < pc.SCHEMA_VERSION:
         data, errors = read_registers(root, cfg)
         errors += validate(data, cfg, root=root)
         for e in errors:
-            print("ERROR", e)
+            print("ERROR", pc.inline(e))
         if errors:
             return 1
         print(f"pmo/ is behind the skill and a migration is due: nothing written. Run {update} to see the changes.")

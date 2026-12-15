@@ -205,7 +205,7 @@ def run_checks(checks, dsec, cfg=None, older=None, warns=None):
                     i = h.index(norm(col))
                     for r in rows:
                         if not is_none_row(r) and (i >= len(r) or not r[i]):
-                            errors.append(f"`{c['section']}` row `{r[0] or '?'}`: {col} empty (write \"not set\" + open question, or \"none\" when there is nothing to list)")
+                            errors.append(f"`{c['section']}` row `{pc.inline(r[0] or '?')}`: {col} empty (write \"not set\" + open question, or \"none\" when there is nothing to list)")
         elif kind == "equal_count":
             rows = len(data_rows(spans[c["rows_in"]]))
             heads = sum(1 for lv, _, _ in spans[c["headings_in"]] if lv == c["level"])
@@ -222,7 +222,7 @@ def run_checks(checks, dsec, cfg=None, older=None, warns=None):
                 for line in s[2].splitlines():
                     m = re.match(r"\s*[-*+]\s+`?([^\s`]+)", line)
                     if m and named.search(line) and m.group(1) not in have:
-                        errors.append(f"`{c['rows_in']}` has no row for `{m.group(1)}` (listed in `{c['listed_in']}`)")
+                        errors.append(f"`{c['rows_in']}` has no row for `{pc.inline(m.group(1))}` (listed in `{c['listed_in']}`)")
         elif kind == "raci":
             tabs = [t for s in spans[c["section"]] for t in tables(s[2])]
             if not tabs:
@@ -234,7 +234,7 @@ def run_checks(checks, dsec, cfg=None, older=None, warns=None):
                 for r in rows:
                     if is_none_row(r):
                         continue
-                    label = (r[0] if r and r[0] else "?").strip("`")
+                    label = pc.inline((r[0] if r and r[0] else "?").strip("`"))
                     a_count = 0
                     r_count = 0
                     bad_cells = []
@@ -249,7 +249,7 @@ def run_checks(checks, dsec, cfg=None, older=None, warns=None):
                         a_count += tokens.count("A")
                         r_count += tokens.count("R")
                     if bad_cells:
-                        errors.append(f"`{c['section']}` row `{label}`: invalid RACI cell {', '.join(repr(x) for x in bad_cells)} (use R, A, C, I or blank)")
+                        errors.append(f"`{c['section']}` row `{label}`: invalid RACI cell {pc.inline(', '.join(repr(x) for x in bad_cells))} (use R, A, C, I or blank)")
                     if a_count != 1:
                         errors.append(f"`{c['section']}` row `{label}`: must have exactly one A (found {a_count})")
                     if r_count < 1:
@@ -259,7 +259,7 @@ def run_checks(checks, dsec, cfg=None, older=None, warns=None):
             for r in data_rows(spans[c["listed_in"]]):
                 x = norm(r[0]) if r and r[0] else ""
                 if x and not any(id_matches(x, y) for y in heads):
-                    errors.append(f"`{c['sections_in']}` has no level-{c['level']} heading for `{r[0]}` (listed in `{c['listed_in']}`)")
+                    errors.append(f"`{c['sections_in']}` has no level-{c['level']} heading for `{pc.inline(r[0])}` (listed in `{c['listed_in']}`)")
     return errors
 
 
@@ -295,7 +295,7 @@ def check_head(tfm, fm, errors, warns):
     errors += [f"front matter key `{k}` missing" for k in tfm if k not in ("checks", "based_on") and k not in fm]
     tv, dv = tfm.get("template_version"), fm.get("template_version")
     if tv is not None and dv != tv:
-        warns.append(f"template_version {dv} differs from template v{tv}" if dv is not None else f"no template_version (template is v{tv})")
+        warns.append(f"template_version {pc.inline(dv)} differs from template v{tv}" if dv is not None else f"no template_version (template is v{tv})")
 
 
 def check_tail(text, body, errors, warns, draft, cfg=None):
@@ -329,13 +329,13 @@ def check(root, cfg, text, hints=None):
     try:
         fm, body = pc.split_front_matter(text, strict=True)
     except pc.yaml.YAMLError as ex:
-        return [f"front matter is not valid YAML ({str(ex).splitlines()[0]}); quote values with {{{{ }}}} or ':'"], warns
+        return [f"front matter is not valid YAML ({pc.inline(str(ex).splitlines()[0])}); quote values with {{{{ }}}} or ':'"], warns
     if fm is None:
         return errors, ["no front matter (no type, so no template to check against)"]
     tid = fm.get("type")
     dt = cfg["doc_types"].get(tid) if isinstance(tid, str) else None
     if not dt:
-        return [f"front matter type `{tid}` is not a doc type in the config"], warns
+        return [f"front matter type `{pc.inline(tid)}` is not a doc type in the config"], warns
     try:
         tpl, _ = pc.find_asset(root, cfg, "templates", dt.get("template", f"{tid}.md"))
     except ValueError as e:
@@ -362,7 +362,7 @@ def check(root, cfg, text, hints=None):
     if isinstance(md, int) and not isinstance(md, bool):
         for lv, title, _ in dsec:
             if lv > md:
-                warns.append(f"heading `{'#' * lv} {title}` is deeper than doc_types.{tid}.max_heading_depth ({md})")
+                warns.append(f"heading `{'#' * lv} {pc.inline(title)}` is deeper than doc_types.{tid}.max_heading_depth ({md})")
     if sum(1 for lv, _, _ in dsec if lv == 1) != 1:
         errors.append("document must have exactly one `#` title")
     pos = -1
@@ -395,9 +395,9 @@ def check(root, cfg, text, hints=None):
                 if th and is_slot(tt[0][0][-1]):
                     fixed = th[:-1]
                     if dh[:len(fixed)] != fixed or len(dh) < len(th):
-                        errors.append(f"`{title}`: table columns {dt_[0][0]} should start with {tt[0][0][:-1]} followed by one or more columns")
+                        errors.append(f"`{title}`: table columns {pc.inline(dt_[0][0])} should start with {tt[0][0][:-1]} followed by one or more columns")
                 elif dh != th:
-                    errors.append(f"`{title}`: table columns {dt_[0][0]} should be {tt[0][0]}")
+                    errors.append(f"`{title}`: table columns {pc.inline(dt_[0][0])} should be {tt[0][0]}")
     rxs = [(lv, heading_rx(t)) for lv, t, _ in tsec]
     unexpected = [i for i, (lv, t, _) in enumerate(dsec) if not any(l == lv and r.match(norm(t)) for l, r in rxs)]
     extra = [dsec[i][1] for i in unexpected if dsec[i][0] == 2]
@@ -406,11 +406,11 @@ def check(root, cfg, text, hints=None):
         lo = max((d for j, d in matched.items() if j < k), default=-1)
         hi = min((d for j, d in matched.items() if j > k), default=len(dsec))
         same = next((i for i in unexpected if lo < i < hi and dsec[i][0] == lv), None)
-        hints.append(f"add `{'#' * lv} {title}`" + (f" (or rename `{'#' * lv} {dsec[same][1]}`)" if same is not None else ""))
+        hints.append(f"add `{'#' * lv} {title}`" + (f" (or rename `{'#' * lv} {pc.inline(dsec[same][1])}`)" if same is not None else ""))
         if same is not None:
             unexpected.remove(same)
     if extra:
-        warns.append("extra sections: " + "; ".join(extra[:6]) + (" ..." if len(extra) > 6 else ""))
+        warns.append("extra sections: " + "; ".join(pc.inline(x) for x in extra[:6]) + (" ..." if len(extra) > 6 else ""))
     warns += [f"`{t}`: empty table (keep the header and add one row: None)" for lv, t, txt in dsec if lv == 2 for _, rows in tables(txt) if not rows]
 
     check_tail(text, body, errors, warns, fm.get("status") == "draft", cfg)
