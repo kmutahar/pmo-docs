@@ -722,6 +722,27 @@ def validate(data, cfg, root=None):
                 cycle = path[path.index(node):] + [node]
                 errors.append(f"{name} {cycle[0]}: parent cycle {' -> '.join(map(str, cycle))}")
             seen.update(path)
+    deps = {r["id"]: r["depends_on"] if isinstance(r["depends_on"], list) else [r["depends_on"]]
+            for r in data.get("tasks", []) if isinstance(r.get("id"), (str, int)) and r.get("depends_on") not in (None, "", [])
+            and "depends_on" in cfg["registers"]["tasks"]["fields"]}
+    done = set()
+    for first in deps:
+        stack, onpath = [(first, iter(deps[first]))], [first]
+        while stack and first not in done:
+            node, it = stack[-1]
+            nxt = next((n for n in it if isinstance(n, (str, int)) and n in deps and n not in done), None)
+            if nxt is None:
+                done.add(node)
+                stack.pop()
+                onpath.pop()
+            elif nxt in onpath:
+                cycle = onpath[onpath.index(nxt):] + [nxt]
+                errors.append(f"tasks {cycle[0]}: depends_on cycle {' -> '.join(map(str, cycle))}")
+                done.update(onpath)
+                break
+            else:
+                stack.append((nxt, iter(deps[nxt])))
+                onpath.append(nxt)
     for key in id_order:
         copies = id_occurrences[key]
         if len(copies) > 1:

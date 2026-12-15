@@ -35,6 +35,7 @@ pmo/bin/pmo register set tasks T-015 status=blocked notes="Waiting on firewall r
 - For `roster`, pass the person's `slug` instead of an id (`pmo/bin/pmo register set roster alice role="Lead architect"`).
 - For `capacity`, pass `<period>/<person>` (`pmo/bin/pmo register set capacity 2026-03/alice leave_days=2`).
 - To break work down, set `parent` on a subtask or sub-goal (`pmo/bin/pmo register set tasks T-015 parent=T-001`). Views list the child under its parent, marked `↳`.
+- To record what a task waits for, set `depends_on` to task ids or `dependency` to `dependencies` ids (`pmo/bin/pmo register set tasks T-015 depends_on=T-012`). The task counts as blocked while any of them is open; a cycle in `depends_on` is a register error.
 - To plan a start date on a task or milestone, set `start`; it must not be after `due`.
 - To record money, set `approved`, `actual` or `committed` on the existing budget row instead of adding a row (`pmo/bin/pmo register set budget B-001 actual=1200`). Amounts are numbers; leave an unknown amount empty.
 - If you are updating more than about ten entries at once (a bulk edit), review the full summary table the agent prints before confirming so no entry is changed silently.

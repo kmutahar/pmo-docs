@@ -103,13 +103,14 @@ registers:
     file: tasks.yaml
     view: tasks.md
     prefix: T
-    fields: [id, title, wbs, team, group, priority, goal, parent, owner, status, start, due, done_on, period, notes, related_change, origin, tests]
+    fields: [id, title, wbs, team, group, priority, goal, parent, depends_on, dependency, owner, status, start, due, done_on, period, notes, related_change, origin, tests]
     enums: {status: task_status, priority: priority_order, origin: origin}
     dates: [start, due, done_on]
     # months: fields that hold a month, YYYY-MM
     months: [period]
     # priority is the urgency level; goal is the id of the goals entry the task belongs to
-    refs: {tests: tests, goal: goals, parent: tasks, related_change: changes}
+    # depends_on: task ids this task waits for; dependency: ids of dependencies entries it waits for
+    refs: {tests: tests, goal: goals, parent: tasks, depends_on: tasks, dependency: dependencies, related_change: changes}
     closed: [done, dropped]
     # done: statuses that mean finished work (the definition of done; the tasks view lists done tasks with no linked test)
     done: [done]
@@ -165,6 +166,7 @@ registers:
     prefix: D
     fields: [id, type, from, to, text, status, origin]
     enums: {origin: origin}
+    closed: [done, dropped]
   decisions:
     file: decisions.yaml
     view: decisions.md

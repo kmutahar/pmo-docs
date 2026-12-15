@@ -6,7 +6,9 @@ Usage:
 
 Lists open tasks and actions whose due date is before the as-of date, milestones that are
 overdue or due within N days inclusive (default 14), open issues by severity and open risks.
-Blocked tasks (status in `registers.tasks.blocked`) and open tasks with no due date have their own tables.
+Blocked tasks and open tasks with no due date have their own tables. A task is blocked when its status is in
+`registers.tasks.blocked` or while an entry it lists in `depends_on` (tasks) or `dependency` (dependencies) is open;
+the "Waiting on" column names those open entries.
 "Open" means the entry's status is not one of the register's `closed` statuses in the config.
 When the vendors register exists, open vendors whose `renewal` or `end` date is before the as-of date or within N days
 inclusive are listed under "Vendor renewals and contract ends", one row per date, sorted by date (Days: negative once past).
@@ -49,6 +51,13 @@ def open_entries(root, cfg, name):
     return out
 
 
+def waiting_on(root, cfg, tasks):
+    """{task id: ids of open tasks (`depends_on`) and open dependencies (`dependency`) it waits for}. `tasks` are the open tasks."""
+    open_ids = {"depends_on": {t.get("id") for t in tasks}, "dependency": {e.get("id") for e in open_entries(root, cfg, "dependencies")}}
+    as_list = lambda v: v if isinstance(v, list) else [v]  # noqa: E731
+    return {t.get("id"): [str(x) for f, ids in open_ids.items() for x in as_list(t.get(f)) if x in ids] for t in tasks}
+
+
 def vendor_dates(root, cfg, as_of, limit):
     """Rows (entry, date field, date) of open vendors whose renewal or end date is on or before `limit`, sorted by date.
     None when the vendors register file does not exist. A date that does not parse is skipped (render_views.py reports it)."""
@@ -86,7 +95,8 @@ def report(root, cfg, as_of, days):
     by_id = lambda e: (pc.id_num(e.get("id")), str(e.get("id")))  # noqa: E731
     tasks, acts, ms = (open_entries(root, cfg, n) for n in ("tasks", "actions", "milestones"))
     bad = [(n, e.get("id"), e["_bad"]) for n, es in (("tasks", tasks), ("actions", acts), ("milestones", ms)) for e in es if e["_bad"] is not None]
-    blocked = sorted((t for t in tasks if t.get("status") in pc.statuses(cfg, "tasks", "blocked")), key=by_id)
+    waits = waiting_on(root, cfg, tasks)
+    blocked = sorted((t for t in tasks if t.get("status") in pc.statuses(cfg, "tasks", "blocked") or waits[t.get("id")]), key=by_id)
     undated = sorted((t for t in tasks if t["_due"] is None and t["_bad"] is None), key=by_id)
     tasks = sorted((t for t in tasks if t["_due"] and t["_due"] < as_of), key=lambda t: (t["_due"], prio(t), by_id(t)))
     acts = sorted((a for a in acts if a["_due"] and a["_due"] < as_of), key=lambda a: (a["_due"], by_id(a)))
@@ -116,8 +126,9 @@ def report(root, cfg, as_of, days):
         table(["ID", "Risk", "Probability", "Impact", "Owner", "Status"],
               [(r.get("id"), r.get("title"), r.get("probability"), r.get("impact"), r.get("owner"), r.get("status")) for r in risks]),
         "## Blocked tasks\n",
-        table(["ID", "Task", "Owner", "Due", "Priority"],
-              [(t.get("id"), t.get("title"), t.get("owner"), t["_due"], t.get("priority")) for t in blocked]),
+        table(["ID", "Task", "Owner", "Due", "Priority", "Waiting on"],
+              [(t.get("id"), t.get("title"), t.get("owner"), t["_due"], t.get("priority"), ", ".join(waits[t.get("id")]) or None)
+               for t in blocked]),
         "## Tasks with no due date\n",
         table(["ID", "Task", "Owner", "Status", "Priority"],
               [(t.get("id"), t.get("title"), t.get("owner"), t.get("status"), t.get("priority")) for t in undated]),

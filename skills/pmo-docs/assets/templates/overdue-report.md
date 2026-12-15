@@ -4,7 +4,7 @@ type: overdue-report
 project: "{{project}}"
 manager: "{{manager}}"
 period: "{{period}}"
-template_version: 3
+template_version: 4
 status: draft
 last_updated: "{{date}}"
 ---
@@ -44,10 +44,10 @@ Overdue tasks: {{overdue_tasks}}, open actions past due: {{overdue_actions}}, mi
 | {{id}} | {{title}} | {{probability}} | {{impact}} | {{lead}} | {{status}} |
 
 ## Blocked tasks
-<!-- open tasks whose status is one of registers.tasks.blocked -->
-| ID | Task | Owner | Due | Priority |
-|---|---|---|---|---|
-| {{id}} | {{title}} | {{lead}} | {{due}} | {{priority}} |
+<!-- open tasks whose status is one of registers.tasks.blocked, or that wait for an open task (depends_on) or open dependency (dependency); Waiting on lists those ids, empty when only the status blocks -->
+| ID | Task | Owner | Due | Priority | Waiting on |
+|---|---|---|---|---|---|
+| {{id}} | {{title}} | {{lead}} | {{due}} | {{priority}} | {{waiting_on}} |
 
 ## Tasks with no due date
 <!-- open tasks without a due date; never infer one -->

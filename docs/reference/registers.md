@@ -35,7 +35,7 @@ Created as empty starter files by `setup.py` from `assets/starter/registers/`.
 
 | Register | File | Prefix | Holds |
 | --- | --- | --- | --- |
-| `tasks` | `tasks.yaml` | `T` | Actionable work entries with urgency `priority`, optional `goal`, `parent` task and `wbs` number, `owner`, status, optional `start`, `due`, `done_on`, linked `tests` and optional `related_change` (the change request that led to the task). |
+| `tasks` | `tasks.yaml` | `T` | Actionable work entries with urgency `priority`, optional `goal`, `parent` task and `wbs` number, `depends_on` (task ids it waits for), `dependency` (`dependencies` ids it waits for), `owner`, status, optional `start`, `due`, `done_on`, linked `tests` and optional `related_change` (the change request that led to the task). |
 | `goals` | `goals.yaml` | `GL` | Project outputs with an optional `parent` goal and `wbs` number, acceptance criteria, sign-off fields (`accepted_by`, `accepted_on`) and goal dependencies. |
 | `milestones` | `milestones.yaml` | `M` | Target checkpoints with optional `start` and due dates, exit criteria and milestone dependencies. |
 | `risks` | `risks.yaml` | `R` | Potential problems with probability, impact, mitigation plan and optional closing `handed_to` target. |

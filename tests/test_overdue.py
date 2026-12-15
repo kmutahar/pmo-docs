@@ -101,7 +101,7 @@ class Overdue(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIn("| T-001 | Set up staging server | alice | 2026-03-10 | 5 | high |", out)
         self.assertNotIn("T-003", out)  # done
-        self.assertNotIn("T-002", out)  # not due yet
+        self.assertNotIn("T-002", out.split("## Blocked tasks")[0])  # not due yet; only listed as waiting on T-001
         self.assertIn("ACT-001", out)
         self.assertNotIn("ACT-002", out)  # done
         self.assertIn("M-001", out)
