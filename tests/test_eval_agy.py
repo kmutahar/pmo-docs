@@ -72,7 +72,9 @@ class Agy(unittest.TestCase):
             with self.assertRaises(ValueError):
                 agy.check_model(bad)
         cmd = agy.command("p", agy.DEFAULT_MODEL, 5)
-        self.assertIn("command(*)", json.loads(cmd[cmd.index("--settings") + 1])["permissions"]["deny"])
+        deny = json.loads(cmd[cmd.index("--settings") + 1])["permissions"]["deny"]
+        self.assertIn("command(*)", deny)
+        self.assertIn("invoke_subagent(*)", deny)  # a subagent's reads are not in the trace
         self.assertNotIn("--dangerously-skip-permissions", cmd)
 
     def test_tool_calls_become_events_and_the_skill_is_detected(self):

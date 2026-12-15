@@ -13,7 +13,7 @@ from .. import trace as tr
 
 DEFAULT_MODEL = "gemini-4-hydrogen-medium"
 ALLOWED_MODEL = re.compile(r"^(gemini-4-(hydrogen|neon)|gemini-3\.8-flash)(-(low|medium|high|xhigh))?$")
-DENY = ["command(*)", "unsandboxed(*)", "read_url(*)", "execute_url(*)", "mcp(*)"]
+DENY = ["command(*)", "unsandboxed(*)", "invoke_subagent(*)", "read_url(*)", "execute_url(*)", "mcp(*)"]
 TOOLS = {"read_file": "Read", "view_file": "Read",
          "write_file": "Write", "write_to_file": "Write",
          "edit_file": "Edit", "replace_file_content": "Edit", "multi_replace_file_content": "Edit", "sed_file": "Edit"}
