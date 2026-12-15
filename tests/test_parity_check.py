@@ -56,6 +56,14 @@ class ParityCheck(unittest.TestCase):
         self.assertIn("ok    pmo/documents/Decision log.ar.md", out)
         self.assertIn("0 file(s) differ from their originals", out)
 
+    def test_symlink_out_of_project_is_not_read(self):
+        outside = self.root / "outside.md"
+        outside.write_text(self.dec_log.read_text(encoding="utf-8").replace("---\n", "---\ntranslation_of: SECRET-NAME\n", 1), encoding="utf-8")
+        (self.docs / "evil.md").symlink_to(outside)
+        code, out = run(self.proj)
+        self.assertNotIn("evil.md", out)
+        self.assertNotIn("SECRET-NAME", out)
+
     def test_no_translations_exits_0(self):
         (self.docs / "Decision log.ar.md").unlink()
         code, out = run(self.proj)

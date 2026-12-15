@@ -241,6 +241,18 @@ class StructureCheck(unittest.TestCase):
     def test_document_without_translation_of_checked_as_before(self):
         self.assertIn("heading `## Index` is missing", self.errs(GOOD.replace("## Index", "## Other")))
 
+    def test_symlink_out_of_project_is_not_read(self):
+        outside = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, outside)
+        secret = outside / "secret.md"
+        secret.write_text("---\ntype: SECRET-TYPE\n---\n# x\n", encoding="utf-8")
+        (self.root / "pmo/documents/evil.md").symlink_to(secret)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            sc.main(["--project", str(self.root)])
+        self.assertNotIn("SECRET-TYPE", out.getvalue())
+        self.assertNotIn("evil.md", out.getvalue())
+
     def test_draft_with_editor_passes(self):
         draft = GOOD.replace("period: 2026-03\n", "period: 2026-03\neditor: alice\n")
         self.assertEqual(self.run_check(draft), ([], []))

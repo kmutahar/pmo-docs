@@ -428,7 +428,7 @@ def main(argv=None):
     if not root.is_dir():
         ap.error(f"project folder not found: {a.project}")
     cfg = pc.load_config(root)
-    files = [Path(f) for f in a.files] or sorted((root / cfg["paths"]["documents"]).rglob("*.md"))
+    files = [Path(f) for f in a.files] or pc.md_files(root, root / cfg["paths"]["documents"])
     bad = 0
     if a.dashes:
         for f in files:

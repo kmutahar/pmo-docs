@@ -1009,6 +1009,14 @@ class Translations(unittest.TestCase):
         self.assertIn("## Waiting for period close (1, not counted)", out)
         self.assertIn("`Decision log.md` - `xx` translation waiting for period close", out)
 
+    def test_symlink_out_of_project_is_not_read(self):
+        outside = self.d / "outside.md"
+        outside.write_text("---\ntype: status-report\nstatus: SECRET-STATUS\nlang: SECRET-LANG\n---\n# x\n", encoding="utf-8")
+        (self.docs / "evil.md").symlink_to(outside)
+        _, out = self.run_audit()
+        self.assertNotIn("SECRET", out)
+        self.assertNotIn("evil.md", out)
+
     def test_structure_errors_reported_by_docs_audit(self):
         f = self.docs / "Decision log.md"
         f.write_text(f.read_text(encoding="utf-8").replace("## Decisions", "## Wrong heading"), encoding="utf-8")

@@ -97,6 +97,11 @@ def check_inside(root, rel):
         sys.exit(2)
 
 
+def md_files(root, base):
+    """The `*.md` files under `base` that are real files inside the project (no symlink out, none through .git), sorted."""
+    return [p for p in sorted(Path(base).rglob("*.md")) if p.is_file() and not p.is_symlink() and not outside(root, p)]
+
+
 def safe_write(root, rel, text):
     check_inside(root, rel)
     write(Path(root) / rel, text)

@@ -293,9 +293,7 @@ def template_drift(root, cfg) -> list[str]:
     if not base.exists():
         return []
     out = []
-    for p in sorted(base.rglob("*.md")):
-        if not p.is_file():
-            continue
+    for p in pc.md_files(root, base):
         rel = p.relative_to(base)
         default_file = pc.SKILL / "assets" / "templates" / rel.name
         if not default_file.exists():
@@ -318,9 +316,7 @@ def playbook_drift(root, cfg) -> list[str]:
     if not base.exists():
         return []
     out = []
-    for p in sorted(base.rglob("*.md")):
-        if not p.is_file():
-            continue
+    for p in pc.md_files(root, base):
         rel = p.relative_to(base)
         default_file = pc.SKILL / "references" / rel
         if not default_file.exists():
@@ -554,7 +550,7 @@ def waiting_translations(root, cfg, files, base) -> list[str]:
 def audit(root, cfg, today):
     """(files scanned, {check: [message]})."""
     base = Path(root) / cfg["paths"]["documents"]
-    files = [p for p in sorted(base.rglob("*.md")) if p.is_file()] if base.exists() else []
+    files = pc.md_files(root, base) if base.exists() else []
     found = {c: [] for c in CHECKS}
     for p in files:
         for check, msg in audit_file(root, cfg, p, base, today):
@@ -593,7 +589,7 @@ def closing_blockers(root, cfg, today):
         out.append((f"open {name} not handed over", [line(e) for e in open_ones(name) if not e.get("handed_to")]))
     base = Path(root) / cfg["paths"]["documents"]
     drafts = []
-    files = [p for p in sorted(base.rglob("*.md")) if p.is_file()] if base.exists() else []
+    files = pc.md_files(root, base) if base.exists() else []
     for p in files:
         try:
             fm, _ = pc.split_front_matter(pc.read(p), strict=True)
@@ -636,7 +632,7 @@ def main(argv=None):
         print(text)
         return 1 if total else 0
     base = Path(args.project) / cfg["paths"]["documents"]
-    files = [p for p in sorted(base.rglob("*.md")) if p.is_file()] if base.exists() else []
+    files = pc.md_files(args.project, base) if base.exists() else []
     count, found = audit(args.project, cfg, args.as_of)
     waiting = waiting_translations(args.project, cfg, files, base)
     print(f"# Docs audit - {args.as_of}\n\nScanned {count} Markdown files.\n")

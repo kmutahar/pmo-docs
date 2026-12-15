@@ -242,9 +242,7 @@ def main(argv=None):
     else:
         files = []
         if docs_dir.is_dir():
-            for f in sorted(docs_dir.rglob("*.md")):
-                if not f.is_file():
-                    continue
+            for f in pc.md_files(root, docs_dir):
                 try:
                     fm, _ = pc.split_front_matter(pc.read(f))
                     if fm and "translation_of" in fm:
