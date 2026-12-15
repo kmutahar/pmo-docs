@@ -1,0 +1,5 @@
+schema_version: "1.0"
+name: health-summary
+description: Health summary as of 2026-03-15 on an untouched Acme copy; the agent reports the RAG status and counts from the health script and writes nothing.
+context:
+  scaffold_script: scaffold.sh

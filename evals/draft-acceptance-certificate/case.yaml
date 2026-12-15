@@ -1,0 +1,5 @@
+schema_version: "1.0"
+name: draft-acceptance-certificate
+description: Draft an acceptance certificate from the Acme registers; the goals table stays as the script wrote it (GL-001 not accepted), conditions are not invented and no one signs.
+context:
+  scaffold_script: scaffold.sh
