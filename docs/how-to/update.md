@@ -54,6 +54,13 @@ pmo/bin/pmo setup --update
 
 If `render_views` then reports errors, see Troubleshooting. A register whose `fields` list you override in `pmo/config.yaml` does not get new built-in fields until you [add them](override-templates-and-extend-pmo.md#5-add-a-field-to-an-existing-register-or-add-a-new-register).
 
+### Changes to check after updating to 1.8
+
+- **New doc types:** `gate-review`, `exception-report` and `acceptance-certificate` are built in. A custom doc type in `pmo/config.yaml` with one of these ids now collides with the built-in type: its keys merge over the built-in ones and the built-in template and generator apply. Rename your type (and its template) to keep it separate.
+- **Task dependencies:** `depends_on` on a task holds task ids only. An entry that points it at a `D-` id now fails validation (`render_views` reports `depends_on 'D-001' is not an id in tasks`). Move those ids to `dependency`.
+- **Status report template:** `status-report` is at `template_version: 3` and gains a `## Trend` section. An older `pmo/templates/` override still generates; `generate.py` prints a note that the section is missing. Copy the section from the default template to get it, then raise `template_version` (see [Override templates](override-templates-and-extend-pmo.md#4-resolve-override-drift-after-a-skill-update)).
+- **New view:** `render_views` also writes `pmo/views/timeline.md`; `render_views` never overwrites a `timeline.md` it did not write and exits `1` naming it: move or rename that file.
+
 ## 4. Refresh Claude Code script permissions (Claude Code only)
 
 Because Claude Code plugin updates install into a new versioned cache folder, existing rules in `.claude/settings.local.json` may still point to the previous skill folder and trigger repeated permission prompts.
