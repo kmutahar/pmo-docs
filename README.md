@@ -79,10 +79,10 @@ Without Node.js, copy the skill folder from the release tag:
 ```sh
 mkdir -p ~/.agents/skills
 tmp=$(mktemp -d)
-curl -fsSL https://github.com/kmutahar/pmo-docs/archive/refs/tags/v1.6.0.tar.gz | tar -xz -C "$tmp" \
-  && [ -f "$tmp/pmo-docs-1.6.0/skills/pmo-docs/SKILL.md" ] \
+curl -fsSL https://github.com/kmutahar/pmo-docs/archive/refs/tags/v1.7.0.tar.gz | tar -xz -C "$tmp" \
+  && [ -f "$tmp/pmo-docs-1.7.0/skills/pmo-docs/SKILL.md" ] \
   && rm -rf ~/.agents/skills/pmo-docs \
-  && cp -R "$tmp"/pmo-docs-1.6.0/skills/pmo-docs ~/.agents/skills/pmo-docs
+  && cp -R "$tmp"/pmo-docs-1.7.0/skills/pmo-docs ~/.agents/skills/pmo-docs
 rm -rf "$tmp"
 ls ~/.agents/skills/pmo-docs/SKILL.md ~/.agents/skills/pmo-docs/scripts
 ```
@@ -101,7 +101,7 @@ Restart the agent or open a new session and ask it to list its skills. `pmo-docs
 Paste this into any coding agent. It reads [`docs/INSTALL_FOR_AGENTS.md`](docs/INSTALL_FOR_AGENTS.md), looks for existing copies, shows its plan, asks before every write, then installs and verifies.
 
 ```text
-Read the raw text of https://raw.githubusercontent.com/kmutahar/pmo-docs/v1.6.0/docs/INSTALL_FOR_AGENTS.md (curl it, do not work from a summary), then follow it exactly to install and verify the pmo-docs skill for the agent you are running in. Respond in the user's language.
+Read the raw text of https://raw.githubusercontent.com/kmutahar/pmo-docs/v1.7.0/docs/INSTALL_FOR_AGENTS.md (curl it, do not work from a summary), then follow it exactly to install and verify the pmo-docs skill for the agent you are running in. Respond in the user's language.
 ```
 
 To upgrade an existing installation and bring `pmo/` up to date, see [Update pmo-docs and bring `pmo/` up to date](docs/how-to/update.md).
