@@ -1965,6 +1965,58 @@ def generate_acceptance_certificate(ctx: Ctx) -> Filled:
     )
 
 
+@generator("capacity-plan")
+def generate_capacity_plan(ctx: Ctx) -> Filled:
+    month = majority_month(ctx.window)
+    open_tasks = _open_entries(ctx, "tasks")
+    cap = {(str(c.get("person")).strip(), str(c.get("period")).strip()): c for c in ctx.data.get("capacity", []) if c.get("person") and c.get("period")}
+    per = {}  # owner slug (None for unassigned) -> [open tasks, estimated days, tasks with an estimate]
+    shared = []
+    for t in open_tasks:
+        owners = _owner_slugs(t.get("owner")) or [None]
+        if len(owners) > 1 and pc.is_number(t.get("estimate_days")):
+            shared.append(str(t.get("id")))
+        for o in owners:
+            row = per.setdefault(o, [0, 0, 0])
+            row[0] += 1
+            if pc.is_number(t.get("estimate_days")):
+                row[1] += t["estimate_days"]
+                row[2] += 1
+    roster_order = [r.get("slug") for r in ctx.data.get("roster", []) if isinstance(r, dict) and r.get("slug")]
+    people = {s for (s, m) in cap if m == month} | {o for o in per if o is not None}
+    ordered = [s for s in roster_order if s in people] + sorted(s for s in people if s not in set(roster_order))
+    if None in per:
+        ordered.append(None)
+    rows, notes = [], []
+    for slug in ordered:
+        c = cap.get((slug, month)) or {}
+        wd, ld = c.get("working_days"), c.get("leave_days")
+        avail = wd - ld if pc.is_number(wd) and pc.is_number(ld) else None
+        n_open, est, n_est = per.get(slug, [0, 0, 0])
+        who = "unassigned" if slug is None else pc.person(slug, ctx.names)
+        if n_est < n_open:
+            notes.append(f"{who}: {n_open - n_est} of {n_open} open tasks have no `estimate_days`")
+        pos = avail is not None and avail > 0
+        rows.append([
+            who,
+            pc.fmt_amount(wd) if pc.is_number(wd) else "not provided",
+            pc.fmt_amount(ld) if pc.is_number(ld) else "not provided",
+            pc.fmt_amount(avail) if avail is not None else "not provided",
+            str(n_open),
+            pc.fmt_amount(est) if n_est else "not provided",
+            pc.fmt_amount(n_open / avail) if pos else "not provided",
+            f"{round(100 * est / avail)}%" if pos and n_est else "not provided",
+        ])
+    if shared:
+        notes.append(f"tasks with several owners count in full for each owner: {', '.join(sorted(shared, key=id_number))}")
+    return Filled(
+        values={},
+        sections={"Capacity by person": pc.md_table(["Person", "Working days", "Leave", "Available days", "Open tasks", "Estimated days", "Tasks per available day", "Load"], rows).strip()},
+        slots={},
+        notes=notes,
+    )
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     pc.add_project_arg(ap)

@@ -72,9 +72,9 @@ Acceptance testing round for release 1.0.
 | ENV-001 | Staging | https://staging.example.com | main |
 
 ## Test cases
-| ID | Test | Kind | Requirement | Expected | Status | Run on |
-|---|---|---|---|---|---|---|
-| TST-001 | Login test | automated | REQ-001 | Login succeeds | passed | 2026-03-10 |
+| ID | Test | Kind | Priority | Requirement | Expected | Status | Run on |
+|---|---|---|---|---|---|---|---|
+| TST-001 | Login test | automated | high | REQ-001 | Login succeeds | passed | 2026-03-10 |
 
 ## Results
 **Results:** 1 passed, 0 failed, 0 blocked, 0 not run. 0 skipped.

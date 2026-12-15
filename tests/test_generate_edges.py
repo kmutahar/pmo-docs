@@ -226,7 +226,7 @@ class Cli(unittest.TestCase):
     def test_every_generator_runs_with_no_entries_in_any_register(self):
         for f in (self.root / "pmo/registers").glob("*.yaml"):
             f.write_text("", encoding="utf-8")
-        for t in ("status-report", "project-plan", "team-checklist", "decision-log", "scope-wbs", "work-order", "delivery-report", "budget-report", "defect-gap-report", "lessons-learned", "benefits-review", "stakeholder-plan", "raci-matrix", "stage-plan", "gate-review", "exception-report", "acceptance-certificate"):
+        for t in ("status-report", "project-plan", "team-checklist", "decision-log", "scope-wbs", "work-order", "delivery-report", "budget-report", "defect-gap-report", "lessons-learned", "benefits-review", "stakeholder-plan", "raci-matrix", "stage-plan", "gate-review", "exception-report", "acceptance-certificate", "capacity-plan"):
             extra = ("--from", "2026-03-01", "--to", "2026-03-31") if t in ("stage-plan", "gate-review") else ()
             code, out, err = run(self.root, t, *extra, "--stdout")
             self.assertEqual(code, 0, (t, err))

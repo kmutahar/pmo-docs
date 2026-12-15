@@ -4,7 +4,7 @@ type: test-acceptance
 project: "{{project}}"
 manager: "{{manager}}"
 period: "{{period}}"
-template_version: 1
+template_version: 2
 status: draft
 last_updated: "{{date}}"
 checks:
@@ -34,9 +34,9 @@ checks:
 
 ## Test cases
 <!-- From the tests register: test cases for this round, ordered by id; Expected and Status are required; write "not recorded" for an empty field, never invent one. -->
-| ID | Test | Kind | Requirement | Expected | Status | Run on |
-|---|---|---|---|---|---|---|
-| {{id}} | {{test}} | {{kind}} | {{requirement}} | {{expected}} | {{status}} | {{run_on}} |
+| ID | Test | Kind | Priority | Requirement | Expected | Status | Run on |
+|---|---|---|---|---|---|---|---|
+| {{id}} | {{test}} | {{kind}} | {{priority}} | {{requirement}} | {{expected}} | {{status}} | {{run_on}} |
 
 ## Results
 <!-- Summary of test outcomes: counts must equal the rows in the Test cases table; skipped tests are counted in the second sentence. -->

@@ -20,7 +20,7 @@ Always checked, from the template:
   ERROR  a table's columns differ from the template's table in that section
   ERROR  an unreplaced {{placeholder}}, or an HTML comment in a document whose status is not draft
   ERROR  the same ID (T-001) twice in one table
-  WARN   a missing heading, or a check naming a missing section, in a document whose template_version is lower than the template's
+  WARN   a missing heading, a table-column mismatch, or a check naming a missing section, in a document whose template_version is lower than the template's
   WARN   no front matter; template_version missing or different; extra `##` sections; empty table; an HTML comment in a draft
 
 Declared checks: the template's front matter may carry a `checks:` list. A section is named by its
@@ -395,9 +395,11 @@ def check(root, cfg, text, hints=None):
                 if th and is_slot(tt[0][0][-1]):
                     fixed = th[:-1]
                     if dh[:len(fixed)] != fixed or len(dh) < len(th):
-                        errors.append(f"`{title}`: table columns {pc.inline(dt_[0][0])} should start with {tt[0][0][:-1]} followed by one or more columns")
+                        msg = f"`{title}`: table columns {pc.inline(dt_[0][0])} should start with {tt[0][0][:-1]} followed by one or more columns"
+                        (warns if older else errors).append(f"{msg}: {older}" if older else msg)
                 elif dh != th:
-                    errors.append(f"`{title}`: table columns {pc.inline(dt_[0][0])} should be {tt[0][0]}")
+                    msg = f"`{title}`: table columns {pc.inline(dt_[0][0])} should be {tt[0][0]}"
+                    (warns if older else errors).append(f"{msg}: {older}" if older else msg)
     rxs = [(lv, heading_rx(t)) for lv, t, _ in tsec]
     unexpected = [i for i, (lv, t, _) in enumerate(dsec) if not any(l == lv and r.match(norm(t)) for l, r in rxs)]
     extra = [dsec[i][1] for i in unexpected if dsec[i][0] == 2]

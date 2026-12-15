@@ -610,6 +610,8 @@ def validate(data, cfg, root=None):
             for field in reg.get("numbers", []):
                 if r.get(field) not in (None, "") and not pc.is_number(r[field]):
                     errors.append(f"{who}: {field} {r[field]!r} must be a number")
+            if name == "tasks" and pc.is_number(r.get("estimate_days")) and r["estimate_days"] <= 0:
+                errors.append(f"{who}: estimate_days {r['estimate_days']!r} must be a number above 0")
             if name == "budget" and r.get("rate") not in (None, ""):
                 if r.get("currency") in (None, "", (cfg.get("project") or {}).get("currency")):
                     errors.append(f"{who}: rate is not needed: the row is in the project currency (or has no currency). Remove it")
@@ -645,6 +647,16 @@ def validate(data, cfg, root=None):
                 single_value_fields.append("accountable")
             elif name == "benefits":
                 single_value_fields.append("effect")
+            tags = r.get("tags")
+            if tags is not None and "tags" in allowed_fields:
+                if not isinstance(tags, list):
+                    errors.append(f"{who}: tags must be a list of lowercase words, like [api, urgent]")
+                else:
+                    for t in tags:
+                        if not isinstance(t, str) or not re.fullmatch(r"[a-z0-9][a-z0-9-]*", t):
+                            errors.append(f"{who}: tag {t!r} must be lowercase letters, digits and hyphens, starting with a letter or digit")
+                    if len(set(map(str, tags))) < len(tags):
+                        errors.append(f"{who}: tags has a duplicate")
             for field in single_value_fields:
                 if isinstance(r.get(field), (list, dict)):
                     errors.append(f"{who}: {field} must be one value, not a list")
@@ -672,6 +684,8 @@ def validate(data, cfg, root=None):
             for field, vname in reg.get("enums", {}).items():
                 values = r.get(field)  # null is allowed (never guess), except for status
                 ok = allowed(cfg, vname)
+                if field == "subproject" and not ok and values not in (None, ""):
+                    errors.append(f"{who}: subproject {values!r} is set but `subprojects` in the config is empty; list the sub-project ids there")
                 if values is None and field != "status" or not ok:
                     continue
                 if values is None:
@@ -757,6 +771,11 @@ def validate(data, cfg, root=None):
     return errors
 
 
+def shown(cols, rows):
+    """cols without `tags`, `subproject` or `estimate_days` when no row uses it."""
+    return [c for c in cols if c not in ("tags", "subproject", "estimate_days") or any(r.get(c) for r in rows)]
+
+
 def table(rows, cols):
     if not rows:
         return "_No entries._\n"
@@ -816,9 +835,8 @@ def linked_tests(data, task_id) -> list[str]:
         tid = t.get("id")
         if not isinstance(tid, (str, int)) or tid not in valid_test_ids:
             continue
-        val = t.get("task")
-        for linked_task in (val if isinstance(val, list) else [val]):
-            if linked_task == task_id:
+        for val in (t.get("task"), t.get("related_tasks")):
+            if task_id in (val if isinstance(val, list) else [val]):
                 linked.add(tid)
 
     return sorted(linked, key=lambda x: (_id_num(x), str(x)))
@@ -856,9 +874,15 @@ def view_tasks(rows, cfg, missing=None):
     key = lambda p: (p is None, order.index(p) if p in order else len(order), str(p))
     pri = [{"priority": p or "not set", "total": len(rs := [r for r in rows if r.get("priority") == p]),
             **{s: n(rs, s) for s in statuses}} for p in sorted({r.get("priority") for r in rows}, key=key)]
-    out += ["## By priority\n", table(pri, ["priority", "total", *statuses]), "## By team and group\n"]
+    out += ["## By priority\n", table(pri, ["priority", "total", *statuses])]
+    if any(r.get("subproject") for r in rows):
+        sp = [{"subproject": s or "not set", "total": len(rs := [r for r in rows if (r.get("subproject") or "") == s]),
+               **{st: n(rs, st) for st in statuses}} for s in sorted({r.get("subproject") or "" for r in rows}, key=lambda s: (s == "", s))]
+        out += ["## By sub-project\n", table(sp, ["subproject", "total", *statuses])]
+    out.append("## By team and group\n")
     dates = ["start", "due"] if any(r.get("start") for r in rows) else ["due"]
     links = ["related_change"] if any(r.get("related_change") for r in rows) else []
+    links += shown(["tags", "subproject", "estimate_days"], rows)
     for team in sorted({r.get("team") or "" for r in rows}, key=str):
         out.append(f"### {pc.inline(team or 'no team')}\n")
         for g in sorted({r.get("group") or "" for r in rows if (r.get("team") or "") == team}, key=str):
@@ -869,9 +893,24 @@ def view_tasks(rows, cfg, missing=None):
     return "\n".join(out)
 
 
+def view_tests(rows, cfg):
+    """The tests table without the optional columns no row uses, then `## By priority` and `## Regression pack` when used."""
+    cols = [c for c in shown(cfg["registers"]["tests"]["fields"], rows) if c not in ("scenario", "priority", "related_tasks") or any(r.get(c) for r in rows)]
+    out = [table(rows, cols)]
+    order = cfg["vocab"].get("priority_order") or []
+    if any(r.get("priority") for r in rows):
+        key = lambda p: (p is None, order.index(p) if p in order else len(order), str(p))
+        pri = [{"priority": p or "not set", "total": sum(1 for r in rows if r.get("priority") == p)} for p in sorted({r.get("priority") for r in rows}, key=key)]
+        out += ["## By priority\n", table(pri, ["priority", "total"])]
+    reg = [r for r in rows if r.get("regression") is True]
+    if reg:
+        out += ["## Regression pack\n", table(reg, ["id", "title", "status", "run_on"])]
+    return "\n".join(out)
+
+
 def view_goals(rows, tasks, cfg):
     """The goals table, then one line per goal that has tasks: how many of its tasks (dropped ones left out) are done."""
-    body = table(nest(rows), cfg["registers"]["goals"]["fields"])
+    body = table(nest(rows), shown(cfg["registers"]["goals"]["fields"], rows))
     done = set(pc.statuses(cfg, "tasks", "done"))
     dropped = set(pc.statuses(cfg, "tasks", "closed")) - done
     lines = []
@@ -886,7 +925,7 @@ def view_permissions(rows, cfg):
     """One column per role (domain.roles, else the roles found); a cell holds the role's condition, or x for a bare role. A list of roles counts as roles with no condition."""
     as_map = lambda r: r["roles"] if isinstance(r.get("roles"), dict) else {x: None for x in (r.get("roles") or []) if isinstance(x, str)}
     roles = list((cfg.get("domain") or {}).get("roles") or []) or list(dict.fromkeys(k for r in rows for k in as_map(r)))
-    fields = cfg["registers"]["permissions"]["fields"]
+    fields = shown(cfg["registers"]["permissions"]["fields"], rows)
     head = [c for f in fields for c in (roles if f == "roles" else [f])]
     body = [[c for f in fields for c in ([(as_map(r)[k] or "x") if k in as_map(r) else "" for k in roles] if f == "roles" else [r.get(f)])] for r in rows]
     return "# Permissions\n\n" + pc.md_table(head, body)
@@ -900,7 +939,7 @@ def view_budget(rows, cfg):
     """The budget table without the cost columns no row uses (a default value does not count as use), and a Total row in the project currency."""
     reg = cfg["registers"]["budget"]
     defaults = reg.get("defaults") or {}
-    cols = [c for c in reg["fields"] if c not in COST_COLUMNS or any(r.get(c) not in (None, "", defaults.get(c)) for r in rows)]
+    cols = [c for c in shown(reg["fields"], rows) if c not in COST_COLUMNS or any(r.get(c) not in (None, "", defaults.get(c)) for r in rows)]
     body = [[r.get(c) for c in cols] for r in rows]
     cur = (cfg.get("project") or {}).get("currency")
     if rows and cur:
@@ -948,7 +987,7 @@ def view_risks(rows, cfg):
     levels = (cfg.get("vocab") or {}).get("risk_level") or []
     closed = set(pc.statuses(cfg, "risks", "closed"))
     idx = fields.index("impact") + 1
-    cols = [*fields[:idx], "rating", *fields[idx:]] if "rating" not in fields else fields
+    cols = shown([*fields[:idx], "rating", *fields[idx:]] if "rating" not in fields else fields, rows)
     rated = []
     for pos, r in enumerate(rows):
         band, score = risk_rating(r, levels)
@@ -1013,10 +1052,12 @@ def render(data, cfg):
             body = "# Budget\n\n" + view_budget(rows, cfg)
         elif name == "permissions" and "roles" in fields:
             body = view_permissions(rows, cfg)
+        elif name == "tests" and "priority" in fields:
+            body = "# Tests\n\n" + view_tests(rows, cfg)
         elif name == "risks" and "probability" in fields and "impact" in fields:
             body = "# Risks\n\n" + view_risks(rows, cfg)
         else:
-            body = f"# {name.capitalize()}\n\n" + table(rows, reg["fields"])
+            body = f"# {name.capitalize()}\n\n" + table(rows, shown(reg["fields"], rows))
         views[reg["view"]] = HEADER.format(f=f"{cfg['paths']['registers']}/{reg['file']}") + body
     cat_headers = ["Doc type", "Title", "Family", "Made by", "When", "Regenerate", "Stale after", "Published"]
     cat_rows = []

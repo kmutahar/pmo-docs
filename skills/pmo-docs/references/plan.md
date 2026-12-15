@@ -38,7 +38,7 @@ Where each planning document gets its content and what to ask. Producing the doc
 | project-plan | generated (`generate.py` pre-fills tables from registers); `tasks`, `milestones`, `goals`, `teams`, `risks`, `assumptions`, `dependencies`, `changes`, `roster` | the objective of the period |
 | roadmap | `milestones`, `goals`, `dependencies`; Now is the current period | what is Next and Later, target months |
 | weekly-plan | `tasks` (in progress, due this week, carried over), `actions`, `capacity`; use `--week` with `where.py` | leave this week, any priority change |
-| capacity-plan | `capacity`, open tasks per owner, `roster` | working days and leave per person |
+| capacity-plan | generated (`generate.py` pre-fills `Capacity by person`: available days, open tasks, summed `estimate_days` and load per owner, plus unassigned); agent writes `Overloaded or at risk` (with the flag rule), recommendations and questions, and puts each `note:` line in Open questions | working days and leave per person, missing `estimate_days` |
 | quality-plan | `requirements`, `tests` (one row per `vocab.test_kind` in use), `environments`, `goals` (`acceptance`, `accepted_by`); definition of done from `SKILL.md`, plus the house rules (`paths.house_rules`); a requirement with no linked test is flagged, not invented | quality standards, review gates |
 | budget-report | generated (`generate.py` pre-fills summary, budget lines, variance tables and over-budget list from `budget`; amounts need `project.currency`); `changes` (accepted change requests whose impact touches cost, listed by id) | nothing |
 | team-checklist | generated (`generate.py` pre-fills checklist from registers); `tasks`, `teams`, `milestones` | nothing |

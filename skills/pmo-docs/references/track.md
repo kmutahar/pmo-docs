@@ -57,6 +57,9 @@ A chat export or a long conversation goes to `references/intake.md`. For a short
 1. Read the text and list every task, risk, action or decision it contains.
 2. Show a table first: one row per proposed entry (register, title, owner, due, what the text said), with `origin: proposed` on every row you inferred. Write nothing yet.
 3. Write only the rows the user confirms: `origin: stated` for what they confirmed as fact, `origin: proposed` for a row they want kept as unconfirmed.
+4. Add `tags: [word, ...]` to an entry only when the user names tags (lowercase words, no duplicates).
+5. A task may carry `estimate_days`, effort in working days (a number above 0); set it only when the user gives a number.
+6. Add `scenario`, `priority` or `related_tasks` (task ids) to a `tests` entry only when the user gives them.
 
 ## Do not
 
