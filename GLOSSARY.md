@@ -112,6 +112,10 @@ _Avoid_: re-id, reassign, relabel
 A read-only summary rendered from registers, never edited by hand.
 _Avoid_: report, dashboard
 
+**Export**:
+A CSV or XLSX file `export.py` writes from the registers under `paths.exports`. It is a generated view: edits made in a spreadsheet return only through intake, with confirmation, never by overwriting a register.
+_Avoid_: backup, sync, round-trip
+
 **Risk rating**:
 The view-only `rating` column of the risks view (`Critical`, `High`, `Medium`, `Low`, or `not set`), computed from `probability` and `impact` positions in `vocab.risk_level`: score `(pos(probability) + 1) * (pos(impact) + 1)` over `n * n` (`1` is `Critical`, `0.5` or more is `High`, `0.3` or more is `Medium`, else `Low`).
 _Avoid_: severity (severity is for issues), risk score (the numeric product used only to sort)
@@ -177,7 +181,7 @@ An entry of the `requirements` register (`REQ-`): a functional or technical cond
 _Avoid_: spec, feature request, demand
 
 **Test**:
-An entry of the `tests` register (`TST-`): a test case or verification step linked to tasks or requirements. Not the same as a check on a document.
+An entry of the `tests` register (`TST-`): a test case or verification step linked to tasks or requirements, with optional `scenario` and `priority`. Not the same as a check on a document.
 _Avoid_: check, test spec
 
 **Environment**:
@@ -350,6 +354,9 @@ _Avoid_: outdated, out of date
 An open risk or issue raised more than `project.overdue_after_days` days ago. Risks and issues have no due date, so this setting is their limit; for tasks and actions, overdue means the due date has passed. `overdue.py` lists them; nothing is changed.
 _Avoid_: stale (that word is for finished documents and views)
 
+**Query**:
+The read-only filter `query.py` runs over one register or all: by owner, status, open or closed, period, overdue, blocked (tasks only), tag, sub-project, priority or goal. It prints a table or ids and writes nothing.
+
 **Health summary**:
 The one-screen output of `health.py`: RAG with its reason, open, overdue and blocked counts, entries per register and stale documents. It reads the registers and documents and writes nothing.
 
@@ -388,6 +395,10 @@ _Avoid_: phase plan, sprint plan
 **Gate review**:
 The `gate-review` document (follows PRINCE2 names) that closes one delivery stage (same window as a stage plan) and is also the end-stage report, through its "Stage results" section: `generate.py` fills stage results, milestones, open risks and open issues, and the agent proposes options and a Go, Conditional Go or Hold recommendation; the decision, names, dates and signatures stay empty for people.
 _Avoid_: end-stage report (a separate type), phase gate
+
+**Capacity plan**:
+The `capacity-plan` document: `generate.py` computes per person the available days (working days minus leave), open tasks, summed `estimate_days` of open tasks and load (estimated days divided by available days), with an `unassigned` row; anything missing reads `not provided`. The agent writes flags, recommendations and open questions.
+_Avoid_: resource plan (a separate type)
 
 **Exception report**:
 The `exception-report` document (follows PRINCE2 names) that raises a forecast breach of a tolerance: `generate.py` fills the current position (open tasks, overdue tasks, open risks, issues and changes, budget approved against forecast), and the agent writes cause, options and a recommendation; the decision stays empty for people.
@@ -434,7 +445,7 @@ _Avoid_: stale (that word is for finished documents and views), outdated
 ## Agent work
 
 **Intake**:
-Reading a chat export and proposing register entries from it; nothing is written before the user confirms.
+Reading a chat export or a spreadsheet (.csv, .tsv, .xlsx) and proposing register entries from it; nothing is written before the user confirms.
 _Avoid_: import, ingest
 
 **Made by**:

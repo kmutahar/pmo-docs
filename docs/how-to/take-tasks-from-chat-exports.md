@@ -30,6 +30,13 @@ What happens before anything is written:
 4. It strips message wording, phone numbers, email addresses and credential-like strings (reporting only a count of credential lines found so you can rotate them).
 5. It prints a single proposal table with `origin: proposed` for every candidate row and writes nothing yet.
 
+A spreadsheet (`.csv`, `.tsv` or `.xlsx`) works the same way, with these differences:
+
+- Put it in `pmo/inbox/` and ask `take the new tasks from pmo/inbox/task-list.csv`. The agent reads it with the read-only `read_sheet.py` and never changes the file.
+- Before the proposal it shows which column maps to which field and lists the columns it ignores. A column never creates a field.
+- A date or number it cannot read is flagged and left empty in the proposal; the agent corrects nothing. Excel dates arrive as `YYYY-MM-DD`; in a `.csv` a day/month order that is ambiguous is asked about first.
+- A sheet the project exported itself is a view: only rows you confirm are written (see [Export registers](#export-registers-to-a-spreadsheet)).
+
 ## 3. Review the proposal table and confirm
 
 Check every row of the agent's proposal table before approving:
@@ -55,6 +62,10 @@ pmo/bin/pmo docs_audit
 ```
 
 Expect `registers valid, views current` (exit `0`), your confirmed entries visible in `pmo/views/*.md` with `from chat export, intake <date>` and zero phone numbers, emails or raw chat quotes, and `git status -sb` showing no untracked export files from `pmo/inbox/`.
+
+## Export registers to a spreadsheet
+
+To share registers with people who work in a spreadsheet, ask `export the tasks register to CSV` (or run `pmo/bin/pmo export --csv --register tasks`; `--xlsx` writes one workbook). Files land in `pmo/exports/` and the script overwrites only files it listed in `pmo/exports/.generated`. Edits made in the spreadsheet never reach the registers by themselves: bring them back through intake as above. Flags and tabs are in the [scripts reference](../reference/scripts.md).
 
 ## Troubleshooting
 

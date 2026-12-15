@@ -44,6 +44,7 @@ All paths are relative to the project root and must stay inside the project fold
 | `paths.playbooks` | Folder holding project playbook overrides and custom stack files (`stacks/`). |
 | `paths.documents` | Folder holding draft and finished documents. |
 | `paths.snapshots` | Folder holding Finish snapshot JSON files (`<YYYY-MM-DD>.json`). |
+| `paths.exports` | Folder holding CSV and XLSX files written by `export.py` (default `pmo/exports`). |
 | `paths.house_rules` | Path to the project's house rules Markdown file. |
 
 Note: `pmo/inbox/`, `pmo/bin/pmo`, `pmo/.me` and `pmo/.gitignore` are fixed paths with no config key.
@@ -70,7 +71,7 @@ Optional settings read by technical document drafts (`draft-technical.md`).
 
 Optional map of sub-project id (lowercase letters, digits and hyphens) to an object of optional text fields: `{ name, kind, stack, docs_dir }`. `docs_dir` must stay inside the project folder.
 
-To filter register entries by sub-project, add a `subproject` field to a register and bind it with `enums: { subproject: subprojects }` (or `{ from: subprojects, extra: [shared] }`).
+`tasks`, `issues` and `requirements` already have an optional `subproject` field bound to `subprojects`. To filter another register, add a `subproject` field to it and bind it with `enums: { subproject: subprojects }` (or `{ from: subprojects, extra: [shared] }`).
 
 ## `languages`
 

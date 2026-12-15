@@ -72,6 +72,7 @@ Mark the login page design (`T-002`) done by editing its entry in `pmo/registers
 $ python3 "$SKILL/scripts/render_views.py" --check
 ERROR stale view: pmo/views/tasks.md
 ERROR stale view: pmo/views/goals.md
+ERROR stale view: pmo/views/timeline.md
 [exit 1]
 ```
 
@@ -152,7 +153,7 @@ document_exists: yes
 template: <skill folder>/assets/templates/status-report.md
 template_source: skill
 template_exists: yes
-template_version: 2
+template_version: 3
 based_on: none
 drift: n/a
 generated_from: tasks, milestones, risks, issues, changes, actions, decisions, teams
@@ -160,7 +161,7 @@ stale_days: 30
 window: 2026-03-01..2026-03-31
 translations: ar
 translate: in-period
-source_hashes: {tasks: "a870717f", milestones: "9e5026b4", risks: "35d6837e", issues: "8f2823cb", changes: "e5d40ba4", actions: "cd9638d7", decisions: "55ed11b4", teams: "b4034128"}
+source_hashes: {tasks: "3d4faa53", milestones: "9e5026b4", risks: "35d6837e", issues: "8f2823cb", changes: "e5d40ba4", actions: "cd9638d7", decisions: "55ed11b4", teams: "b4034128"}
 [exit 0]
 ```
 

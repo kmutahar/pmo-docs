@@ -15,6 +15,8 @@ This page specifies all 27 built-in registers in `pmo-docs`: their filenames, id
 - **WBS:** a `wbs` number is unique across tasks and goals.
 - **Currency:** a foreign `currency` needs an [exchange rate](configuration.md#project).
 - **Origin:** every register accepts an optional `origin` field (`stated` or `proposed`).
+- **Tags:** every register with an `id` (all but `roster` and `capacity`) accepts an optional `tags` field: a list of unique lowercase words matching `[a-z0-9][a-z0-9-]*`. The view hides the `tags` column until an entry uses it.
+- **Sub-project:** `tasks`, `issues` and `requirements` accept an optional `subproject` field, one of the ids under [`subprojects`](configuration.md) in the config; any value fails validation while `subprojects` is empty. The view hides the column until an entry uses it; the tasks view then adds a `## By sub-project` table.
 - **No credentials:** any value matching a credential pattern (password, token, key, or URL with credentials) fails validation; the error names the entry and field without printing the value.
 - **Merge conflict markers:** leftover git conflict markers fail validation before YAML parsing.
 - **Views:** `render_views.py` writes one read-only Markdown view per existing register to `paths.views/<name>.md`.
@@ -35,7 +37,7 @@ Created as empty starter files by `setup.py` from `assets/starter/registers/`.
 
 | Register | File | Prefix | Holds |
 | --- | --- | --- | --- |
-| `tasks` | `tasks.yaml` | `T` | Actionable work entries with urgency `priority`, optional `goal`, `parent` task and `wbs` number, `depends_on` (task ids it waits for), `dependency` (`dependencies` ids it waits for), `owner`, status, optional `start`, `due`, `done_on`, linked `tests` and optional `related_change` (the change request that led to the task). |
+| `tasks` | `tasks.yaml` | `T` | Actionable work entries with urgency `priority`, optional `goal`, `parent` task and `wbs` number, `depends_on` (task ids it waits for), `dependency` (`dependencies` ids it waits for), `owner`, status, optional `start`, `due`, `done_on`, optional `estimate_days` (effort in working days, a number above 0; the view hides the column until a task has one), linked `tests` and optional `related_change` (the change request that led to the task). |
 | `goals` | `goals.yaml` | `GL` | Project outputs with an optional `parent` goal and `wbs` number, acceptance criteria, sign-off fields (`accepted_by`, `accepted_on`) and goal dependencies. |
 | `milestones` | `milestones.yaml` | `M` | Target checkpoints with optional `start` and due dates, exit criteria and milestone dependencies. |
 | `risks` | `risks.yaml` | `R` | Potential problems with probability, impact, mitigation plan and optional closing `handed_to` target. |
@@ -59,7 +61,7 @@ Templates live in `assets/starter/optional-registers/` and are created on first 
 | Register | File | Prefix | Holds |
 | --- | --- | --- | --- |
 | `requirements` | `requirements.yaml` | `REQ` | Functional, quality or constraint conditions the product must meet, with acceptance criteria and related tasks. |
-| `tests` | `tests.yaml` | `TST` | Test cases and verification steps linked to `requirement`, `task` (one id or a list) or `issue`, with status and evidence. |
+| `tests` | `tests.yaml` | `TST` | Test cases and verification steps linked to `requirement`, `task` or `related_tasks` (one id or a list), or `issue`, with optional `scenario` and `priority`, status and evidence. The view hides `scenario`, `priority` and `related_tasks` until a test uses them, adds `## By priority` when a test has a priority and `## Regression pack` when a test has `regression: true`. |
 | `environments` | `environments.yaml` | `ENV` | Runtime environments (`local`, `test`, `staging`, `production`) with location, branch, deploy note and variable names (never secret values). |
 | `permissions` | `permissions.yaml` | `PERM` | Access rules mapping `resource` and `action` to `roles` (map of role name in `domain.roles` to condition text, or `""` for unconditional). |
 | `facts` | `facts.yaml` | `FACT` | Key/value rows (`item`, `value`) that fit no other register, such as test-data prerequisites (never secret values). |

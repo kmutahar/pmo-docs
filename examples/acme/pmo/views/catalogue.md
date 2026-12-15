@@ -26,7 +26,7 @@
 | benefits-review | Benefits review | Closing | generator | 3, 6 or 12 months after the project closes | when benefits are added or updated | not set | yes |
 | delivery-report | Delivery report | Executing | generator | at milestone completion or release cutoff | when release tasks or issues close | 30 days | yes |
 | budget-report | Budget report | Monitoring and Controlling | generator | monthly, or before a budget review | when budget rows or accepted changes change | 30 days | yes |
-| capacity-plan | Capacity plan | Planning | agent | monthly during resource planning | when leave or staffing changes | 30 days | yes |
+| capacity-plan | Capacity plan | Planning | generator | monthly during resource planning | when leave or staffing changes | 30 days | yes |
 | weekly-plan | Weekly plan | Planning | agent | on the first day of each week | when weekly commitments shift | 7 days | yes |
 | decision-log | Decision log | Monitoring and Controlling | generator | after key technical or architecture decisions | when decisions register is updated | 30 days | yes |
 | stakeholder-update | Stakeholder update | Monitoring and Controlling | agent | monthly or bi-weekly for executive stakeholders | when milestones or risks change | 30 days | yes |

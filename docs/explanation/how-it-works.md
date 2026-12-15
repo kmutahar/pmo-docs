@@ -31,7 +31,7 @@ Everything lives in plain files inside the project's git repository rather than 
 
 In `pmo-docs`, registers are the only source of project facts: tasks, risks, issues, decisions, milestones, roster people and optional technical or governance registers. Each entry sits on a single line as a YAML flow mapping with a stable id (such as `T-014`). Keeping one entry per line makes git diffs readable and allows two writers on separate branches to add entries without colliding on multi-line formatting.
 
-Views under `pmo/views/` are read-only Markdown tables rendered mechanically from those registers. Because views are sorted deterministically with no timestamps, committing them gives human readers clean tables on GitHub without creating noisy diffs, while any hand edit is immediately caught as a stale view. Documents sit one layer above views: a document is a snapshot of register facts plus narrative for a point in time, and changing a fact means updating the register first and then refreshing the draft.
+Views under `pmo/views/` are read-only Markdown tables rendered mechanically from those registers. Because views are sorted deterministically with no timestamps, committing them gives human readers clean tables on GitHub without creating noisy diffs, while any hand edit is immediately caught as a stale view. CSV and XLSX exports are views too: they carry no authority, and spreadsheet edits return only through intake with confirmation. Documents sit one layer above views: a document is a snapshot of register facts plus narrative for a point in time, and changing a fact means updating the register first and then refreshing the draft.
 
 ## Why checks are scripts rather than prompts
 

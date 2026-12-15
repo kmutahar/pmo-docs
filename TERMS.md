@@ -26,6 +26,7 @@ AI agents can make mistakes, and so can scripts and templates. The Software draf
 
 - Check every generated document, register entry, status figure and date before you rely on it, send it to others or act on it.
 - The Software does not give legal, financial, contractual, regulatory or professional advice. Templates are generic starting points, not a substitute for advice from a qualified person.
+- Exported CSV and XLSX files are generated copies of your registers. They hold the same text, so share them only where you may share the registers, and do not treat an edited copy as the project's record.
 - Keep backups or use version control (such as Git) for your project files. The Software edits files you point it at, and you are responsible for reviewing changes before keeping them.
 
 ## 5. Acceptable use

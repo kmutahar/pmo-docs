@@ -52,7 +52,7 @@ To add a field (for example `question` on `tasks`):
    ```yaml
    registers:
      tasks:
-       fields: [id, title, wbs, team, group, priority, goal, parent, owner, status, start, due, done_on, period, notes, origin, tests, question]
+       fields: [id, title, wbs, team, group, priority, goal, parent, owner, status, start, due, done_on, period, notes, origin, tests, tags, estimate_days, question]
    ```
 3. `enums`, `refs` and `defaults` are maps and merge, so add only your new entries there. `dates`, `months` and `numbers` are lists and replace the default, like `fields`.
 
@@ -70,7 +70,7 @@ For a repository holding separate apps or services (for example `api` and `web`)
      api: { name: API, kind: backend, stack: fastapi, docs_dir: docs/api }
      web: { name: Web, kind: frontend, stack: nextjs, docs_dir: docs/web }
    ```
-2. Add `subproject` to the `fields` list (full list from `config.default.yaml` plus `subproject`) of each register you want tagged, and bind `enums: { subproject: subprojects }` (or `{ from: subprojects, extra: [shared] }`).
+2. `tasks`, `issues` and `requirements` already have an optional `subproject` field bound to `subprojects`. For another register, add `subproject` to its `fields` list (full list from `config.default.yaml` plus `subproject`) and bind `enums: { subproject: subprojects }` (or `{ from: subprojects, extra: [shared] }`).
 3. For doc types that should be one document per sub-project, set `per_subproject: true` and include `{subproject}` in `name` (for example `"{subproject} - {title}.md"`). Pass `--subproject <id>` to `where.py` and `generate.py`.
 
 ## Verify the result

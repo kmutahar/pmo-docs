@@ -1,6 +1,6 @@
 # Document types reference
 
-This page specifies all 59 built-in doc types grouped by `family` (the five PMI process group names, plus Product) and lists the 17 doc types backed by `generate.py`. Per-project timing, regeneration notes, staleness windows (`stale_days`), `generated_from` lists and publish flags are rendered into each project's `pmo/views/catalogue.md` from [`config.default.yaml`](../../skills/pmo-docs/assets/config.default.yaml) and `pmo/config.yaml`.
+This page specifies all 59 built-in doc types grouped by `family` (the five PMI process group names, plus Product) and lists the 18 doc types backed by `generate.py`. Per-project timing, regeneration notes, staleness windows (`stale_days`), `generated_from` lists and publish flags are rendered into each project's `pmo/views/catalogue.md` from [`config.default.yaml`](../../skills/pmo-docs/assets/config.default.yaml) and `pmo/config.yaml`.
 
 ## Naming and period conventions
 
@@ -29,7 +29,7 @@ This page specifies all 59 built-in doc types grouped by `family` (the five PMI 
 | `project-plan` | Project plan | `{period} - {title}.md` | generator |
 | `roadmap` | Roadmap | `{title}.md` | agent |
 | `weekly-plan` | Weekly plan | `{period} - {title}.md` | agent |
-| `capacity-plan` | Capacity plan | `{period} - {title}.md` | agent |
+| `capacity-plan` | Capacity plan | `{period} - {title}.md` | generator |
 | `quality-plan` | Quality plan | `{title}.md` | agent |
 | `team-checklist` | Team checklist | `{period} - {title}.md` | generator |
 | `risk-management-plan` | Risk management plan | `{title}.md` | agent |
@@ -51,6 +51,8 @@ This page specifies all 59 built-in doc types grouped by `family` (the five PMI 
 `scope-wbs` carries a numbered WBS tree (goals, then their tasks and subtasks) and a WBS dictionary with one row per goal; the generator fills both from the `goals` and `tasks` registers.
 
 `quality-plan` is drafted from `requirements`, `tests`, `environments` and `goals`; a requirement with no linked test is flagged.
+
+`test-acceptance` (template v2) lists each test's `priority` in its `Test cases` table; a document on v1 gets a template-version warning and, with the old columns, a column error until it is regenerated.
 
 The ten management plans (`risk-` through `configuration-management-plan`) follow PMI names, share one section layout, link to the related delivery or governance documents instead of repeating their tables, and quote config settings checked for staleness through `quoted_settings`.
 
@@ -120,9 +122,9 @@ Doc types that include `per_subproject: false` in the default config (ready to e
 
 ## Generators
 
-The 17 doc types with `generator: true` in [`config.default.yaml`](../../skills/pmo-docs/assets/config.default.yaml):
+The 18 doc types with `generator: true` in [`config.default.yaml`](../../skills/pmo-docs/assets/config.default.yaml):
 
-`acceptance-certificate`, `benefits-review`, `budget-report`, `decision-log`, `defect-gap-report`, `delivery-report`, `exception-report`, `gate-review`, `lessons-learned`, `project-plan`, `raci-matrix`, `scope-wbs`, `stage-plan`, `stakeholder-plan`, `status-report`, `team-checklist`, `work-order`.
+`acceptance-certificate`, `benefits-review`, `budget-report`, `capacity-plan`, `decision-log`, `defect-gap-report`, `delivery-report`, `exception-report`, `gate-review`, `lessons-learned`, `project-plan`, `raci-matrix`, `scope-wbs`, `stage-plan`, `stakeholder-plan`, `status-report`, `team-checklist`, `work-order`.
 
 Set `doc_types.<type>.generator: null` in `pmo/config.yaml` to disable the generator for a doc type.
 

@@ -54,6 +54,15 @@ pmo/bin/pmo setup --update
 
 If `render_views` then reports errors, see Troubleshooting. A register whose `fields` list you override in `pmo/config.yaml` does not get new built-in fields until you [add them](override-templates-and-extend-pmo.md#5-add-a-field-to-an-existing-register-or-add-a-new-register).
 
+### Changes to check after updating to 1.9
+
+- **Sub-project values:** a `subproject` value on a task, issue or requirement now fails validation while `subprojects:` is empty in `pmo/config.yaml` (`render_views` names the entry). Declare the sub-project ids in the config, or clear the value.
+- **Capacity plan template:** `capacity-plan` is at `template_version: 2` (adds `Estimated days` and `Load`, removes the `Flag` placeholder column in favour of `Overloaded or at risk`) and has a generator. Review a `pmo/templates/capacity-plan.md` override against the default (see [Override templates](override-templates-and-extend-pmo.md#4-resolve-override-drift-after-a-skill-update)).
+- **Test acceptance template:** `test-acceptance` is at `template_version: 2` and adds a `Priority` column to `Test cases`. A finished document on version 1 gets template-version and table-column warnings while it keeps the old columns, until you regenerate it.
+- **Intake playbook:** `intake.md` is at `playbook_version: 2` (adds the `## Spreadsheets` workflow). Review a `pmo/playbooks/intake.md` override against the default.
+- **Exports:** `paths.exports` is a new key (default `pmo/exports`); `export.py` creates the folder when it first writes there. Add it to `.gitignore` if you do not want exports committed.
+- **Overridden `fields:`:** a register whose `fields` list you copied into `pmo/config.yaml` does not get the new fields until you add them: `tags` (every register with an id), `subproject` (`tasks`, `issues`, `requirements`), `estimate_days` (`tasks`), and `scenario`, `priority` and `related_tasks` (`tests`).
+
 ### Changes to check after updating to 1.8
 
 - **New doc types:** `gate-review`, `exception-report` and `acceptance-certificate` are built in. A custom doc type in `pmo/config.yaml` with one of these ids now collides with the built-in type: its keys merge over the built-in ones and the built-in template and generator apply. Rename your type (and its template) to keep it separate.

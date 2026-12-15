@@ -20,6 +20,7 @@ pmo/
 ├── views/               # generated Markdown views, catalogue.md and timeline.md (read-only)
 ├── documents/           # drafts and finished documents
 │   └── .gitkeep
+├── exports/             # CSV files and workbook.xlsx from export.py, with a .generated list (created on export)
 ├── snapshots/           # Finish snapshot JSON files (<YYYY-MM-DD>.json; created on Finish)
 ├── templates/           # whole-file template overrides (created when needed)
 └── playbooks/           # whole-file playbook overrides and custom stacks/ (created when needed)
@@ -41,6 +42,7 @@ Outside `pmo/`, approving `setup.py --permissions --yes` creates or updates `.cl
 | `pmo/registers/*.yaml` | Core at setup; optional on first use | Yes | Yes (one YAML flow mapping per line, then run `render_views.py`) |
 | `pmo/views/*.md` | Rendered by `render_views.py` | Yes | No (regenerated deterministically from registers) |
 | `pmo/documents/*.md` | Drafted by `generate.py` or agent | Yes | Yes (treated as hand-edited; never overwritten whole) |
+| `pmo/exports/*` | Written by `export.py` | Yes | No (generated views; re-export instead, and bring edits back through intake) |
 | `pmo/snapshots/*.json` | Written by `snapshot.py` on Finish | Yes | No |
 | `pmo/data/*` | When configuring a translation language | Yes | Yes (users move glossary/names rows from Proposed to Approved) |
 | `pmo/templates/*.md` | When overriding a template | Yes | Yes (keep `based_on: <type>@<version>`) |

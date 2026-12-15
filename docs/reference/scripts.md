@@ -16,13 +16,16 @@ Common exit codes: `0` on success, `1` on validation or check findings, `2` on u
 | `where.py` | Print `key: value` paths and metadata for a doc type (document path, winning template, `template_version`, `drift`, `generated_from`, `window`, `translations`). `--hashes` adds `source_hashes` (or `source_hash` with `--lang CODE`); `--delta` (no type) lists register changes since the latest earlier snapshot; `--vocab` prints vocabularies. |
 | `generate.py` | Pre-fill a document from registers for doc types with `generator: true`. Never overwrites an existing file (exits `3`). Exits `2` when `languages.draft` is not `en`. |
 | `finish.py` | Run Finish steps 5 to 7 on one draft: strip HTML comments (outside code fences) and the `checks:` block, run the structure check, and set `status: finished` and `last_updated` only when the structure check passes with zero errors. |
+| `query.py` | Print entries of one register (`--register NAME`) or all (`--all`) as a table or ids, filtered by owner, status, open or closed, period, overdue, blocked (tasks only), tag, sub-project, priority or goal. |
 | `health.py` | Print a one-screen health summary: RAG with reason, open, overdue and blocked counts, entries per register, stale documents. |
 | `snapshot.py` | Write `<paths.snapshots>/<date>.json` containing each register's hash plus ids and statuses (no text) for tasks, risks, issues and actions. Replaces the same day's file if run again. `generate.py` also reads these files (module `snapshot`) for the Trend section of the status report. |
 | `overdue.py` | Print Markdown tables of overdue tasks, open actions past due, milestones overdue or due soon, open issues, open risks, risks and issues open past the limit (when `project.overdue_after_days` is set) and vendor renewals or contract ends (when the vendors register exists). |
+| `read_sheet.py FILE` | Print a `.csv`, `.tsv` or `.xlsx` sheet as a Markdown table for spreadsheet intake (`--sheet NAME`, `--max-rows N`; `--project DIR` refuses a file outside the project, and `pmo/bin/pmo` always passes `--project`). Flags dates and numbers it cannot read and never fixes them. Takes `FILE` instead of reading `pmo/`. |
+| `export.py` | `--csv`: write one UTF-8 CSV (with BOM) per existing register; `--xlsx`: write `workbook.xlsx` (Summary formulas, Tasks, Milestones, RAID, Budget, one tab per other non-empty register). `--register NAME` limits CSV to one register; `--out DIR` (inside the project) replaces `paths.exports`. Overwrites only files listed in `<out>/.generated`; exits `2` before writing when another file is in the way. |
 | `team_review.py` | Print a per-person review checklist of open entries (and Proposed glossary rows) as Markdown or CSV (`--csv`, `--lang CODE`). `--import FILE.csv` previews status changes proposed in a filled-in CSV without writing. |
 | `renumber.py` | Resolve duplicate register ids after a git merge (dry run by default; `--apply` rewrites duplicates, confirmed references and views). `--pad` pads short ids to `project.id_width`. |
 | `publish.py` | List finished documents ready to publish (dry run by default: states `new`, `unchanged`, `conflict`, `stale`, `invalid`). `--apply` copies eligible documents to `publish.path`. `--only invalid` lists only invalid documents. |
-| `structure_check.py` | Check one or more documents (default: all documents) against their winning template's headings, table columns, placeholders, comments and declared checks; a document with an older `template_version` gets warnings, not errors, for sections it lacks. `--suggest` hints at renamed headings; `--dashes` checks for non-ASCII dashes in ids. |
+| `structure_check.py` | Check one or more documents (default: all documents) against their winning template's headings, table columns, placeholders, comments and declared checks; a document with an older `template_version` gets warnings, not errors, for sections it lacks or differing table columns. `--suggest` hints at renamed headings; `--dashes` checks for non-ASCII dashes in ids. |
 | `parity_check.py` | Check that each translation (default: all translations) matches its original in heading levels and order, table columns and rows, ids, numbers, list items and ticked boxes. |
 | `docs_audit.py` | Run the mechanical documentation audit: front matter, structure, stale and behind documents, old documents, broken links, override drift, missing or behind translations, parity, glossary ids, names files and register cross-references. `--closing` lists only items blocking `project.stage: closed`. |
 
@@ -39,6 +42,9 @@ Common exit codes: `0` on success, `1` on validation or check findings, `2` on u
 | `snapshot.py` | One JSON file under `paths.snapshots`. |
 | `overdue.py` | None (read-only). |
 | `health.py` | None (read-only). |
+| `query.py` | None (read-only). |
+| `read_sheet.py` | None (read-only). |
+| `export.py` | CSV files or `workbook.xlsx` and the `.generated` list under `paths.exports` (or `--out`). |
 | `team_review.py` | None (read-only). |
 | `renumber.py` | Registers, confirmed references, documents, views and snapshots (only with `--apply` or confirmed `--pad`). |
 | `publish.py` | Target files in `publish.path` (only with `--apply`). |

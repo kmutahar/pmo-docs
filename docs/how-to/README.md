@@ -17,7 +17,7 @@ Use these guides for regular project tracking, drafting reports and technical do
 Use these guides when working with teammates, collecting updates offline, importing facts from chats, or enforcing checks in git and CI.
 
 - [Review open work with the team](review-open-work-with-the-team.md): generate per-person Markdown or CSV checklists with `team-review` and preview returned CSV answers with `--import`.
-- [Take tasks and decisions from chat exports](take-tasks-from-chat-exports.md): extract reviewed entries from chat exports in `pmo/inbox/` without committing raw messages or credentials.
+- [Take tasks and decisions from chat exports](take-tasks-from-chat-exports.md): extract reviewed entries from chat exports or spreadsheets in `pmo/inbox/` without committing raw messages or credentials, and export registers to CSV or XLSX.
 - [Work with git and multiple writers](work-with-git.md): add pre-commit hooks and GitHub Actions CI, commit `pmo/` safely, resolve merge conflicts and fix duplicate ids with `renumber.py`.
 
 ## Languages, publishing, automation and maintenance
