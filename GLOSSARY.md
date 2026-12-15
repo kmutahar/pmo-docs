@@ -77,7 +77,7 @@ An optional entry of the `goals` register: an output with acceptance criteria. A
 _Avoid_: priority (for a goal)
 
 **Blocked task**:
-An open task that waits: its status is in `registers.tasks.blocked`, or an entry it names in `depends_on` (task ids) or `dependency` (`dependencies` ids) is still open. A cycle in `depends_on` is a register error.
+An open task whose status is in `registers.tasks.blocked`. The RAG rule and the status-report Blockers table count only these. `overdue.py` and `health.py` also count a task as blocked while an entry it names in `depends_on` (task ids) or `dependency` (`dependencies` ids) is still open. A cycle in `depends_on` is a register error.
 _Avoid_: stuck, waiting (for the state)
 
 **Entry**:
