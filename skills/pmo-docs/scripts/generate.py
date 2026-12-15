@@ -1938,7 +1938,7 @@ def generate_exception_report(ctx: Ctx) -> Filled:
         ["Open tasks past their due date", f"{len(overdue)}" + (": " + ", ".join(f"`{t.get('id')}`" for t in sorted(overdue, key=lambda t: id_number(t.get("id")))) if overdue else "")],
         ["Open risks", str(len(_open_entries(ctx, "risks")))],
         ["Open issues", str(len(_open_entries(ctx, "issues")))],
-        ["Open change requests", str(len(open_changes))],
+        ["Open changes", str(len(open_changes))],
         *_budget_totals(ctx, [b for b in ctx.data.get("budget", []) if b.get("status") not in budget_closed]),
         ["Forecast minus approved", over],
     ]

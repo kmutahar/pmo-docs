@@ -58,7 +58,7 @@ class TestGateDocs(unittest.TestCase):
         self.assertIn("| Open tasks past their due date | 1: `T-001` |", out)
         self.assertIn("| Open risks | 1 |", out)
         self.assertIn("| Open issues | 3 |", out)
-        self.assertIn("| Open change requests | 1 |", out)  # CR-001 proposed; CR-002 approved
+        self.assertIn("| Open changes | 1 |", out)  # CR-001 proposed; CR-002 approved
         self.assertIn("| Budget approved | 150 USD |", out)
         self.assertIn("| Budget forecast | 152.4 USD |", out)  # B-001 actual 120 + B-003 30 EUR at the project rate
         self.assertIn("| Forecast minus approved | 2.4 USD |", out)
