@@ -364,6 +364,31 @@ class TestGenerate(unittest.TestCase):
         self.assertEqual(code, 0, err)
         self.assertIn("1 open tasks have no due date", err)
 
+    def test_project_plan_marks_tasks_blocked_by_open_depends_on_and_dependency(self):
+        # Add a chain T-005 -> T-002 -> T-001 and verify T-004 waits on open D-002; closing T-001 clears T-002's mark.
+        tasks_file = self.root / "pmo/registers/tasks.yaml"
+        tasks_file.write_text(
+            tasks_file.read_text(encoding="utf-8")
+            + '  - {id: T-005, title: Style login form, team: web, group: ui, priority: low, depends_on: [T-002], owner: bob, status: not-started, due: 2026-03-28, period: 2026-03, notes: ""}\n',
+            encoding="utf-8",
+        )
+        code, out, err = tool("generate.py", self.root, "project-plan", "--as-of", "2026-03-15", "--stdout")
+        self.assertEqual(code, 0, err)
+        self.assertIn("- Set up staging server `T-001`\n", out)
+        self.assertIn("- Design login page `T-002` (blocked by `T-001`)", out)
+        self.assertIn("- Style login form `T-005` (blocked by `T-002`)", out)
+        self.assertIn("- Pick a payment vendor `T-004` (blocked by `D-002`)", out)
+
+        # Closing T-001 removes T-002's blocked mark while T-005 still waits on open T-002
+        tasks_file.write_text(
+            tasks_file.read_text(encoding="utf-8").replace("id: T-001, title: Set up staging server, team: platform, group: infra, priority: high, goal: GL-001, owner: alice, status: in-progress", "id: T-001, title: Set up staging server, team: platform, group: infra, priority: high, goal: GL-001, owner: alice, status: done"),
+            encoding="utf-8",
+        )
+        code2, out2, err2 = tool("generate.py", self.root, "project-plan", "--as-of", "2026-03-15", "--stdout")
+        self.assertEqual(code2, 0, err2)
+        self.assertIn("- Design login page `T-002`\n", out2)
+        self.assertIn("- Style login form `T-005` (blocked by `T-002`)", out2)
+
     def test_status_report_progress_by_sub_project_only_when_tagged(self):
         args = ("status-report", "2026-03", "--as-of", "2026-03-15", "--stdout")
         out = tool("generate.py", self.root, *args)[1]

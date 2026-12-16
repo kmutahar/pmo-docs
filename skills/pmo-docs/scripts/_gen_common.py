@@ -436,6 +436,23 @@ def _open_entries(ctx: Ctx, register: str) -> list[dict]:
     return sorted((e for e in ctx.data.get(register, []) if e.get("status") not in closed), key=lambda e: id_number(e.get("id")))
 
 
+def waiting_on_map(ctx: Ctx) -> dict[str, list[str]]:
+    """{task id: ids of open tasks (`depends_on`) and open dependencies (`dependency`) it waits for}."""
+    task_closed = set(pc.statuses(ctx.cfg, "tasks", "closed"))
+    dep_closed = set(pc.statuses(ctx.cfg, "dependencies", "closed"))
+    open_tasks = [t for t in ctx.data.get("tasks", []) if t.get("status") not in task_closed]
+    open_ids = {
+        "depends_on": {t.get("id") for t in open_tasks if t.get("id")},
+        "dependency": {d.get("id") for d in ctx.data.get("dependencies", []) if d.get("status") not in dep_closed and d.get("id")},
+    }
+    as_list = lambda v: v if isinstance(v, list) else [v]  # noqa: E731
+    return {
+        t.get("id"): [str(x) for f, ids in open_ids.items() for x in as_list(t.get(f)) if x in ids]
+        for t in open_tasks
+        if t.get("id")
+    }
+
+
 def _id_cell(e, ctx: Ctx | None = None) -> str:
     unset = ctx.t("not set") if ctx is not None else "not set"
     return f"`{e.get('id')}`" if e.get("id") else unset

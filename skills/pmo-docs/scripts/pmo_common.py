@@ -1106,6 +1106,7 @@ CODE_STRINGS = (
     "Milestones due in the stage", "Tasks due in the stage", "{total} ({closed} closed, {open} open)",
     "Budget approved", "Budget actual", "Budget committed", "Budget forecast",
     "Open tasks", "Open tasks past their due date", "Open risks", "Open issues", "Open changes", "Forecast minus approved",
+    "blocked by {ids}",
     # Views (render_views.py)
     "_No entries._", "_No dated entries._",
     "**Progress:** {done}/{total} closed ({pct}%). {counts}",

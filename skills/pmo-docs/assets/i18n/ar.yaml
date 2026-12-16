@@ -832,6 +832,7 @@ strings:
   "yes": "نعم"
   "{days} days": "{days} يوماً"
   "{total} ({closed} closed, {open} open)": "{total} ({closed} مغلق، {open} مفتوح)"
+  "blocked by {ids}": "محجوب بسبب {ids}"
 
   # Register field names and RAG reasons
   "label": "التصنيف"

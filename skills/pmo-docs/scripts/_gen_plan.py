@@ -16,6 +16,7 @@ from _gen_common import (
     majority_month,
     partition_tasks_by_team,
     task_sort_key_for,
+    waiting_on_map,
 )
 
 
@@ -78,6 +79,14 @@ def generate_project_plan(ctx: Ctx) -> Filled:
     open_tasks = [t for t in all_tasks if t.get("status") not in task_closed]
 
     task_sort_key = task_sort_key_for(ctx.cfg)
+    waiting = waiting_on_map(ctx)
+
+    def _task_bullet(t):
+        title = t.get("title") or ctx.t("not recorded")
+        tid = t.get("id", "")
+        waits = waiting.get(tid) or []
+        suffix = f" ({ctx.t('blocked by {ids}', ids=format_id_list(waits, ctx.i18n))})" if waits else ""
+        return f"- {pc.inline(title)} `{tid}`{suffix}"
 
     teams_sorted, team_tasks, no_team_tasks = partition_tasks_by_team(open_tasks, ctx.data.get("teams", []))
 
@@ -101,9 +110,7 @@ def generate_project_plan(ctx: Ctx) -> Filled:
             g_label = ctx.t("no group") if g == "no group" else g
             lines.append(f"\n**{pc.inline(g_label)}**")
             for t in sorted(groups[g], key=task_sort_key):
-                title = t.get("title") or ctx.t("not recorded")
-                tid = t.get("id", "")
-                lines.append(f"- {pc.inline(title)} `{tid}`")
+                lines.append(_task_bullet(t))
         lines.append("\n" + ctx.t("**Output:** {output}", output=pc.inline(output_desc)))
         team_blocks.append("\n".join(lines))
 
@@ -118,9 +125,7 @@ def generate_project_plan(ctx: Ctx) -> Filled:
             g_label = ctx.t("no group") if g == "no group" else g
             lines.append(f"\n**{pc.inline(g_label)}**")
             for t in sorted(groups[g], key=task_sort_key):
-                title = t.get("title") or ctx.t("not recorded")
-                tid = t.get("id", "")
-                lines.append(f"- {pc.inline(title)} `{tid}`")
+                lines.append(_task_bullet(t))
         lines.append("\n" + ctx.t("**Output:** {output}", output=ctx.t("not recorded")))
         team_blocks.append("\n".join(lines))
 
