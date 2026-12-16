@@ -809,6 +809,14 @@ class TestGenerate(unittest.TestCase):
         self.assertEqual(code, 1, out + err)
         self.assertIn("Progress by priority", out)
 
+    def test_check_reports_an_edited_slot_section(self):
+        code, _, err = tool("generate.py", self.root, "team-checklist", "2026-03", "--as-of", "2026-03-15")
+        self.assertEqual(code, 0, err)
+        doc = self.root / "pmo/documents/2026-03 - Team checklist.md"
+        doc.write_text(doc.read_text(encoding="utf-8").replace("`T-001`", "`T-999`"), encoding="utf-8")
+        code, out, err = tool("generate.py", self.root, "--check", str(doc))
+        self.assertEqual(code, 1, out + err)
+
     def test_check_without_generated_with_exits_2(self):
         doc = self.root / "pmo/documents/Decision log.md"
         before = doc.read_text(encoding="utf-8")

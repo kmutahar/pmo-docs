@@ -288,11 +288,10 @@ def _generated_headings(filled, fresh_sections: dict[str, str], i18n) -> list[st
             if line.startswith("## "):
                 _add(line[3:].strip())
 
-    for blocks in filled.slots.values():
-        for block in blocks:
-            for line in block.splitlines():
-                if line.startswith("## "):
-                    _add(line[3:].strip())
+    for block in filled.slots.values():
+        for line in block.splitlines():
+            if line.startswith("## "):
+                _add(line[3:].strip())
 
     return wanted
 
