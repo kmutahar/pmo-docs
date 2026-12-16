@@ -44,6 +44,7 @@ from _gen_common import (  # noqa: E402, F401
     resolve_stage_window,
     section_matches,
     split_sections,
+    sub_values,
     task_sort_key_for,
 )
 import _gen_close  # noqa: E402, F401
@@ -279,8 +280,8 @@ def _generated_headings(filled, fresh_sections: dict[str, str], i18n) -> list[st
 
     for key in filled.sections:
         loc = i18n.t(key) if i18n is not None and not i18n.english else key
-        _add(loc)
-        _add(key)
+        _add(sub_values(loc, filled.values))
+        _add(sub_values(key, filled.values))
 
     for block in filled.extra.values():
         for line in block.splitlines():

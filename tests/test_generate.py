@@ -56,7 +56,7 @@ class TestGenerate(unittest.TestCase):
         self.assertIn("unknown doc type", err)
 
     def test_type_without_generator_exits_2(self):
-        code, _, err = tool("generate.py", self.root, "roadmap")
+        code, _, err = tool("generate.py", self.root, "project-charter")
         self.assertEqual(code, 2)
         self.assertIn("no generator configured", err)
         self.assertIn("references/draft.md", err)

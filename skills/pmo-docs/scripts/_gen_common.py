@@ -212,6 +212,13 @@ def _nfc(s: str) -> str:
     return unicodedata.normalize("NFC", s)
 
 
+def sub_values(text: str, values: dict) -> str:
+    """Fill the {{key}} placeholders of body text, each value on one line."""
+    for k, v in values.items():
+        text = text.replace(f"{{{{{k}}}}}", pc.inline(" ".join(str(v).split())))
+    return text
+
+
 def fill(template_text: str, filled: Filled, i18n=None) -> str:
     """Apply a Filled to a template. Raises MissingSection(heading) for a section or slot not in the template."""
     m = pc.FRONT_MATTER.match(template_text)
@@ -247,8 +254,7 @@ def fill(template_text: str, filled: Filled, i18n=None) -> str:
             blocks.append(lines[start:end])
 
     # Replace placeholders in preamble text
-    for k, v in values.items():
-        preamble = preamble.replace(f"{{{{{k}}}}}", pc.inline(v))
+    preamble = sub_values(preamble, values)
 
     # Build localized/reverse lookup maps so both localized default templates and hand-translated overrides match
     sec_by_loc = {}
@@ -315,7 +321,7 @@ def fill(template_text: str, filled: Filled, i18n=None) -> str:
             seen_sections.add(sec_key)
             comments = extract_comments(old_body)
             new_body = filled.sections[sec_key].strip()
-            parts = [heading_line]
+            parts = [sub_values(heading_line, values)]
             if comments:
                 parts.append(comments)
             if new_body:

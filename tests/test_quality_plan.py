@@ -33,6 +33,34 @@ class QualityPlan(unittest.TestCase):
         self.assertEqual(code, 0, out)
         self.assertIn("document: pmo/documents/Quality plan.md", out)
 
+    def test_generate_en_and_ar_on_acme(self):
+        import re
+        code, out = run("generate.py", self.root, "quality-plan", "--as-of", "2026-03-15")
+        self.assertEqual(code, 0, out)
+        path = self.root / "pmo/documents/Quality plan.md"
+        text = path.read_text(encoding="utf-8")
+        self.assertIn("| acceptance | 2 | 1 | {{purpose}} |", text)
+        self.assertIn("| `ENV-001` Staging | staging | not recorded | Alice Example |", text)
+        self.assertIn("| `GL-001` | Launch portal beta | Ten users sign in | Sam Example |", text)
+        self.assertIn("| `REQ-001` | Users can log in | `TST-002` |", text)
+        self.assertIn("| `REQ-002` | Pages load fast | none |", text)
+        self.assertIn("1 requirements have no linked test: REQ-002", out)
+        path.write_text(re.sub(r"\{\{[^{}\n]+\}\}", "not recorded", text), encoding="utf-8")
+        self.assertEqual(run("structure_check.py", self.root, str(path))[0], 0)
+        self.assertEqual(run("generate.py", self.root, "--check", str(path))[0], 0)
+
+        path.unlink()
+        cfg_file = self.root / "pmo/config.yaml"
+        cfg_file.write_text(re.sub(r"(?m)^languages:.*\n(?:[ \t#].*\n|\n)*", "", cfg_file.read_text(encoding="utf-8")) + "\nlanguages:\n  draft: ar\n", encoding="utf-8")
+        code, out = run("generate.py", self.root, "quality-plan", "--as-of", "2026-03-15")
+        self.assertEqual(code, 0, out)
+        ar_text = path.read_text(encoding="utf-8")
+        self.assertIn("lang: ar", ar_text)
+        self.assertIn("`REQ-001`", ar_text)
+        path.write_text(re.sub(r"\{\{[^{}\n]+\}\}", "غير مسجّل", ar_text), encoding="utf-8")
+        self.assertEqual(run("structure_check.py", self.root, str(path))[0], 0)
+        self.assertEqual(run("generate.py", self.root, "--check", str(path))[0], 0)
+
 
 if __name__ == "__main__":
     unittest.main()

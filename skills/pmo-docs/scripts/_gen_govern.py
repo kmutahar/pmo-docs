@@ -1,4 +1,4 @@
-"""Governance document generators (decision-log, stakeholder-plan, raci-matrix, gate-review, acceptance-certificate)."""
+"""Governance document generators (decision-log, stakeholder-plan, raci-matrix, gate-review, acceptance-certificate, meeting-agenda)."""
 import pmo_common as pc
 from _gen_common import (
     Ctx,
@@ -6,6 +6,7 @@ from _gen_common import (
     _budget_totals,
     _end_milestone_label,
     _id_cell,
+    _open_entries,
     _risk_issue_tables,
     _window_months,
     generator,
@@ -288,4 +289,83 @@ def generate_acceptance_certificate(ctx: Ctx) -> Filled:
         sections={"Deliverables": ctx.md_table(["ID", "Goal", "Output", "Acceptance criteria", "Acceptor", "Accepted on", "Status"], rows).strip()},
         slots={},
         notes=notes,
+    )
+
+
+@generator("meeting-agenda")
+def generate_meeting_agenda(ctx: Ctx) -> Filled:
+    dec_pending = set(pc.statuses(ctx.cfg, "decisions", "pending"))
+    chg_closed = set(pc.statuses(ctx.cfg, "changes", "closed"))
+    unset = ctx.t("not set")
+
+    dec_rows = []
+    for d in sorted(ctx.data.get("decisions", []), key=lambda x: id_number(x.get("id"))):
+        if d.get("status") in dec_pending:
+            dec_rows.append([
+                _id_cell(d, ctx),
+                d.get("title") or ctx.t("not recorded"),
+                ctx.person(d.get("decided_by")),
+                unset,
+            ])
+    for c in sorted(ctx.data.get("changes", []), key=lambda x: id_number(x.get("id"))):
+        if c.get("status") not in chg_closed:
+            dec_rows.append([
+                _id_cell(c, ctx),
+                c.get("title") or ctx.t("not recorded"),
+                ctx.person(c.get("requested_by")),
+                unset,
+            ])
+
+    act_rows = [
+        [
+            _id_cell(a, ctx),
+            a.get("text") or ctx.t("not recorded"),
+            ctx.person(a.get("owner")),
+            str(a.get("due")) if a.get("due") else unset,
+            unset,
+        ]
+        for a in _open_entries(ctx, "actions")
+    ]
+
+    overdue_rows = []
+    for reg in ("tasks", "milestones"):
+        items = [
+            (d, id_number(e.get("id")), e)
+            for e in _open_entries(ctx, reg)
+            if (d := pc.to_date(e.get("due"))) is not None and d < ctx.as_of
+        ]
+        items.sort(key=lambda x: (x[0], x[1]))
+        for _, _, e in items:
+            overdue_rows.append([
+                _id_cell(e, ctx),
+                e.get("title") or ctx.t("not recorded"),
+                ctx.person(e.get("owner")),
+                str(e.get("due")),
+                unset,
+            ])
+
+    risk_levels = ctx.cfg.get("vocab", {}).get("risk_level") or ["low", "medium", "high"]
+    high_impact = risk_levels[-1]
+    risk_rows = [
+        [
+            _id_cell(r, ctx),
+            r.get("title") or ctx.t("not recorded"),
+            ctx.person(r.get("owner")),
+            r.get("mitigation") or ctx.t("not recorded"),
+            unset,
+        ]
+        for r in _open_entries(ctx, "risks")
+        if r.get("impact") == high_impact
+    ]
+
+    return Filled(
+        values={},
+        sections={
+            "Decisions needed": ctx.md_table(["ID", "Item", "Owner", "Minutes"], dec_rows).strip(),
+            "Open actions": ctx.md_table(["ID", "Action", "Owner", "Due", "Minutes"], act_rows).strip(),
+            "Overdue tasks and milestones": ctx.md_table(["ID", "Item", "Owner", "Due", "Minutes"], overdue_rows).strip(),
+            "High risks": ctx.md_table(["ID", "Risk", "Owner", "Mitigation", "Minutes"], risk_rows).strip(),
+        },
+        slots={},
+        notes=[],
     )

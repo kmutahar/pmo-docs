@@ -658,3 +658,144 @@ def generate_sprint_review(ctx: Ctx) -> Filled:
         slots={},
         notes=notes,
     )
+
+
+def _plain_bullets(items: list[str], ctx: Ctx, limit: int | None = 5) -> str:
+    chosen = items[:limit] if limit is not None else items
+    return "\n".join(f"- {pc.inline(x)}" for x in chosen) if chosen else f"- {ctx.t('None')}"
+
+
+@generator("client-summary")
+def generate_client_summary(ctx: Ctx) -> Filled:
+    w_start, w_end = ctx.window
+    tasks, notes = period_tasks(ctx)
+    sort_key = task_sort_key_for(ctx.cfg)
+    task_done = set(pc.statuses(ctx.cfg, "tasks", "done"))
+    ms_closed = set(pc.statuses(ctx.cfg, "milestones", "closed"))
+
+    delivered = [t.get("title") or ctx.t("not recorded") for t in sorted(tasks, key=sort_key) if t.get("status") in task_done]
+    for m in sorted(ctx.data.get("milestones", []), key=lambda x: (not x.get("due"), str(x.get("due") or ""), id_number(x.get("id")))):
+        d = pc.to_date(m.get("due"))
+        if m.get("status") in task_done and d is not None and w_start <= d <= w_end:  # milestones use the task statuses
+            delivered.append(m.get("title") or ctx.t("not recorded"))
+
+    # Milestones first, then tasks; work already past its date is not "coming next", so it is noted instead
+    task_closed = set(pc.statuses(ctx.cfg, "tasks", "closed"))
+    upcoming = sorted((m for m in ctx.data.get("milestones", []) if m.get("status") not in ms_closed),
+                      key=lambda x: (not x.get("due"), str(x.get("due") or ""), id_number(x.get("id"))))
+    upcoming += [t for t in sorted(tasks, key=sort_key) if t.get("status") not in task_closed]
+    coming, overdue = [], []
+    for e in upcoming:
+        title = e.get("title") or ctx.t("not recorded")
+        d = pc.to_date(e.get("due"))
+        if d is not None and d < ctx.as_of:
+            overdue.append(f"{title} ({d})")
+        else:
+            coming.append(f"{title} - {e.get('due') or e.get('period') or ctx.t('not set')}")
+    if overdue:
+        notes.append("overdue, left out of Coming next (say so in plain words under Open questions): " + ", ".join(overdue))
+
+    dec_pending = set(pc.statuses(ctx.cfg, "decisions", "pending"))
+    chg_closed = set(pc.statuses(ctx.cfg, "changes", "closed"))
+    need = [
+        d.get("title") or ctx.t("not recorded")
+        for d in sorted(ctx.data.get("decisions", []), key=lambda x: id_number(x.get("id")))
+        if d.get("status") in dec_pending
+    ] + [
+        c.get("title") or ctx.t("not recorded")
+        for c in sorted(ctx.data.get("changes", []), key=lambda x: id_number(x.get("id")))
+        if c.get("status") not in chg_closed
+    ]
+
+    chg_accepted = set(pc.statuses(ctx.cfg, "changes", "accepted"))
+    agreed = []
+    for c in sorted(ctx.data.get("changes", []), key=lambda x: id_number(x.get("id"))):
+        if c.get("status") in chg_accepted:
+            cd = pc.to_date(c.get("decided_on") or c.get("date"))
+            if cd is not None and w_start <= cd <= w_end:
+                agreed.append(c.get("title") or ctx.t("not recorded"))
+
+    risk_levels = ctx.cfg.get("vocab", {}).get("risk_level") or ["low", "medium", "high"]
+    high_impact = risk_levels[-1]
+    high_risks = [r for r in _open_entries(ctx, "risks") if r.get("impact") == high_impact]
+    if high_risks:
+        notes.append(f"{len(high_risks)} open high-impact risks (describe in plain words under Open questions): " + ", ".join(str(r.get("title") or r.get("id")) for r in high_risks))
+
+    return Filled(
+        values={},
+        sections={
+            "Delivered": _plain_bullets(delivered, ctx, limit=5),
+            "Coming next": _plain_bullets(coming, ctx, limit=5),
+            "What we need from you": _plain_bullets(need, ctx, limit=None),
+            "Changes agreed": _plain_bullets(agreed, ctx, limit=None),
+        },
+        slots={},
+        notes=notes,
+    )
+
+
+@generator("stakeholder-update")
+def generate_stakeholder_update(ctx: Ctx) -> Filled:
+    w_start, w_end = ctx.window
+    tasks, notes = period_tasks(ctx)
+    sort_key = task_sort_key_for(ctx.cfg)
+    task_done = set(pc.statuses(ctx.cfg, "tasks", "done"))
+    task_closed = set(pc.statuses(ctx.cfg, "tasks", "closed"))
+    task_blocked = set(pc.statuses(ctx.cfg, "tasks", "blocked"))
+    ms_closed = set(pc.statuses(ctx.cfg, "milestones", "closed"))
+
+    done = [t.get("title") or ctx.t("not recorded") for t in sorted(tasks, key=sort_key) if t.get("status") in task_done]
+    for m in sorted(ctx.data.get("milestones", []), key=lambda x: (not x.get("due"), str(x.get("due") or ""), id_number(x.get("id")))):
+        d = pc.to_date(m.get("due"))
+        if m.get("status") in task_done and d is not None and w_start <= d <= w_end:  # milestones use the task statuses
+            done.append(m.get("title") or ctx.t("not recorded"))
+
+    nxt = []
+    for m in sorted(ctx.data.get("milestones", []), key=lambda x: (not x.get("due"), str(x.get("due") or ""), id_number(x.get("id")))):
+        if m.get("status") not in ms_closed:
+            nxt.append(m.get("title") or ctx.t("not recorded"))
+    for t in sorted(tasks, key=sort_key):
+        if t.get("status") not in task_closed:
+            nxt.append(t.get("title") or ctx.t("not recorded"))
+
+    dec_pending = set(pc.statuses(ctx.cfg, "decisions", "pending"))
+    chg_closed = set(pc.statuses(ctx.cfg, "changes", "closed"))
+    needs = [
+        d.get("title") or ctx.t("not recorded")
+        for d in sorted(ctx.data.get("decisions", []), key=lambda x: id_number(x.get("id")))
+        if d.get("status") in dec_pending
+    ] + [
+        c.get("title") or ctx.t("not recorded")
+        for c in sorted(ctx.data.get("changes", []), key=lambda x: id_number(x.get("id")))
+        if c.get("status") not in chg_closed
+    ] + [
+        t.get("title") or ctx.t("not recorded")
+        for t in sorted(_open_entries(ctx, "tasks"), key=sort_key)
+        if t.get("status") in task_blocked
+    ]
+
+    risk_levels = ctx.cfg.get("vocab", {}).get("risk_level") or ["low", "medium", "high"]
+    high_impact = risk_levels[-1]
+    sev_levels = ctx.cfg.get("vocab", {}).get("issue_severity") or ["low", "medium", "high", "critical"]
+    top_sevs = set(sev_levels[-2:])
+    risks_issues = [
+        r.get("title") or ctx.t("not recorded")
+        for r in _open_entries(ctx, "risks")
+        if r.get("impact") == high_impact
+    ] + [
+        i.get("title") or ctx.t("not recorded")
+        for i in _open_entries(ctx, "issues")
+        if i.get("severity") in top_sevs
+    ]
+
+    return Filled(
+        values={},
+        sections={
+            "Done": _plain_bullets(done, ctx, limit=5),
+            "Next": _plain_bullets(nxt, ctx, limit=5),
+            "Needs your decision": _plain_bullets(needs, ctx, limit=5),
+            "Risks you should know about": _plain_bullets(risks_issues, ctx, limit=5),
+        },
+        slots={},
+        notes=notes,
+    )

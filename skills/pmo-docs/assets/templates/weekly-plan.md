@@ -9,7 +9,7 @@ status: draft
 last_updated: "{{date}}"
 ---
 
-<!-- Reads: tasks, actions, capacity -->
+<!-- Reads: tasks, actions, capacity, dependencies -->
 
 # Weekly plan - {{project}}
 

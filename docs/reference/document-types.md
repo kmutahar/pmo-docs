@@ -1,6 +1,6 @@
 # Document types reference
 
-This page specifies all 61 built-in doc types grouped by `family` (the five PMI process group names, plus Product) and lists the 20 doc types backed by `generate.py`. Per-project timing, regeneration notes, staleness windows (`stale_days`), `generated_from` lists and publish flags are rendered into each project's `pmo/views/catalogue.md` from [`config.default.yaml`](../../skills/pmo-docs/assets/config.default.yaml) and `pmo/config.yaml`.
+This page specifies all 61 built-in doc types grouped by `family` (the five PMI process group names, plus Product) and lists the 30 doc types backed by `generate.py`. Per-project timing, regeneration notes, staleness windows (`stale_days`), `generated_from` lists and publish flags are rendered into each project's `pmo/views/catalogue.md` from [`config.default.yaml`](../../skills/pmo-docs/assets/config.default.yaml) and `pmo/config.yaml`.
 
 ## Naming and period conventions
 
@@ -27,10 +27,10 @@ This page specifies all 61 built-in doc types grouped by `family` (the five PMI 
 | `stakeholder-plan` | Stakeholder plan | `{title}.md` | generator |
 | `scope-wbs` | Scope and work breakdown | `{title}.md` | generator |
 | `project-plan` | Project plan | `{period} - {title}.md` | generator |
-| `roadmap` | Roadmap | `{title}.md` | agent |
-| `weekly-plan` | Weekly plan | `{period} - {title}.md` | agent |
+| `roadmap` | Roadmap | `{title}.md` | generator |
+| `weekly-plan` | Weekly plan | `{period} - {title}.md` | generator |
 | `capacity-plan` | Capacity plan | `{period} - {title}.md` | generator |
-| `quality-plan` | Quality plan | `{title}.md` | agent |
+| `quality-plan` | Quality plan | `{title}.md` | generator |
 | `team-checklist` | Team checklist | `{period} - {title}.md` | generator |
 | `risk-management-plan` | Risk management plan | `{title}.md` | agent |
 | `scope-management-plan` | Scope management plan | `{title}.md` | agent |
@@ -50,7 +50,7 @@ This page specifies all 61 built-in doc types grouped by `family` (the five PMI 
 
 `scope-wbs` carries a numbered WBS tree (goals, then their tasks and subtasks) and a WBS dictionary with one row per goal; the generator fills both from the `goals` and `tasks` registers.
 
-`quality-plan` is drafted from `requirements`, `tests`, `environments` and `goals`; a requirement with no linked test is flagged.
+`quality-plan` is generated from `requirements`, `tests`, `environments` and `goals` (the agent fills quality standards, review gates, test purposes and the definition of done); a requirement with no linked test is flagged.
 
 `test-acceptance` (template v2) lists each test's `priority` in its `Test cases` table; a document on v1 gets a template-version warning and, with the old columns, a column error until it is regenerated.
 
@@ -66,7 +66,7 @@ The ten management plans (`risk-` through `configuration-management-plan`) follo
 | `client-questions` | Client questions | `{date} - {title}.md` | agent |
 | `delivery-report` | Delivery report | `{period} - {title}.md` | generator |
 | `release-notes` | Release notes | `{period} - {title}.md` | agent |
-| `meeting-agenda` | Meeting agenda | `{date} - {title}.md` | agent |
+| `meeting-agenda` | Meeting agenda | `{date} - {title}.md` | generator |
 | `go-live-plan` | Go-live plan | `{title}.md` | generator |
 | `sprint-review` | Sprint review | `{period} - {title}.md` | generator |
 
@@ -79,8 +79,8 @@ The ten management plans (`risk-` through `configuration-management-plan`) follo
 | Doc type | Title | Filename pattern | Made by |
 | --- | --- | --- | --- |
 | `status-report` | Status report | `{period} - {title}.md` | generator |
-| `stakeholder-update` | Stakeholder update | `{period} - {title}.md` | agent |
-| `client-summary` | Client summary | `{period} - {title}.md` | agent |
+| `stakeholder-update` | Stakeholder update | `{period} - {title}.md` | generator |
+| `client-summary` | Client summary | `{period} - {title}.md` | generator |
 | `budget-report` | Budget report | `{period} - {title}.md` | generator |
 | `overdue-report` | Overdue report | `{period} - {title}.md` | agent |
 | `change-request` | Change request | `{date} - {title}.md` | agent |
@@ -103,8 +103,8 @@ The ten management plans (`risk-` through `configuration-management-plan`) follo
 | Doc type | Title | Filename pattern | Made by |
 | --- | --- | --- | --- |
 | `retrospective` | Retrospective | `{period} - {title}.md` | agent |
-| `project-closure` | Project closure | `{title}.md` | agent |
-| `handover-plan` | Handover plan | `{title}.md` | agent |
+| `project-closure` | Project closure | `{title}.md` | generator |
+| `handover-plan` | Handover plan | `{title}.md` | generator |
 | `lessons-learned` | Lessons learned | `{title}.md` | generator |
 | `benefits-review` | Benefits review | `{title}.md` | generator |
 | `acceptance-certificate` | Acceptance certificate | `{title}.md` | generator |
@@ -113,8 +113,8 @@ The ten management plans (`risk-` through `configuration-management-plan`) follo
 
 | Doc type | Title | Filename pattern | Made by |
 | --- | --- | --- | --- |
-| `functional-requirements` | Functional requirements | `{title}.md` | agent |
-| `test-acceptance` | Test acceptance | `{period} - {title}.md` | agent |
+| `functional-requirements` | Functional requirements | `{title}.md` | generator |
+| `test-acceptance` | Test acceptance | `{period} - {title}.md` | generator |
 | `defect-gap-report` | Defect and gap report | `{period} - {title}.md` | generator |
 | `entity-lifecycle` | Entity lifecycle | `{title}.md` | agent |
 | `api-reference` | API reference | `{title}.md` | agent |
@@ -126,9 +126,9 @@ Doc types that include `per_subproject: false` in the default config (ready to e
 
 ## Generators
 
-The 20 doc types with `generator: true` in [`config.default.yaml`](../../skills/pmo-docs/assets/config.default.yaml):
+The 30 doc types with `generator: true` in [`config.default.yaml`](../../skills/pmo-docs/assets/config.default.yaml):
 
-`acceptance-certificate`, `benefits-review`, `budget-report`, `capacity-plan`, `decision-log`, `defect-gap-report`, `delivery-report`, `exception-report`, `gate-review`, `go-live-plan`, `lessons-learned`, `project-plan`, `raci-matrix`, `scope-wbs`, `sprint-review`, `stage-plan`, `stakeholder-plan`, `status-report`, `team-checklist`, `work-order`.
+`acceptance-certificate`, `benefits-review`, `budget-report`, `capacity-plan`, `client-summary`, `decision-log`, `defect-gap-report`, `delivery-report`, `exception-report`, `functional-requirements`, `gate-review`, `go-live-plan`, `handover-plan`, `lessons-learned`, `meeting-agenda`, `project-closure`, `project-plan`, `quality-plan`, `raci-matrix`, `roadmap`, `scope-wbs`, `sprint-review`, `stage-plan`, `stakeholder-plan`, `stakeholder-update`, `status-report`, `team-checklist`, `test-acceptance`, `weekly-plan`, `work-order`.
 
 Set `doc_types.<type>.generator: null` in `pmo/config.yaml` to disable the generator for a doc type.
 

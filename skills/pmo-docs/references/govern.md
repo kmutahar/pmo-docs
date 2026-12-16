@@ -42,7 +42,7 @@ A goal's acceptance criteria are in `goals` (`acceptance`, `accepted_by`, `accep
 ## Meeting agenda
 
 1. Ask for the meeting date if it is not given; ask nothing else first.
-2. Draft `meeting-agenda` (`references/draft.md`; `where.py meeting-agenda --as-of <meeting date>` gives the path). The template comments say which entries each table takes. Change no register.
+2. Draft `meeting-agenda` (`references/draft.md`): `generate.py meeting-agenda --as-of <meeting date>` pre-fills `Decisions needed`, `Open actions`, `Overdue tasks and milestones` and `High risks` with `Minutes` set to `not set`; fill `{{title}}`, `Purpose`, `Attendees` and any user-given minutes. Change no register.
 3. Give minutes per item only from the meeting length or the times the user states; otherwise write "not set".
 
 ## Meeting minutes
@@ -68,7 +68,7 @@ Trigger: the user says the project is ending or asks for the end report.
 
 1. List what is still open with `docs_audit.py --closing` (read-only; open tasks, actions, changes and decisions, goals without `accepted_on`, open risks and issues with no `handed_to`, drafts, stale documents). Show the counts and ask, per group, whether each item is done, dropped or deferred. Never change an entry unasked (`references/track.md`).
 2. Ask for what the registers do not hold, one group at a time: final dates for the milestones, final spend per budget item with no `actual`, contract and vendor close-out, who takes over each residual risk or issue (after a yes, write it to the entry's `handed_to` as a role or team; `references/track.md`), which people are released, which environments are retired or kept and which `schedule` entries in `pmo/config.yaml` are stopped or paused (one row each in `## Team and environments`). Anything not given is written as `not recorded`.
-3. Draft `project-closure` (`references/draft.md`; `where.py project-closure --title "Project closure"` gives the path). Results for objectives and goals come from the registers; a goal is met only when `accepted_on` is set. Compute a variance only from two given figures.
+3. Draft `project-closure` (`references/draft.md`): `generate.py project-closure` pre-fills `Objectives and goals`, `Schedule`, `Budget`, `Changes`, `Dropped or deferred`, `Residual risks and issues` and `Team and environments` from the registers; fill `Summary`, `Contract and vendor close-out` and any user-given final dates, spend, disposition reasons or release/retirement dates. A goal is met only when `accepted_on` is set. Compute a variance only from two given figures.
 4. Leave Sign-off blank (`SKILL.md`, Working rules: never sign for a person). Offer a `retrospective` or `lessons-learned` next.
 
 ## Handover plan
@@ -77,7 +77,7 @@ Trigger: the project is nearing its end and the user asks for the handover or tr
 
 1. Pre-fill what the registers hold: one custody row per accepted goal and finished deliverable task (Accepted is `no` until the user says operations accepted it), one environment row per `environments` entry (current owner role from its `owner`), support roles from `roster` and `teams`. Anything else is `not recorded`.
 2. Ask, one group at a time, for what the registers do not hold: the custodian team per deliverable, runbooks and training, the support model and escalation roles, the hypercare dates and exit criteria, who owns each environment next.
-3. Draft `handover-plan` (`references/draft.md`; `where.py handover-plan --title "Handover plan"` gives the path). Names and roles only. A credential the user offers is refused and never written (`SKILL.md`, Working rules: No credentials).
+3. Draft `handover-plan` (`references/draft.md`): `generate.py handover-plan` pre-fills `Deliverables custody` and `Environment and access ownership`; fill `Summary`, custodian teams, locations, runbooks, training, support model, hypercare and new owner roles. Names and roles only. A credential the user offers is refused and never written (`SKILL.md`, Working rules: No credentials).
 4. Leave Operations acceptance sign-off blank (`SKILL.md`, Working rules: never sign for a person).
 
 ## Lessons learned

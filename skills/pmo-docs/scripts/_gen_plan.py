@@ -1,4 +1,4 @@
-"""Planning and executing document generators (project-plan, scope-wbs, work-order, stage-plan, capacity-plan, go-live-plan)."""
+"""Planning and executing document generators (project-plan, scope-wbs, work-order, stage-plan, capacity-plan, go-live-plan, weekly-plan, roadmap, quality-plan)."""
 import re
 
 import pmo_common as pc
@@ -6,6 +6,7 @@ from _gen_common import (
     Ctx,
     Filled,
     _budget_amounts,
+    _id_cell,
     _open_entries,
     _owner_slugs,
     _window_months,
@@ -741,6 +742,259 @@ def generate_go_live_plan(ctx: Ctx) -> Filled:
             "Milestones": ctx.md_table(["ID", "Milestone", "Due", "Owner", "Status", "Exit criteria"], ms_rows).strip(),
             "Open and blocking tasks": ctx.md_table(["ID", "Task", "Owner", "Priority", "Due", "Status", "Depends on"], task_rows).strip(),
             "Smoke verification steps": ctx.md_table(["ID", "Test", "Kind", "Expected", "Owner", "Status"], test_rows).strip(),
+        },
+        slots={},
+        notes=notes,
+    )
+
+
+@generator("weekly-plan")
+def generate_weekly_plan(ctx: Ctx) -> Filled:
+    w_start, w_end = ctx.window
+    month = majority_month(ctx.window)
+    sort_key = task_sort_key_for(ctx.cfg)
+    waiting = waiting_on_map(ctx)
+    open_tasks = _open_entries(ctx, "tasks")
+
+    # Plan by person: open tasks in progress, due on or before week end (including overdue), or undated in this month
+    week_tasks = []
+    carried = []
+    for t in open_tasks:
+        d = pc.to_date(t.get("due"))
+        if d is not None and d < w_start:
+            carried.append(t)
+            week_tasks.append(t)
+        elif t.get("status") == "in-progress" or (d is not None and d <= w_end) or (d is None and t.get("period") == month):
+            week_tasks.append(t)
+
+    cap_lookup = {}
+    for c in ctx.data.get("capacity", []):
+        if c.get("person") and c.get("period"):
+            cap_lookup[(str(c.get("person")).strip(), str(c.get("period")).strip())] = c
+
+    by_person: dict[str | None, list[dict]] = {}
+    for t in week_tasks:
+        owners = _owner_slugs(t.get("owner")) or [None]
+        for slug in owners:
+            by_person.setdefault(slug, []).append(t)
+
+    roster_order = [r.get("slug") for r in ctx.data.get("roster", []) if isinstance(r, dict) and r.get("slug")]
+    ordered_owners = [s for s in roster_order if s in by_person]
+    ordered_owners += sorted(s for s in by_person if s is not None and s not in set(roster_order))
+    if None in by_person:
+        ordered_owners.append(None)
+
+    person_blocks = []
+    for slug in ordered_owners:
+        who = ctx.t("unassigned") if slug is None else ctx.person(slug)
+        cap = cap_lookup.get((slug, month)) if slug is not None else None
+        wd = cap.get("working_days") if cap else None
+        ld = cap.get("leave_days") if cap else None
+        if pc.is_number(wd) and pc.is_number(ld):
+            heading = ctx.t("{name} - capacity {days} days", name=pc.inline(who), days=ctx.fmt_amount(wd - ld))
+        else:
+            heading = ctx.t("{name} - capacity {days}", name=pc.inline(who), days=ctx.t("not provided"))
+        rows = []
+        for t in sorted(by_person[slug], key=sort_key):
+            tid = t.get("id", "")
+            waits = waiting.get(tid) or []
+            raw_note = str(t.get("notes") or "").strip()
+            blk = ctx.t("blocked by {ids}", ids=format_id_list(waits, ctx.i18n)) if waits else ""
+            if raw_note and blk:
+                note_cell = f"{raw_note}; {blk}"
+            elif blk:
+                note_cell = blk
+            elif raw_note:
+                note_cell = raw_note
+            else:
+                note_cell = ctx.t("not recorded")
+            rows.append([
+                _id_cell(t, ctx),
+                t.get("title") or ctx.t("not recorded"),
+                ctx.enum("priority_order", t.get("priority"), "not set"),
+                str(t.get("due")) if t.get("due") else ctx.t("not set"),
+                note_cell,
+            ])
+        table = ctx.md_table(["ID", "Task", "Priority", "Due", "Notes"], rows).strip()
+        person_blocks.append(f"### {heading}\n\n{table}")
+
+    plan_body = "\n\n".join(person_blocks) if person_blocks else f"- {ctx.t('None')}"
+
+    carried_lines = []
+    for t in sorted(carried, key=sort_key):
+        tid = t.get("id", "")
+        title = t.get("title") or ctx.t("not recorded")
+        waits = waiting.get(tid) or []
+        due_str = str(t.get("due")) if t.get("due") else ctx.t("not set")
+        if waits:
+            blk = ctx.t("blocked by {ids}", ids=format_id_list(waits, ctx.i18n))
+            carried_lines.append(f"- {pc.inline(title)} `{tid}` - {due_str} ({blk})")
+        else:
+            carried_lines.append(f"- {pc.inline(title)} `{tid}` - {due_str}")
+    carried_body = "\n".join(carried_lines) if carried_lines else f"- {ctx.t('None')}"
+
+    action_rows = []
+    for a in sorted(
+        (a for a in _open_entries(ctx, "actions") if (d := pc.to_date(a.get("due"))) is not None and d <= w_end),
+        key=lambda a: (str(a.get("due") or ""), id_number(a.get("id"))),
+    ):
+        action_rows.append([
+            _id_cell(a, ctx),
+            a.get("text") or ctx.t("not recorded"),
+            ctx.person(a.get("owner")),
+            str(a.get("due")) if a.get("due") else ctx.t("not set"),
+        ])
+
+    return Filled(
+        values={"first day": str(w_start), "last day": str(w_end)},
+        sections={
+            "Plan by person": plan_body,
+            "Carried over from last week": carried_body,
+            "Actions due": ctx.md_table(["ID", "Action", "Owner", "Due"], action_rows).strip(),
+        },
+        slots={},
+        notes=[],
+    )
+
+
+@generator("roadmap")
+def generate_roadmap(ctx: Ctx) -> Filled:
+    w_start, w_end = ctx.window
+    month = majority_month(ctx.window)
+    goal_closed = set(pc.statuses(ctx.cfg, "goals", "closed"))
+    now_goals = []
+    for g in ctx.data.get("goals", []):
+        d = pc.to_date(g.get("due"))
+        if g.get("period"):
+            if g.get("period") == month:
+                now_goals.append(g)
+        elif (d is not None and w_start <= d <= w_end) or g.get("status") not in goal_closed:
+            now_goals.append(g)
+    now_goals.sort(key=lambda g: (not g.get("due"), str(g.get("due") or ""), id_number(g.get("id"))))
+    now_rows = [
+        [
+            _id_cell(g, ctx),
+            g.get("title") or ctx.t("not recorded"),
+            ctx.person(g.get("owner")),
+            str(g.get("due")) if g.get("due") else ctx.t("not set"),
+            ctx.enum("task_status", g.get("status"), "not recorded"),
+        ]
+        for g in now_goals
+    ]
+
+    milestones = sorted(
+        ctx.data.get("milestones", []),
+        key=lambda m: (not m.get("due"), str(m.get("due") or ""), id_number(m.get("id"))),
+    )
+    notes = []
+    ms_rows = []
+    for m in milestones:
+        mid = m.get("id")
+        if not m.get("owner"):
+            notes.append(f"milestone {mid} has no owner")
+        if not m.get("due"):
+            notes.append(f"milestone {mid} has no due date")
+        if not m.get("exit_criteria"):
+            notes.append(f"milestone {mid} has no exit criteria")
+        ms_rows.append([
+            _id_cell(m, ctx),
+            m.get("title") or ctx.t("not recorded"),
+            ctx.person(m.get("owner")),
+            str(m.get("due")) if m.get("due") else ctx.t("not set"),
+            m.get("exit_criteria") or ctx.t("not set"),
+            format_id_list(m.get("depends_on"), ctx.i18n),
+            ctx.enum("task_status", m.get("status"), "not recorded"),
+        ])
+
+    return Filled(
+        values={},
+        sections={
+            "Now ({{period}})": ctx.md_table(["ID", "Item", "Owner", "Target", "Status"], now_rows).strip(),
+            "Milestones": ctx.md_table(["ID", "Milestone", "Owner", "Due", "Exit criteria", "Depends on", "Status"], ms_rows).strip(),
+        },
+        slots={},
+        notes=notes,
+    )
+
+
+@generator("quality-plan")
+def generate_quality_plan(ctx: Ctx) -> Filled:
+    tests = ctx.data.get("tests", [])
+    kind_order = ctx.cfg.get("vocab", {}).get("test_kind") or []
+    counts: dict[str, list[int]] = {}
+    for tst in tests:
+        k = str(tst.get("kind") or "").strip() or "not set"
+        pair = counts.setdefault(k, [0, 0])
+        pair[0] += 1
+        if tst.get("status") == "failed":
+            pair[1] += 1
+    ordered_kinds = [k for k in kind_order if k in counts]
+    ordered_kinds += sorted(k for k in counts if k not in ordered_kinds and k != "not set")
+    if "not set" in counts:
+        ordered_kinds.append("not set")
+    level_rows = [
+        [
+            ctx.t("not set") if k == "not set" else ctx.enum("test_kind", k),
+            ctx.num(counts[k][0]),
+            ctx.num(counts[k][1]),
+            "{{purpose}}",
+        ]
+        for k in ordered_kinds
+    ]
+
+    env_rows = []
+    for e in sorted(ctx.data.get("environments", []), key=lambda x: id_number(x.get("id"))):
+        eid = e.get("id")
+        ename = pc.inline(e.get("name") or ctx.t("not recorded"))
+        env_rows.append([
+            f"`{eid}` {ename}" if eid else ename,
+            ctx.enum("environment_kind", e.get("kind"), "not set"),
+            e.get("notes") or ctx.t("not recorded"),
+            ctx.person(e.get("owner")),
+        ])
+
+    goal_rows = []
+    for g in sorted(ctx.data.get("goals", []), key=lambda x: id_number(x.get("id"))):
+        goal_rows.append([
+            _id_cell(g, ctx),
+            g.get("title") or ctx.t("not recorded"),
+            g.get("acceptance") or ctx.t("not set"),
+            ctx.person(g.get("accepted_by")),
+        ])
+
+    tests_by_req: dict[str, list[str]] = {}
+    for tst in sorted(tests, key=lambda x: id_number(x.get("id"))):
+        req = tst.get("requirement")
+        tid = tst.get("id")
+        if not tid or not req:
+            continue
+        for rid in (req if isinstance(req, list) else [req]):
+            if rid:
+                tests_by_req.setdefault(str(rid), []).append(str(tid))
+
+    notes = []
+    req_rows = []
+    untested = []
+    for r in sorted(ctx.data.get("requirements", []), key=lambda x: id_number(x.get("id"))):
+        rid = r.get("id")
+        linked = tests_by_req.get(str(rid), []) if rid else []
+        if not linked and rid:
+            untested.append(str(rid))
+        req_rows.append([
+            _id_cell(r, ctx),
+            r.get("title") or ctx.t("not recorded"),
+            format_id_list(linked, ctx.i18n),
+        ])
+    if untested:
+        notes.append(f"{len(untested)} requirements have no linked test: {', '.join(untested)}")
+
+    return Filled(
+        values={},
+        sections={
+            "Test levels": ctx.md_table(["Test kind", "Tests", "Failing", "Purpose"], level_rows).strip(),
+            "Environments": ctx.md_table(["Environment", "Kind", "Used for", "Owner"], env_rows).strip(),
+            "Deliverable acceptance criteria": ctx.md_table(["Goal", "Deliverable", "Acceptance", "Accepted by"], goal_rows).strip(),
+            "Requirements and tests": ctx.md_table(["Requirement", "Title", "Tests"], req_rows).strip(),
         },
         slots={},
         notes=notes,

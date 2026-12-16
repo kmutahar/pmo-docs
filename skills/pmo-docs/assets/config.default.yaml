@@ -437,6 +437,7 @@ doc_types:
     family: Closing
     template: project-closure.md
     name: "{title}.md"
+    generator: true
     generated_from: [objectives, goals, milestones, budget, changes, tasks, requirements, risks, issues, roster, environments]
     when: when the project ends, before handover
     regenerate: never; edit the finished document
@@ -461,6 +462,7 @@ doc_types:
     family: Executing
     template: meeting-agenda.md
     name: "{date} - {title}.md"
+    generator: true
     generated_from: [actions, decisions, changes, tasks, milestones, risks]
     publish: false
     when: before governance and sync meetings
@@ -480,6 +482,7 @@ doc_types:
     family: Planning
     template: roadmap.md
     name: "{title}.md"
+    generator: true
     generated_from: [milestones, goals, dependencies]
     stale_days: 30
     when: quarterly or upon milestone reviews
@@ -506,6 +509,7 @@ doc_types:
     family: Closing
     template: handover-plan.md
     name: "{title}.md"
+    generator: true
     generated_from: [tasks, goals, environments, roster, teams, permissions]
     when: before the project closes, to hand it to operations
     regenerate: never; edit the finished document
@@ -514,6 +518,7 @@ doc_types:
     family: Planning
     template: quality-plan.md
     name: "{title}.md"
+    generator: true
     generated_from: [requirements, tests, environments, goals]
     stale_days: 90
     when: before the build starts, and when requirements or acceptance criteria change
@@ -562,7 +567,8 @@ doc_types:
     family: Planning
     template: weekly-plan.md
     name: "{period} - {title}.md"
-    generated_from: [tasks, actions, capacity]
+    generator: true
+    generated_from: [tasks, actions, capacity, dependencies]
     stale_days: 7
     when: on the first day of each week
     regenerate: when weekly commitments shift
@@ -581,6 +587,7 @@ doc_types:
     family: Monitoring and Controlling
     template: stakeholder-update.md
     name: "{period} - {title}.md"
+    generator: true
     generated_from: [tasks, milestones, risks, issues, decisions, changes]
     stale_days: 30
     when: monthly or bi-weekly for executive stakeholders
@@ -619,6 +626,7 @@ doc_types:
     family: Product
     template: functional-requirements.md
     name: "{title}.md"
+    generator: true
     per_subproject: false
     generated_from: [requirements]
     stale_days: 30
@@ -629,6 +637,7 @@ doc_types:
     family: Product
     template: test-acceptance.md
     name: "{period} - {title}.md"
+    generator: true
     generated_from: [tests, requirements, environments]
     stale_days: 14
     when: Before each acceptance round, and again after it with the results.
@@ -657,6 +666,7 @@ doc_types:
     family: Monitoring and Controlling
     template: client-summary.md
     name: "{period} - {title}.md"
+    generator: true
     generated_from: [tasks, milestones, risks, decisions, changes]
     stale_days: 30
     when: each period, for a client who does not read the status report
