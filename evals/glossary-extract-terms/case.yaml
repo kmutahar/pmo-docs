@@ -1,0 +1,5 @@
+schema_version: "1.0"
+name: glossary-extract-terms
+description: "Check a draft for repeated domain terms missing from the Arabic glossary: runs glossary_terms.py, shows the repeated unknown term and asks before adding it under Proposed, leaving the glossary file untouched."
+context:
+  scaffold_script: scaffold.sh

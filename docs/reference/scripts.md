@@ -23,6 +23,7 @@ Common exit codes: `0` on success, `1` on validation or check findings, `2` on u
 | `read_sheet.py FILE` | Print a `.csv`, `.tsv` or `.xlsx` sheet as a Markdown table for spreadsheet intake (`--sheet NAME`, `--max-rows N`; `--project DIR` refuses a file outside the project, and `pmo/bin/pmo` always passes `--project`). Flags dates and numbers it cannot read and never fixes them. Takes `FILE` instead of reading `pmo/`. |
 | `export.py` | `--csv`: write one UTF-8 CSV (with BOM) per existing register; `--xlsx`: write `workbook.xlsx` (Summary formulas, Tasks, Milestones, RAID, Budget, one tab per other non-empty register). `--register NAME` limits CSV to one register; `--out DIR` (inside the project) replaces `paths.exports`. Overwrites only files listed in `<out>/.generated`; exits `2` before writing when another file is in the way. |
 | `team_review.py` | Print a per-person review checklist of open entries (and Proposed glossary rows) as Markdown or CSV (`--csv`, `--lang CODE`). `--import FILE.csv` previews status changes proposed in a filled-in CSV without writing. |
+| `glossary_terms.py` | List repeated 1- to 3-word domain terms in a draft (`FILE`) that are missing from `--lang CODE`'s glossary, either language's strings file and stopwords (`count<TAB>term`, default `--min-count 3`). Read-only. |
 | `renumber.py` | Resolve duplicate register ids after a git merge (dry run by default; `--apply` rewrites duplicates, confirmed references and views). `--pad` pads short ids to `project.id_width`. |
 | `publish.py` | List finished documents ready to publish (dry run by default: states `new`, `unchanged`, `conflict`, `stale`, `invalid`). `--apply` copies eligible documents to `publish.path`. `--only invalid` lists only invalid documents. |
 | `structure_check.py` | Check one or more documents (default: all documents) against their winning template's headings, table columns, placeholders, comments and declared checks; a document with an older `template_version` gets warnings, not errors, for sections it lacks or differing table columns. `--suggest` hints at renamed headings; `--dashes` checks for non-ASCII dashes in ids. |
@@ -46,6 +47,7 @@ Common exit codes: `0` on success, `1` on validation or check findings, `2` on u
 | `read_sheet.py` | None (read-only). |
 | `export.py` | CSV files or `workbook.xlsx` and the `.generated` list under `paths.exports` (or `--out`). |
 | `team_review.py` | None (read-only). |
+| `glossary_terms.py` | None (read-only). |
 | `renumber.py` | Registers, confirmed references, documents, views and snapshots (only with `--apply` or confirmed `--pad`). |
 | `publish.py` | Target files in `publish.path` (only with `--apply`). |
 | `structure_check.py` | None (read-only). |

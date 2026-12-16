@@ -426,6 +426,9 @@ _Avoid_: localisation, version
 The state of a translation that has the same headings, tables, ids, numbers, list items and ticked boxes as its original (`parity_check.py`).
 _Avoid_: match, sync
 
+**Stopword list**:
+The common words of one language (`assets/i18n/stopwords/<code>.txt`) that the term extractor never starts or ends a term with.
+
 **Translation glossary**:
 The term list of one language: one file with an Approved and a Proposed section. The agent uses the Approved rows and only appends to Proposed.
 _Avoid_: dictionary, term base
