@@ -911,6 +911,16 @@ doc_types:
     generator: true
     when: before a release or cutover to production
     regenerate: when environments, milestones, open tasks or smoke and acceptance tests change
+  sprint-review:
+    title: Sprint review
+    family: Executing
+    template: sprint-review.md
+    name: "{period} - {title}.md"
+    generated_from: [tasks, goals, issues, changes, roster]
+    stale_days: 14
+    generator: true
+    when: at the end of a sprint or period, to review the increment with stakeholders
+    regenerate: when tasks, goals, issues or changes in the period change
 
 # Publishing: copies finished documents after /pmo-docs:publish, or after a yes to the dry-run listing.
 # mode: none (default, nothing is published), folder (a folder inside this project) or repo (the top folder of

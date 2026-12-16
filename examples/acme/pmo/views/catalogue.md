@@ -64,3 +64,4 @@
 | exception-report | Exception report | Monitoring and Controlling | generator | when a tolerance is forecast to be breached | when tasks, budget, risks, issues or changes change | 14 days | yes |
 | acceptance-certificate | Acceptance certificate | Closing | generator | when the customer or sponsor accepts the deliverables | when a goal's acceptance changes | 30 days | yes |
 | go-live-plan | Go-live plan | Executing | generator | before a release or cutover to production | when environments, milestones, open tasks or smoke and acceptance tests change | 14 days | yes |
+| sprint-review | Sprint review | Executing | generator | at the end of a sprint or period, to review the increment with stakeholders | when tasks, goals, issues or changes in the period change | 14 days | yes |

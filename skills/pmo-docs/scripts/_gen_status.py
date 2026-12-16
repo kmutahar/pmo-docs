@@ -1,4 +1,4 @@
-"""Status, delivery, exception, budget and checklist document generators."""
+"""Status, delivery, sprint review, exception, budget and checklist document generators."""
 import calendar
 import datetime
 
@@ -555,4 +555,106 @@ def generate_exception_report(ctx: Ctx) -> Filled:
         values={},
         sections={"Current position": ctx.md_table(["Measure", "Figure"], position).strip(), **_risk_issue_tables(ctx)},
         slots={},
+    )
+
+
+@generator("sprint-review")
+def generate_sprint_review(ctx: Ctx) -> Filled:
+    tasks, notes = period_tasks(ctx)
+    task_done = pc.statuses(ctx.cfg, "tasks", "done")
+    task_closed = pc.statuses(ctx.cfg, "tasks", "closed")
+    sort_key = task_sort_key_for(ctx.cfg)
+
+    delivered = [t for t in tasks if t.get("status") in task_done]
+    dropped = [t for t in tasks if t.get("status") in task_closed and t.get("status") not in task_done]
+    carried = [t for t in tasks if t.get("status") not in task_closed]
+    total = len(tasks)
+    pct = percent(len(delivered), total)
+
+    summary_body = ctx.t(
+        "**Planned:** {total} tasks - **Delivered:** {delivered} ({pct}%) - **Dropped:** {dropped} - **Carried over:** {carried}",
+        total=ctx.num(total),
+        delivered=ctx.num(len(delivered)),
+        pct=ctx.num(pct),
+        dropped=ctx.num(len(dropped)),
+        carried=ctx.num(len(carried)),
+    )
+
+    # Goal progress: every task linked to the goal in any period, dropped ones left out (as in project-plan)
+    task_dropped = set(task_closed) - set(task_done)
+    all_tasks = [t for t in ctx.data.get("tasks", []) if t.get("status") not in task_dropped]
+    goal_rows = []
+    for g in sorted(ctx.data.get("goals", []), key=lambda x: id_number(x.get("id"))):
+        gid = g.get("id")
+        g_tasks = [t for t in all_tasks if t.get("goal") == gid]
+        g_done = sum(1 for t in g_tasks if t.get("status") in task_done)
+        task_progress = f"{ctx.num(g_done)}/{ctx.num(len(g_tasks))}" if g_tasks else ctx.t("none")
+        goal_rows.append([
+            f"`{gid}`" if gid else ctx.t("not set"),
+            g.get("title") or ctx.t("not recorded"),
+            g.get("output") or ctx.t("not recorded"),
+            task_progress,
+            str(g.get("accepted_on")) if g.get("accepted_on") else ctx.t("not accepted"),
+            ctx.enum("task_status", g.get("status"), "not recorded"),
+        ])
+
+    # Completed tasks for the period
+    completed_rows = []
+    for t in sorted(delivered, key=sort_key):
+        tid = t.get("id")
+        completed_rows.append([
+            f"`{tid}`" if tid else ctx.t("not set"),
+            t.get("title") or ctx.t("not recorded"),
+            f"`{t.get('goal')}`" if t.get("goal") else ctx.t("none"),
+            ctx.person(t.get("owner")),
+            ctx.enum("task_status", t.get("status"), "not recorded"),
+        ])
+
+    # Carried-over tasks for the period
+    carried_rows = []
+    for t in sorted(carried, key=sort_key):
+        tid = t.get("id")
+        carried_rows.append([
+            f"`{tid}`" if tid else ctx.t("not set"),
+            t.get("title") or ctx.t("not recorded"),
+            f"`{t.get('goal')}`" if t.get("goal") else ctx.t("none"),
+            ctx.person(t.get("owner")),
+            str(t.get("due")) if t.get("due") else ctx.t("not set"),
+            ctx.enum("task_status", t.get("status"), "not recorded"),
+        ])
+
+    # Open issues and open changes
+    ic_rows = []
+    for i in sorted(_open_entries(ctx, "issues"), key=lambda x: id_number(x.get("id"))):
+        iid = i.get("id")
+        ic_rows.append([
+            f"`{iid}`" if iid else ctx.t("not set"),
+            i.get("title") or ctx.t("not recorded"),
+            ctx.person(i.get("owner")),
+            ctx.enum("issue_status", i.get("status"), "not recorded"),
+        ])
+    change_closed = set(pc.statuses(ctx.cfg, "changes", "closed"))
+    for c in sorted(
+        (e for e in ctx.data.get("changes", []) if e.get("status") not in change_closed),
+        key=lambda x: id_number(x.get("id")),
+    ):
+        cid = c.get("id")
+        ic_rows.append([
+            f"`{cid}`" if cid else ctx.t("not set"),
+            c.get("title") or ctx.t("not recorded"),
+            ctx.t("not set"),  # the changes register has no owner; a requester is not one
+            ctx.enum("change_status", c.get("status"), "not recorded"),
+        ])
+
+    return Filled(
+        values={},
+        sections={
+            "Summary": summary_body,
+            "Goal progress": ctx.md_table(["ID", "Goal", "Output", "Tasks", "Accepted on", "Status"], goal_rows).strip(),
+            "Completed tasks": ctx.md_table(["ID", "Task", "Goal", "Owner", "Status"], completed_rows).strip(),
+            "Carried over": ctx.md_table(["ID", "Task", "Goal", "Owner", "Due", "Status"], carried_rows).strip(),
+            "Open issues and changes": ctx.md_table(["ID", "Title", "Owner", "Status"], ic_rows).strip(),
+        },
+        slots={},
+        notes=notes,
     )

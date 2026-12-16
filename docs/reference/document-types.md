@@ -1,6 +1,6 @@
 # Document types reference
 
-This page specifies all 60 built-in doc types grouped by `family` (the five PMI process group names, plus Product) and lists the 19 doc types backed by `generate.py`. Per-project timing, regeneration notes, staleness windows (`stale_days`), `generated_from` lists and publish flags are rendered into each project's `pmo/views/catalogue.md` from [`config.default.yaml`](../../skills/pmo-docs/assets/config.default.yaml) and `pmo/config.yaml`.
+This page specifies all 61 built-in doc types grouped by `family` (the five PMI process group names, plus Product) and lists the 20 doc types backed by `generate.py`. Per-project timing, regeneration notes, staleness windows (`stale_days`), `generated_from` lists and publish flags are rendered into each project's `pmo/views/catalogue.md` from [`config.default.yaml`](../../skills/pmo-docs/assets/config.default.yaml) and `pmo/config.yaml`.
 
 ## Naming and period conventions
 
@@ -68,8 +68,9 @@ The ten management plans (`risk-` through `configuration-management-plan`) follo
 | `release-notes` | Release notes | `{period} - {title}.md` | agent |
 | `meeting-agenda` | Meeting agenda | `{date} - {title}.md` | agent |
 | `go-live-plan` | Go-live plan | `{title}.md` | generator |
+| `sprint-review` | Sprint review | `{period} - {title}.md` | generator |
 
-`go-live-plan` pre-fills environments, milestones, open and blocking tasks, and smoke and acceptance tests from the registers; the agent completes the freeze window, go/no-go readiness checklist, cutover sequence, rollback criteria and launch communications.
+`go-live-plan` pre-fills environments, milestones, open and blocking tasks, and smoke and acceptance tests from the registers; the agent completes the freeze window, go/no-go readiness checklist, cutover sequence, rollback criteria and launch communications. `sprint-review` pre-fills the period's completed and carried-over tasks, goal progress, and open issues and changes; the agent completes the increment demoed, stakeholder feedback and backlog updates.
 
 `client-questions` is the numbered list of the `open` entries of the `questions` register (not sent yet), one section per topic; ask for everything to add the `sent` ones still unanswered. It is never reported stale. It is not published; send it yourself.
 
@@ -125,9 +126,9 @@ Doc types that include `per_subproject: false` in the default config (ready to e
 
 ## Generators
 
-The 19 doc types with `generator: true` in [`config.default.yaml`](../../skills/pmo-docs/assets/config.default.yaml):
+The 20 doc types with `generator: true` in [`config.default.yaml`](../../skills/pmo-docs/assets/config.default.yaml):
 
-`acceptance-certificate`, `benefits-review`, `budget-report`, `capacity-plan`, `decision-log`, `defect-gap-report`, `delivery-report`, `exception-report`, `gate-review`, `go-live-plan`, `lessons-learned`, `project-plan`, `raci-matrix`, `scope-wbs`, `stage-plan`, `stakeholder-plan`, `status-report`, `team-checklist`, `work-order`.
+`acceptance-certificate`, `benefits-review`, `budget-report`, `capacity-plan`, `decision-log`, `defect-gap-report`, `delivery-report`, `exception-report`, `gate-review`, `go-live-plan`, `lessons-learned`, `project-plan`, `raci-matrix`, `scope-wbs`, `sprint-review`, `stage-plan`, `stakeholder-plan`, `status-report`, `team-checklist`, `work-order`.
 
 Set `doc_types.<type>.generator: null` in `pmo/config.yaml` to disable the generator for a doc type.
 

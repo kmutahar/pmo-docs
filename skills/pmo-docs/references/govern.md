@@ -51,6 +51,11 @@ A goal's acceptance criteria are in `goals` (`acceptance`, `accepted_by`, `accep
 2. Register them: a `MTG-` entry, the `DEC-` entries and the `ACT-` entries (`references/track.md`). Link the minutes in `minutes_doc` once drafted.
 3. Draft `meeting-minutes` (`references/draft.md`; `where.py meeting-minutes --as-of <meeting date> --title "Meeting minutes <MTG-id>"` gives the path). Every decision and action carries its id.
 
+## Sprint review
+
+1. Draft `sprint-review` (`references/draft.md`): `generate.py sprint-review <period>` (add `--week` for a weekly sprint) pre-fills `## Summary`, `## Goal progress`, `## Completed tasks`, `## Carried over` and `## Open issues and changes` from `tasks`, `goals`, `issues`, `changes` and `roster`. If the document already exists, follow `references/draft.md` step 6.
+2. Fill `## Increment demoed`, `## Stakeholder feedback` and `## Backlog updates` from the registers and what the user states (never invent feedback or demoed work; committed scope, priority, owner or date changes need a change request). Put any `note:` lines from `generate.py` into `## Open questions`.
+
 ## Retrospective
 
 1. Start from facts. Offer to draft `delivery-report` first.

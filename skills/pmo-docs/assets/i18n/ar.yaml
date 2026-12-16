@@ -272,13 +272,20 @@ strings:
   "Who is affected": "المتأثرون"
   "Who this guide is for": "لمن هذا الدليل"
   "Work breakdown": "تجزئة العمل"
+  "Backlog updates": "تحديثات قائمة الأعمال"
+  "Carried over": "المهام المرحّلة"
+  "Completed tasks": "المهام المكتملة"
   "Cutover sequence": "تسلسل الانتقال للتشغيل"
   "Freeze window": "فترة التجميد"
   "Go/no-go readiness checklist": "قائمة التحقق من جاهزية الإطلاق"
+  "Goal progress": "تقدّم الأهداف"
+  "Increment demoed": "الزيادة المعروضة"
   "Launch communications": "اتصالات الإطلاق"
   "Open and blocking tasks": "المهام المفتوحة والمحجوبة"
+  "Open issues and changes": "المشكلات والتغييرات المفتوحة"
   "Rollback criteria and trigger": "معايير التراجع ومحفّزاته"
   "Smoke verification steps": "خطوات التحقق الأولي"
+  "Stakeholder feedback": "ملاحظات أصحاب المصلحة"
 
   # Label lines and sentences with values
   "**Absent:** {{absent}}": "**الغائبون:** {{absent}}"
@@ -414,6 +421,7 @@ strings:
   "Weekly plan - {{project}}": "الخطة الأسبوعية - {{project}}"
   "Work order - {{title}}": "أمر عمل - {{title}}"
   "Go-live plan - {{project}}": "خطة الإطلاق - {{project}}"
+  "Sprint review - {{project}}": "مراجعة السبرنت - {{project}}"
 
   # Columns, labels, views, reports and common words
   "Acceptance criteria": "معايير القبول"

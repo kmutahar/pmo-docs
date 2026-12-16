@@ -35,7 +35,7 @@ Work from the project root (the folder that holds `pmo/`). From a subfolder, go 
 | to add a language | `references/extend.md` |
 | to export registers to CSV or a spreadsheet | `scripts/export.py` (Scripts); write nothing else |
 | discovery notes, a project proposal, a feasibility study, a business case, a benefits management plan, a project plan, charter, stakeholder plan, roadmap, weekly plan, capacity plan, quality plan, budget report, team checklist, a management plan (risk, scope, requirements, schedule, cost, resource, communications, procurement, change or configuration), a statement of work, a product description, a development approach or a go-live plan | `references/plan.md` |
-| a change request, decision, sign-off, definition of done, gate review (end-stage report), exception report, acceptance certificate, meeting agenda, minutes, retrospective, project kickoff, RACI matrix, project closure, handover plan, benefits review or lessons learned document, or to promote a pre-project after a Go decision | `references/govern.md` |
+| a change request, decision, sign-off, definition of done, gate review (end-stage report), exception report, acceptance certificate, meeting agenda, minutes, sprint review, retrospective, project kickoff, RACI matrix, project closure, handover plan, benefits review or lessons learned document, or to promote a pre-project after a Go decision | `references/govern.md` |
 | a new doc type, register, recipe, template override or config change | `references/extend.md` |
 | `weekly-status` | `references/weekly-status.md` |
 | `monthly-status` | `references/monthly-status.md` |

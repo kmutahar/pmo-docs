@@ -416,6 +416,10 @@ _Avoid_: sign-off sheet, completion certificate
 The `go-live-plan` document (Executing family) for a release or production cutover: `generate.py` pre-fills environments, milestones, open and blocking tasks, and smoke and acceptance tests from the registers, and the agent completes the freeze window, go/no-go readiness checklist, cutover sequence, rollback criteria and trigger, and launch communications.
 _Avoid_: cutover plan, launch plan, release checklist
 
+**Sprint review**:
+The `sprint-review` document (Executing family) for one period: `generate.py` pre-fills the period's completed and carried-over tasks, goal progress, and open issues and changes from the registers, and the agent completes the increment demoed, stakeholder feedback and backlog updates.
+_Avoid_: demo notes, iteration review
+
 ## Languages
 
 **Language**:
