@@ -28,6 +28,21 @@ import pmo_common as pc  # noqa: E402
 import structure_check  # noqa: E402
 
 
+def _expand_layout(raw_layout: str, rel: str, ty: str, fm: dict) -> str:
+    """Expand {period} in a publish.layout value from front matter, refusing missing or unsafe values."""
+    if "{period}" not in raw_layout:
+        return raw_layout
+    raw_period = fm.get("period")
+    if raw_period is None or isinstance(raw_period, (dict, list, bool)):
+        raise ValueError(f"{rel}: publish.layout for {ty!r} uses {{period}} but front matter has no period")
+    period = str(raw_period).strip()
+    if not period:
+        raise ValueError(f"{rel}: publish.layout for {ty!r} uses {{period}} but front matter has no period")
+    if period in (".", "..") or ".." in period or "/" in period or "\\" in period or os.path.isabs(period) or "\x00" in period:
+        raise ValueError(f"{rel}: unsafe period {period!r} for publish.layout")
+    return raw_layout.replace("{period}", period)
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     pc.add_project_arg(ap)
@@ -118,6 +133,7 @@ def main(argv=None) -> int:
     doc_types = cfg.get("doc_types", {})
     candidates = []
     target_rel_of = {}  # source rel -> path under the target: publish.layout subfolder and publish.name_prefix_by_lang prefix applied
+    layout_errors = []
     drafts_count = 0
     excluded_count = 0
 
@@ -143,10 +159,22 @@ def main(argv=None) -> int:
         if not ty or ty not in doc_types:
             continue
 
+        raw_layout = layout.get(ty, "")
+        try:
+            expanded_layout = _expand_layout(raw_layout, rel, ty, fm)
+        except ValueError as e:
+            layout_errors.append(str(e))
+            continue
+
         candidates.append((rel, f))
         folder, name = os.path.split(rel)
         lang = fm.get("lang") if isinstance(fm.get("lang"), str) else pc.languages(cfg)["draft"]
-        target_rel_of[rel] = (Path(layout.get(ty, "")) / folder / (prefixes.get(lang, "") + name)).as_posix()
+        target_rel_of[rel] = (Path(expanded_layout) / folder / (prefixes.get(lang, "") + name)).as_posix()
+
+    if layout_errors:
+        for err in layout_errors:
+            print(f"ERROR {err}", file=sys.stderr)
+        return 2
 
     # Classify candidates
     classified = []

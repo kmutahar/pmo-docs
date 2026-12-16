@@ -169,7 +169,7 @@ Controls where `publish.py` (and `/pmo-docs:publish`) copies finished documents.
 | `publish.mode` | string | `none`, `folder` or `repo`. |
 | `publish.path` | string or `null` | Publish target folder. Required when `mode` is `folder` or `repo`. |
 | `publish.url` | string or `null` | Optional web URL prefix printed alongside published paths. |
-| `publish.layout` | map (`type: subfolder`) | Maps a doc type id to a subfolder inside `publish.path`. Unlisted types go to the top level. |
+| `publish.layout` | map (`type: subfolder`) | Maps a doc type id to a subfolder inside `publish.path`. Values may contain `{period}`, expanded from the document's front matter `period` (must be a safe folder segment; a missing or unsafe `period` exits `2`). Unlisted types go to the top level. |
 | `publish.name_prefix_by_lang` | map (`code: prefix`) | Filename prefix added to published copies per language code (for example `en: "EN - "`). |
 
 ## `schedule`

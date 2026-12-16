@@ -21,7 +21,7 @@ Set `publish` in `pmo/config.yaml` to match where published copies should land:
     path: ../company-docs-repo
     url: https://docs.example.com/acme
   ```
-- **Optional organisation:** add `publish.layout` to route specific doc types into subfolders (for example `decision-log: governance`), or `publish.name_prefix_by_lang` to prefix published filenames by language (for example `en: "EN - "`).
+- **Optional organisation:** add `publish.layout` to route specific doc types into subfolders (for example `decision-log: governance`, or `status-report: "reports/{period}"` to group by the document's front matter `period`; a document without `period` under a `{period}` layout stops the run with exit `2`), or `publish.name_prefix_by_lang` to prefix published filenames by language (for example `en: "EN - "`).
 - **Exclude internal doc types:** set `doc_types.<type>.publish: false` (already the default for `overdue-report`, `docs-audit-report`, `client-questions` and `meeting-agenda`).
 
 Validate the updated config with `pmo/bin/pmo render_views --check`.

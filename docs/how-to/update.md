@@ -57,6 +57,7 @@ If `render_views` then reports errors, see Troubleshooting. A register whose `fi
 ### Changes to check after updating to 1.10
 
 - **Localized generators and templates:** `generate.py` and `where.py <type> --template` now write in the draft language when a strings file exists (for example `ar`). Projects that previously set `generator: null` and maintained hand-translated template overrides in `pmo/templates/` keep working unchanged; you may remove those `generator: null` lines and heading-only overrides to switch to the built-in generators.
+- **`{period}` in `publish.layout`:** `publish.layout` subfolders may now include `{period}` (expanded from each document's front matter `period`). Layouts without `{period}` are unchanged; a finished document without `period` under a `{period}` layout is listed and exits `2` rather than publishing to a flat path.
 
 ### Changes to check after updating to 1.9
 

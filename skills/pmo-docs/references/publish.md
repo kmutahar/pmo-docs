@@ -12,7 +12,7 @@ Copies finished documents to the configured folder or git repository. With the p
 
 Use `pmo/bin/pmo publish [--as-of YYYY-MM-DD]` wherever the steps say `python3 ${CLAUDE_SKILL_DIR}/scripts/publish.py`; the flags are the same, and the launcher form only changes the command. Explain each listing line in plain words (`new`, `unchanged`, `stale`, `conflict`, `stale, conflict`, `invalid`, plus `drafts:` and `excluded:`). Never run `--apply` without a yes to that listing in this conversation (step 3).
 
-`publish.layout` and `publish.name_prefix_by_lang` (`references/conventions.md`) change where a copy lands in the target: the listing's `REL` stays the source path, and the copy goes to the type's subfolder with the language's prefix on the file name. Both default to empty, so a copy keeps its source path.
+`publish.layout` and `publish.name_prefix_by_lang` (`references/conventions.md`) change where a copy lands in the target: the listing's `REL` stays the source path, and the copy goes to the type's subfolder (with `{period}` expanded from the document's front matter `period`, if used) with the language's prefix on the file name. A document without `period` or with an unsafe `period` under a `{period}` layout stops the run with exit 2 (shown in the dry run first). Both default to empty, so a copy keeps its source path.
 
 ## Steps
 

@@ -812,6 +812,57 @@ class Publish(unittest.TestCase):
         self.assertIn("copied: Other.md", out)
         self.assertIn("uncopied: Decision log.md (stale, conflict: pass --include Decision log.md and --overwrite Decision log.md)", out)
 
+    def test_layout_period_expands_monthly_and_weekly(self):
+        self.set_config(
+            'publish:\n  mode: folder\n  path: published\n  url: https://docs.example.com\n'
+            '  layout: {decision-log: "archive/{period}"}\n'
+        )
+        (self.docs / "Decision log.ar.md").unlink()
+        monthly = self.finish_decision_log()
+        monthly_text = monthly.read_text(encoding="utf-8").replace("status: finished", 'period: "2026-03"\nstatus: finished', 1)
+        monthly.write_text(monthly_text, encoding="utf-8")
+        weekly = self.docs / "Weekly decision log.md"
+        weekly.write_text(monthly_text.replace('period: "2026-03"', 'period: "2026-W10"', 1), encoding="utf-8")
+
+        code, out, err = run(self.root)
+        self.assertEqual(code, 0, err)
+        self.assertIn("url: https://docs.example.com/archive/2026-03/Decision%20log.md", out)
+        self.assertIn("url: https://docs.example.com/archive/2026-W10/Weekly%20decision%20log.md", out)
+
+        code, out, err = run(self.root, "--apply")
+        self.assertEqual(code, 0, err)
+        self.assertTrue((self.root / "published/archive/2026-03/Decision log.md").is_file())
+        self.assertTrue((self.root / "published/archive/2026-W10/Weekly decision log.md").is_file())
+
+        code, out, err = run(self.root)
+        self.assertEqual(code, 0, err)
+        self.assertIn("unchanged: Decision log.md", out)
+        self.assertIn("unchanged: Weekly decision log.md", out)
+
+    def test_layout_period_missing_lists_document_and_exits_2(self):
+        self.set_config('publish:\n  mode: folder\n  path: published\n  layout: {decision-log: "archive/{period}"}\n')
+        self.finish_decision_log()
+        for args in ((), ("--apply",)):
+            code, _, err = run(self.root, *args)
+            self.assertEqual(code, 2, args)
+            self.assertIn("Decision log.md", err)
+            self.assertIn("no period", err)
+        self.assertFalse((self.root / "published").exists())
+
+    def test_layout_period_unsafe_values_refused(self):
+        self.set_config('publish:\n  mode: folder\n  path: published\n  layout: {decision-log: "archive/{period}"}\n')
+        f = self.finish_decision_log()
+        base = f.read_text(encoding="utf-8")
+        for bad in ("../escape", "2026/03", r"2026\03", "/abs", "..", "."):
+            with self.subTest(period=bad):
+                f.write_text(base.replace("status: finished", f'period: "{bad.replace(chr(92), chr(92) * 2)}"\nstatus: finished', 1), encoding="utf-8")
+                for args in ((), ("--apply",)):
+                    code, _, err = run(self.root, *args)
+                    self.assertEqual(code, 2, (bad, args))
+                    self.assertIn("Decision log.md", err)
+                    self.assertIn("unsafe period", err)
+                self.assertFalse((self.root / "published").exists())
+
     def test_help_and_usage_errors(self):
         self.assertEqual(subprocess.run([sys.executable, str(TOOL), "--help"], capture_output=True).returncode, 0)
         self.assertEqual(run(self.root, "--bogus")[0], 2)
