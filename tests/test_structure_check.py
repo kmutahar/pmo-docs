@@ -260,6 +260,23 @@ class StructureCheck(unittest.TestCase):
         draft = GOOD.replace("period: 2026-03\n", "period: 2026-03\neditor: alice\n")
         self.assertEqual(self.run_check(draft), ([], []))
 
+    def test_charter_with_optional_version_passes_and_finish_keeps_it(self):
+        import re
+        import subprocess
+        tpl = (REPO / "skills/pmo-docs/assets/templates/project-charter.md").read_text(encoding="utf-8")
+        charter = re.sub(r"<!--.*?-->", "", tpl, flags=re.S)
+        charter = re.sub(r"\{\{[^}]+\}\}", "value", charter)
+        charter = charter.replace("status: draft\n", 'status: draft\nversion: "1.0"\n', 1)
+        self.assertEqual(self.run_check(charter), ([], []))
+        doc = self.root / "pmo/documents/Project charter.md"
+        doc.write_text(charter, encoding="utf-8")
+        p = subprocess.run(
+            [sys.executable, str(REPO / "skills/pmo-docs/scripts/finish.py"), "--project", str(self.root), "--as-of", "2026-03-15", str(doc)],
+            capture_output=True, text=True, encoding="utf-8",
+        )
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertIn('version: "1.0"', doc.read_text(encoding="utf-8"))
+
 
 if __name__ == "__main__":
     unittest.main()

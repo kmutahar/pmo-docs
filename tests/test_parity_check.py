@@ -252,6 +252,17 @@ class ParityCheck(unittest.TestCase):
         self.assertEqual(code, 2, out)
         self.assertIn("languages.qq", out)
 
+    def test_translation_keeping_version_and_generated_with_passes(self):
+        tf.enable_languages(self.proj, ("xx",))
+        orig = self.orig_text.replace("status: finished\n", 'status: finished\nversion: "1.0"\ngenerated_with: "--as-of 2026-03-15"\n', 1)
+        self.dec_log.write_text(orig, encoding="utf-8")
+        trans_text = tf.make_translation(orig)
+        self.assertIn("version:", trans_text)
+        self.assertIn("generated_with:", trans_text)
+        (self.docs / "Decision log.xx.md").write_text(trans_text, encoding="utf-8")
+        code, out = run(self.proj)
+        self.assertEqual(code, 0, out)
+
 
 if __name__ == "__main__":
     unittest.main()

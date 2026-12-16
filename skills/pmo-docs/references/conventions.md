@@ -56,6 +56,7 @@ Every document starts with YAML front matter.
 | `generated_with` | written by `generate.py`: the flags the document was generated with, always including `--as-of` (for example `"--milestone M-003 --as-of 2026-03-15"`); reused by `generate.py --check FILE` |
 | `code_ref` | documents read from code: the commit hash the code was read at (quoted) |
 | `editor` | the roster slug of the person editing the draft (`SKILL.md`, Documents, Editor) |
+| `version` | optional, free text (never required): a document revision label such as `"1.0"` or `"1.1"` for charters and plans; kept by translations |
 | `covers_from`, `covers_to` | release notes only: where the covered range starts and ends (`references/release-notes.md`) |
 | `based_on` | in a template override only: `<type>@<version>` |
 | `lang`, `dir` | a non-English draft or a translation: its language code and `ltr` or `rtl`. `generate.py` and `where.py --template` write both on non-English drafts; `docs_audit.py` checks that any `lang` on a non-translation matches `languages.draft` and its `dir` matches |
