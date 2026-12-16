@@ -46,8 +46,8 @@ technical:
   stacks: []
   consumers: []
 
-# Sub-projects: the parts of a project that have their own stack or docs folder (for example api, web, mobile).
-# A map of id to {kind, stack, docs_dir}; all three are optional text, docs_dir is a folder inside the project.
+# Sub-projects: the parts of a project that have their own stack, docs folder or repo (for example api, web, mobile).
+# A map of id to {kind, stack, docs_dir, repo}; all four are optional text, docs_dir and repo are folders inside the project.
 # To tag entries, add a `subproject` field to a register and `enums: {subproject: subprojects}` (references/extend.md).
 subprojects: {}
 

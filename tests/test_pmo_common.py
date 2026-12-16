@@ -975,6 +975,10 @@ class ConfigGuards(unittest.TestCase):
             ("doc_types: {decision-log: {stale_days: '30'}}\n", "doc_types.decision-log.stale_days", True),
             ("registers: {tasks: {file: null}}\n", "registers.tasks.file", True),
             ("paths: {templates: null}\n", "paths.templates is missing", False),
+            ("subprojects: {api: {repo: 123}}\n", "subprojects.api.repo", True),
+            ("subprojects: {api: {repo: ''}}\n", "subprojects.api.repo", True),
+            ("subprojects: {api: {repo: '../outside'}}\n", "subprojects.api.repo", True),
+            ("subprojects: {api: {repo: '/abs/path'}}\n", "subprojects.api.repo", True),
         ]
         acme_text = (Path(__file__).resolve().parents[1] / "examples/acme/pmo/config.yaml").read_text(encoding="utf-8")
         for text, key, is_type_error in cases:

@@ -59,6 +59,7 @@ If `render_views` then reports errors, see Troubleshooting. A register whose `fi
 - **Localized generators and templates:** `generate.py` and `where.py <type> --template` now write in the draft language when a strings file exists (for example `ar`). Projects that previously set `generator: null` and maintained hand-translated template overrides in `pmo/templates/` keep working unchanged; you may remove those `generator: null` lines and heading-only overrides to switch to the built-in generators.
 - **`{period}` in `publish.layout`:** `publish.layout` subfolders may now include `{period}` (expanded from each document's front matter `period`). Layouts without `{period}` are unchanged; a finished document without `period` under a `{period}` layout is listed and exits `2` rather than publishing to a flat path.
 - **`generate.py --check FILE` and `generated_with`:** newly generated documents record `generated_with` in front matter so `generate.py --check FILE` can verify generated sections against the registers without writing. Older generated documents without `generated_with` keep working; `--check` exits `2` on them and names the flags to pass when refreshing with `--stdout`.
+- **Snapshot `git_head` and `subprojects.<id>.repo`:** `snapshot.py` now records `git_head` when the project is a git repository, and `git_heads` for any `subprojects.<id>.repo` folder inside the project that is a git repository. Projects outside git omit both keys.
 
 ### Changes to check after updating to 1.9
 

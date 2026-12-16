@@ -224,6 +224,18 @@ def config_type_errors(cfg) -> list[str]:
                 if not isinstance(dec, str) or len(dec) != 1:
                     errors.append(f"languages.{code}.decimal `{dec}` must be a single character")
 
+    subprojects = cfg.get("subprojects")
+    if isinstance(subprojects, dict):
+        for sid, block in subprojects.items():
+            if not isinstance(block, dict):
+                continue
+            if "repo" in block and block["repo"] is not None:
+                rv = block["repo"]
+                if not isinstance(rv, str) or not rv.strip():
+                    errors.append(f"subprojects.{sid}.repo must be non-empty text")
+                elif Path(rv).is_absolute() or BACKSLASH in rv or ".." in Path(rv).parts or ".git" in Path(rv).parts:
+                    errors.append(f"subprojects.{sid}.repo `{rv}` must stay inside the project")
+
     return errors
 
 
@@ -377,6 +389,9 @@ def load_config(root=".", must_exist=True):
             x = get(cfg, lang)
             if x and (Path(x).is_absolute() or is_outside(x)):
                 bad.append(f"languages.{lang}.{k}: {x!r}")
+    for sid, block in (cfg.get("subprojects") or {}).items():
+        if isinstance(block, dict) and isinstance(block.get("repo"), str) and block["repo"].strip() and is_outside(block["repo"]):
+            bad.append(f"subprojects.{sid}.repo: {block['repo']!r}")
     if bad:
         errs.append(f"{f}: these must stay inside the project (no absolute paths, '..', symlinks out or '.git'; register file and view bare file names): {'; '.join(bad)}")
     if errs:

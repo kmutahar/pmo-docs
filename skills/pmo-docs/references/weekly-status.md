@@ -23,7 +23,7 @@ Run as `weekly-status [--week YYYY-Www]`. Produces a draft `status-report` for o
    If a house rule replaces the RAG rule, recompute Overall, its reason and the RAG column of Progress by priority by that rule, and change the RAG line in Notes on data.
 
 4. **Git evidence (optional)**
-   If the user names folders that hold work, read their history for the window (`references/git.md`) and say "local history as of <date>". With none, write in Notes on data that no git evidence was used.
+   If the user names folders that hold work, read their history for the window (`references/git.md`) and say "local history as of <date>". When an earlier snapshot records `git_head` (or `git_heads` for configured `subprojects.<id>.repo` folders), you may use `<previous git_head>..HEAD` for the project repo when the user named it, and `<previous git_heads[id]>..HEAD` per named sub-repo. With none, write in Notes on data that no git evidence was used.
    Match commits to tasks by title, keyword and touched path. Show a list: task id, commits, the status the history suggests. Change no status; update only the entries the user confirms (`references/track.md`). After a confirmed change, run `render_views.py` and refresh the draft's generated sections (`references/draft.md` step 6: the document exists now, so the generator runs with `--stdout`).
 
 5. **Fill what was left**

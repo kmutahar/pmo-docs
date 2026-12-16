@@ -107,6 +107,57 @@ class Snapshot(unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertIn("corrupt snapshot", err)
 
+    def _init_git_repo(self, folder: Path) -> str:
+        env = {
+            **{k: v for k, v in __import__("os").environ.items() if not k.startswith("GIT_")},
+            "GIT_CONFIG_GLOBAL": "/dev/null",
+            "GIT_CONFIG_NOSYSTEM": "1",
+            "GIT_AUTHOR_NAME": "Test User",
+            "GIT_AUTHOR_EMAIL": "t@t.t",
+            "GIT_COMMITTER_NAME": "Test User",
+            "GIT_COMMITTER_EMAIL": "t@t.t",
+        }
+        subprocess.run(["git", "init", str(folder)], check=True, capture_output=True, env=env)
+        (folder / "README.md").write_text("hello\n", encoding="utf-8")
+        subprocess.run(["git", "-C", str(folder), "add", "README.md"], check=True, capture_output=True, env=env)
+        subprocess.run(["git", "-C", str(folder), "commit", "-m", "init"], check=True, capture_output=True, env=env)
+        return subprocess.run(["git", "-C", str(folder), "rev-parse", "HEAD"], check=True, capture_output=True, text=True, env=env).stdout.strip()
+
+    def test_git_head_omitted_outside_git(self):
+        code, out, err = run("snapshot.py", self.root, "--as-of", "2026-03-01")
+        self.assertEqual(code, 0, err)
+        snap = json.loads((self.root / out.strip()).read_text(encoding="utf-8"))
+        self.assertNotIn("git_head", snap)
+        self.assertNotIn("git_heads", snap)
+
+    def test_git_head_recorded_for_project_repo(self):
+        expected = self._init_git_repo(self.root)
+        code, out, err = run("snapshot.py", self.root, "--as-of", "2026-03-01")
+        self.assertEqual(code, 0, err)
+        snap = json.loads((self.root / out.strip()).read_text(encoding="utf-8"))
+        self.assertEqual(snap.get("git_head"), expected)
+        self.assertNotIn("git_heads", snap)
+
+    def test_git_heads_recorded_for_sub_repo_and_skips_non_git(self):
+        proj_head = self._init_git_repo(self.root)
+        api_dir = self.root / "services/api"
+        web_dir = self.root / "services/web"
+        api_dir.mkdir(parents=True)
+        web_dir.mkdir(parents=True)
+        api_head = self._init_git_repo(api_dir)
+
+        cfg = self.root / "pmo/config.yaml"
+        cfg.write_text(
+            cfg.read_text(encoding="utf-8")
+            + "\nsubprojects:\n  api: {repo: services/api}\n  web: {repo: services/web}\n",
+            encoding="utf-8",
+        )
+        code, out, err = run("snapshot.py", self.root, "--as-of", "2026-03-01")
+        self.assertEqual(code, 0, err)
+        snap = json.loads((self.root / out.strip()).read_text(encoding="utf-8"))
+        self.assertEqual(snap.get("git_head"), proj_head)
+        self.assertEqual(snap.get("git_heads"), {"api": api_head})
+
 
 if __name__ == "__main__":
     unittest.main()

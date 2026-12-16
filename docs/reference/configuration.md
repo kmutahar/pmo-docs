@@ -69,7 +69,7 @@ Optional settings read by technical document drafts (`draft-technical.md`).
 
 ## `subprojects`
 
-Optional map of sub-project id (lowercase letters, digits and hyphens) to an object of optional text fields: `{ name, kind, stack, docs_dir }`. `docs_dir` must stay inside the project folder.
+Optional map of sub-project id (lowercase letters, digits and hyphens) to an object of optional text fields: `{ name, kind, stack, docs_dir, repo }`. `docs_dir` and `repo` must stay inside the project folder; when `repo` is a git repository, `snapshot.py` records its `HEAD` commit id under `git_heads`.
 
 `tasks`, `issues` and `requirements` already have an optional `subproject` field bound to `subprojects`. To filter another register, add a `subproject` field to it and bind it with `enums: { subproject: subprojects }` (or `{ from: subprojects, extra: [shared] }`).
 

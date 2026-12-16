@@ -4,13 +4,14 @@
 Usage:
     python3 snapshot.py [--as-of YYYY-MM-DD] [--project ROOT]
 
-Writes <paths.snapshots>/<date>.json (default date: today; a snapshot of the same day is replaced). It holds each register's hash and, for the tasks, risks, issues and actions registers, only each entry's id and status (no titles or other text). Prints the path.
+Writes <paths.snapshots>/<date>.json (default date: today; a snapshot of the same day is replaced). It holds each register's hash, for the tasks, risks, issues and actions registers only each entry's id and status (no titles or other text), and optional git_head / git_heads commit ids when the project or configured subprojects.<id>.repo folders are git repositories. Prints the path.
 
 Exit codes: 0 ok, 2 usage, a config the skill refuses, or a register that cannot be read.
 """
 import argparse
 import datetime
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -25,13 +26,43 @@ from docs_audit import register_hash  # noqa: E402
 TRACKED = ("tasks", "risks", "issues", "actions")
 
 
+def _git_head(folder: Path):
+    """Return the commit SHA at HEAD for a git repository folder, or None."""
+    if not folder.is_dir():
+        return None
+    try:
+        res = subprocess.run(["git", "-C", str(folder), "rev-parse", "HEAD"],
+                             capture_output=True, text=True, encoding="utf-8")
+    except OSError:
+        return None
+    sha = res.stdout.strip()
+    return sha if res.returncode == 0 and sha else None
+
+
 def take(root, cfg, day):
     """The snapshot of the registers as a dict."""
     entries = {}
     for r in TRACKED:
         if r in cfg["registers"]:
             entries[r] = {str(e["id"]): str(e.get("status", "none")) for e in pc.load_register(root, cfg, r) if isinstance(e, dict) and "id" in e}
-    return {"date": str(day), "hashes": {r: register_hash(root, cfg, r) for r in sorted(cfg["registers"])}, "entries": entries}
+    snap = {"date": str(day), "hashes": {r: register_hash(root, cfg, r) for r in sorted(cfg["registers"])}, "entries": entries}
+    root_path = Path(root)
+    if head := _git_head(root_path):
+        snap["git_head"] = head
+    git_heads = {}
+    for sid, block in sorted((cfg.get("subprojects") or {}).items()):
+        if not isinstance(block, dict):
+            continue
+        repo = block.get("repo")
+        if not isinstance(repo, str) or not repo.strip() or pc.outside(root_path, repo):
+            continue
+        sub_dir = (root_path / repo).resolve()
+        if (sub_dir / ".git").exists():
+            if sub_head := _git_head(sub_dir):
+                git_heads[sid] = sub_head
+    if git_heads:
+        snap["git_heads"] = git_heads
+    return snap
 
 
 def changes(root, cfg, as_of):
