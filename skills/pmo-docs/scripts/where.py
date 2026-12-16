@@ -2,8 +2,10 @@
 """Print where a document, its template and its inputs live.
 
 Usage:
-    python3 where.py <type> [period] [--week] [--as-of YYYY-MM-DD] [--hashes] [--title TEXT] [--lang CODE] [--subproject ID] [--project ROOT]
+    python3 where.py <type> [period] [--week] [--as-of YYYY-MM-DD] [--hashes] [--title TEXT] [--lang CODE] [--template] [--subproject ID] [--project ROOT]
     python3 where.py --delta [--as-of YYYY-MM-DD] [--project ROOT]
+
+--template prints the doc type's template in the draft language (or --lang CODE), localized through the strings file when using the skill's default template (a project override prints as written), with `lang` and `dir` in front matter for non-English languages.
 
 --delta needs no type. It prints what changed in the tasks, risks, issues and actions registers since the latest snapshot before the as-of date (snapshot.py writes them): `delta: since DATE`, then `changed_<register>: ID old->new`, `added_<register>: ID status` and `removed_<register>: ID status` lines; or `delta: no snapshot` when there is none.
 
@@ -11,10 +13,11 @@ Usage:
 
 Prints key: value lines, then one `subproject: <id> kind=.. stack=.. docs_dir=..` line per sub-project in the config (unset parts are left out).
 
-Exit codes: 0 ok, 2 usage, a config the skill refuses, or a template that is not UTF-8 text.
+Exit codes: 0 ok, 2 usage, a config the skill refuses, a missing strings file for --template on the skill's template, or a template that is not UTF-8 text.
 """
 import argparse
 import datetime
+import re
 import sys
 from pathlib import Path
 
@@ -39,7 +42,8 @@ def main(argv=None):
     ap.add_argument("--hashes", action="store_true",
                     help="also print source_hashes: the Finish value for the type's generated_from registers and quoted_settings")
     ap.add_argument("--title", help="override the doc type's title in the file name")
-    ap.add_argument("--lang", metavar="CODE", help="language code for a translation")
+    ap.add_argument("--lang", metavar="CODE", help="language code for a translation (or for --template)")
+    ap.add_argument("--template", action="store_true", help="print the template in the draft language (or --lang CODE)")
     ap.add_argument("--vocab", action="store_true", help="print the effective vocabulary (defaults plus the project's overrides): status, level, kind and priority words (no type needed)")
     ap.add_argument("--delta", action="store_true", help="print what changed in the tasks, risks, issues and actions since the latest snapshot (no type needed)")
     ap.add_argument("--subproject", metavar="ID", help="for a per_subproject doc type: the sub-project the document is about")
@@ -82,8 +86,64 @@ def main(argv=None):
     if args.type not in doc_types:
         ap.error(f"unknown doc type {args.type!r}; known types: {', '.join(sorted(doc_types))}")
 
-    if err := pc.subproject_error(cfg, args.type, args.subproject):
+    if not args.template and (err := pc.subproject_error(cfg, args.type, args.subproject)):
         ap.error(err)
+
+    if args.template:
+        lang = args.lang or pc.languages(cfg)["draft"]
+        if not pc.LANG_CODE.fullmatch(lang):
+            ap.error(f"invalid language code {lang!r}")
+        root = Path(args.project).resolve()
+        info = doc_types[args.type]
+        tpl_name = info.get("template", f"{args.type}.md")
+        try:
+            tpl_path, tpl_source = pc.find_asset(root, cfg, "templates", tpl_name)
+        except ValueError as e:
+            print(f"ERROR {e}", file=sys.stderr)
+            return 2
+        if not tpl_path.exists():
+            print(f"ERROR template {tpl_name} not found", file=sys.stderr)
+            return 2
+        try:
+            i18n = pc.load_i18n(root, cfg, lang)
+        except pc.MissingStringsError as e:
+            if tpl_source == "skill":
+                print(f"ERROR {e}", file=sys.stderr)
+                return 2
+            i18n = None  # a project template is printed as written, so it needs no strings file
+        except ValueError as e:
+            print(f"ERROR {e}", file=sys.stderr)
+            return 2
+        if tpl_source == "skill" and not i18n.english:
+            tpl_text = pc.localize_template(cfg, args.type, lang, root=root, i18n=i18n)
+        else:
+            try:
+                tpl_text = pc.read(tpl_path)
+            except UnicodeDecodeError:
+                print(f"template {tpl_path.name}: not UTF-8 text", file=sys.stderr)
+                return 2
+        if not pc.is_english(lang):
+            meta = i18n.meta if i18n else pc.languages(cfg)["info"].get(lang, {})
+            lang_dir = meta.get("dir") or "ltr"
+            m = re.match(r"\A---\n(.*?)\n---\n", tpl_text, flags=re.S)
+            if m:
+                fm_text = m.group(1)
+                extra = []
+                if not re.search(r"^lang:", fm_text, flags=re.M):
+                    extra.append(f"lang: {lang}")
+                if not re.search(r"^dir:", fm_text, flags=re.M):
+                    extra.append(f"dir: {lang_dir}")
+                if extra:
+                    add_block = "\n".join(extra)
+                    if re.search(r"^status:", fm_text, flags=re.M):
+                        new_fm = re.sub(r"^status:.*$", lambda match: match.group(0) + "\n" + add_block, fm_text, count=1, flags=re.M)
+                    else:
+                        new_fm = fm_text + "\n" + add_block
+                    tpl_text = "---\n" + new_fm + "\n---\n" + tpl_text[m.end():]
+        sys.stdout.write(tpl_text)
+        if i18n and (notice := i18n.fallback_notice()):
+            print(notice, file=sys.stderr)
+        return 0
 
     type_trans = pc.type_translations(cfg, args.type)
     tr_flag = pc.translate_flag(cfg, args.type)

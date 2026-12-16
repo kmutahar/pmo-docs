@@ -1026,5 +1026,45 @@ class Translations(unittest.TestCase):
         self.assertIn("## Structure", out)
         self.assertIn("heading `## Decisions` is missing", out)
 
+    def test_draft_lang_and_dir_checks_and_generate_front_matter(self):
+        import subprocess
+        cfg_file = self.p / "pmo/config.yaml"
+        base = tf.strip_languages_block(cfg_file.read_text(encoding="utf-8"))
+        cfg_file.write_text(base + "\nlanguages:\n  draft: ar\n", encoding="utf-8")
+        for existing in list(self.docs.glob("*.md")):
+            existing.unlink()
+
+        # generate.py writes lang: ar and dir: rtl on non-English drafts, and docs_audit accepts it
+        p = subprocess.run(
+            [sys.executable, str(ROOT / "skills/pmo-docs/scripts/generate.py"), "--project", str(self.p), "decision-log", "--as-of", AS_OF],
+            capture_output=True, text=True, encoding="utf-8",
+        )
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        doc = self.docs / "Decision log.md"
+        text = doc.read_text(encoding="utf-8")
+        fm, _ = pc.split_front_matter(text, strict=True)
+        self.assertEqual((fm.get("lang"), fm.get("dir")), ("ar", "rtl"))
+
+        code, out = self.run_audit()
+        self.assertEqual(code, 0, out)
+
+        # Wrong dir on a non-translation with lang is flagged
+        doc.write_text(text.replace("dir: rtl", "dir: ltr", 1), encoding="utf-8")
+        code, out = self.run_audit()
+        self.assertEqual(code, 1)
+        self.assertIn("`Decision log.md` - dir should be rtl", out)
+
+        # Wrong lang on a non-translation is flagged
+        doc.write_text(text.replace("lang: ar", "lang: en", 1), encoding="utf-8")
+        code, out = self.run_audit()
+        self.assertEqual(code, 1)
+        self.assertIn("`Decision log.md` - lang en does not match the draft language (ar)", out)
+
+        # A draft without lang is not flagged (backward-compatible with hand-made pre-v1.10 drafts)
+        no_lang = re.sub(r"(?m)^(?:lang|dir):.*\n", "", text)
+        doc.write_text(no_lang, encoding="utf-8")
+        code, out = self.run_audit()
+        self.assertEqual(code, 0, out)
+
 if __name__ == "__main__":
     unittest.main()

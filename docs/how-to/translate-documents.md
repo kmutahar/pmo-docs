@@ -36,8 +36,8 @@ translate the 2026-03 status report into Arabic
 
 What the agent does:
 
-1. Runs `where.py <type> [period] --lang <code> --hashes` to resolve `<name>.<lang>.md`, `translation_of`, `dir`, `glossary`, `names` and the original's `source_hash`.
-2. Applies every row under `## Approved` in your glossary and keeps every bullet under `## Do not translate` untouched in the draft language.
+1. Runs `where.py <type> [period] --lang <code> --hashes` to resolve `<name>.<lang>.md`, `translation_of`, `dir`, `glossary`, `names` and the original's `source_hash`, and `where.py <type> --template --lang <code>` to get the target language's headings, column names and field labels from its strings file, which also holds the empty words. A language with no strings file is translated with the glossary alone.
+2. Applies every row under `## Approved` in your glossary for domain terms in body text and keeps every bullet under `## Do not translate` untouched in the draft language.
 3. Appends any new domain terms under `## Proposed` with the next unused `G-NNN` ID (and new translated register names/titles under `proposed:` in the names file) without editing `## Approved` or `approved:`.
 4. Preserves identical heading levels and order, table shapes, backticked ids, dates (`YYYY-MM-DD`), numbers, list items and checkboxes.
 5. Runs `parity_check.py` and `structure_check.py` on the new translation draft.
@@ -68,9 +68,8 @@ The agent runs `parity_check.py`, compares the changed sections side by side, sh
 
 If your project writes originals in a language other than English:
 
-1. Set `languages.draft: <code>` and define `languages.<code>` (including `separators` if different from English).
-2. Set `generator: null` on the generator doc types in `pmo/config.yaml`, because `generate.py` writes English only and exits `2` otherwise (see the [document types reference](../reference/document-types.md#generators)).
-3. Copy each template you use from `skills/pmo-docs/assets/templates/` into `pmo/templates/`, translate its headings and table columns, and add `based_on: <type>@<version>` so `structure_check.py` matches your language's headings.
+1. Set `languages.draft: <code>` in `pmo/config.yaml`. For a shipped language (such as `ar`), `generate.py`, `where.py <type> --template`, `render_views.py` and `structure_check.py` use its strings file automatically, and drafts get `lang` and `dir` in their front matter.
+2. For a language the skill does not ship yet, add a project strings file under `languages.<code>.strings` (see [Add a language strings file](add-a-language.md)). If you prefer not to maintain a strings file, you can still set `generator: null` on generator doc types and keep translated template overrides in `pmo/templates/`.
 
 ## Verify the result
 

@@ -187,6 +187,16 @@ def audit_file(root, cfg, path, base, today):
     if "translation_of" in fm:
         out.extend(audit_translation(root, cfg, path, base, fm, text))
     else:
+        if "lang" in fm:
+            langs = pc.languages(cfg)
+            draft_lang = langs["draft"]
+            lang = fm.get("lang")
+            if not isinstance(lang, str) or lang != draft_lang:
+                out.append(("front matter", f"`{rel}` - lang {lang} does not match the draft language ({draft_lang})"))
+            else:
+                expected_dir = langs["info"].get(draft_lang, {}).get("dir") or "ltr"
+                if fm.get("dir") != expected_dir:
+                    out.append(("front matter", f"`{rel}` - dir should be {expected_dir}"))
         if t and fm.get("status") == "finished":
             recorded = fm.get("source_hashes") or {}
             if not isinstance(recorded, dict):

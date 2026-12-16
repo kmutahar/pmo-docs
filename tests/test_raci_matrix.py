@@ -125,7 +125,6 @@ class RaciMatrix(unittest.TestCase):
         skill = (REPO / "skills/pmo-docs/SKILL.md").read_text(encoding="utf-8")
         self.assertIn("RACI matrix", skill)
         self.assertIn("project kickoff", skill)
-        self.assertIn("`raci-matrix`", (REPO / "skills/pmo-docs/references/extend.md").read_text(encoding="utf-8"))
         glossary = (REPO / "GLOSSARY.md").read_text(encoding="utf-8")
         self.assertIn("`raci-matrix`", glossary)
         self.assertIn("**Project kickoff**:", glossary)

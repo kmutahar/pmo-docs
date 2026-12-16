@@ -54,6 +54,10 @@ pmo/bin/pmo setup --update
 
 If `render_views` then reports errors, see Troubleshooting. A register whose `fields` list you override in `pmo/config.yaml` does not get new built-in fields until you [add them](override-templates-and-extend-pmo.md#5-add-a-field-to-an-existing-register-or-add-a-new-register).
 
+### Changes to check after updating to 1.10
+
+- **Localized generators and templates:** `generate.py` and `where.py <type> --template` now write in the draft language when a strings file exists (for example `ar`). Projects that previously set `generator: null` and maintained hand-translated template overrides in `pmo/templates/` keep working unchanged; you may remove those `generator: null` lines and heading-only overrides to switch to the built-in generators.
+
 ### Changes to check after updating to 1.9
 
 - **Sub-project values:** a `subproject` value on a task, issue or requirement now fails validation while `subprojects:` is empty in `pmo/config.yaml` (`render_views` names the entry). Declare the sub-project ids in the config, or clear the value.

@@ -214,6 +214,24 @@ def main(argv=None) -> int:
             print("the template still has the old heading `## Risks and issues`; rename it to `## Risks and issues: changes since last report` (scripts/migrate/0003_status_report_heading.py does it)", file=sys.stderr)
         return 2
 
+    if not i18n.english:
+        lang_dir = i18n.meta.get("dir") or "ltr"
+        m = re.match(r"\A---\n(.*?)\n---\n", doc_text, flags=re.S)
+        if m:
+            fm_text = m.group(1)
+            extra = []
+            if not re.search(r"^lang:", fm_text, flags=re.M):
+                extra.append(f"lang: {draft_lang}")
+            if not re.search(r"^dir:", fm_text, flags=re.M):
+                extra.append(f"dir: {lang_dir}")
+            if extra:
+                add_block = "\n".join(extra)
+                if re.search(r"^status:", fm_text, flags=re.M):
+                    new_fm = re.sub(r"^status:.*$", lambda match: match.group(0) + "\n" + add_block, fm_text, count=1, flags=re.M)
+                else:
+                    new_fm = fm_text + "\n" + add_block
+                doc_text = "---\n" + new_fm + "\n---\n" + doc_text[m.end():]
+
     if hashes := docs_audit.source_hashes(root, cfg, info):
         m = re.match(r"\A---\n(.*?)\n---\n", doc_text, flags=re.S)
         if m:

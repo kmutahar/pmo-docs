@@ -25,6 +25,7 @@ Use these guides when working with teammates, collecting updates offline, import
 Use these guides to translate documents, publish finished copies, schedule recurring drafts, adapt `pmo/` to your project, or upgrade after a new release.
 
 - [Translate documents with a glossary](translate-documents.md): configure languages, translate with Approved and Proposed glossaries, keep translations in step or draft in another language.
+- [Add a language strings file](add-a-language.md): add or override a strings file (`meta:`, `strings:`, region files and the `complete:` flag) to draft or translate in another language.
 - [Publish finished documents](publish-documents.md): preview and copy finished documents to a project folder (`folder` mode) or another local git repository (`repo` mode).
 - [Schedule a recurring recipe](schedule-a-recipe.md): record recurring recipes in `pmo/config.yaml` and install draft-only cron or harness schedules safely.
 - [Override templates, playbooks and extend pmo-docs](override-templates-and-extend-pmo.md): add house rules, override templates or playbooks, resolve override drift, add stack files, register fields and sub-projects.

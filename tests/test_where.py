@@ -545,6 +545,98 @@ class WhereTranslations(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(fields(out)["translate"], "after-close")
 
+    def test_template_in_english_matches_skill_template(self):
+        code, out, err = run(self.root, "business-case", "--template")
+        self.assertEqual(code, 0, err)
+        expected = (REPO / "skills/pmo-docs/assets/templates/business-case.md").read_text(encoding="utf-8")
+        self.assertEqual(out, expected)
+
+    def test_template_in_arabic_passes_structure_check_once_filled(self):
+        import re
+        cfg_file = self.root / "pmo/config.yaml"
+        base = tf.strip_languages_block(cfg_file.read_text(encoding="utf-8"))
+        cfg_file.write_text(base + "\nlanguages:\n  draft: ar\n", encoding="utf-8")
+
+        code, out, err = run(self.root, "business-case", "--template")
+        self.assertEqual(code, 0, err)
+        fm, _ = pc.split_front_matter(out, strict=True)
+        self.assertEqual(fm.get("lang"), "ar")
+        self.assertEqual(fm.get("dir"), "rtl")
+        self.assertIn("## المشكلة أو الفرصة", out)
+        self.assertIn("## الأسئلة المفتوحة", out)
+
+        filled = (
+            out.replace("{{project}}", "Acme")
+            .replace("{{manager}}", "Sam")
+            .replace("{{date}}", "2026-03-15")
+            .replace("{{option}}", "الخيار الأول")
+        )
+        filled = re.sub(r"\{\{[^}]+\}\}", "قيمة", filled)
+        doc_path = self.root / "pmo/documents/Business case.md"
+        doc_path.write_text(filled, encoding="utf-8")
+
+        sc = subprocess.run(
+            [sys.executable, str(REPO / "skills/pmo-docs/scripts/structure_check.py"), "--project", str(self.root), str(doc_path)],
+            capture_output=True, text=True, encoding="utf-8",
+        )
+        self.assertEqual(sc.returncode, 0, sc.stdout + sc.stderr)
+
+    def test_template_with_lang_picks_another_language(self):
+        # English project requesting Arabic template via --lang
+        code, out, err = run(self.root, "business-case", "--template", "--lang", "ar")
+        self.assertEqual(code, 0, err)
+        fm, _ = pc.split_front_matter(out, strict=True)
+        self.assertEqual((fm.get("lang"), fm.get("dir")), ("ar", "rtl"))
+        self.assertIn("## المشكلة أو الفرصة", out)
+
+        # Arabic project requesting English template via --lang en
+        cfg_file = self.root / "pmo/config.yaml"
+        base = tf.strip_languages_block(cfg_file.read_text(encoding="utf-8"))
+        cfg_file.write_text(base + "\nlanguages:\n  draft: ar\n", encoding="utf-8")
+        code, out_en, err = run(self.root, "business-case", "--template", "--lang", "en")
+        self.assertEqual(code, 0, err)
+        self.assertEqual(out_en, (REPO / "skills/pmo-docs/assets/templates/business-case.md").read_text(encoding="utf-8"))
+
+        # Language with no strings file exits 2
+        code, _, err = run(self.root, "business-case", "--template", "--lang", "zz")
+        self.assertEqual(code, 2)
+        self.assertIn("no strings file found", err)
+
+    def test_template_override_needs_no_strings_file(self):
+        cfg_file = self.root / "pmo/config.yaml"
+        base = tf.strip_languages_block(cfg_file.read_text(encoding="utf-8"))
+        cfg_file.write_text(base + "\nlanguages:\n  draft: fr\n  fr: { label: FR, dir: ltr }\n", encoding="utf-8")
+        override = self.root / "pmo/templates/business-case.md"
+        override.parent.mkdir(exist_ok=True)
+        text = (REPO / "skills/pmo-docs/assets/templates/business-case.md").read_text(encoding="utf-8")
+        override.write_text(text.replace("## Recommendation", "## Recommandation"), encoding="utf-8")
+
+        code, out, err = run(self.root, "business-case", "--template")
+        self.assertEqual(code, 0, err)
+        fm, _ = pc.split_front_matter(out, strict=True)
+        self.assertEqual((fm.get("lang"), fm.get("dir")), ("fr", "ltr"))
+        self.assertIn("## Recommandation", out)
+
+    def test_template_of_a_per_subproject_type_needs_no_subproject(self):
+        cfg_file = self.root / "pmo/config.yaml"
+        cfg_file.write_text(cfg_file.read_text(encoding="utf-8") + "\ndoc_types:\n  business-case: { per_subproject: true }\n", encoding="utf-8")
+        code, _, err = run(self.root, "business-case", "--template")
+        self.assertEqual(code, 0, err)
+
+    def test_arabic_template_headings_match_a_generated_arabic_draft(self):
+        code, template, err = run(self.root, "status-report", "--template", "--lang", "ar")
+        self.assertEqual(code, 0, err)
+        cfg_file = self.root / "pmo/config.yaml"
+        base = tf.strip_languages_block(cfg_file.read_text(encoding="utf-8"))
+        cfg_file.write_text(base + "\nlanguages:\n  draft: ar\n", encoding="utf-8")
+        gen = subprocess.run(
+            [sys.executable, str(REPO / "skills/pmo-docs/scripts/generate.py"), "--project", str(self.root), "status-report", "--as-of", "2026-03-31", "--stdout"],
+            capture_output=True, text=True, encoding="utf-8",
+        )
+        self.assertEqual(gen.returncode, 0, gen.stderr)
+        headings = lambda t: [line for line in t.splitlines() if line.startswith("## ")]
+        self.assertEqual(headings(template), headings(gen.stdout))
+
 
 if __name__ == "__main__":
     unittest.main()

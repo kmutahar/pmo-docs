@@ -106,7 +106,6 @@ class StakeholderPlan(unittest.TestCase):
     def test_docs_and_playbooks_name_stakeholder_plan(self):
         self.assertIn("stakeholder-plan", (REPO / "skills/pmo-docs/references/plan.md").read_text(encoding="utf-8"))
         self.assertIn("stakeholder plan", (REPO / "skills/pmo-docs/SKILL.md").read_text(encoding="utf-8"))
-        self.assertIn("`stakeholder-plan`", (REPO / "skills/pmo-docs/references/extend.md").read_text(encoding="utf-8"))
         self.assertIn("`stakeholder-plan`", (REPO / "GLOSSARY.md").read_text(encoding="utf-8"))
 
 

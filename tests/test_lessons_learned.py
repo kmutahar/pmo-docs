@@ -166,7 +166,6 @@ class LessonsLearned(unittest.TestCase):
         self.assertIn("## Lessons learned", (REPO / "skills/pmo-docs/references/govern.md").read_text(encoding="utf-8"))
         self.assertIn("lessons learned document", (REPO / "skills/pmo-docs/SKILL.md").read_text(encoding="utf-8"))
         self.assertIn("`lessons-learned`", (REPO / "GLOSSARY.md").read_text(encoding="utf-8"))
-        self.assertIn("`lessons-learned`", (REPO / "skills/pmo-docs/references/extend.md").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

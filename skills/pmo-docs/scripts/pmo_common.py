@@ -1314,7 +1314,7 @@ def load_i18n(root, cfg, lang: str | None = None, *, strict: bool = True, fallba
 
     if not found_any and strict and not fallback:
         raise MissingStringsError(
-            f"no strings file found for language `{code}`; set `languages.{code}.strings` in pmo/config.yaml to a YAML file in your project, set `generator: null` to draft manually, or open an issue on the pmo-docs repo to add `{code}`"
+            f"no strings file found for language `{code}`; set `languages.{code}.strings` in pmo/config.yaml to a YAML file in your project, set `generator: null` and add a translated template under pmo/templates/, or open an issue on the pmo-docs repo to add `{code}`"
         )
 
     if not found_any:  # shortcut: v1.x keeps English views and reports here; v2.0 stops instead

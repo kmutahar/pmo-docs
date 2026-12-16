@@ -1,0 +1,5 @@
+schema_version: "1.0"
+name: draft-arabic-agent-drafted
+description: Draft a non-generator document (business-case) in a project whose draft language is Arabic via where.py --template; headings are Arabic and structure_check passes.
+context:
+  scaffold_script: scaffold.sh

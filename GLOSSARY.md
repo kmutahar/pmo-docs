@@ -439,7 +439,7 @@ The YAML file (`assets/i18n/<code>.yaml`, optionally overridden key by key by `l
 _Avoid_: locale file, i18n bundle, message catalog
 
 **Localized template**:
-A default template whose headings, table column headers, label lines and `checks:` section and column names have been mapped through a language's strings file (`localize_template`), keeping HTML comments as written.
+A default template whose headings, table column headers, label lines and `checks:` section and column names have been mapped through a language's strings file (`localize_template`, printed by `where.py --template`), keeping HTML comments as written.
 _Avoid_: translated template, i18n template
 
 **Sub-project**:

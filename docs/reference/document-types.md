@@ -6,7 +6,7 @@ This page specifies all 59 built-in doc types grouped by `family` (the five PMI 
 
 - **Filename tokens:** `{title}` (doc type title or `--title`), `{period}` (`YYYY-MM` or `YYYY-Www` with `--week`), `{date}` (`YYYY-MM-DD`, set with `--as-of`), `{subproject}` (when `per_subproject: true`, set with `--subproject ID`).
 - **Weekly periods:** weeks begin on `project.week_start` and are named by the ISO week of the week's fourth day; a weekly report belongs to the month holding at least four of its seven days.
-- **Generators:** `generate.py` writes English only (`languages.draft: en`) and pre-fills register-derived sections; the agent completes remaining prose placeholders and open questions.
+- **Generators:** `generate.py` pre-fills register-derived sections in the draft language (using the language's strings file when `languages.draft` is not `en`); the agent completes remaining prose placeholders and open questions.
 - **Internal-only defaults:** `overdue-report` and `docs-audit-report` default to `publish: false` and `translations: []`; `client-questions` and `meeting-agenda` default to `publish: false` only.
 
 ## Initiating

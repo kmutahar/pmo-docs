@@ -68,9 +68,8 @@ Put only what differs in `pmo/config.yaml`: maps merge, lists replace, `null` re
 
 ## Draft in another language
 
-1. Set `languages.draft` to its code and give the code a block in `languages` (as above).
-2. Set `generator: null` on the generator doc types (`status-report`, `project-plan`, `team-checklist`, `decision-log`, `scope-wbs`, `work-order`, `delivery-report`, `budget-report`, `defect-gap-report`, `lessons-learned`, `benefits-review`, `stakeholder-plan`, `raci-matrix`, `stage-plan`, `gate-review`, `exception-report`, `acceptance-certificate`, `capacity-plan`): `generate.py` writes English only and stops otherwise.
-3. Copy each template you use from `${CLAUDE_SKILL_DIR}/assets/templates/` to `pmo/templates/` and translate its headings and table columns: `structure_check.py` matches them exactly.
+1. Set `languages.draft` to its code and give the code a block in `languages` (as above). Shipped languages (such as `ar`) work for both generated and agent-drafted documents (`where.py <type> --template`).
+2. For a language the skill does not ship, add a `.yaml` strings file inside the project (a `strings:` map from each English heading, column, label and empty word) and point `languages.<code>.strings` at it (`references/conventions.md`), or set `generator: null` and add translated template overrides under `pmo/templates/`.
 
 ## Do not
 
