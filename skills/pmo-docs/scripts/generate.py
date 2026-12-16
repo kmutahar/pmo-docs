@@ -3,18 +3,20 @@
 
 Usage:
     python3 generate.py <type> [period] [--week] [--as-of YYYY-MM-DD] [--subproject ID] [--title TEXT] [--task ID] [--milestone ID] [--from YYYY-MM-DD] [--to YYYY-MM-DD] [--stdout] [--project ROOT]
+    python3 generate.py --check FILE [--project ROOT]
 
 --subproject is for a doc type with per_subproject: true: it fills {subproject} in the name and keeps only the register entries whose `subproject` field matches.
 
 Exit codes:
-    0 written (or printed with --stdout)
-    1 register validation failed
-    2 usage, config error, unknown task or milestone, a stage window that is missing or too long, or missing template section
+    0 written (or printed with --stdout), or --check in sync
+    1 register validation failed, or --check found generated sections that differ
+    2 usage, config error, unknown task or milestone, a stage window that is missing or too long, missing template section, or --check on a document without generated_with
     3 document already exists
 """
 import argparse
 import datetime
 import re
+import shlex
 import sys
 from pathlib import Path
 
@@ -40,6 +42,8 @@ from _gen_common import (  # noqa: E402, F401
     partition_tasks_by_team,
     percent,
     resolve_stage_window,
+    section_matches,
+    split_sections,
     task_sort_key_for,
 )
 import _gen_close  # noqa: E402, F401
@@ -48,11 +52,43 @@ import _gen_plan  # noqa: E402, F401
 import _gen_status  # noqa: E402, F401
 
 
-def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    pc.add_project_arg(ap)
-    ap.add_argument("type", help="document type (e.g. decision-log)")
-    ap.add_argument("period", nargs="?", default=None, help="period string (e.g. 2026-03)")
+def _format_generated_with(args) -> str:
+    """Format the generator flags as a shell-quoted string, always including --as-of."""
+    parts = []
+    if args.week:
+        parts.append("--week")
+    if args.subproject:
+        parts.extend(["--subproject", shlex.quote(args.subproject)])
+    if args.title is not None:
+        parts.extend(["--title", shlex.quote(args.title)])
+    for t in args.task:
+        parts.extend(["--task", shlex.quote(t)])
+    if args.milestone is not None:
+        parts.extend(["--milestone", shlex.quote(args.milestone.strip())])
+    if args.from_date is not None:
+        parts.extend(["--from", str(args.from_date)])
+    if args.to_date is not None:
+        parts.extend(["--to", str(args.to_date)])
+    parts.extend(["--as-of", str(args.as_of)])
+    return " ".join(parts)
+
+
+def _insert_fm_line(doc_text: str, key: str, line: str) -> str:
+    """Insert a front-matter line right after `status:` if `key:` is not already present."""
+    m = re.match(r"\A---\n(.*?)\n---\n", doc_text, flags=re.S)
+    if not m:
+        return doc_text
+    fm_text = m.group(1)
+    if re.search(rf"^{re.escape(key)}:", fm_text, flags=re.M):
+        return doc_text
+    if re.search(r"^status:", fm_text, flags=re.M):
+        new_fm = re.sub(r"^status:.*$", lambda match: match.group(0) + "\n" + line, fm_text, count=1, flags=re.M)
+    else:
+        new_fm = fm_text + "\n" + line
+    return "---\n" + new_fm + "\n---\n" + doc_text[m.end():]
+
+
+def _add_gen_flags(ap: argparse.ArgumentParser) -> None:
     ap.add_argument("--week", action="store_true", help="use ISO week as period (YYYY-Www)")
     ap.add_argument("--as-of", type=pc.as_of, default=datetime.date.today(),
                     metavar="YYYY-MM-DD", help="date to evaluate period against (default: today)")
@@ -62,27 +98,16 @@ def main(argv=None) -> int:
     ap.add_argument("--milestone", metavar="ID", help="stage-plan and gate-review only: end milestone id whose start..due sets the stage window")
     ap.add_argument("--from", dest="from_date", type=pc.as_of, metavar="YYYY-MM-DD", help="stage-plan and gate-review only: stage start date (YYYY-MM-DD)")
     ap.add_argument("--to", dest="to_date", type=pc.as_of, metavar="YYYY-MM-DD", help="stage-plan and gate-review only: stage end date (YYYY-MM-DD)")
-    ap.add_argument("--stdout", action="store_true", help="print document to stdout instead of writing to disk")
-    args = ap.parse_args(argv)
 
-    if args.title is not None and not args.title.strip():
-        ap.error("title cannot be empty")
-    if args.title is not None and ("/" in args.title or pc.BACKSLASH in args.title or ".." in args.title):
-        ap.error("title cannot contain '/', '\\' or '..'")
-    if args.title is not None and (c := pc.bad_title_chars(args.title)):
-        ap.error(f"title cannot contain {c!r} (control characters and ` $ ; & | < > are not allowed)")
 
-    root = Path(args.project).resolve()
-    if not root.is_dir():
-        ap.error(f"project folder not found: {args.project}")
-
-    cfg = pc.load_config(root)
+def _build_doc(ap: argparse.ArgumentParser, root: Path, cfg: dict, args):
+    """Validate and generate a document in memory. Returns (exit_code, doc_text, filled, i18n, period)."""
     draft_lang = pc.languages(cfg)["draft"]
     try:
         i18n = pc.load_i18n(root, cfg, draft_lang)
     except (pc.MissingStringsError, ValueError) as e:
         print(f"ERROR {e}", file=sys.stderr)
-        return 2
+        return 2, None, None, None, None
 
     doc_types = cfg.get("doc_types", {})
     if args.type not in doc_types:
@@ -96,7 +121,7 @@ def main(argv=None) -> int:
     info = doc_types[args.type]
     if info.get("generator") is not True or args.type not in GENERATORS:
         print(f"ERROR doc type `{args.type}` has no generator configured; the agent drafts this document from its template (references/draft.md)", file=sys.stderr)
-        return 2
+        return 2, None, None, None, None
 
     if args.type in STAGE_TYPES:
         if args.milestone is not None and not args.milestone.strip():
@@ -115,7 +140,7 @@ def main(argv=None) -> int:
         w_start = pc.week_start(cfg)
     except ValueError as e:
         print(f"ERROR {e}", file=sys.stderr)
-        return 2
+        return 2, None, None, None, None
 
     try:
         period = pc.resolve_period(args.period, args.week, args.as_of, w_start)
@@ -134,7 +159,7 @@ def main(argv=None) -> int:
 
     if bad := render_views.config_errors(cfg, root=root):
         print("\n".join("ERROR " + e for e in bad), file=sys.stderr)
-        return 2
+        return 2, None, None, None, None
 
     if err := pc.subproject_error(cfg, args.type, args.subproject):
         ap.error(err)
@@ -145,21 +170,21 @@ def main(argv=None) -> int:
     if all_errors:
         for err in all_errors:
             print("ERROR", err, file=sys.stderr)
-        return 1
+        return 1, None, None, None, None
 
     if args.subproject:
         data = pc.for_subproject(cfg, data, args.subproject)
 
     if unknown := [t for t in args.task if t not in {e.get("id") for e in data.get("tasks", [])}]:
         print(f"ERROR unknown task {', '.join(map(repr, unknown))}" + (f" in sub-project {args.subproject}" if args.subproject else ""), file=sys.stderr)
-        return 2
+        return 2, None, None, None, None
 
     milestone_id = args.milestone.strip() if args.milestone is not None else None
     if args.type in STAGE_TYPES:
         stage_window, stage_err = resolve_stage_window(data, milestone_id, args.from_date, args.to_date, args.type)
         if stage_err:
             print(f"ERROR {stage_err}", file=sys.stderr)
-            return 2
+            return 2, None, None, None, None
         window = stage_window
 
     tpl_name = info.get("template", f"{args.type}.md")
@@ -167,10 +192,10 @@ def main(argv=None) -> int:
         tpl_path, tpl_source = pc.find_asset(root, cfg, "templates", tpl_name)
     except ValueError as e:
         print(f"ERROR {e}", file=sys.stderr)
-        return 2
+        return 2, None, None, None, None
     if not tpl_path.exists():
         print(f"ERROR template {tpl_name} not found", file=sys.stderr)
-        return 2
+        return 2, None, None, None, None
 
     if tpl_source == "skill" and not i18n.english:
         template_text = pc.localize_template(cfg, args.type, draft_lang, root=root, i18n=i18n)
@@ -212,7 +237,7 @@ def main(argv=None) -> int:
         print(f"ERROR template missing section `{e}` required by generator; set `generator: null` in config to draft manually", file=sys.stderr)
         if str(e) == "Risks and issues: changes since last report" and re.search(r"^## Risks and issues[ \t]*$", template_text, re.M):
             print("the template still has the old heading `## Risks and issues`; rename it to `## Risks and issues: changes since last report` (scripts/migrate/0003_status_report_heading.py does it)", file=sys.stderr)
-        return 2
+        return 2, None, None, None, None
 
     if not i18n.english:
         lang_dir = i18n.meta.get("dir") or "ltr"
@@ -233,18 +258,152 @@ def main(argv=None) -> int:
                 doc_text = "---\n" + new_fm + "\n---\n" + doc_text[m.end():]
 
     if hashes := docs_audit.source_hashes(root, cfg, info):
-        m = re.match(r"\A---\n(.*?)\n---\n", doc_text, flags=re.S)
-        if m:
-            fm_text = m.group(1)
-            if not re.search(r"^source_hashes:", fm_text, flags=re.M):
-                pairs = ", ".join(f'{k}: "{v}"' for k, v in hashes.items())
-                hash_line = "source_hashes: {" + pairs + "}"
+        pairs = ", ".join(f'{k}: "{v}"' for k, v in hashes.items())
+        doc_text = _insert_fm_line(doc_text, "source_hashes", "source_hashes: {" + pairs + "}")
 
-                def _add_hashes(match):
-                    return match.group(0) + "\n" + hash_line
+    gen_with = _format_generated_with(args).replace("\\", "\\\\").replace('"', '\\"')
+    doc_text = _insert_fm_line(doc_text, "generated_with", f'generated_with: "{gen_with}"')
 
-                new_fm = re.sub(r"^status:.*$", _add_hashes, fm_text, count=1, flags=re.M)
-                doc_text = "---\n" + new_fm + "\n---\n" + doc_text[m.end():]
+    return 0, doc_text, filled, i18n, period
+
+
+def _generated_headings(filled, fresh_sections: dict[str, str], i18n) -> list[str]:
+    """Return the headings in fresh_sections that were produced by the generator."""
+    wanted = []
+    seen = set()
+
+    def _add(h: str):
+        if h in fresh_sections and h not in seen:
+            seen.add(h)
+            wanted.append(h)
+
+    for key in filled.sections:
+        loc = i18n.t(key) if i18n is not None and not i18n.english else key
+        _add(loc)
+        _add(key)
+
+    for block in filled.extra.values():
+        for line in block.splitlines():
+            if line.startswith("## "):
+                _add(line[3:].strip())
+
+    for blocks in filled.slots.values():
+        for block in blocks:
+            for line in block.splitlines():
+                if line.startswith("## "):
+                    _add(line[3:].strip())
+
+    return wanted
+
+
+def _run_check(ap: argparse.ArgumentParser, root: Path, cfg: dict, file_arg: str) -> int:
+    target = Path(file_arg)
+    if not target.is_absolute():
+        target = root / target
+    target = target.resolve()
+    if pc.outside(root, target):
+        print(f"ERROR {file_arg} is outside the project folder", file=sys.stderr)
+        return 2
+    if not target.is_file():
+        print(f"ERROR document not found: {file_arg}", file=sys.stderr)
+        return 2
+
+    existing_text = pc.read(target)
+    fm, _ = pc.split_front_matter(existing_text)
+    if not isinstance(fm, dict):
+        print(f"ERROR {file_arg} has no YAML front matter", file=sys.stderr)
+        return 2
+
+    doc_type = fm.get("type")
+    if not isinstance(doc_type, str) or not doc_type:
+        print(f"ERROR {file_arg} has no `type` in front matter", file=sys.stderr)
+        return 2
+
+    gen_with = fm.get("generated_with")
+    if not isinstance(gen_with, str) or not gen_with.strip():
+        print(
+            f"ERROR {file_arg} has no `generated_with` in front matter; "
+            f"regenerate with --stdout passing --as-of YYYY-MM-DD (and any --week, --subproject, --title, --task, --milestone or --from/--to flags used)",
+            file=sys.stderr,
+        )
+        return 2
+
+    try:
+        tokens = shlex.split(gen_with)
+    except ValueError as e:
+        print(f"ERROR {file_arg}: invalid `generated_with` ({e})", file=sys.stderr)
+        return 2
+
+    flag_parser = argparse.ArgumentParser(prog="generate.py", add_help=False)
+    _add_gen_flags(flag_parser)
+    try:
+        gen_args = flag_parser.parse_args(tokens)
+    except SystemExit:
+        print(f"ERROR {file_arg}: invalid flags in `generated_with`: {gen_with!r}", file=sys.stderr)
+        return 2
+
+    gen_args.type = doc_type
+    raw_period = fm.get("period")
+    gen_args.period = str(raw_period).strip() if raw_period is not None and str(raw_period).strip() else None
+
+    code, fresh_text, filled, i18n, _ = _build_doc(ap, root, cfg, gen_args)
+    if code != 0:
+        return code
+
+    fresh_sections = split_sections(fresh_text)
+    existing_sections = split_sections(existing_text)
+    headings = _generated_headings(filled, fresh_sections, i18n)
+
+    diffs = []
+    for h in headings:
+        if h not in existing_sections:
+            diffs.append(h)
+        elif not section_matches(fresh_sections[h], existing_sections[h]):
+            diffs.append(h)
+
+    label = target.relative_to(root).as_posix()
+    if diffs:
+        for h in diffs:
+            print(f"diff: {label}: {h}")
+        return 1
+    print(f"in sync: {label}")
+    return 0
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    pc.add_project_arg(ap)
+    ap.add_argument("type", nargs="?", default=None, help="document type (e.g. decision-log)")
+    ap.add_argument("period", nargs="?", default=None, help="period string (e.g. 2026-03)")
+    _add_gen_flags(ap)
+    ap.add_argument("--stdout", action="store_true", help="print document to stdout instead of writing to disk")
+    ap.add_argument("--check", metavar="FILE", help="check a generated document's generated sections against the registers without writing")
+    args = ap.parse_args(argv)
+
+    root = Path(args.project).resolve()
+    if not root.is_dir():
+        ap.error(f"project folder not found: {args.project}")
+
+    cfg = pc.load_config(root)
+
+    if args.check:
+        if args.type or args.period or args.stdout or args.week or args.subproject or args.title is not None or args.task or args.milestone is not None or args.from_date is not None or args.to_date is not None:
+            ap.error("--check takes only a file path (and --project); flags come from the document's generated_with")
+        return _run_check(ap, root, cfg, args.check)
+
+    if not args.type:
+        ap.error("the following arguments are required: type (or pass --check FILE)")
+
+    if args.title is not None and not args.title.strip():
+        ap.error("title cannot be empty")
+    if args.title is not None and ("/" in args.title or pc.BACKSLASH in args.title or ".." in args.title):
+        ap.error("title cannot contain '/', '\\' or '..'")
+    if args.title is not None and (c := pc.bad_title_chars(args.title)):
+        ap.error(f"title cannot contain {c!r} (control characters and ` $ ; & | < > are not allowed)")
+
+    code, doc_text, filled, i18n, period = _build_doc(ap, root, cfg, args)
+    if code != 0:
+        return code
 
     rel_path = pc.doc_rel_path(cfg, args.type, period, args.as_of, title=args.title, subproject=args.subproject)
     pc.check_inside(root, rel_path)

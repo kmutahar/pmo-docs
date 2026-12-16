@@ -722,6 +722,77 @@ class TestGenerate(unittest.TestCase):
         self.assertEqual(code, 0, err)
         self.assertIn("Decision log", out)
 
+    def test_generated_with_and_check_in_sync_and_diff(self):
+        doc = self.root / "pmo/documents/Decision log.md"
+        doc.unlink()
+        code, out, err = tool("generate.py", self.root, "decision-log", "--as-of", "2026-03-15")
+        self.assertEqual(code, 0, err)
+        content = doc.read_text(encoding="utf-8")
+        self.assertIn('generated_with: "--as-of 2026-03-15"', content)
+
+        # In sync right after generating, writes nothing
+        code, out, err = tool("generate.py", self.root, "--check", str(doc))
+        self.assertEqual(code, 0, err)
+        self.assertIn("in sync:", out)
+        self.assertEqual(doc.read_text(encoding="utf-8"), content)
+
+        # structure_check and finish accept generated_with; --check stays 0 after finish strips comments
+        code, out, err = tool("finish.py", self.root, "--as-of", "2026-03-15", str(doc))
+        self.assertEqual(code, 0, out + err)
+        finished_content = doc.read_text(encoding="utf-8")
+        self.assertIn('generated_with: "--as-of 2026-03-15"', finished_content)
+        code, out, err = tool("generate.py", self.root, "--check", str(doc))
+        self.assertEqual(code, 0, out + err)
+
+        # Changing a register makes --check exit 1 and name the section without writing
+        dec = self.root / "pmo/registers/decisions.yaml"
+        dec.write_text(dec.read_text(encoding="utf-8").replace("Use weekly releases", "Use biweekly releases"), encoding="utf-8")
+        code, out, err = tool("generate.py", self.root, "--check", str(doc))
+        self.assertEqual(code, 1, err)
+        self.assertIn("Decisions", out)
+        self.assertEqual(doc.read_text(encoding="utf-8"), finished_content)
+
+    def test_generated_with_records_stage_flags_and_ignores_prose_edits(self):
+        code, out, err = tool("generate.py", self.root, "stage-plan", "--milestone", "M-002", "--as-of", "2026-03-15")
+        self.assertEqual(code, 0, err)
+        rel = out.strip().removeprefix("wrote ")
+        doc = self.root / rel
+        content = doc.read_text(encoding="utf-8")
+        self.assertIn('generated_with: "--milestone M-002 --as-of 2026-03-15"', content)
+
+        # Editing a non-generated section does not fail --check
+        doc.write_text(content.replace("{{goal}}", "Ship staging cleanly"), encoding="utf-8")
+        code, out, err = tool("generate.py", self.root, "--check", str(doc))
+        self.assertEqual(code, 0, out + err)
+
+    def test_check_accepts_filled_placeholders_but_not_register_changes(self):
+        code, out, err = tool("generate.py", self.root, "status-report", "--week", "--as-of", "2026-03-11")
+        self.assertEqual(code, 0, err)
+        doc = self.root / out.strip().removeprefix("wrote ")
+        head, body = doc.read_text(encoding="utf-8").split("\n---\n", 1)
+        parts = re.split(r"(<!--.*?-->)", body, flags=re.S)
+        body = "".join(p if p.startswith("<!--") else re.sub(r"\{\{[^{}\n]*\}\}", r"waiting \\| on API", p) for p in parts)
+        doc.write_text(head + "\n---\n" + body, encoding="utf-8")
+        code, out, err = tool("generate.py", self.root, "--check", str(doc))
+        self.assertEqual(code, 0, out + err)
+
+        # A changed cell next to a filled one is still reported
+        changed = re.sub(r"(?m)^\| high \| \d+ / \d+ \|", "| high | 9 / 9 |", doc.read_text(encoding="utf-8"))
+        self.assertNotEqual(changed, doc.read_text(encoding="utf-8"))
+        doc.write_text(changed, encoding="utf-8")
+        code, out, err = tool("generate.py", self.root, "--check", str(doc))
+        self.assertEqual(code, 1, out + err)
+        self.assertIn("Progress by priority", out)
+
+    def test_check_without_generated_with_exits_2(self):
+        doc = self.root / "pmo/documents/Decision log.md"
+        before = doc.read_text(encoding="utf-8")
+        code, _, err = tool("generate.py", self.root, "--check", str(doc))
+        self.assertEqual(code, 2)
+        self.assertIn("generated_with", err)
+        self.assertIn("--as-of", err)
+        self.assertEqual(doc.read_text(encoding="utf-8"), before)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -178,6 +178,36 @@ def extract_comments(text: str) -> str:
     return "\n\n".join(c.strip() for c in comments)
 
 
+def split_sections(doc_text: str) -> dict[str, str]:
+    """Return {heading_title: body_text} for every '## ' section in doc_text (front matter stripped)."""
+    m = pc.FRONT_MATTER.match(doc_text)
+    body = doc_text[m.end():] if m else doc_text
+    lines = body.splitlines()
+    sec_indices = [i for i, line in enumerate(lines) if line.startswith("## ")]
+    out: dict[str, str] = {}
+    for idx, start in enumerate(sec_indices):
+        end = sec_indices[idx + 1] if idx + 1 < len(sec_indices) else len(lines)
+        heading = lines[start][3:].strip()
+        out[heading] = "\n".join(lines[start + 1:end])
+    return out
+
+
+def strip_section_comments(body: str) -> str:
+    """Remove HTML comments and normalise blank lines for comparing generated section bodies."""
+    cleaned = re.sub(r"<!--.*?-->", "", body, flags=re.S)
+    return "\n".join(line.rstrip() for line in cleaned.splitlines()).strip()
+
+
+def section_matches(fresh: str, existing: str) -> bool:
+    """True when existing equals fresh, with any text accepted where fresh has a {{placeholder}} left for the agent."""
+    lines = []
+    for line in strip_section_comments(fresh).split("\n"):
+        # In a table row the filled text stays inside its cell; elsewhere it may span lines.
+        fill = r"(?:\\\||[^|\n])*" if line.startswith("|") else r"[\s\S]*?"
+        lines.append(fill.join(map(re.escape, re.split(r"\{\{[^{}\n]*\}\}", line))))
+    return re.fullmatch("\n".join(lines), strip_section_comments(existing)) is not None
+
+
 def _nfc(s: str) -> str:
     return unicodedata.normalize("NFC", s)
 
