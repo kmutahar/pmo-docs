@@ -56,6 +56,7 @@ Where each planning document gets its content and what to ask. Producing the doc
 | product-description | one `goals` entry (`owner`, `accepted_by`, `acceptance`), linked `tasks`, `requirements`, `tests`, `roster`; one per goal: `--title "Product description <GL-id>"`, at Draft and Finish | the deliverable (goal), format, tolerance, check method, reviewer |
 | development-approach | `goals`, `milestones` (`exit_criteria`) | approach (predictive, adaptive or hybrid) and why, delivery rhythm, per-deliverable differences |
 | stage-plan | recipe `references/stage-plan.md` (`generate.py` pre-fills stage dates, `goals`, `milestones`, `tasks`, `roster`, `capacity`, `budget`, `tests`; agent fills prose and `risks`) | stage dates (`--from`/`--to`) or end milestone (`--milestone`), stage goal, tolerances |
+| go-live-plan | generated (`generate.py` pre-fills `environments`, `milestones`, open and blocking `tasks`, smoke and acceptance `tests`, and owners from `roster`); agent fills freeze window, go/no-go readiness checklist, cutover sequence, rollback criteria and trigger, launch communications and open questions | freeze window, cutover steps, rollback triggers, launch communications |
 
 
 ## Do not

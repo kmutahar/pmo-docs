@@ -272,6 +272,13 @@ strings:
   "Who is affected": "المتأثرون"
   "Who this guide is for": "لمن هذا الدليل"
   "Work breakdown": "تجزئة العمل"
+  "Cutover sequence": "تسلسل الانتقال للتشغيل"
+  "Freeze window": "فترة التجميد"
+  "Go/no-go readiness checklist": "قائمة التحقق من جاهزية الإطلاق"
+  "Launch communications": "اتصالات الإطلاق"
+  "Open and blocking tasks": "المهام المفتوحة والمحجوبة"
+  "Rollback criteria and trigger": "معايير التراجع ومحفّزاته"
+  "Smoke verification steps": "خطوات التحقق الأولي"
 
   # Label lines and sentences with values
   "**Absent:** {{absent}}": "**الغائبون:** {{absent}}"
@@ -335,6 +342,10 @@ strings:
   "- Tasks counted: period {month}; completed before {month}: {count}.": "- المهام المحتسبة: فترة {month}؛ المكتملة قبل {month}: {count}."
   "- `{id}` {item}: forecast {forecast} vs approved {approved} ({over} over)": "- `{id}` {item}: المتوقع {forecast} مقابل المعتمد {approved} (تجاوز {over})"
   "- {id}: {done} of {total} tasks done ({ids})": "- {id}: {done} من {total} مهام مكتملة ({ids})"
+  "**End:** {{end}}": "**النهاية:** {{end}}"
+  "**Exceptions:** {{exceptions}}": "**الاستثناءات:** {{exceptions}}"
+  "**Scope:** {{scope}}": "**النطاق:** {{scope}}"
+  "**Start:** {{start}}": "**البداية:** {{start}}"
 
   # Document titles and H1s
   "API reference - {{project}}": "مرجع واجهة البرمجة - {{project}}"
@@ -402,6 +413,7 @@ strings:
   "User guide - {{project}}": "دليل المستخدم - {{project}}"
   "Weekly plan - {{project}}": "الخطة الأسبوعية - {{project}}"
   "Work order - {{title}}": "أمر عمل - {{title}}"
+  "Go-live plan - {{project}}": "خطة الإطلاق - {{project}}"
 
   # Columns, labels, views, reports and common words
   "Acceptance criteria": "معايير القبول"
@@ -683,6 +695,10 @@ strings:
   "Working days": "أيام العمل"
   "_No dated entries._": "_لا توجد إدخالات مؤرخة._"
   "_No entries._": "_لا توجد إدخالات._"
+  "Message": "الرسالة"
+  "Step": "الخطوة"
+  "Timing": "التوقيت"
+  "Verification": "التحقق"
 
   # Lowercase field headers, phrases and empty words
   "acceptance": "معايير القبول"

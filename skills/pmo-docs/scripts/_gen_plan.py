@@ -1,4 +1,4 @@
-"""Planning and executing document generators (project-plan, scope-wbs, work-order, stage-plan, capacity-plan)."""
+"""Planning and executing document generators (project-plan, scope-wbs, work-order, stage-plan, capacity-plan, go-live-plan)."""
 import re
 
 import pmo_common as pc
@@ -647,6 +647,96 @@ def generate_capacity_plan(ctx: Ctx) -> Filled:
     return Filled(
         values={},
         sections={"Capacity by person": ctx.md_table(["Person", "Working days", "Leave", "Available days", "Open tasks", "Estimated days", "Tasks per available day", "Load"], rows).strip()},
+        slots={},
+        notes=notes,
+    )
+
+
+@generator("go-live-plan")
+def generate_go_live_plan(ctx: Ctx) -> Filled:
+    notes = []
+
+    # 1. Environments
+    env_rows = []
+    for e in sorted(ctx.data.get("environments", []), key=lambda x: id_number(x.get("id"))):
+        env_rows.append([
+            f"`{e.get('id')}`" if e.get("id") else ctx.t("not set"),
+            e.get("name") or ctx.t("not recorded"),
+            ctx.enum("environment_kind", e.get("kind"), "not set"),
+            e.get("location") or ctx.t("not recorded"),
+            e.get("deploy") or ctx.t("not recorded"),
+            ctx.person(e.get("owner")),
+            ctx.enum("environment_status", e.get("status"), "not recorded"),
+        ])
+
+    # 2. Milestones
+    ms_rows = []
+    for m in sorted(ctx.data.get("milestones", []), key=lambda x: (not x.get("due"), str(x.get("due") or ""), id_number(x.get("id")))):
+        ms_rows.append([
+            f"`{m.get('id')}`" if m.get("id") else ctx.t("not set"),
+            m.get("title") or ctx.t("not recorded"),
+            str(m.get("due")) if m.get("due") else ctx.t("not set"),
+            ctx.person(m.get("owner")),
+            ctx.enum("task_status", m.get("status"), "not recorded"),
+            m.get("exit_criteria") or ctx.t("not recorded"),
+        ])
+
+    # 3. Open and blocking tasks (blocked first, then priority, due, id)
+    task_closed = pc.statuses(ctx.cfg, "tasks", "closed")
+    task_blocked = pc.statuses(ctx.cfg, "tasks", "blocked")
+    sort_key = task_sort_key_for(ctx.cfg)
+    open_tasks = [t for t in ctx.data.get("tasks", []) if t.get("status") not in task_closed]
+    open_tasks.sort(key=lambda t: (t.get("status") not in task_blocked, sort_key(t)))
+    blocked_ids = [str(t.get("id")) for t in open_tasks if t.get("status") in task_blocked and t.get("id")]
+    if blocked_ids:
+        notes.append(f"{len(blocked_ids)} blocked open tasks: {', '.join(blocked_ids)}")
+    task_rows = []
+    for t in open_tasks:
+        deps = []
+        for field in ("depends_on", "dependency"):
+            val = t.get(field)
+            if isinstance(val, list):
+                deps.extend(str(x) for x in val if x)
+            elif val:
+                deps.append(str(val))
+        task_rows.append([
+            f"`{t.get('id')}`" if t.get("id") else ctx.t("not set"),
+            t.get("title") or ctx.t("not recorded"),
+            ctx.person(t.get("owner")),
+            ctx.enum("priority_order", t.get("priority"), "not set"),
+            str(t.get("due")) if t.get("due") else ctx.t("not set"),
+            ctx.enum("task_status", t.get("status"), "not recorded"),
+            format_id_list(deps, ctx.i18n),
+        ])
+
+    # 4. Smoke and acceptance tests
+    smoke_kinds = ("smoke", "acceptance")
+    tests_sorted = sorted(
+        (tst for tst in ctx.data.get("tests", []) if tst.get("kind") in smoke_kinds),
+        key=lambda x: (0 if x.get("kind") == "smoke" else 1, id_number(x.get("id"))),
+    )
+    not_passed = [str(tst.get("id")) for tst in tests_sorted if tst.get("status") != "passed" and tst.get("id")]
+    if not_passed:
+        notes.append(f"{len(not_passed)} smoke or acceptance tests are not passed: {', '.join(not_passed)}")
+    test_rows = []
+    for tst in tests_sorted:
+        test_rows.append([
+            f"`{tst.get('id')}`" if tst.get("id") else ctx.t("not set"),
+            tst.get("title") or ctx.t("not recorded"),
+            ctx.enum("test_kind", tst.get("kind"), "not set"),
+            tst.get("expected") or ctx.t("not recorded"),
+            ctx.person(tst.get("owner")),
+            ctx.enum("test_status", tst.get("status"), "not recorded"),
+        ])
+
+    return Filled(
+        values={},
+        sections={
+            "Environments": ctx.md_table(["ID", "Name", "Kind", "Location", "Deploy", "Owner", "Status"], env_rows).strip(),
+            "Milestones": ctx.md_table(["ID", "Milestone", "Due", "Owner", "Status", "Exit criteria"], ms_rows).strip(),
+            "Open and blocking tasks": ctx.md_table(["ID", "Task", "Owner", "Priority", "Due", "Status", "Depends on"], task_rows).strip(),
+            "Smoke verification steps": ctx.md_table(["ID", "Test", "Kind", "Expected", "Owner", "Status"], test_rows).strip(),
+        },
         slots={},
         notes=notes,
     )

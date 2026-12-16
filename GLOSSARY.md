@@ -412,6 +412,10 @@ _Avoid_: escalation, incident report
 The `acceptance-certificate` document listing every goal with its output, acceptance criteria, acceptor and `accepted_on` date from the `goals` register (`not accepted` when no date is set); signatures stay empty for people.
 _Avoid_: sign-off sheet, completion certificate
 
+**Go-live plan**:
+The `go-live-plan` document (Executing family) for a release or production cutover: `generate.py` pre-fills environments, milestones, open and blocking tasks, and smoke and acceptance tests from the registers, and the agent completes the freeze window, go/no-go readiness checklist, cutover sequence, rollback criteria and trigger, and launch communications.
+_Avoid_: cutover plan, launch plan, release checklist
+
 ## Languages
 
 **Language**:

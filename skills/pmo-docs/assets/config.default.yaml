@@ -901,6 +901,16 @@ doc_types:
     generator: true
     when: when the customer or sponsor accepts the deliverables
     regenerate: when a goal's acceptance changes
+  go-live-plan:
+    title: Go-live plan
+    family: Executing
+    template: go-live-plan.md
+    name: "{title}.md"
+    generated_from: [environments, milestones, tasks, tests, roster]
+    stale_days: 14
+    generator: true
+    when: before a release or cutover to production
+    regenerate: when environments, milestones, open tasks or smoke and acceptance tests change
 
 # Publishing: copies finished documents after /pmo-docs:publish, or after a yes to the dry-run listing.
 # mode: none (default, nothing is published), folder (a folder inside this project) or repo (the top folder of
