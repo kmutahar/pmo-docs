@@ -6,7 +6,7 @@ Use this guide to draft or translate documents in a language `pmo-docs` does not
 
 ## 1. Choose project-local or shipped
 
-- **One project only (or wording overrides for a shipped language):** create a YAML file inside your project (for example `pmo/i18n/fr.yaml`) and point `languages.<code>.strings` at it in `pmo/config.yaml`. Project strings merge key by key over the shipped file for that code, if one exists.
+- **One project only (or wording overrides for a shipped language):** scaffold a YAML file inside your project with `pmo/bin/pmo scaffold --strings <code>` (pass `--apply` to write `pmo/i18n/<code>.yaml`, pre-filled with every English key and any shipped translations) and point `languages.<code>.strings` at it in `pmo/config.yaml`. Project strings merge key by key over the shipped file for that code, if one exists.
 - **Shipped with `pmo-docs`:** add `skills/pmo-docs/assets/i18n/<code>.yaml` in the `pmo-docs` repository (using `skills/pmo-docs/assets/i18n/ar.yaml` as the model).
 
 ## 2. Set `meta:`, `strings:` and optional `enums:`
@@ -34,7 +34,7 @@ enums:
 ```
 
 - **`meta:`** supplies the language's defaults (`label`, `dir`, and optional `digits`, `decimal`, `separators`, `complete`). A project strings file's `meta:` overrides the shipped file's `meta:`, and keys in `pmo/config.yaml` under `languages.<code>` override both.
-- **`strings:`** maps each English heading, table column header, field label, empty word (`not set`, `not provided`, `not recorded`, `None`) and script message to the target language. Sentences with values keep their named `{placeholders}` unchanged.
+- **`strings:`** maps each English heading, table column header, field label, empty word (`not set`, `not provided`, `not recorded`, `None`) and script message to the target language. Sentences with values keep their named `{placeholders}` unchanged. An empty value (`""`) counts as not translated yet, so that key is written in English.
 - **`enums:`** (optional) translates vocabulary values for display in generated documents and views while register files keep their English values.
 
 ## 3. Use region files when needed (`<lang>-<region>.yaml`)

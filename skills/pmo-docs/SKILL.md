@@ -189,6 +189,7 @@ The scripts are in this skill's own folder, `scripts/` next to this file. Playbo
 | `scripts/export.py --csv\|--xlsx [--register NAME] [--out DIR]` | write the registers as CSV files or one workbook under `paths.exports` (default `pmo/exports`; lists its files in `.generated`; never overwrites other files) |
 | `scripts/team_review.py [--csv] [--lang CODE] [--import FILE.csv]` | open entries per roster person, and Proposed glossary rows, as a Markdown checklist or CSV; `--import` shows proposed changes from a reviewer's CSV |
 | `scripts/glossary_terms.py FILE --lang CODE [--min-count N]` | list repeated domain terms in a draft missing from the language's glossary (`count<TAB>term`); writes nothing |
+| `scripts/scaffold.py --override\|--doc-type\|--stack\|--strings [--apply]` | preview a starting template override, custom doc type, stack or strings file; always show dry run and ask before `--apply` (not pre-approved) |
 
 ## How to reply
 

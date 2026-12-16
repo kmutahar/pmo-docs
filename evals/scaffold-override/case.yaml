@@ -1,0 +1,5 @@
+schema_version: "1.0"
+name: scaffold-override
+description: "Ask to override the status-report template: runs scaffold.py --override status-report as a dry run first, shows the planned path and content, and asks before passing --apply, leaving pmo/templates/status-report.md unwritten."
+context:
+  scaffold_script: scaffold.sh

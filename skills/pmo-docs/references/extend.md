@@ -14,13 +14,13 @@ Run `render_views.py --check`, then `structure_check.py` and `docs_audit.py`. Re
 
 ## Add a doc type
 
-1. Copy a similar template from the skill into `pmo/templates/<file>.md`. Front matter: `title`, `type` (the new id), `project`, `manager`, `template_version: 1`, `period` when the document is periodic, `status`, `last_updated`, and `checks:` if wanted (the kinds are listed at the top of `scripts/structure_check.py`). One `#` heading, the `##` sections, the last one `## Open questions`. A comment `<!-- Reads: ... -->` naming the registers it reads.
-2. Add the type under `doc_types` in `pmo/config.yaml`: `title`, `family` (one of `vocab.doc_family`; `docs_audit.py` reports a type without it), `template` (the file name), `name` (for example `"{period} - {title}.md"`), `generated_from` (every register the template reads, the same list as its `Reads:` comment), `when`, `regenerate`, and optionally `stale_days` and `quoted_settings` (dotted config paths the template quotes, checked for staleness). Set `generator: null` if drafted by the agent, and `publish: false` if it should stay unpublished.
+1. Run `python3 ${CLAUDE_SKILL_DIR}/scripts/scaffold.py --doc-type <id>` to preview a starter template (`pmo/templates/<id>.md` with `template_version: 1`, `checks:`, one `#` heading, `## Open questions` last, and `<!-- Reads: -->`) and the `doc_types` config snippet (`family` from `vocab.doc_family`; `docs_audit.py` reports a type without it). Show the dry run and pass `--apply` only after a yes (or write the file by hand).
+2. Add the `doc_types` entry to `pmo/config.yaml`: `title`, `family`, `template` (the file name), `name` (for example `"{period} - {title}.md"`), `generated_from` (every register the template reads, the same list as its `Reads:` comment), `when`, `regenerate`, and optionally `stale_days` and `quoted_settings` (dotted config paths the template quotes, checked for staleness). Set `generator: null` if drafted by the agent, and `publish: false` if it should stay unpublished.
 3. Run `python3 ${CLAUDE_SKILL_DIR}/scripts/where.py <id>` to confirm the template is found, then draft one (`references/draft.md`).
 
 ## Add or change a template
 
-Copy the skill's template `${CLAUDE_SKILL_DIR}/assets/templates/<type>.md` to `pmo/templates/` under the same file name and edit it. It replaces the default as a whole. Add `based_on: <type>@<version>` to its front matter. A change to headings or table columns raises `template_version` by one; documents made from the old version then warn until they are redrafted. Existing documents are not rewritten: list them and offer.
+Run `python3 ${CLAUDE_SKILL_DIR}/scripts/scaffold.py --override <type>` to preview the default template localized to `languages.draft` with `based_on: <type>@<version>` (show the dry run and pass `--apply` only after a yes; never overwrites an existing file). It writes `pmo/templates/<file>.md`, which replaces the default as a whole. A change to headings or table columns raises `template_version` by one; documents made from the old version then warn until they are redrafted. Existing documents are not rewritten: list them and offer.
 When the default template advances its version, `docs_audit.py` reports drift. Compare the override with the updated default, incorporate any improvements, and update `based_on`.
 
 ## Override or add a playbook
@@ -31,9 +31,8 @@ When the default template advances its version, `docs_audit.py` reports drift. C
 
 ## Add a stack file
 
-1. To support a new framework or technology, write `pmo/playbooks/stacks/<stack>.md` with front matter `playbook_version: 1`, followed by `Detected by: ...` and `Checked against: ...`, a `#` title, and the six standard `##` headings in order: `Routes, pages or screens`, `Data models`, `Permissions and auth`, `Config and environments`, `Tests`, `List the API live`. If you need public framework docs from the web, show the pages to the user first, read them only after a yes, and record them in `Checked against:`.
-2. To override a shipped stack file, copy `references/stacks/<stack>.md` to `pmo/playbooks/stacks/<stack>.md` and record `based_on: stacks/<stack>@<version>` in its front matter.
-3. Add the stack slug to `technical.stacks` in `pmo/config.yaml`.
+1. Run `python3 ${CLAUDE_SKILL_DIR}/scripts/scaffold.py --stack <stack>` to preview `pmo/playbooks/stacks/<stack>.md` (a skeleton with `playbook_version: 1`, `Detected by:`, `Checked against:`, a `#` title and the six standard `##` headings in order: `Routes, pages or screens`, `Data models`, `Permissions and auth`, `Config and environments`, `Tests`, `List the API live`; or, for a shipped stack, a copy with `based_on: stacks/<stack>@<version>`). Show the dry run and pass `--apply` only after a yes. If you need public framework docs from the web, show the pages to the user first, read them only after a yes, and record them in `Checked against:`.
+2. Add the stack slug to `technical.stacks` in `pmo/config.yaml`.
 
 ## Add a register
 
@@ -69,7 +68,7 @@ Put only what differs in `pmo/config.yaml`: maps merge, lists replace, `null` re
 ## Draft in another language
 
 1. Set `languages.draft` to its code and give the code a block in `languages` (as above). Shipped languages (such as `ar`) work for both generated and agent-drafted documents (`where.py <type> --template`).
-2. For a language the skill does not ship, add a `.yaml` strings file inside the project (a `strings:` map from each English heading, column, label and empty word) and point `languages.<code>.strings` at it (`references/conventions.md`), or set `generator: null` and add translated template overrides under `pmo/templates/`.
+2. For a language the skill does not ship, run `python3 ${CLAUDE_SKILL_DIR}/scripts/scaffold.py --strings <code>` (dry run first, `--apply` after a yes) to create a `.yaml` strings file inside the project with `meta:` and every English key, and point `languages.<code>.strings` at it (`references/conventions.md`).
 
 ## Do not
 

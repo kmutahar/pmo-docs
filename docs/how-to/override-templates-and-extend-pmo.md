@@ -17,21 +17,24 @@ Edit `pmo/house-rules.md` to add conventions for your project (for example namin
 
 Overrides replace the skill's default file as a whole.
 
-1. Copy the skill's template from `<skill>/assets/templates/<type>.md` into `pmo/templates/<type>.md` (keep the same filename to override).
-2. Add `based_on: <type>@<version>` to the template's front matter, using the default template's `template_version`.
-3. Edit the headings, table columns, comments or `checks:`. If you change headings or table columns, increment `template_version` by `1` (existing documents made from the older version will warn until refreshed).
-4. Confirm the project override wins:
+1. Preview the override (copies the skill's default template, localized to `languages.draft`, with `based_on: <type>@<version>` already set):
+   ```sh
+   pmo/bin/pmo scaffold --override <type>
+   ```
+   Pass `--apply` to write `pmo/templates/<type>.md` (never overwrites an existing file).
+2. Edit the headings, table columns, comments or `checks:`. If you change headings or table columns, increment `template_version` by `1` (existing documents made from the older version will warn until refreshed).
+3. Confirm the project override wins:
    ```sh
    pmo/bin/pmo where <type>
    ```
    Expect `template_source: project`.
 
-To add a brand-new doc type instead of overriding an existing one, save a new template in `pmo/templates/<file>.md` (with `template_version: 1`, `type: <new-id>`, one `#` heading and `## Open questions` last) and register it under `doc_types` in `pmo/config.yaml`.
+To add a brand-new doc type instead of overriding an existing one, run `pmo/bin/pmo scaffold --doc-type <new-id>` (then `--apply` to write `pmo/templates/<new-id>.md` with `template_version: 1`, `checks:`, one `#` heading and `## Open questions` last) and paste the printed `doc_types` snippet into `pmo/config.yaml`.
 
 ## 3. Override a playbook or add a custom stack file
 
 - **Playbook override:** copy `<skill>/references/<name>.md` to `pmo/playbooks/<name>.md`, keep `playbook_version: 1`, and add `based_on: <name>@<version>`. The agent announces `"using pmo/playbooks/<name>.md"` whenever it loads an override.
-- **Custom stack file:** create `pmo/playbooks/stacks/<stack>.md` with front matter `playbook_version: 1`, `Detected by:` and `Checked against:` lines, a `#` heading, and the six required `##` headings listed in the [stacks reference](../reference/stacks.md#project-stack-files-and-overrides). Then add `<stack>` to `technical.stacks` in `pmo/config.yaml`. If overriding a shipped stack file, add `based_on: stacks/<stack>@<version>`.
+- **Custom stack file:** run `pmo/bin/pmo scaffold --stack <stack>` (then `--apply`) to create `pmo/playbooks/stacks/<stack>.md` with `playbook_version: 1`, `Detected by:` and `Checked against:` lines, a `#` heading, and the six required `##` headings listed in the [stacks reference](../reference/stacks.md#project-stack-files-and-overrides) (or, for a shipped stack, a copy with `based_on: stacks/<stack>@<version>`). Then add `<stack>` to `technical.stacks` in `pmo/config.yaml`.
 
 ## 4. Resolve override drift after a skill update
 

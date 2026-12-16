@@ -1274,7 +1274,7 @@ def load_i18n(root, cfg, lang: str | None = None, *, strict: bool = True, fallba
             meta.update(data["meta"])
         if isinstance(data.get("strings"), dict):
             for k, v in data["strings"].items():
-                if isinstance(k, str) and isinstance(v, str):
+                if isinstance(k, str) and isinstance(v, str) and v:  # "" is not translated yet
                     strings[k] = v
         if isinstance(data.get("enums"), dict):
             for vk, vm in data["enums"].items():
@@ -1304,7 +1304,7 @@ def load_i18n(root, cfg, lang: str | None = None, *, strict: bool = True, fallba
                 meta.update(pdata["meta"])
             if isinstance(pdata.get("strings"), dict):
                 for k, v in pdata["strings"].items():
-                    if isinstance(k, str) and isinstance(v, str):
+                    if isinstance(k, str) and isinstance(v, str) and v:
                         strings[k] = v
                         project_strings[k] = v
             if isinstance(pdata.get("enums"), dict):
