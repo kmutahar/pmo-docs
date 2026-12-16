@@ -360,6 +360,10 @@ The read-only filter `query.py` runs over one register or all: by owner, status,
 **Health summary**:
 The one-screen output of `health.py`: RAG with its reason, open, overdue and blocked counts, entries per register and stale documents. It reads the registers and documents and writes nothing.
 
+**Portfolio**:
+A read-only roll-up table (`portfolio.py --projects DIR ...`) across several project folders, showing each project's name, stage, RAG, overdue tasks, open High/Critical risks, next open milestone and stale documents.
+_Avoid_: program view, multi-project dashboard
+
 **Meeting agenda**:
 The `meeting-agenda` document: the items a coming meeting must handle, taken from the registers, each with its time. Minutes (`meeting-minutes`) record what happened.
 _Avoid_: meeting plan

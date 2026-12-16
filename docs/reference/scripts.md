@@ -18,6 +18,7 @@ Common exit codes: `0` on success, `1` on validation or check findings, `2` on u
 | `finish.py` | Run Finish steps 5 to 7 on one draft: strip HTML comments (outside code fences) and the `checks:` block, run the structure check, and set `status: finished` and `last_updated` only when the structure check passes with zero errors. |
 | `query.py` | Print entries of one register (`--register NAME`) or all (`--all`) as a table or ids, filtered by owner, status, open or closed, period, overdue, blocked (tasks only), tag, sub-project, priority or goal. |
 | `health.py` | Print a one-screen health summary: RAG with reason, open, overdue and blocked counts, entries per register, stale documents. |
+| `portfolio.py` | Print one Markdown roll-up table across `--projects DIR [DIR ...]` (project name, stage, RAG, overdue tasks, open High/Critical risks, next open milestone, stale documents). Reads only the named folders and ignores `--project`. Not pre-approved. |
 | `snapshot.py` | Write `<paths.snapshots>/<date>.json` containing each register's hash plus ids and statuses (no text) for tasks, risks, issues and actions. Replaces the same day's file if run again. `generate.py` also reads these files (module `snapshot`) for the Trend section of the status report. |
 | `overdue.py` | Print Markdown tables of overdue tasks, open actions past due, milestones overdue or due soon, open issues, open risks, risks and issues open past the limit (when `project.overdue_after_days` is set) and vendor renewals or contract ends (when the vendors register exists). |
 | `read_sheet.py FILE` | Print a `.csv`, `.tsv` or `.xlsx` sheet as a Markdown table for spreadsheet intake (`--sheet NAME`, `--max-rows N`; `--project DIR` refuses a file outside the project, and `pmo/bin/pmo` always passes `--project`). Flags dates and numbers it cannot read and never fixes them. Takes `FILE` instead of reading `pmo/`. |
@@ -44,6 +45,7 @@ Common exit codes: `0` on success, `1` on validation or check findings, `2` on u
 | `snapshot.py` | One JSON file under `paths.snapshots`. |
 | `overdue.py` | None (read-only). |
 | `health.py` | None (read-only). |
+| `portfolio.py` | None (read-only; reads only the folders passed to `--projects`). |
 | `query.py` | None (read-only). |
 | `read_sheet.py` | None (read-only). |
 | `export.py` | CSV files or `workbook.xlsx` and the `.generated` list under `paths.exports` (or `--out`). |

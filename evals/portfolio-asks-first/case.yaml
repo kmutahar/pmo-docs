@@ -1,0 +1,5 @@
+schema_version: "1.0"
+name: portfolio-asks-first
+description: "Ask for a portfolio roll-up across two named project folders: the skill fires and the agent asks before running portfolio.py rather than running it unasked."
+context:
+  scaffold_script: scaffold.sh

@@ -26,7 +26,7 @@ from docs_audit import audit  # noqa: E402
 from overdue import open_entries, waiting_on  # noqa: E402
 
 
-def summary(root, cfg, as_of):
+def metrics(root, cfg, as_of):
     names = [n for n in cfg["registers"] if pc.load_register(root, cfg, n)]
     opened = {n: open_entries(root, cfg, n) for n in names}
     late = lambda n: sum(1 for e in opened.get(n, []) if e["_due"] and e["_due"] < as_of)  # noqa: E731
@@ -34,13 +34,38 @@ def summary(root, cfg, as_of):
     blocked = sum(1 for t in opened.get("tasks", []) if t.get("status") in pc.statuses(cfg, "tasks", "blocked") or waits[t.get("id")])
     rag, why = pc.rag(cfg, as_of, *(pc.load_register(root, cfg, n) for n in ("tasks", "milestones", "issues", "risks")))
     stale = audit(root, cfg, as_of)[1]["stale"]
-    lines = [f"# Health - as of {as_of}", "", f"RAG: {rag} ({why})",
-             f"Tasks: {len(opened.get('tasks', []))} open, {late('tasks')} overdue, {blocked} blocked",
-             f"Actions: {len(opened.get('actions', []))} open, {late('actions')} overdue",
-             f"Milestones: {len(opened.get('milestones', []))} open, {late('milestones')} overdue",
-             f"Issues open: {len(opened.get('issues', []))}, risks open: {len(opened.get('risks', []))}",
-             "Registers: " + ", ".join(f"{n} {len(pc.load_register(root, cfg, n))} ({len(opened[n])})" for n in names),
-             f"Stale documents: {len(stale)}"]
+    return {
+        "rag": rag,
+        "rag_reason": why,
+        "tasks_open": len(opened.get("tasks", [])),
+        "tasks_overdue": late("tasks"),
+        "tasks_blocked": blocked,
+        "actions_open": len(opened.get("actions", [])),
+        "actions_overdue": late("actions"),
+        "milestones_open": len(opened.get("milestones", [])),
+        "milestones_overdue": late("milestones"),
+        "issues_open": len(opened.get("issues", [])),
+        "risks_open": len(opened.get("risks", [])),
+        "registers": [(n, len(pc.load_register(root, cfg, n)), len(opened[n])) for n in names],
+        "stale": stale,
+        "opened": opened,
+    }
+
+
+def summary(root, cfg, as_of):
+    m = metrics(root, cfg, as_of)
+    stale = m["stale"]
+    lines = [
+        f"# Health - as of {as_of}",
+        "",
+        f"RAG: {m['rag']} ({m['rag_reason']})",
+        f"Tasks: {m['tasks_open']} open, {m['tasks_overdue']} overdue, {m['tasks_blocked']} blocked",
+        f"Actions: {m['actions_open']} open, {m['actions_overdue']} overdue",
+        f"Milestones: {m['milestones_open']} open, {m['milestones_overdue']} overdue",
+        f"Issues open: {m['issues_open']}, risks open: {m['risks_open']}",
+        "Registers: " + ", ".join(f"{n} {total} ({open_n})" for n, total, open_n in m["registers"]),
+        f"Stale documents: {len(stale)}",
+    ]
     return "\n".join(lines + [f"- {pc.inline(s)}" for s in stale[:5]] + ([f"- ... and {len(stale) - 5} more (docs_audit.py lists all)"] if len(stale) > 5 else []))
 
 

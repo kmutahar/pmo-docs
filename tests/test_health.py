@@ -42,6 +42,28 @@ class Health(unittest.TestCase):
     def test_missing_project_is_a_usage_error(self):
         self.assertEqual(run(self.root / "nope")[0], 2)
 
+    def test_metrics_matches_summary_output(self):
+        import datetime
+        sys.dont_write_bytecode = True
+        sys.path.insert(0, str(SCRIPTS))
+        import health
+        import pmo_common as pc
+
+        as_of = datetime.date(2026, 3, 1)
+        cfg = pc.load_config(self.root)
+        m = health.metrics(self.root, cfg, as_of)
+        self.assertEqual(m["rag"], "amber")
+        self.assertEqual(m["rag_reason"], "task T-004 is blocked")
+        self.assertEqual((m["tasks_open"], m["tasks_overdue"], m["tasks_blocked"]), (3, 0, 2))
+        self.assertEqual((m["actions_open"], m["actions_overdue"]), (1, 0))
+        self.assertEqual((m["milestones_open"], m["milestones_overdue"]), (2, 0))
+        self.assertEqual((m["issues_open"], m["risks_open"]), (3, 1))
+        self.assertEqual(m["stale"], [])
+
+        code, out, _ = run(self.root, "--as-of", "2026-03-01")
+        self.assertEqual(code, 0)
+        self.assertEqual(out.rstrip("\n"), health.summary(self.root, cfg, as_of))
+
 
 if __name__ == "__main__":
     unittest.main()
