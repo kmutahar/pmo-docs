@@ -1029,12 +1029,12 @@ def sync_launcher(root, write=True):
     return verb
 
 
-def requote_count(root):
+def requote_count(root, cfg=None):
     """How many register entries use old quoting; 0 when the registers cannot be read."""
     try:
         import register
         with contextlib.redirect_stderr(io.StringIO()):
-            plan, _ = register.requote_plan(Path(root).resolve(), load_config(root))
+            plan, _ = register.requote_plan(Path(root).resolve(), cfg if cfg is not None else load_config(root))
     except (yaml.YAMLError, ValueError, OSError, KeyError, TypeError, AttributeError, SystemExit):
         return 0
     return sum(n for _, n, _ in plan)

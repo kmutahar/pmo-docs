@@ -11,6 +11,7 @@ merged over the skill defaults. A register whose file is missing counts as empty
 A writing run on a project that is behind the skill (`skill_version` in pmo/config.yaml) also adds the missing pmo/inbox/ files and the `.me` line of pmo/.gitignore, and
 sets `skill_version` when nothing else is pending; it lists what is pending (the launcher, old quoting) and names `setup --update`.
 When a migration is due (`schema_version` behind) it validates, writes nothing and names `setup --update --dry-run`. --check never writes; it adds one line, `pmo/ is behind the skill: run ... --update --dry-run`, when the project is behind.
+When valid registers have entries using old (unquoted open-text) quoting, a non-blocking `note:` is printed to stderr naming `register.py requote`.
 """
 import argparse
 import datetime
@@ -1139,7 +1140,12 @@ def _parser():
     return ap
 
 
-def main(argv=None):
+def _warn_quoting(root, cfg):
+    if n := pc.requote_count(root, cfg=cfg):
+        print(f"note: {n} register entr{'y uses' if n == 1 else 'ies use'} old quoting: run register.py requote (a dry run), then --apply", file=sys.stderr)
+
+
+def main(argv=None, *, warn_quoting=True):
     ap = _parser()
     args = ap.parse_args(argv)
     if not Path(args.project).is_dir():
@@ -1176,6 +1182,8 @@ def main(argv=None):
         return 1
     if args.check:
         print("registers valid, views current")
+        if warn_quoting:
+            _warn_quoting(args.project, cfg)
         return 0
     root = args.project
     pc.check_inside(root, cfg["paths"]["views"])
@@ -1191,6 +1199,8 @@ def main(argv=None):
     print(f"registers valid; wrote {len(views)} views to {cfg['paths']['views']}")
     if notice := i18n.fallback_notice():
         print(notice, file=sys.stderr)
+    if warn_quoting:
+        _warn_quoting(root, cfg)
     return 0
 
 
@@ -1227,14 +1237,14 @@ def cli():
             return 1
         print(f"pmo/ is behind the skill and a migration is due: nothing written. Run {update} to see the changes.")
         return 0
-    code = main()
+    code = main(warn_quoting=False)
     if code != 0:
         return code
     for verb, rel in pc.add_safe_files(root):
         if verb != "kept":
             print(f"{verb}: {rel}")
     todo = (["pmo/bin/pmo is missing or differs from the skill's"] if pc.sync_launcher(root, write=False) != "kept" else []) \
-        + ([f"{n} register entr{'y uses' if n == 1 else 'ies use'} old quoting"] if (n := pc.requote_count(root)) else [])
+        + ([f"{n} register entr{'y uses' if n == 1 else 'ies use'} old quoting"] if (n := pc.requote_count(root, cfg=cfg)) else [])
     if todo:
         print(f"pmo/ is behind the skill; still pending: {'; '.join(todo)}. Run {update} to see the changes.")
     elif not pc.set_skill_version(root):

@@ -137,13 +137,13 @@ def update(root, v, dry):
     if dry:
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
-            stale = due or render_views.main(["--project", str(root), "--check"])
+            stale = due or render_views.main(["--project", str(root), "--check"], warn_quoting=False)
         if errors := [l for l in buf.getvalue().splitlines() if l.startswith("ERROR") and not l.startswith("ERROR stale view:")]:
             print("\n".join(errors) + "\n--update would stop at the views: fix the registers first")
             return 1
         if stale:
             note("rewrite: the views")
-    elif code := render_views.main(["--project", str(root)]):
+    elif code := render_views.main(["--project", str(root)], warn_quoting=False):
         print("views not written: fix the errors above, then run --update again", file=sys.stderr)
         return code
     old, new = pc.own_config(root).get("skill_version"), pc.skill_version()

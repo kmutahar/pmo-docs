@@ -1180,6 +1180,55 @@ class CrossLinks(unittest.TestCase):
         self.assertNotIn("related_risk", self.view("issues"))
 
 
+class QuotingWarning(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(tempfile.mkdtemp()) / "proj"
+        self.root.mkdir()
+        self.addCleanup(shutil.rmtree, self.root.parent)
+        r = subprocess.run([sys.executable, str(REPO / "skills/pmo-docs/scripts/setup.py"), "--project", str(self.root), "--name", "Demo"], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def _run(self, *args):
+        return subprocess.run([sys.executable, str(TOOL), "--project", str(self.root), *args], capture_output=True, text=True, encoding="utf-8")
+
+    def test_warns_on_stderr_for_unquoted_open_text_and_clears_after_requote(self):
+        tasks = self.root / "pmo/registers/tasks.yaml"
+        tasks.write_text("tasks:\n  - {id: T-001, title: Fix login, status: not-started}\n", encoding="utf-8")
+        r = self._run()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("note: 1 register entry uses old quoting: run register.py requote", r.stderr)
+        self.assertNotIn("old quoting", r.stdout)
+
+        chk = self._run("--check")
+        self.assertEqual(chk.returncode, 0, chk.stdout + chk.stderr)
+        self.assertIn("note: 1 register entry uses old quoting: run register.py requote", chk.stderr)
+
+        tasks.write_text(
+            "tasks:\n"
+            "  - {id: T-001, title: Fix login, status: not-started}\n"
+            "  - {id: T-002, title: Fix logout, status: not-started}\n",
+            encoding="utf-8",
+        )
+        r2 = self._run()
+        self.assertEqual(r2.returncode, 0, r2.stdout + r2.stderr)
+        self.assertIn("note: 2 register entries use old quoting: run register.py requote", r2.stderr)
+
+        req = subprocess.run([sys.executable, str(REPO / "skills/pmo-docs/scripts/register.py"), "--project", str(self.root), "requote", "--apply"], capture_output=True, text=True)
+        self.assertEqual(req.returncode, 0, req.stdout + req.stderr)
+        clean = self._run("--check")
+        self.assertEqual(clean.returncode, 0, clean.stdout + clean.stderr)
+        self.assertEqual(clean.stderr, "")
+
+    def test_behind_project_does_not_duplicate_quoting_notice_on_stderr(self):
+        cfg = self.root / "pmo/config.yaml"
+        cfg.write_text(cfg.read_text(encoding="utf-8").replace(f'skill_version: "{pc.skill_version()}"\n', ""), encoding="utf-8")
+        (self.root / "pmo/registers/tasks.yaml").write_text("tasks:\n  - {id: T-001, title: Fix login, status: not-started}\n", encoding="utf-8")
+        r = self._run()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("1 register entry uses old quoting", r.stdout)
+        self.assertNotIn("old quoting", r.stderr)
+
+
 class CommittedViews(unittest.TestCase):
     def test_acme_views_are_current(self):
         self.assertEqual(run(REPO / "examples/acme", "--check")[0], 0)
