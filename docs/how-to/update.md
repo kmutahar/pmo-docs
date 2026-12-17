@@ -42,6 +42,8 @@ Or ask your agent to check and update `pmo/`. Review the printed plan, which lis
 
 > **Warning:** `setup --update` can run schema migrations and rewrite register quoting across `pmo/`. Ensure your working tree is clean (or committed in git) before applying so you can inspect the full diff and roll back cleanly with `git checkout` if needed.
 
+> **Note:** Re-quoting changes register files without changing any fact, so finished documents built from those registers then show as stale in `docs_audit` and `publish`. Check that the register diff is only quoting before you decide whether to [finish them again](draft-and-finish-a-document.md#4-finish-the-document) (set `status: draft` first).
+
 Once you have reviewed the dry-run list, confirm with your agent or run:
 
 ```sh
@@ -52,32 +54,9 @@ pmo/bin/pmo setup --update
 - If you only want to refresh the launcher without running a full update, run `pmo/bin/pmo setup --launcher` (ask before overwriting a modified launcher).
 - Note: a plain writing run of `pmo/bin/pmo render_views` on a behind project only adds missing `pmo/inbox/` files and `.me` in `pmo/.gitignore`, and advances `skill_version` only when no migration, launcher update or requoting is pending.
 
-If `render_views` then reports errors, see Troubleshooting. A register whose `fields` list you override in `pmo/config.yaml` does not get new built-in fields until you [add them](override-templates-and-extend-pmo.md#5-add-a-field-to-an-existing-register-or-add-a-new-register).
+If `render_views` then reports errors, see [Troubleshooting](#troubleshooting). A register whose `fields` list you override in `pmo/config.yaml` does not get new built-in fields until you [add them](override-templates-and-extend-pmo.md#5-add-a-field-to-an-existing-register-or-add-a-new-register).
 
-### Changes to check after updating to 1.10
-
-- **Localized generators and templates:** `generate.py` and `where.py <type> --template` now write in the draft language when a strings file exists (for example `ar`). Projects that previously set `generator: null` and maintained hand-translated template overrides in `pmo/templates/` keep working unchanged; you may remove those `generator: null` lines and heading-only overrides to switch to the built-in generators.
-- **`{period}` in `publish.layout`:** `publish.layout` subfolders may now include `{period}` (expanded from each document's front matter `period`). Layouts without `{period}` are unchanged; a finished document without `period` under a `{period}` layout is listed and exits `2` rather than publishing to a flat path.
-- **`generate.py --check FILE` and `generated_with`:** newly generated documents record `generated_with` in front matter so `generate.py --check FILE` can verify generated sections against the registers without writing. Older generated documents without `generated_with` keep working; `--check` exits `2` on them and names the flags to pass when refreshing with `--stdout`.
-- **Snapshot `git_head` and `subprojects.<id>.repo`:** `snapshot.py` now records `git_head` when the project is a git repository, and `git_heads` for any `subprojects.<id>.repo` folder inside the project that is a git repository. Projects outside git omit both keys.
-- **`--entry` for one-per-entry generators (`doc_types.<type>.entry`):** `statement-of-work` (`VND-`), `product-description` (`GL-`), `change-request` (`CR-`) and `meeting-minutes` (`MTG-`) now take `--entry ID` and record it in `generated_with`.
-- **New doc types and 18 new generators:** `go-live-plan` and `sprint-review` are built in (a custom doc type in `pmo/config.yaml` with either id now collides and merges over the built-in block; rename your type to keep it separate), and 18 existing register-backed doc types now ship with `generator: true`. A project override in `pmo/templates/` that omits a section a new generator fills exits `2` until you add the section or set `generator: null`.
-
-### Changes to check after updating to 1.9
-
-- **Sub-project values:** a `subproject` value on a task, issue or requirement now fails validation while `subprojects:` is empty in `pmo/config.yaml` (`render_views` names the entry). Declare the sub-project ids in the config, or clear the value.
-- **Capacity plan template:** `capacity-plan` is at `template_version: 2` (adds `Estimated days` and `Load`, removes the `Flag` placeholder column in favour of `Overloaded or at risk`) and has a generator. Review a `pmo/templates/capacity-plan.md` override against the default (see [Override templates](override-templates-and-extend-pmo.md#4-resolve-override-drift-after-a-skill-update)).
-- **Test acceptance template:** `test-acceptance` is at `template_version: 2` and adds a `Priority` column to `Test cases`. A finished document on version 1 gets template-version and table-column warnings while it keeps the old columns, until you regenerate it.
-- **Intake playbook:** `intake.md` is at `playbook_version: 2` (adds the `## Spreadsheets` workflow). Review a `pmo/playbooks/intake.md` override against the default.
-- **Exports:** `paths.exports` is a new key (default `pmo/exports`); `export.py` creates the folder when it first writes there. Add it to `.gitignore` if you do not want exports committed.
-- **Overridden `fields:`:** a register whose `fields` list you copied into `pmo/config.yaml` does not get the new fields until you add them: `tags` (every register with an id), `subproject` (`tasks`, `issues`, `requirements`), `estimate_days` (`tasks`), and `scenario`, `priority` and `related_tasks` (`tests`).
-
-### Changes to check after updating to 1.8
-
-- **New doc types:** `gate-review`, `exception-report` and `acceptance-certificate` are built in. A custom doc type in `pmo/config.yaml` with one of these ids now collides with the built-in type: its keys merge over the built-in ones and the built-in template and generator apply. Rename your type (and its template) to keep it separate.
-- **Task dependencies:** `depends_on` on a task holds task ids only. An entry that points it at a `D-` id now fails validation (`render_views` reports `depends_on 'D-001' is not an id in tasks`). Move those ids to `dependency`.
-- **Status report template:** `status-report` is at `template_version: 3` and gains a `## Trend` section. An older `pmo/templates/` override still generates; `generate.py` prints a note that the section is missing. Copy the section from the default template to get it, then raise `template_version` (see [Override templates](override-templates-and-extend-pmo.md#4-resolve-override-drift-after-a-skill-update)).
-- **New view:** `render_views` also writes `pmo/views/timeline.md`; `render_views` never overwrites a `timeline.md` it did not write and exits `1` naming it: move or rename that file.
+Then check [what to change for each version](#what-to-change-for-each-version) you are updating past.
 
 ## 4. Refresh Claude Code script permissions (Claude Code only)
 
@@ -119,6 +98,48 @@ Expect `setup --update --dry-run` to report nothing pending, `render_views --che
 - **Script exits `2` saying the project is newer than the skill:** A teammate updated `pmo/` with a newer `pmo-docs` release than the one installed on your machine. Update your local skill (step 1) and retry; do not edit `skill_version` or `schema_version` down by hand.
 - **Schema `1` to `2` migration fails because both `priorities.yaml` and `goals.yaml` exist:** Merge or remove the redundant file in `pmo/registers/`, then re-run `pmo/bin/pmo setup --update`.
 - **Claude Code still prompts for every script call after `--permissions --yes`:** Open the project folder interactively in Claude Code and ensure the workspace is trusted, then start a fresh session.
+
+## What to change for each version
+
+Read every version newer than the one you updated from.
+
+### 1.10
+
+Check these:
+
+- **You publish with `{period}` in `publish.layout`** (new, optional): every finished document routed there needs `period` in its front matter. One without it is listed and `publish` exits `2`; it is not published to a flat path.
+- **Your config has a custom doc type named `go-live-plan` or `sprint-review`:** rename it. Both are now built in, and your block merges over the built-in one.
+- **You override a template in `pmo/templates/`:** 18 more doc types now have `generator: true`. If your override omits a section the generator fills, generation exits `2` until you add the section or set `generator: null`.
+- **You run `generate.py` for `statement-of-work`, `product-description`, `change-request` or `meeting-minutes`:** pass `--entry ID` (`VND-`, `GL-`, `CR-` and `MTG-` ids). It is recorded in `generated_with`.
+
+Nothing to do:
+
+- `generate.py` and `where.py <type> --template` write in the draft language when a strings file exists (for example `ar`). Hand-translated overrides with `generator: null` keep working; you may remove those lines and heading-only overrides to use the built-in generators.
+- New documents record `generated_with`, so `generate.py --check FILE` can compare generated sections with the registers without writing. On an older document, `--check` exits `2` and names the flags to pass when refreshing with `--stdout`.
+- `snapshot.py` records `git_head`, and `git_heads` for each `subprojects.<id>.repo` folder inside the project that is a git repository. Outside git, both are omitted.
+
+### 1.9
+
+Check these:
+
+- **A task, issue or requirement has a `subproject` value but `subprojects:` is empty:** validation now fails and `render_views` names the entry. Declare the ids in `pmo/config.yaml`, or clear the value.
+- **You override `capacity-plan`:** compare it with the default, now `template_version: 2` (adds `Estimated days` and `Load`, replaces `Flag` with `Overloaded or at risk`). The type also has a generator now. See [Override templates](override-templates-and-extend-pmo.md#4-resolve-override-drift-after-a-skill-update).
+- **You have a finished `test-acceptance` document on version 1:** it gets template-version and table-column warnings until you regenerate it. Version 2 adds a `Priority` column to `Test cases`.
+- **You override the `intake.md` playbook:** compare it with the default, now `playbook_version: 2` (adds `## Spreadsheets`).
+- **You override a register's `fields:`:** add the new ones: `tags` (every register with an id), `subproject` (`tasks`, `issues`, `requirements`), `estimate_days` (`tasks`), and `scenario`, `priority` and `related_tasks` (`tests`).
+
+Nothing to do:
+
+- `paths.exports` is a new key (default `pmo/exports`), created on the first export. Add it to `.gitignore` if you do not want exports committed.
+
+### 1.8
+
+Check these:
+
+- **Your config has a custom doc type named `gate-review`, `exception-report` or `acceptance-certificate`:** rename it and its template. These are now built in: your keys merge over the built-in ones, and the built-in template and generator apply.
+- **A task's `depends_on` holds a `D-` id:** move it to `dependency`. `depends_on` takes task ids only (`render_views` reports `depends_on 'D-001' is not an id in tasks`).
+- **You override `status-report`:** copy the `## Trend` section from the default, then raise `template_version` to `3`. Until then it still generates, and `generate.py` notes the missing section. See [Override templates](override-templates-and-extend-pmo.md#4-resolve-override-drift-after-a-skill-update).
+- **You have your own `pmo/views/timeline.md`:** move or rename it. `render_views` now writes that file, never overwrites one it did not write, and exits `1` naming it.
 
 ## Related
 
