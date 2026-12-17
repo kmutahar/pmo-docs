@@ -1193,6 +1193,29 @@ class ConfigGuards(unittest.TestCase):
         entries = pc.load_register(self.root, cfg, "tests")
         self.assertEqual(entries[0]["status"], "planned")
 
+    def test_default_config_is_cached_and_returns_a_fresh_copy(self):
+        pc._load_default_config.cache_clear()
+        first = pc.default_config()
+        first["registers"]["tasks"]["fields"].append("mutated")
+        first["project"]["name"] = "Mutated"
+        second = pc.default_config()
+        info = pc._load_default_config.cache_info()
+        self.assertEqual(info.misses, 1)
+        self.assertEqual(info.hits, 1)
+        self.assertNotIn("mutated", second["registers"]["tasks"]["fields"])
+        self.assertNotEqual(second["project"].get("name"), "Mutated")
+
+
+    def test_i18n_file_cache_returns_copies_and_rereads_an_edited_file(self):
+        f = Path(tempfile.mkdtemp()) / "xx.yaml"
+        self.addCleanup(shutil.rmtree, f.parent)
+        f.write_text("meta:\n  name: One\n", encoding="utf-8")
+        first = pc._load_i18n_file(f)
+        first["meta"]["name"] = "Mutated"
+        self.assertEqual(pc._load_i18n_file(f)["meta"]["name"], "One")
+        f.write_text("meta:\n  name: Two (edited)\n", encoding="utf-8")
+        self.assertEqual(pc._load_i18n_file(f)["meta"]["name"], "Two (edited)")
+
 
 if __name__ == "__main__":
     unittest.main()

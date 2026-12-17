@@ -10,6 +10,7 @@ import argparse
 import contextlib
 import copy
 import datetime
+import functools
 import hashlib
 import html
 import io
@@ -137,7 +138,7 @@ def unset_settings(cfg, paths) -> list[str]:
     missing = [p for p in paths if not _has_path(cfg, p)]
     if not missing:
         return []
-    defaults = yaml.safe_load(read(SKILL / "assets" / "config.default.yaml"))
+    defaults = default_config()
     return [p for p in missing if not _has_path(defaults, p)]
 
 
@@ -212,7 +213,7 @@ def config_type_errors(cfg) -> list[str]:
             if not isinstance(val, str) or not val.strip():
                 errors.append(f"doc_types.{dtype}.entry must be a register name")
             elif val not in cfg.get("registers", {}):
-                default_regs = yaml.safe_load(read(SKILL / "assets" / "config.default.yaml")).get("registers", {})
+                default_regs = default_config().get("registers", {})
                 if val not in default_regs:
                     errors.append(f"doc_types.{dtype}.entry: unknown register `{val}`")
 
@@ -280,6 +281,16 @@ def load_yaml(text):
         loader.dispose()
 
 
+@functools.lru_cache(maxsize=4)
+def _load_default_config(path: Path):
+    return load_yaml(read(path))
+
+
+def default_config():
+    """Fresh copy of assets/config.default.yaml, parsed once per path."""
+    return copy.deepcopy(_load_default_config(SKILL / "assets" / "config.default.yaml"))
+
+
 def drop_default_leftovers(cfg, mine):
     """Remove entries that came from the skill's defaults and no longer fit the project: a field-keyed entry for a field the project's own `fields` list lacks, a ref to a removed register. Entries the project wrote stay, so typos still error."""
     mine_regs = mine.get("registers") if isinstance(mine.get("registers"), dict) else {}
@@ -330,7 +341,7 @@ def _merge_strings_meta(root, cfg):
 
 def load_config(root=".", must_exist=True):
     """Skill defaults merged with the project's pmo/config.yaml. Exits 2 on a newer schema_version, missing/invalid config, or paths that leave the project."""
-    cfg = yaml.safe_load(read(SKILL / "assets" / "config.default.yaml"))
+    cfg = default_config()
     required_paths = list(cfg["paths"])
     f = Path(root) / CONFIG
     if not f.exists():
@@ -471,13 +482,20 @@ def shipped_i18n_paths(lang: str) -> list[Path]:
     return paths
 
 
-def _load_i18n_file(path: Path) -> dict:
+@functools.lru_cache(maxsize=64)
+def _parse_i18n_file(path: Path, mtime_ns: int, size: int) -> dict:
     raw = load_yaml(read(path))
     if raw is None:
         return {}
     if not isinstance(raw, dict):
         raise ValueError(f"{path}: strings file must be a YAML map")
     return raw
+
+
+def _load_i18n_file(path: Path) -> dict:
+    """Parsed strings file, cached per (path, mtime, size) so an edited file is re-read; callers get a copy."""
+    st = Path(path).stat()
+    return copy.deepcopy(_parse_i18n_file(Path(path), st.st_mtime_ns, st.st_size))
 
 
 def shipped_i18n_meta(lang: str) -> dict:
@@ -1239,7 +1257,7 @@ def template_english_keys(text: str) -> tuple[set[str], set[str]]:
 def known_english_keys() -> tuple[set[str], set[str]]:
     """(all_keys, heading_keys) across every shipped default template and CODE_STRINGS."""
     all_keys, heading_keys = set(CODE_STRINGS), set()
-    registers = load_yaml(read(SKILL / "assets" / "config.default.yaml"))["registers"]
+    registers = default_config()["registers"]
     all_keys.update(f for r in registers.values() for f in r["fields"])
     tpl_dir = SKILL / "assets" / "templates"
     if tpl_dir.is_dir():
