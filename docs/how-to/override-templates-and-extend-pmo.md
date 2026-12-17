@@ -33,7 +33,7 @@ To add a brand-new doc type instead of overriding an existing one, run `pmo/bin/
 
 ## 3. Override a playbook or add a custom stack file
 
-- **Playbook override:** copy `<skill>/references/<name>.md` to `pmo/playbooks/<name>.md`, keep `playbook_version: 1`, and add `based_on: <name>@<version>`. The agent announces `"using pmo/playbooks/<name>.md"` whenever it loads an override.
+- **Playbook override:** copy `<skill>/references/<name>.md` to `pmo/playbooks/<name>.md`, keep its `playbook_version`, and add `based_on: <name>@<version>`. The agent announces `"using pmo/playbooks/<name>.md"` whenever it loads an override.
 - **Custom stack file:** run `pmo/bin/pmo scaffold --stack <stack>` (then `--apply`) to create `pmo/playbooks/stacks/<stack>.md` with `playbook_version: 1`, `Detected by:` and `Checked against:` lines, a `#` heading, and the six required `##` headings listed in the [stacks reference](../reference/stacks.md#project-stack-files-and-overrides) (or, for a shipped stack, a copy with `based_on: stacks/<stack>@<version>`). Then add `<stack>` to `technical.stacks` in `pmo/config.yaml`.
 
 ## 4. Resolve override drift after a skill update
@@ -55,7 +55,7 @@ To add a field (for example `question` on `tasks`):
    ```yaml
    registers:
      tasks:
-       fields: [id, title, wbs, team, group, priority, goal, parent, owner, status, start, due, done_on, period, notes, origin, tests, tags, estimate_days, question]
+       fields: [id, title, wbs, team, group, priority, goal, parent, depends_on, dependency, owner, status, start, due, done_on, period, notes, related_change, origin, tests, tags, subproject, estimate_days, question]
    ```
 3. `enums`, `refs` and `defaults` are maps and merge, so add only your new entries there. `dates`, `months` and `numbers` are lists and replace the default, like `fields`.
 

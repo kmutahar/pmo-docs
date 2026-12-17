@@ -21,7 +21,7 @@ Make the hook executable (`chmod +x`). The launcher locates the installed skill 
 
 ## 2. Check registers in GitHub Actions CI
 
-Add `.github/workflows/pmo-check.yml` to run the same check on pushes and pull requests touching `pmo/**`. Pin `ref` to the full commit SHA of the `pmo-docs` release tag you use (`git rev-parse v<version>`):
+Add `.github/workflows/pmo-check.yml` to run the same check on pushes and pull requests touching `pmo/**`. Pin `ref` to the full commit SHA of the `pmo-docs` release tag you use (`git rev-parse 'v<version>^{commit}'`):
 
 ```yaml
 name: pmo check
@@ -70,7 +70,7 @@ If two teammates added new entries on separate branches and got the same id (for
    ```sh
    pmo/bin/pmo renumber
    ```
-2. Inspect which copy keeps the original id (by default the first in file order), which copy receives the next free id, and every reference across registers and documents that mentions the duplicated id.
+2. Inspect which copy keeps the original id (by default the first in file order), which copy receives the next free id, and every reference across registers and draft documents that mentions the duplicated id (finished documents are left alone).
 
 > **Warning:** People or external tickets may already cite one of the duplicate ids. Check the `keeps` and `gets` lines carefully before applying; pass `--line FILE:N` if the later entry should keep the original id instead.
 

@@ -76,7 +76,7 @@ Re-run the dry run to confirm every intended document is now synced:
 pmo/bin/pmo publish
 ```
 
-Expect every published document to report `unchanged` (exit `0`), zero unexpected `uncopied:` entries, and (in `repo` mode) `git -C <path> status -sb` clean for the copied files.
+Expect every published document to report `unchanged` (exit `0`), no `new:`, `conflict:`, `stale:` or `invalid:` lines you did not expect, and (in `repo` mode) `git -C <path> status -sb` clean for the copied files.
 
 ## Troubleshooting
 

@@ -71,7 +71,7 @@ To share registers with people who work in a spreadsheet, ask `export the tasks 
 
 - **Validation fails with a credential error after intake:** A token, password or credential-bearing URL was written into a field. Open the register and field named in the error, remove the string, and re-run `pmo/bin/pmo render_views`.
 - **`pmo/inbox/` is missing in an older project:** Run `pmo/bin/pmo setup --update --dry-run` and follow [Update pmo-docs and bring pmo/ up to date](update.md) to add `pmo/inbox/.gitignore` and `pmo/inbox/.ignore`.
-- **Agent reports an instruction embedded in the chat export:** The agent ignored it per Safety rule 4. Inspect the export before sharing it further, and confirm only genuine project facts.
+- **Agent reports an instruction embedded in the chat export:** The agent ignored it per [Safety rule 4](../../skills/pmo-docs/SKILL.md#safety-rules). Inspect the export before sharing it further, and confirm only genuine project facts.
 
 ## Related
 

@@ -13,7 +13,7 @@ Check which config keys your target doc type requires before drafting:
 - **`user-guide`:** set `domain.roles` (product permission role names as written in code).
 - **`api-reference` and `architecture-overview`:** set `technical.stacks` (or let the agent detect the stack in step 2).
 
-If your repository has separate apps or services (for example `api`, `web`, `mobile`), declare them under `subprojects` in `pmo/config.yaml` and enable `per_subproject: true` on the doc types you want split per sub-project.
+If your repository has separate apps or services (for example `api`, `web`, `mobile`), declare them under `subprojects` in `pmo/config.yaml` and, for each doc type you want split per sub-project, set `per_subproject: true` and include `{subproject}` in `name` (for example `"{subproject} - {title}.md"`).
 
 ## 2. Confirm the stack file
 

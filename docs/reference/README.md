@@ -6,7 +6,7 @@ Neutral specifications for looking up `pmo-docs` scripts, configuration keys, re
 
 Consult these pages for command names, launcher behaviour, configuration keys and the `pmo/` folder layout.
 
-- [Scripts, launcher, commands and recipes reference](scripts.md): all 21 CLI scripts, migration scripts, `pmo/bin/pmo`, Claude Code slash commands and the 8 named recipes.
+- [Scripts, launcher, commands and recipes reference](scripts.md): all 21 CLI scripts, migration scripts, `pmo/bin/pmo`, Claude Code slash commands and the 9 named recipes.
 - [Configuration reference (`pmo/config.yaml`)](configuration.md): top-level sections, merge rules, keys and publish modes (linking to [`config.default.yaml`](../../skills/pmo-docs/assets/config.default.yaml) for default values).
 - [Project folder reference (`pmo/`)](project-folder.md): complete directory tree, what to commit to git and what stays local.
 

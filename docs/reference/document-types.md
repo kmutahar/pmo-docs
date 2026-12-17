@@ -1,6 +1,6 @@
 # Document types reference
 
-This page specifies all 61 built-in doc types grouped by `family` (the five PMI process group names, plus Product) and lists the 38 doc types backed by `generate.py`. Per-project timing, regeneration notes, staleness windows (`stale_days`), `generated_from` lists and publish flags are rendered into each project's `pmo/views/catalogue.md` from [`config.default.yaml`](../../skills/pmo-docs/assets/config.default.yaml) and `pmo/config.yaml`.
+This page specifies all 61 built-in doc types grouped by `family` (the five PMI process group names, plus Product) and lists the 38 doc types backed by `generate.py`. Per-project timing, regeneration notes, staleness windows (`stale_days`) and publish flags are rendered into each project's `pmo/views/catalogue.md`; `generated_from` lists are printed by `where.py <type>`. Both come from [`config.default.yaml`](../../skills/pmo-docs/assets/config.default.yaml) and `pmo/config.yaml`.
 
 ## Naming and period conventions
 
@@ -52,9 +52,9 @@ This page specifies all 61 built-in doc types grouped by `family` (the five PMI 
 
 `quality-plan` is generated from `requirements`, `tests`, `environments` and `goals` (the agent fills quality standards, review gates, test purposes and the definition of done); a requirement with no linked test is flagged.
 
-`test-acceptance` (template v2) lists each test's `priority` in its `Test cases` table; a document on v1 gets a template-version warning and, with the old columns, a column error until it is regenerated.
+`test-acceptance` (template v2) lists each test's `priority` in its `Test cases` table; a document on v1 gets warnings, not errors, for its template version and its old columns.
 
-The ten management plans (`risk-` through `configuration-management-plan`) follow PMI names, share one section layout, link to the related delivery or governance documents instead of repeating their tables, and quote config settings checked for staleness through `quoted_settings`.
+The ten management plans (`risk-` through `configuration-management-plan`) follow PMI names, share one section layout, link to the related delivery or governance documents instead of repeating their tables, and the risk, schedule, cost, communications and change plans quote config settings checked for staleness through `quoted_settings`.
 
 `statement-of-work` scopes work for a named vendor (not a legal contract; links to a vendor through `budget.vendor` and may show `vendors.contract_ref`). `product-description` describes one deliverable (`goals` entry) per document. `development-approach` records whether delivery is predictive, adaptive or hybrid and its phase exit criteria. `stage-plan` follows PRINCE2 names; `generate.py` pre-fills its register tables for a `--milestone ID` or `--from YYYY-MM-DD --to YYYY-MM-DD` window.
 

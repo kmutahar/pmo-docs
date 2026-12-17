@@ -5,9 +5,9 @@ This page specifies the `1.x` compatibility contract, schema versioning rules, p
 ## Compatibility promise (`1.x`)
 
 - **Config and register stability:** from `1.0` onward, `pmo/config.yaml` (`schema_version: 2`) and `pmo/registers/*.yaml` are backward compatible across all `1.x` releases.
-- **Additive changes:** new config keys, register fields, optional registers, doc types and scripts introduced in `1.x` are optional. Existing `1.x` projects continue to validate and render without edits. The exception: budget amounts must now be numbers, so text such as "TBD" in an estimate is an error.
+- **Additive changes:** new config keys, register fields, optional registers, doc types and scripts introduced in `1.x` are optional. Existing `1.x` projects continue to validate and render without edits. The exception: since `1.4.0`, budget amounts must be numbers, so text such as "TBD" in an estimate is an error.
 - **Breaking changes:** any change that invalidates an existing project's config, register format or required template structure waits for the next major version, increments `schema_version`, ships with numbered migration scripts under `skills/pmo-docs/scripts/migrate/`, and includes an upgrade note in [`CHANGELOG.md`](../../CHANGELOG.md).
-- **Forward-version guard:** when a project's `schema_version` (or `skill_version` on a writing run) is newer than the installed skill supports, scripts write nothing and exit `2`.
+- **Forward-version guard:** a `schema_version` newer than the installed skill supports makes scripts write nothing and exit `2`. A newer `skill_version` is refused only by `setup.py` and a writing `render_views.py` run.
 
 ## Runtime requirements and dependencies
 
@@ -15,7 +15,7 @@ This page specifies the `1.x` compatibility contract, schema versioning rules, p
 - **Operating systems:** Linux and macOS (Windows through WSL).
 - **Dependencies:** Python standard library plus vendored pure-Python PyYAML (`safe_load` only) in `skills/pmo-docs/scripts/_vendor/`. No third-party packages require installation.
 - **Encoding:** all files are read and written as UTF-8 (BOM stripped and CRLF normalised on read).
-- **Network:** scripts make zero network calls and run no external binaries other than read-only `git rev-parse` in `publish.py` and `snapshot.py`.
+- **Network:** scripts make zero network calls and start no programs other than read-only `git rev-parse` (`publish.py`, `snapshot.py`, and `where.py --delta` and `generate.py` through it) and the skill's own migration scripts through Python (`setup.py --update`).
 
 ## Known limits
 

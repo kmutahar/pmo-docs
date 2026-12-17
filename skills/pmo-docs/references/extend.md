@@ -25,7 +25,7 @@ When the default template advances its version, `docs_audit.py` reports drift. C
 
 ## Override or add a playbook
 
-1. To override a default playbook, copy the skill's playbook from `${CLAUDE_SKILL_DIR}/references/<name>.md` to `pmo/playbooks/<name>.md`. Keep its front matter (`playbook_version: 1`) and add `based_on: <name>@<version>`.
+1. To override a default playbook, copy the skill's playbook from `${CLAUDE_SKILL_DIR}/references/<name>.md` to `pmo/playbooks/<name>.md`. Keep its front matter (including its `playbook_version`) and add `based_on: <name>@<version>`.
 2. When the skill's default playbook advances its version, `docs_audit.py` reports drift. Compare your override with the default, apply updates, and raise `based_on`.
 3. To add a custom recipe: write `pmo/playbooks/<name>.md` with a `Reads:` line, inputs, numbered steps, and a reply. Use a name no skill playbook has (a playbook with the same name replaces it as an override). Add one line to `pmo/house-rules.md`: "For `<name>`, follow `pmo/playbooks/<name>.md`." House rules win over the routing table.
 

@@ -35,13 +35,13 @@ pmo/
   documents/       a draft status report, a finished decision log and its Arabic translation
 ```
 
-The config holds only the settings Acme changes (`schema_version`, `skill_version`, the project name and manager, plus the `domain` and `technical` settings the technical documents read and the `languages` block of section 6). Everything else comes from the skill's defaults. The people are in the roster register:
+The config holds only the settings Acme changes (`schema_version`, `skill_version`, the project name, manager, currency and exchange rates, plus the `domain` and `technical` settings the technical documents read and the `languages` block of section 6). Everything else comes from the skill's defaults. The people are in the roster register:
 
 ```yaml
 roster:
   - {slug: sam, name: Sam Example, role: Project manager}
-  - {slug: alice, name: Alice Example, role: Platform lead}
-  - {slug: bob, name: Bob Example, role: Web lead}
+  - {slug: alice, name: Alice Example, role: Platform lead, areas: [api, infrastructure]}
+  - {slug: bob, name: Bob Example, role: Web lead, areas: [web]}
 ```
 
 A task is one entry. Its `owner` is a roster slug:
@@ -57,10 +57,11 @@ A task is one entry. Its `owner` is a roster slug:
 ```
 $ python3 "$SKILL/scripts/render_views.py" --check
 registers valid, views current
+note: 57 register entries use old quoting: run register.py requote (a dry run), then --apply
 [exit 0]
 ```
 
-`--check` writes nothing. It exits 1 when a register has an error or a view is stale. When valid registers still use unquoted open text (as Acme does), it also prints a non-blocking `note:` on stderr naming `register.py requote`.
+`--check` writes nothing. It exits 1 when a register has an error or a view is stale. The `note:` line goes to stderr and does not block: Acme's registers still use unquoted open text. Later output blocks leave it out.
 
 ## 2. Change a register, then render
 

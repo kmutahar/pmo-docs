@@ -38,7 +38,7 @@ pmo/bin/pmo team_review --import returned-review.csv
 
 Or ask your agent `"team-review --import returned-review.csv"`.
 
-The preview groups rows into status changes (`current -> done` or the register's first `closed` status), free-text answers with no status change, ids already closed, unknown ids, skipped rows (such as glossary rows) and blank rows.
+The preview groups rows into status changes (`current -> done` or the register's first `closed` status), free-text answers with no status change, ids already at the proposed status, unknown ids, skipped rows (such as glossary rows) and blank rows.
 
 > **Warning:** Confirm test evidence for any task moving to `done` before applying the batch. The rule is the [definition of done](../../skills/pmo-docs/SKILL.md#definition-of-done).
 

@@ -11,7 +11,7 @@ Common exit codes: `0` on success, `1` on validation or check findings, `2` on u
 | Script | Purpose |
 | --- | --- |
 | `setup.py` | Create a new `pmo/` folder (never overwrites); inspect whether an existing project is behind the skill; with `--update`, bring an existing `pmo/` up to date (`--update --dry-run` lists changes without writing); with `--launcher`, write or replace `pmo/bin/pmo`; with `--permissions`, show or write `.claude/settings.local.json` allow rules. |
-| `render_views.py` | Validate every register against `pmo/config.yaml` and render Markdown views, `pmo/views/catalogue.md` and `pmo/views/timeline.md`. With `--check`, writes nothing and exits `1` on validation errors or stale views. Prints a non-blocking `note:` on stderr when valid registers have entries using old quoting (naming `register.py requote`). Never overwrites a file in `pmo/views/` that it did not generate: it exits `1` and names the file. |
+| `render_views.py` | Validate every register against `pmo/config.yaml` and render Markdown views, `pmo/views/catalogue.md` and `pmo/views/timeline.md`; a writing run also deletes generated views whose register file is gone. With `--check`, writes nothing and exits `1` on validation errors or stale views. Prints a non-blocking `note:` on stderr when valid registers have entries using old quoting (naming `register.py requote`). Never overwrites a file in `pmo/views/` that it did not generate: it exits `1` and names the file. |
 | `register.py` | `set`: update fields on one existing register entry (by id, `slug` for `roster`, or `<period>/<person>` for `capacity`), validating before writing. `requote`: preview or apply double-quoting to older unquoted open-text entries. |
 | `where.py` | Print `key: value` paths and metadata for a doc type (document path, winning template, `template_version`, `drift`, `generated_from`, `window`, `translations`). `--template [--lang CODE]` prints the template localized in the draft or given language; `--hashes` adds `source_hashes` (or `source_hash` with `--lang CODE`); `--delta` (no type) lists register changes since the latest earlier snapshot; `--vocab` prints vocabularies. |
 | `generate.py` | Pre-fill a document from registers for doc types with `generator: true`, in the draft language, recording `generated_with` in front matter. Takes `--entry ID` for one-per-entry types (`doc_types.<type>.entry`), `--task ID` for `work-order`, `--milestone ID` for `stage-plan`/`gate-review`, and `--from`/`--to` for `stage-plan`/`gate-review`/`retrospective`. Never overwrites an existing file (exits `3`). With `--check FILE`, reruns with the document's `type`, `period` and `generated_with`, compares only generated sections (any text is accepted where the generator leaves a `{{...}}` blank), writes nothing, and exits `0` in sync, `1` on differences or validation errors, or `2` on a translation or when `generated_with` is missing. Exits `2` when `languages.draft` has no strings file. |
@@ -19,18 +19,18 @@ Common exit codes: `0` on success, `1` on validation or check findings, `2` on u
 | `query.py` | Print entries of one register (`--register NAME`) or all (`--all`) as a table or ids, filtered by owner, status, open or closed, period, overdue, blocked (tasks only), tag, sub-project, priority or goal. |
 | `health.py` | Print a one-screen health summary: RAG with reason, open, overdue and blocked counts, entries per register, stale documents. |
 | `portfolio.py` | Print one Markdown roll-up table across `--projects DIR [DIR ...]` (project name, stage, RAG, overdue tasks, open High/Critical risks, next open milestone, stale documents). Reads only the named folders and ignores `--project`. Not pre-approved. |
-| `snapshot.py` | Write `<paths.snapshots>/<date>.json` containing each register's hash plus ids and statuses (no text) for tasks, risks, issues and actions. Replaces the same day's file if run again. `generate.py` also reads these files (module `snapshot`) for the Trend section of the status report. |
-| `overdue.py` | Print Markdown tables of overdue tasks, open actions past due, milestones overdue or due soon, open issues, open risks, risks and issues open past the limit (when `project.overdue_after_days` is set) and vendor renewals or contract ends (when the vendors register exists). |
+| `snapshot.py` | Write `<paths.snapshots>/<date>.json` containing each register's hash plus ids and statuses (no text) for tasks, risks, issues and actions, plus `git_head` / `git_heads` commit ids where there are git repositories. Replaces the same day's file if run again. `generate.py` also reads these files (module `snapshot`) for the Trend section of the status report. |
+| `overdue.py` | Print Markdown tables of overdue tasks, open actions past due, milestones overdue or due soon, open issues, open risks, blocked tasks, tasks with no due date, risks and issues open past the limit (when `project.overdue_after_days` is set) and vendor renewals or contract ends (when the vendors register exists). |
 | `read_sheet.py FILE` | Print a `.csv`, `.tsv` or `.xlsx` sheet as a Markdown table for spreadsheet intake (`--sheet NAME`, `--max-rows N`; `--project DIR` refuses a file outside the project, and `pmo/bin/pmo` always passes `--project`). Flags dates and numbers it cannot read and never fixes them. Takes `FILE` instead of reading `pmo/`. |
 | `export.py` | `--csv`: write one UTF-8 CSV (with BOM) per existing register; `--xlsx`: write `workbook.xlsx` (Summary formulas, Tasks, Milestones, RAID, Budget, one tab per other non-empty register). `--register NAME` limits CSV to one register; `--out DIR` (inside the project) replaces `paths.exports`. Overwrites only files listed in `<out>/.generated`; exits `2` before writing when another file is in the way. |
 | `team_review.py` | Print a per-person review checklist of open entries (and Proposed glossary rows) as Markdown or CSV (`--csv`, `--lang CODE`). `--import FILE.csv` previews status changes proposed in a filled-in CSV without writing. |
 | `glossary_terms.py` | List repeated 1- to 3-word domain terms in a draft (`FILE`) that are missing from `--lang CODE`'s glossary, either language's strings file and stopwords (`count<TAB>term`, default `--min-count 3`). Read-only. |
 | `scaffold.py` | Preview or create a starting template override (`--override TYPE`, localized to `languages.draft` with `based_on`), custom doc type template (`--doc-type NAME`), stack file (`--stack NAME`) or project strings file (`--strings CODE`), plus any `pmo/config.yaml` snippet. Dry run by default; `--apply` writes inside the project and never overwrites (exits `3`). Not pre-approved. |
-| `renumber.py` | Resolve duplicate register ids after a git merge (dry run by default; `--apply` rewrites duplicates, confirmed references and views). `--pad` pads short ids to `project.id_width`. |
+| `renumber.py` | Resolve duplicate register ids after a git merge (dry run by default; `--apply` rewrites duplicates, confirmed references and views). `--pad` pads short ids to `project.id_width`, in names files too. |
 | `publish.py` | List finished documents ready to publish (dry run by default: states `new`, `unchanged`, `conflict`, `stale`, `invalid`). `--apply` copies eligible documents to `publish.path`. `--only invalid` lists only invalid documents. |
 | `structure_check.py` | Check one or more documents (default: all documents) against their winning template's headings, table columns, placeholders, comments and declared checks; a document with an older `template_version` gets warnings, not errors, for sections it lacks or differing table columns. `--suggest` hints at renamed headings; `--dashes` checks for non-ASCII dashes in ids. |
 | `parity_check.py` | Check that each translation (default: all translations) matches its original in heading levels and order, table columns and rows, ids, numbers, list items and ticked boxes. |
-| `docs_audit.py` | Run the mechanical documentation audit: front matter, structure, stale and behind documents, old documents, broken links, override drift, missing or behind translations, parity, glossary ids, names files and register cross-references. `--closing` lists only items blocking `project.stage: closed`. |
+| `docs_audit.py` | Run the mechanical documentation audit: front matter, structure, stale and behind documents, old documents, broken links, override drift, missing or behind translations, parity, glossary ids, names files, register cross-references, registry integrity (missing or orphan templates, unset `family`, schedule playbooks) and unused strings keys. `--closing` lists only items blocking `project.stage: closed`. |
 
 ### What each script writes
 
@@ -38,7 +38,7 @@ Common exit codes: `0` on success, `1` on validation or check findings, `2` on u
 | --- | --- |
 | `setup.py` | `pmo/` files (none on inspect or `--dry-run`); `.claude/settings.local.json` and `.gitignore` only with `--permissions --yes`. |
 | `render_views.py` | `pmo/views/*.md` (and on a behind project without due migrations: missing `pmo/inbox/` files, `.me` in `pmo/.gitignore`, and `skill_version` when nothing else is pending). |
-| `register.py` | Single line in the target register file (`requote` writes only with `--apply`). |
+| `register.py` | `set`: one line in the target register. `requote --apply`: every old-quoted line in any register. |
 | `where.py` | None (read-only). |
 | `generate.py` | One new document file under `paths.documents` (none with `--stdout`). |
 | `finish.py` | The named draft file (unchanged on error). |
@@ -52,7 +52,7 @@ Common exit codes: `0` on success, `1` on validation or check findings, `2` on u
 | `team_review.py` | None (read-only). |
 | `glossary_terms.py` | None (read-only). |
 | `scaffold.py` | One new file under `paths.templates`, `<paths.playbooks>/stacks/` or `pmo/i18n/` (only with `--apply`; never overwrites). |
-| `renumber.py` | Registers, confirmed references, documents, views and snapshots (only with `--apply` or confirmed `--pad`). |
+| `renumber.py` | Registers, confirmed references, documents, views, snapshots and names files (only with `--apply` or confirmed `--pad`). |
 | `publish.py` | Target files in `publish.path` (only with `--apply`). |
 | `structure_check.py` | None (read-only). |
 | `parity_check.py` | None (read-only). |
@@ -114,12 +114,13 @@ A recipe is a named request with fixed inputs and a dedicated playbook in `skill
 | --- | --- | --- | --- |
 | `weekly-status` | Draft the weekly status report from current registers and git history. | Yes | [`weekly-status.md`](../../skills/pmo-docs/references/weekly-status.md) |
 | `monthly-status` | Draft the monthly status report from current registers and snapshots. | Yes | [`monthly-status.md`](../../skills/pmo-docs/references/monthly-status.md) |
-| `month-start` | Start-of-month package: refresh project plan, team checklist and capacity plan. | Yes | [`month-start.md`](../../skills/pmo-docs/references/month-start.md) |
+| `month-start` | Start of month: carry over the registers and draft the project plan and team checklist (the capacity plan is offered). | Yes | [`month-start.md`](../../skills/pmo-docs/references/month-start.md) |
 | `overdue-report` | Draft an overdue report from `overdue.py` output and open register entries. | Yes | [`overdue-report.md`](../../skills/pmo-docs/references/overdue-report.md) |
 | `docs-audit` | Run `docs_audit.py` and draft a documentation audit report. | Yes | [`docs-audit.md`](../../skills/pmo-docs/references/docs-audit.md) |
 | `team-review` | Generate a per-person review checklist (Markdown or CSV) or preview a returned CSV with `--import`. | No | [`team-review.md`](../../skills/pmo-docs/references/team-review.md) |
 | `work-order` | Draft a work order listing open tasks per person ordered by priority and due date. | No | [`work-order.md`](../../skills/pmo-docs/references/work-order.md) |
 | `stage-plan` | Draft a stage plan for one delivery stage (dates or end milestone), pre-filled by `generate.py`. | No | [`stage-plan.md`](../../skills/pmo-docs/references/stage-plan.md) |
+| `release-notes` | Draft release notes for one period from git history. | No | [`release-notes.md`](../../skills/pmo-docs/references/release-notes.md) |
 
 ## Related
 

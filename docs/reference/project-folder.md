@@ -53,7 +53,7 @@ Outside `pmo/`, approving `setup.py --permissions --yes` creates or updates `.cl
 
 ## Setup safety guarantees
 
-- `setup.py` never overwrites an existing file you edited; on an existing `pmo/.gitignore` it only appends `.me` if absent.
+- A first-time `setup.py` never overwrites an existing file; on an existing `pmo/.gitignore` it only appends `.me` if absent. `--launcher` and `--update` do replace `pmo/bin/pmo`, and `--update` rewrites registers, documents and template headings (preview with `--update --dry-run`).
 - Running `setup.py` without `--update` on an existing project writes nothing and reports whether `pmo/` is behind the skill.
 - `pmo/` holds roster names and project facts; if your repository is public, everything committed under `pmo/` is public.
 

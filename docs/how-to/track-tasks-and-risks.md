@@ -89,7 +89,7 @@ Expect `registers valid, views current` (exit `0`). If you updated registers tha
 ## Troubleshooting
 
 - **Validation rejects a status word (for example `postponed` or `pending`):** Check the allowed values in [`config.default.yaml`](../../skills/pmo-docs/assets/config.default.yaml) (`vocab`) and map it to a configured status (such as `not-started` with a new `due` date, `blocked` or `dropped`).
-- **YAML parse error on a line you edited:** Quote any open-text value containing spaces, commas, colons, `#`, `?`, braces or brackets in double quotes, or run `pmo/bin/pmo register requote` to preview quoting fixes.
+- **YAML parse error on a line you edited:** Quote any open-text value containing spaces, commas, colons, `#`, `?`, braces or brackets in double quotes by hand, on the line the error names. `register.py requote` only works on files that already parse.
 - **Validation reports `duplicate id`:** Follow [Work with git and multiple writers](work-with-git.md) to resolve duplicates with `renumber.py`.
 - **Credential validation error:** Remove the password, token, key or URL credential from the entry immediately and re-run `render_views`.
 

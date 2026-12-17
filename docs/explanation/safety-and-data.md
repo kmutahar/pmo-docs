@@ -15,7 +15,7 @@ An Agent Skill is not an isolated binary; it is a set of instructions, templates
 
 ## What stays local and what goes to your model provider
 
-The skill's scripts make no network calls, collect no analytics and talk to no external APIs or MCP servers. Everything they read and write remains on local disk inside your project (with one explicit exception: copying finished documents into another local git repository when `publish.mode: repo` is configured).
+The skill's scripts make no network calls, collect no analytics and talk to no external APIs or MCP servers. Everything they read and write remains on local disk. Writes stay inside your project, with one exception: copying finished documents into another local git repository when `publish.mode: repo` is configured. Reads stay inside it too, except files and folders you name on the command line.
 
 However, the coding agent driving those scripts sends the files it reads to its model provider (for example Anthropic for Claude Code, or whichever provider backs your agent). Because of that boundary, `pmo-docs` treats secrets and personal contact details defensively at read time as well as write time:
 
@@ -36,7 +36,7 @@ Asking for confirmation before every trivial read would make the tool unusable; 
 - **Request-scoped writes vs broader writes.** Asking to draft a status report is consent to write that one draft file. Changing `pmo/config.yaml`, a template or a playbook always waits for a preview and explicit approval because it changes how every later document behaves.
 - **Drafting vs Finishing vs Publishing.** Drafting creates reversible work in progress (`status: draft`). Finishing records hashes, strips comments and marks a document official (`status: finished`), so it never happens as a side effect of drafting or auditing. Publishing copies files outside `pmo/documents/` (and potentially into a separate git repository), so it always runs a dry run first, requires explicit approval for overwrites or stale copies, and requires a second approval before committing in `repo` mode — never pushing.
 - **Git writes and live project code.** Read-only `git` inspection (`git log`, `git status`, `git diff --stat`) supports release notes and audits, while every write operation (`add`, `commit`, `push`, hooks) waits for an explicit request. Similarly, technical drafting reads source files statically and never runs builds, test suites or live route listings until the user approves the exact command.
-- **Scoped script approvals.** Pre-approving the skill's own scripts avoids constant prompts while keeping write boundaries intact. In Claude Code, `setup.py --permissions` writes per-script allow rules into git-ignored `.claude/settings.local.json` (never a wildcard over `pmo/bin/pmo`, which would pre-approve `publish --apply` and `renumber`).
+- **Scoped script approvals.** Pre-approving the skill's own scripts avoids constant prompts while keeping write boundaries intact. In Claude Code, `setup.py --permissions --yes` writes per-script allow rules into git-ignored `.claude/settings.local.json` (never a wildcard over `pmo/bin/pmo`, which would pre-approve `publish --apply` and `renumber`).
 
 ## Connections
 

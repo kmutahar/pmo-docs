@@ -38,7 +38,7 @@ Work through the audit report's sections in order of impact:
 
 - **Front matter / Structure:** Fix missing front-matter keys, headings or table columns. If a template heading was renamed, run `pmo/bin/pmo structure_check --suggest "<file>"` to see the rename hints. A document made from an older template version gets warnings, not errors, for sections it lacks: redraft it or add them.
 - **Stale (finished document) or draft behind:** A register in `generated_from` or a setting in `quoted_settings` changed. Re-open or refresh the draft and Finish it again (see [Draft and finish a document](draft-and-finish-a-document.md)).
-- **Old:** The finished document is older than `doc_types.<type>.stale_days`. Review whether its facts still hold, refresh if needed, and Finish to update `last_updated`.
+- **Old:** The finished document is older than `doc_types.<type>.stale_days`. Review whether its facts still hold, then set `status: draft`, refresh if needed, and Finish again to update `last_updated`.
 - **Override drift:** A shipped template, playbook or stack file advanced past your override's `based_on` version. Compare your override against the skill's default, merge any needed changes, and raise `based_on` (see [Override templates, playbooks and extend pmo-docs](override-templates-and-extend-pmo.md)).
 - **Missing translation, Translation behind or Parity:** Run the translation workflow to create or bring the translation back in step (see [Translate documents](translate-documents.md)).
 - **Glossary / Names:** Fix duplicate or malformed glossary IDs (`G-001`), restore exact `## Approved` / `## Proposed` headings, or remove stale register/id/field keys from the names file.
@@ -62,7 +62,7 @@ Expect `registers valid, views current` (exit `0`) and `**Total findings: 0**` (
 ## Troubleshooting
 
 - **Weekly document flagged as missing or misplaced by `docs_audit`:** Older drafts that put a month (`2026-03`) in front-matter `period` instead of an ISO week (`2026-W10`) cannot be placed by the audit. Rewrite `period` to the ISO week label printed by `pmo/bin/pmo where <type> --week`.
-- **Non-ASCII dash in an id causes reference errors:** Run `pmo/bin/pmo structure_check --dashes` to locate en-dash, em-dash or minus-sign characters inside register ids and replace them with ASCII `-`.
+- **Non-ASCII dash in an id causes reference errors:** Run `pmo/bin/pmo structure_check --dashes pmo/registers/*.yaml` to locate en-dash, em-dash or minus-sign characters inside register ids (without file arguments it checks documents only) and replace them with ASCII `-`.
 - **Audit flags `pmo/` is behind the skill:** Run `pmo/bin/pmo setup --update --dry-run` and follow [Update pmo-docs and bring pmo/ up to date](update.md).
 
 ## Related

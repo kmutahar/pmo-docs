@@ -7,7 +7,8 @@ This page specifies the top-level sections, keys and publish modes of `pmo/confi
 `pmo/config.yaml` is sparse: include `schema_version` and only the keys whose values differ from [`config.default.yaml`](../../skills/pmo-docs/assets/config.default.yaml).
 
 - **Merge semantics:** maps merge recursively, lists replace the default list as a whole, and `null` removes a default map entry.
-- **Refused configuration (exit `2`):** every script refuses a missing `pmo/config.yaml`, invalid UTF-8 or YAML, wrong value types, unknown nested keys under `project.*` or `registers.<name>.*`, a missing `paths` key, a `schema_version` newer than the skill supports, or any configured path, `doc_types.<type>.name` or `title` that leaves the project folder (absolute paths, `..`, symlinks outside the project, `.git`, or `/` / `\` in `name` or `title`). The only exception for paths outside the project is `publish.path` when `publish.mode: repo`.
+- **Refused configuration (exit `2`):** every script refuses a missing `pmo/config.yaml`, invalid UTF-8 or YAML, wrong value types, a missing `paths` key, a `schema_version` newer than the skill supports, or any configured path, `doc_types.<type>.name` or `title` that leaves the project folder (absolute paths, `..`, symlinks outside the project, `.git`, or `/` / `\` in `name` or `title`). The only exception for paths outside the project is `publish.path` when `publish.mode: repo`.
+- **Unknown keys (exit `2`):** `render_views.py`, `generate.py`, `register.py`, `renumber.py`, `setup.py --update`, `glossary_terms.py` and `parity_check.py` also refuse unknown nested keys under `project.*` or `registers.<name>.*`.
 
 ## Top-level metadata
 
@@ -115,7 +116,7 @@ Map of register names to register definitions. Setting a register key to `null` 
 | `file` | string | YAML filename inside `paths.registers`. |
 | `view` | string | Generated Markdown filename inside `paths.views`. |
 | `prefix` | string (optional) | Id prefix (for example `T`, `DEC`). Omitted on `roster` and `capacity`. |
-| `fields` | list of strings | Exhaustive list of allowed entry fields; any unlisted field fails validation. |
+| `fields` | list of strings | Exhaustive list of allowed entry fields; any unlisted field fails validation, except fields starting `x_`. |
 | `enums` | map | Maps field names to a `vocab` list name, `subprojects`, `domain.roles`, or `{ from: <list>, extra: [...] }`. |
 | `dates` | list of strings | Fields validated as `YYYY-MM-DD` (no time component). |
 | `months` | list of strings | Fields validated as `YYYY-MM`. |
@@ -169,13 +170,13 @@ Controls where `publish.py` (and `/pmo-docs:publish`) copies finished documents.
 | --- | --- | --- |
 | `publish.mode` | string | `none`, `folder` or `repo`. |
 | `publish.path` | string or `null` | Publish target folder. Required when `mode` is `folder` or `repo`. |
-| `publish.url` | string or `null` | Optional web URL prefix printed alongside published paths. |
+| `publish.url` | string or `null` | Optional web URL prefix; the dry-run listing prints the URL under each `new` document. |
 | `publish.layout` | map (`type: subfolder`) | Maps a doc type id to a subfolder inside `publish.path`. Values may contain `{period}`, expanded from the document's front matter `period` (must be a safe folder segment; a missing or unsafe `period` exits `2`). Unlisted types go to the top level. |
 | `publish.name_prefix_by_lang` | map (`code: prefix`) | Filename prefix added to published copies per language code (for example `en: "EN - "`). |
 
 ## `schedule`
 
-Optional list of `{ recipe, when }` records documenting recurring recipe runs. `recipe` is a schedulable recipe name or project playbook; `when` is a human-readable time string. `release-notes` and `team-review` are not schedulable.
+Optional list of `{ recipe, when }` records documenting recurring recipe runs. `recipe` is a schedulable recipe name or project playbook; `when` is a human-readable time string. `release-notes`, `team-review`, `work-order` and `stage-plan` are not schedulable.
 
 Example:
 

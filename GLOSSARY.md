@@ -77,7 +77,7 @@ An optional entry of the `goals` register: an output with acceptance criteria. A
 _Avoid_: priority (for a goal)
 
 **Blocked task**:
-An open task whose status is in `registers.tasks.blocked`. The RAG rule and the status-report Blockers table count only these. `overdue.py` and `health.py` also count a task as blocked while an entry it names in `depends_on` (task ids) or `dependency` (`dependencies` ids) is still open. A cycle in `depends_on` is a register error.
+An open task whose status is in `registers.tasks.blocked`. The RAG rule and the status-report Blockers table count only these. `overdue.py`, `health.py` and `query.py --blocked` also count a task as blocked while an entry it names in `depends_on` (task ids) or `dependency` (`dependencies` ids) is still open. A cycle in `depends_on` is a register error.
 _Avoid_: stuck, waiting (for the state)
 
 **Entry**:
@@ -388,6 +388,9 @@ _Avoid_: deliverable spec, product spec
 The `development-approach` document: whether delivery is predictive, adaptive or hybrid and why, the phases and milestone exit criteria that end each, delivery rhythm and per-deliverable differences.
 _Avoid_: delivery methodology, SDLC doc
 
+**Snapshot**:
+The file `snapshot.py` writes under `paths.snapshots` at Finish: register hashes, the ids and statuses of tasks, risks, issues and actions, and git commit ids where there are git repositories.
+
 **Trend**:
 The `## Trend` section of the `status-report`: one row per snapshot dated in the period (a weekly report looks back four weeks, a monthly one uses its month) with the count of tasks, risks, issues and actions per status, read from the snapshots when the report is generated. With fewer than two snapshots it holds one `None` row.
 _Avoid_: history, burn-down
@@ -480,7 +483,7 @@ Step-by-step instructions the agent follows for one kind of request. The skill k
 _Avoid_: reference, guide, procedure, mode
 
 **Recipe**:
-A named request with fixed inputs (such as weekly-status) that has its own playbook and produces a draft. It may edit registers, but never publishes or sends.
+A named request with fixed inputs (such as weekly-status) that has its own playbook and produces a draft (`team-review` produces a checklist and writes nothing unless asked). It may edit registers, but never publishes or sends.
 _Avoid_: workflow, command, routine, macro
 
 **Schedule**:

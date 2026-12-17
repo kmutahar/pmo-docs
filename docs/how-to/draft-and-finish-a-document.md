@@ -10,7 +10,7 @@ Check which doc type fits your need in `pmo/views/catalogue.md` (or ask the agen
 
 - **Weekly documents** (`status-report` weekly, `weekly-plan`): specify the week or say `"weekly-status"`.
 - **Monthly documents** (`status-report` monthly, `project-plan`, `team-checklist`, `capacity-plan`, `budget-report`): specify `YYYY-MM` or use the current month.
-- **Event-dated documents** (`change-request`, `meeting-agenda`, `meeting-minutes`, `docs-audit-report`): specify the event date (`--as-of YYYY-MM-DD`).
+- **Event-dated documents** (`change-request`, `meeting-agenda`, `meeting-minutes`, `client-questions`, `exception-report`, `docs-audit-report`): specify the event date (`--as-of YYYY-MM-DD`). `change-request` and `meeting-minutes` also need the register entry they cover (`--entry ID`).
 - **One-off documents** (`project-charter`, `decision-log`, `roadmap`, `scope-wbs`, `quality-plan`): no period needed.
 
 If your roster has two or more people and `pmo/.me` does not exist yet, tell the agent which roster person you are when asked so new drafts record your `editor` slug.
@@ -73,7 +73,7 @@ Or run the script steps from the terminal:
    ```sh
    pmo/bin/pmo render_views --check
    ```
-2. Print current `template_version` and `source_hashes` and update the draft front matter if needed:
+2. Print the current `template_version` and `source_hashes:` line and copy them into the draft front matter (`finish.py` does not add them):
    ```sh
    pmo/bin/pmo where status-report 2026-03 --hashes
    ```

@@ -9,14 +9,16 @@ This page specifies all 27 built-in registers in `pmo-docs`: their filenames, id
 - **Quoting:** open-text fields (`title`, `text`, `note`, `notes`, `description`, `context`, `decision`, `summary`, `question`, `label`, `name`, and any value containing spaces, commas, colons, `#`, braces or brackets) use double quotes. Ids, slugs, dates and statuses remain unquoted.
 - **Ids:** `<prefix>-<number>` zero-padded to at least `project.id_width` digits (ASCII digits `0`–`9` only; `roster` and `capacity` have no id). Duplicate ids and unpadded/mismatched ids fail validation.
 - **Dates and months:** `YYYY-MM-DD` (no time component) and `YYYY-MM`, using ASCII digits `0`–`9`.
-- **Numbers:** fields listed in a register's `numbers` (budget amounts and `rate`, vendor `value`) must be numbers when set.
+- **Numbers:** fields listed in a register's `numbers` (budget amounts and `rate`, vendor `value`, task `estimate_days`) must be numbers when set; `estimate_days` must also be above 0.
+- **Fields:** a field not in the register's `fields` list fails validation, except fields starting `x_`.
+- **References:** an `owner` not in the roster, a reference to a missing id, a task `team` not in `teams`, or a `depends_on` cycle fails validation.
 - **Start dates:** a task's or milestone's `start` must not be after its `due`.
 - **Parents:** `parent` on a task or goal names another entry of the same register; an unknown id or a cycle fails validation.
 - **WBS:** a `wbs` number is unique across tasks and goals.
 - **Currency:** a foreign `currency` needs an [exchange rate](configuration.md#project).
 - **Origin:** every register accepts an optional `origin` field (`stated` or `proposed`).
 - **Tags:** every register with an `id` (all but `roster` and `capacity`) accepts an optional `tags` field: a list of unique lowercase words matching `[a-z0-9][a-z0-9-]*`. The view hides the `tags` column until an entry uses it.
-- **Sub-project:** `tasks`, `issues` and `requirements` accept an optional `subproject` field, one of the ids under [`subprojects`](configuration.md) in the config; any value fails validation while `subprojects` is empty. The view hides the column until an entry uses it; the tasks view then adds a `## By sub-project` table.
+- **Sub-project:** `tasks`, `issues` and `requirements` accept an optional `subproject` field, one of the ids under [`subprojects`](configuration.md#subprojects) in the config; any value fails validation while `subprojects` is empty. The view hides the column until an entry uses it; the tasks view then adds a `## By sub-project` table.
 - **No credentials:** any value matching a credential pattern (password, token, key, or URL with credentials) fails validation; the error names the entry and field without printing the value.
 - **Merge conflict markers:** leftover git conflict markers fail validation before YAML parsing.
 - **Views:** `render_views.py` writes one read-only Markdown view per existing register to `paths.views/<name>.md`.
