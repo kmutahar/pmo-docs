@@ -2,8 +2,8 @@
 import re
 import unittest
 
-from tests import test_lessons_learned as ll
-from tests.test_lessons_learned import REPO, run
+from tests.helpers import AcmeCase, REPO
+from tests.test_lessons_learned import run
 
 TEMPLATE = REPO / "skills/pmo-docs/assets/templates/benefits-review.md"
 TWO = (
@@ -33,9 +33,7 @@ def fill_agent_sections(text):
     )
 
 
-class BenefitsReview(unittest.TestCase):
-    setUp = ll.LessonsLearned.setUp
-
+class BenefitsReview(AcmeCase):
     def generate(self, text=TWO):
         (self.root / "pmo/registers/benefits.yaml").write_text(text, encoding="utf-8")
         code, out, err = run("generate.py", self.root, "benefits-review", "--as-of", "2026-12-31", "--stdout")

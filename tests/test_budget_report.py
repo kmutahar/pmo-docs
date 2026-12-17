@@ -2,17 +2,15 @@
 import re
 import unittest
 
-from tests import test_lessons_learned as ll
-from tests.test_lessons_learned import REPO, run
+from tests.helpers import AcmeCase, REPO
+from tests.test_lessons_learned import run
 
 
 def rows(*lines):
     return "budget:\n" + "".join(f"  - {{{x}}}\n" for x in lines)
 
 
-class BudgetReport(unittest.TestCase):
-    setUp = ll.LessonsLearned.setUp
-
+class BudgetReport(AcmeCase):
     def generate(self, text=None):
         if text is not None:
             (self.root / "pmo/registers/budget.yaml").write_text(text, encoding="utf-8")

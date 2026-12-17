@@ -2,17 +2,15 @@
 import re
 import unittest
 
-from tests import test_project_closure as closure
-from tests.test_project_closure import REPO, filled, run
+from tests.helpers import AcmeCase, REPO, filled
+from tests.test_project_closure import run
 
 TEMPLATE = REPO / "skills/pmo-docs/assets/templates/discovery-notes.md"
 HEADINGS = ["Problem or opportunity", "Who is affected", "Current state vs desired state", "Rough hypotheses",
             "Open unknowns", "Suggested next step"]
 
 
-class DiscoveryNotes(unittest.TestCase):
-    setUp = closure.ProjectClosure.setUp
-
+class DiscoveryNotes(AcmeCase):
     def check(self, text):
         path = self.root / "pmo/documents/Discovery notes.md"
         path.write_text(text, encoding="utf-8")

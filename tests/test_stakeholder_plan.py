@@ -2,8 +2,8 @@
 import re
 import unittest
 
-from tests import test_lessons_learned as ll
-from tests.test_lessons_learned import REPO, run
+from tests.helpers import AcmeCase, REPO
+from tests.test_lessons_learned import run
 
 TEMPLATE = REPO / "skills/pmo-docs/assets/templates/stakeholder-plan.md"
 HEADINGS = [
@@ -24,9 +24,7 @@ def fill_agent_sections(text):
     )
 
 
-class StakeholderPlan(unittest.TestCase):
-    setUp = ll.LessonsLearned.setUp
-
+class StakeholderPlan(AcmeCase):
     def test_template_headings_in_order_and_last_is_open_questions(self):
         found = re.findall(r"^## (.+)$", TEMPLATE.read_text(encoding="utf-8"), re.M)
         self.assertEqual(found, HEADINGS)

@@ -1,42 +1,10 @@
 """Tests for the go-live-plan generator on a temp copy of examples/acme. Run from the repo root: python3 -m unittest tests.test_go_live_plan"""
-import os
-import re
-import shutil
-import subprocess
-import sys
-import tempfile
 import unittest
-from pathlib import Path
 
-REPO = Path(__file__).resolve().parents[1]
-SCRIPTS = REPO / "skills/pmo-docs/scripts"
-sys.dont_write_bytecode = True
-os.environ["PYTHONDONTWRITEBYTECODE"] = "1"
+from tests.helpers import AcmeCase, fill_prose, set_draft_lang, tool
 
 
-def tool(name, project, *args):
-    p = subprocess.run([sys.executable, str(SCRIPTS / name), "--project", str(project), *args], capture_output=True, text=True, encoding="utf-8")
-    return p.returncode, p.stdout, p.stderr
-
-
-def set_draft_lang(root: Path, lang: str):
-    cfg = root / "pmo/config.yaml"
-    text = re.sub(r"(?m)^languages:.*\n(?:[ \t#].*\n|\n)*", "", cfg.read_text(encoding="utf-8"))
-    cfg.write_text(text + f"\nlanguages:\n  draft: {lang}\n", encoding="utf-8")
-
-
-def fill_prose(text: str) -> str:
-    return re.sub(r"\{\{[^{}\n]+\}\}", "not recorded", text)
-
-
-class TestGoLivePlan(unittest.TestCase):
-    def setUp(self):
-        self.root = Path(tempfile.mkdtemp()) / "acme"
-        shutil.copytree(REPO / "examples/acme", self.root)
-
-    def tearDown(self):
-        shutil.rmtree(self.root.parent)
-
+class TestGoLivePlan(AcmeCase):
     def test_en_deterministic_and_register_numbers(self):
         code1, out1, err1 = tool("generate.py", self.root, "go-live-plan", "--as-of", "2026-03-15", "--stdout")
         code2, out2, _ = tool("generate.py", self.root, "go-live-plan", "--as-of", "2026-03-15", "--stdout")

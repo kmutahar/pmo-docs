@@ -2,17 +2,15 @@
 import re
 import unittest
 
-from tests import test_project_closure as closure
-from tests.test_project_closure import REPO, filled, run
+from tests.helpers import AcmeCase, REPO, filled
+from tests.test_project_closure import run
 
 TEMPLATE = REPO / "skills/pmo-docs/assets/templates/project-proposal.md"
 HEADINGS = ["Purpose", "Strategic alignment", "Rough size", "High-level constraints", "Key assumptions",
             "Recommendation", "Approval", "Open questions"]
 
 
-class ProjectProposal(unittest.TestCase):
-    setUp = closure.ProjectClosure.setUp
-
+class ProjectProposal(AcmeCase):
     def test_template_headings_and_size_is_marked_estimate(self):
         text = TEMPLATE.read_text(encoding="utf-8")
         self.assertEqual(re.findall(r"^## (.+)$", text, re.M), HEADINGS)

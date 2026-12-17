@@ -1,15 +1,13 @@
 """Tests for the handover-plan document type on a temp copy of examples/acme. Run from the repo root: python3 -m unittest tests.test_handover_plan"""
 import unittest
 
-from tests import test_project_closure as closure
-from tests.test_project_closure import REPO, filled, run
+from tests.helpers import AcmeCase, REPO, filled
+from tests.test_project_closure import run
 
 TEMPLATE = REPO / "skills/pmo-docs/assets/templates/handover-plan.md"
 
 
-class HandoverPlan(unittest.TestCase):
-    setUp = closure.ProjectClosure.setUp
-
+class HandoverPlan(AcmeCase):
     def check(self, text):
         path = self.root / "pmo/documents/Handover plan.md"
         path.write_text(text, encoding="utf-8")

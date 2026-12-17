@@ -1,15 +1,13 @@
 """Tests for the quality-plan document type on a temp copy of examples/acme. Run from the repo root: python3 -m unittest tests.test_quality_plan"""
 import unittest
 
-from tests import test_project_closure as closure
-from tests.test_project_closure import REPO, filled, run
+from tests.helpers import AcmeCase, REPO, filled
+from tests.test_project_closure import run
 
 TEMPLATE = REPO / "skills/pmo-docs/assets/templates/quality-plan.md"
 
 
-class QualityPlan(unittest.TestCase):
-    setUp = closure.ProjectClosure.setUp
-
+class QualityPlan(AcmeCase):
     def check(self, text):
         path = self.root / "pmo/documents/Quality plan.md"
         path.write_text(text, encoding="utf-8")

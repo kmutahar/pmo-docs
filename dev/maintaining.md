@@ -61,7 +61,7 @@ Use this to spend another plan's quota, or to check the skill on another agent. 
 Rules in [`AGENTS.md`](../AGENTS.md) apply in full.
 - A change is done when its checks, unit tests and `bash dev/scrub.sh` pass.
 - Each change carries its own docs (`SKILL.md`, `references/conventions.md`, `GLOSSARY.md`, and affected pages under `docs/`). Keep `README.md` trimmed to the front door.
-- Test files follow `tests/test_render_views.py` (`unittest`, `subprocess` + `sys.executable` on a temp copy of `examples/acme`, first-line docstring stating what it tests and how to run it).
+- Test files follow `tests/test_render_views.py` (`unittest`, `subprocess` + `sys.executable` on a temp copy of `examples/acme`, first-line docstring stating what it tests and how to run it). Shared helpers live in `tests/helpers.py`.
 
 ## Release checklist
 

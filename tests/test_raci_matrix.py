@@ -2,16 +2,14 @@
 import re
 import unittest
 
-from tests import test_lessons_learned as ll
-from tests.test_lessons_learned import REPO, run
+from tests.helpers import AcmeCase, REPO
+from tests.test_lessons_learned import run
 
 TEMPLATE = REPO / "skills/pmo-docs/assets/templates/raci-matrix.md"
 HEADINGS = ["Legend", "Matrix", "Notes", "Open questions"]
 
 
-class RaciMatrix(unittest.TestCase):
-    setUp = ll.LessonsLearned.setUp
-
+class RaciMatrix(AcmeCase):
     def write_doc(self, text):
         doc = self.root / "pmo/documents/RACI matrix.md"
         doc.write_text(text, encoding="utf-8")

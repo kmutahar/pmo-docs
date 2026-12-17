@@ -1,15 +1,13 @@
 """Tests for the business-case document type on a temp copy of examples/acme. Run from the repo root: python3 -m unittest tests.test_business_case"""
 import unittest
 
-from tests import test_project_closure as closure
-from tests.test_project_closure import REPO, filled, run
+from tests.helpers import AcmeCase, REPO, filled
+from tests.test_project_closure import run
 
 TEMPLATE = REPO / "skills/pmo-docs/assets/templates/business-case.md"
 
 
-class BusinessCase(unittest.TestCase):
-    setUp = closure.ProjectClosure.setUp
-
+class BusinessCase(AcmeCase):
     def check(self, text):
         path = self.root / "pmo/documents/Business case.md"
         path.write_text(text, encoding="utf-8")

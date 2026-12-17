@@ -1,31 +1,10 @@
 """Tests for the gate-review, exception-report and acceptance-certificate generators on a temp copy of examples/acme. Run from the repo root: python3 -m unittest tests.test_gate_docs"""
-import os
-import shutil
-import subprocess
-import sys
-import tempfile
 import unittest
-from pathlib import Path
 
-REPO = Path(__file__).resolve().parents[1]
-SCRIPTS = REPO / "skills/pmo-docs/scripts"
-sys.dont_write_bytecode = True
-os.environ["PYTHONDONTWRITEBYTECODE"] = "1"
+from tests.helpers import AcmeCase, tool
 
 
-def tool(name, project, *args):
-    p = subprocess.run([sys.executable, str(SCRIPTS / name), "--project", str(project), *args], capture_output=True, text=True, encoding="utf-8")
-    return p.returncode, p.stdout, p.stderr
-
-
-class TestGateDocs(unittest.TestCase):
-    def setUp(self):
-        self.root = Path(tempfile.mkdtemp()) / "acme"
-        shutil.copytree(REPO / "examples/acme", self.root)
-
-    def tearDown(self):
-        shutil.rmtree(self.root.parent)
-
+class TestGateDocs(AcmeCase):
     def gen(self, *args):
         code, out, err = tool("generate.py", self.root, *args, "--as-of", "2026-03-15", "--stdout")
         self.assertEqual(code, 0, err)

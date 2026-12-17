@@ -2,15 +2,13 @@
 import shutil
 import unittest
 
-from tests import test_lessons_learned as ll
-from tests.test_lessons_learned import REPO, run
+from tests.helpers import AcmeCase
+from tests.test_lessons_learned import run
 
 CLOSED = ("tasks", "actions", "changes", "decisions", "goals", "risks", "issues")
 
 
-class ClosingCheck(unittest.TestCase):
-    setUp = ll.LessonsLearned.setUp
-
+class ClosingCheck(AcmeCase):
     def closing(self):
         return run("docs_audit.py", self.root, "--closing", "--as-of", "2026-03-31")
 

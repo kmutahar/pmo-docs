@@ -7,6 +7,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from tests.helpers import filled
+
 REPO = Path(__file__).resolve().parents[1]
 SCRIPTS = REPO / "skills/pmo-docs/scripts"
 TEMPLATE = REPO / "skills/pmo-docs/assets/templates/project-closure.md"
@@ -17,21 +19,6 @@ HEADINGS = ["Summary", "Objectives and goals", "Schedule", "Budget", "Changes", 
 def run(script, root, *args):
     p = subprocess.run([sys.executable, str(SCRIPTS / script), "--project", str(root), *args], capture_output=True, text=True, encoding="utf-8")
     return p.returncode, p.stdout + p.stderr
-
-
-def filled(text):
-    """The template with every placeholder replaced by a value, as a finished draft would have it."""
-    text = text.replace("{{project}}", "Acme").replace("{{manager}}", "Sam").replace("{{date}}", "2026-03-31")
-    out = []
-    for line in text.splitlines():
-        if line.startswith("|") and "{{" in line:
-            line = re.sub(r"\{\{[^}]*\}\}", "x", line)
-        elif line.strip() == "- {{question}}":
-            line = "- None"
-        else:
-            line = re.sub(r"\{\{[^}]*\}\}", "Done.", line)
-        out.append(line)
-    return "\n".join(out) + "\n"
 
 
 class ProjectClosure(unittest.TestCase):
