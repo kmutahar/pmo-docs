@@ -107,3 +107,13 @@ class TestRunnerTest(unittest.TestCase):
         self.assertIn("FAIL tests.test_fail", r.stdout)
         self.assertIn("boom-marker", r.stdout)
         self.assertIn("1 of 2 test files failed", r.stdout)
+
+    def test_slow_list_skips_missing_and_runs_each_file_once(self):
+        stub = "import unittest\nclass T(unittest.TestCase):\n    def test_ok(self):\n        pass\n"
+        self.write_stub("test_aaa", stub)
+        self.write_stub("test_publish", stub)
+        r = self.run_sh()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(r.stdout.count("tests.test_publish"), 1)
+        self.assertEqual(r.stdout.count("tests.test_aaa"), 1)
+        self.assertIn("all 2 test files passed (2 tests)", r.stdout)

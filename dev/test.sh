@@ -20,6 +20,20 @@ import time
 from pathlib import Path
 
 USAGE = "Usage: bash dev/test.sh [--help]"
+# Slowest modules run first so they overlap with the rest instead of tailing at the end.
+SLOW_FIRST = (
+    "tests.test_generate",
+    "tests.test_publish",
+    "tests.test_setup",
+    "tests.test_render_views",
+    "tests.test_where",
+    "tests.test_plugin",
+    "tests.test_i18n_generators",
+    "tests.test_renumber",
+    "tests.test_doc_gen_plan",
+    "tests.test_render_views_edges",
+    "tests.test_pmo_common",
+)
 
 
 def format_status(
@@ -78,10 +92,15 @@ def main(argv: list[str]) -> int:
         print(f"Unknown argument(s): {' '.join(argv)}\n{USAGE}", file=sys.stderr)
         return 2
 
-    modules = [f"tests.{p.stem}" for p in sorted(Path("tests").glob("test_*.py"))]
-    if not modules:
+    found = [f"tests.{p.stem}" for p in sorted(Path("tests").glob("test_*.py"))]
+    if not found:
         print("No test files found under tests/test_*.py.", file=sys.stderr)
         return 1
+
+    present = set(found)
+    slow = [m for m in SLOW_FIRST if m in present]
+    slow_set = set(slow)
+    modules = slow + [m for m in found if m not in slow_set]
 
     total = len(modules)
     width = len(str(total))
