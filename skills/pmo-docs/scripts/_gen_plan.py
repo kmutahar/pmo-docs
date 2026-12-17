@@ -1229,7 +1229,7 @@ def generate_statement_of_work(ctx: Ctx) -> Filled:
         appr = f"{ctx.fmt_amount(b['approved'])}{bsfx}" if pc.is_number(b.get("approved")) else ctx.t("not provided")
         pay_lines.append(f"- `{bid}` {bitem}: {appr}")
     if not linked_budget:
-        notes.append(f"no budget lines have vendor `{ctx.entry}`; do not attach unlinked budget lines without confirmation")
+        notes.append(f"no budget lines have vendor `{ctx.entry}`; ask before attaching unlinked budget lines")
     pay_body = "\n".join(pay_lines) if pay_lines else f"- {ctx.t('not provided')}"
 
     roster_roles = {r.get("slug"): r.get("role") for r in ctx.data.get("roster", []) if isinstance(r, dict) and r.get("slug")}
