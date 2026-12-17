@@ -54,6 +54,8 @@ If a request moves a due date, changes an owner, shifts priority on committed wo
 1. Ask the agent to draft a change request (`CR-`) recording the impact and requester.
 2. Once approved, apply the register change and log the matching decision (`DEC-`) entry.
 
+For the full procedure, see [Handle a change request](handle-a-change-request.md).
+
 If the goal is part of initial baseline setup before the project charter is finished, add or adjust it directly without a change request.
 
 ## 5. Check what is overdue

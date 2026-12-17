@@ -1,6 +1,15 @@
 # How-to guides
 
-Step-by-step guides for practitioners with an initialised `pmo/` folder who want to accomplish a specific project-office task safely and verify the outcome.
+Step-by-step guides for practitioners with an initialised `pmo/` folder (the idea guide also covers creating one) who want to accomplish a specific project-office task safely and verify the outcome.
+
+## Project lifecycle
+
+Use these guides at the moments that shape a project, from the first idea to closure.
+
+- [Take an idea to an approved project](start-from-an-idea.md): capture a brief, draft what the decision needs, record Go or No-Go and promote the project.
+- [Handle a change request](handle-a-change-request.md): record, draft and decide a change to scope, priority, owner or date.
+- [Run a meeting and record minutes](run-a-meeting.md): draft an agenda, then record decisions, actions and minutes from your notes.
+- [Close a project](close-a-project.md): settle open items and draft the closure report, handover plan and lessons learned.
 
 ## Day-to-day tracking and documents
 
@@ -8,6 +17,8 @@ Use these guides for regular project tracking, drafting reports and technical do
 
 - [Track tasks, risks and other register entries](track-tasks-and-risks.md): add, update and close entries under the definition of done, handle scope changes and check overdue work.
 - [Track a budget and report on it](track-a-budget.md): set the currency, record approved and actual spend, and draft a budget report with a red, amber or green rating.
+- [Check project health before a status meeting](check-project-health.md): get a one-screen summary, filter the registers and compare projects.
+- [Draft release notes from git history](draft-release-notes.md): turn one period's commits into reviewed release notes.
 - [Draft and finish a document](draft-and-finish-a-document.md): draft from templates and generators, refresh after register changes, Finish and write snapshots.
 - [Draft technical documents from code](draft-technical-documents.md): draft API references, architecture overviews, integration guides, user guides and entity lifecycles with `path:line` citations.
 - [Audit your documents and fix findings](audit-your-documents.md): run `docs-audit` and resolve stale, behind, drifted and broken findings.

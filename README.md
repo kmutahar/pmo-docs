@@ -146,7 +146,7 @@ python3 "$SKILL/scripts/render_views.py" --check
 Browse the full documentation index at [`docs/README.md`](docs/README.md), or jump straight to what you need:
 
 - **[Tutorials](docs/tutorials/README.md):** hands-on walkthrough on the fake Acme project to see registers, views, audits and translations in action.
-- **[How-to guides](docs/how-to/README.md):** step-by-step guides for tracking entries, drafting and finishing documents, auditing, translating, publishing, scheduling, git workflows, chat intake, overrides and updates.
+- **[How-to guides](docs/how-to/README.md):** step-by-step guides for starting and closing projects, change requests, meetings, release notes, health checks, tracking entries, drafting and finishing documents, auditing, translating, publishing, scheduling, git workflows, chat intake, overrides and updates.
 - **[Reference](docs/reference/README.md):** neutral lookup tables for scripts, the launcher, commands, recipes, `pmo/config.yaml`, registers, doc types, stacks, the `pmo/` tree and `1.x` stability.
 - **[Explanation](docs/explanation/README.md):** background on how `pmo-docs` works, why checks live in scripts, and how safety and consent boundaries operate.
 

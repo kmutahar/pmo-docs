@@ -10,9 +10,9 @@ Start here if you want a guided, safe run on the sample Acme project before sett
 
 ## Accomplish a task
 
-Use these goal-focused guides when you already have a `pmo/` folder and want step-by-step instructions for a real workflow.
+Use these goal-focused guides when you already have a `pmo/` folder (the idea guide also covers creating one) and want step-by-step instructions for a real workflow.
 
-- [How-to guides](how-to/README.md): practical procedures for tracking tasks and risks, drafting and finishing documents, auditing, translating, publishing, scheduling, working with git, taking tasks from chat exports, overriding templates and updating `pmo/`.
+- [How-to guides](how-to/README.md): practical procedures for starting and closing projects, change requests, meetings, release notes, health checks, tracking tasks and risks, drafting and finishing documents, auditing, translating, publishing, scheduling, working with git, taking tasks from chat exports, overriding templates and updating `pmo/`.
 
 ## Look up exact details
 
