@@ -350,6 +350,47 @@ class ReleaseTest(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn("behind its upstream", r.stderr)
 
+    def test_dry_run_lists_missing_translations_for_partial_language(self):
+        shutil.copytree(ROOT / "skills/pmo-docs/scripts", self.tmp / "skills/pmo-docs/scripts", ignore=shutil.ignore_patterns("__pycache__"))
+        shutil.copytree(ROOT / "skills/pmo-docs/assets", self.tmp / "skills/pmo-docs/assets")
+        ar_path = self.tmp / "skills/pmo-docs/assets/i18n/ar.yaml"
+        lines = ar_path.read_text(encoding="utf-8").splitlines()
+        zz_lines = []
+        removed = []
+        emptied = []
+        for line in lines:
+            if line.strip() == "complete: true":
+                zz_lines.append("  complete: false")
+            elif line.startswith('  "not set":'):
+                removed.append("not set")
+            elif line.startswith('  "not recorded":'):
+                zz_lines.append('  "not recorded": ""')
+                emptied.append("not recorded")
+            else:
+                zz_lines.append(line)
+        self.assertEqual((removed, emptied), (["not set"], ["not recorded"]))
+        (self.tmp / "skills/pmo-docs/assets/i18n/zz.yaml").write_text("\n".join(zz_lines) + "\n", encoding="utf-8")
+        self.git("add", ".")
+        self.git("commit", "-qm", "add scripts, assets and partial zz language")
+        r = self.release("--dry-run", "9.9.9")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("missing translations: zz 2 (not recorded, not set)", r.stdout)
+        self.assertNotIn("missing translations: ar", r.stdout)
+
+    def test_dry_run_survives_unreadable_language_file(self):
+        shutil.copytree(ROOT / "skills/pmo-docs/scripts", self.tmp / "skills/pmo-docs/scripts", ignore=shutil.ignore_patterns("__pycache__"))
+        shutil.copytree(ROOT / "skills/pmo-docs/assets", self.tmp / "skills/pmo-docs/assets")
+        zz = self.tmp / "skills/pmo-docs/assets/i18n/zz.yaml"
+        for text, warns in (("meta: [oops\n", True), ("- a\n", False)):  # broken yaml warns; a non-mapping is skipped
+            with self.subTest(text=text):
+                zz.write_text(text, encoding="utf-8")
+                self.git("add", ".")
+                self.git("commit", "-qm", "add bad zz language", "--allow-empty")
+                r = self.release("--dry-run", "9.9.9")
+                self.assertEqual(r.returncode, 0, r.stderr)
+                self.assertEqual("could not list missing translations" in r.stderr, warns)
+                self.assertNotIn("missing translations:", r.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()

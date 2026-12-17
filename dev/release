@@ -15,7 +15,8 @@ Cut a release: check, bump the version, regenerate CHANGELOG.md, commit, tag, pu
                   (also DRY_RUN=1); changes nothing and never asks
 
 Steps: dirty check, version and tag check, dev/scrub.sh + tests +
-`claude plugin validate .` (warnings are printed, only a failure stops), write the version into SKILL.md
+`claude plugin validate .` (warnings are printed, only a failure stops), list missing
+translations for any `complete: false` language, write the version into SKILL.md
 (metadata.version), skills/pmo-docs/.claude-plugin/plugin.json, `skill_version` in the example project's
 config (examples/acme/pmo/config.yaml) and the release tag in README.md and
 docs/INSTALL_FOR_AGENTS.md (install links and the agent prompt), `git-cliff -o CHANGELOG.md`,
@@ -109,6 +110,35 @@ else
     die "the claude CLI is not installed (needed for 'claude plugin validate')"
   fi
 fi
+
+# 3b. list missing translations for partial (complete: false) shipped languages (informational, never fails)
+report_missing_translations() {
+  [ -d skills/pmo-docs/assets/i18n ] && [ -f skills/pmo-docs/scripts/pmo_common.py ] || return 0
+  python3 - <<'PY'
+import sys
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path("skills/pmo-docs/scripts").resolve()))
+import pmo_common as pc
+
+all_keys, _ = pc.known_english_keys()
+for path in sorted(Path("skills/pmo-docs/assets/i18n").glob("*.yaml")):
+    data = pc.load_yaml(pc.read(path))
+    if not isinstance(data, dict):
+        continue
+    meta = data.get("meta") or {}
+    if meta.get("complete") is not False:
+        continue
+    strings = data.get("strings") or {}
+    translated = {k for k, v in strings.items() if isinstance(v, str) and v != ""}
+    missing = sorted(all_keys - translated)
+    if missing:
+        print(f"missing translations: {path.stem} {len(missing)} ({', '.join(missing)})")
+PY
+}
+
+report_missing_translations || echo "warning: could not list missing translations" >&2
 
 # 4. write the version into SKILL.md, plugin.json, README.md, docs/INSTALL_FOR_AGENTS.md and the example project's skill_version (text edit, formatting kept)
 set_version() { # $1 = write | check
