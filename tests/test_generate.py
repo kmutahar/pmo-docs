@@ -883,6 +883,24 @@ class TestGenerate(unittest.TestCase):
         self.assertIn("--as-of", err)
         self.assertEqual(doc.read_text(encoding="utf-8"), before)
 
+    def test_check_on_translation_exits_2(self):
+        doc = self.root / "pmo/documents/Decision log.md"
+        doc.unlink()
+        code, _, err = tool("generate.py", self.root, "decision-log", "--as-of", "2026-03-15")
+        self.assertEqual(code, 0, err)
+        tr = self.root / "pmo/documents/Decision log.ar.md"
+        tr_text = doc.read_text(encoding="utf-8").replace(
+            "status: draft\n",
+            "status: draft\nlang: ar\ndir: rtl\ntranslation_of: \"Decision log.md\"\n",
+            1,
+        )
+        tr.write_text(tr_text, encoding="utf-8")
+        code, out, err = tool("generate.py", self.root, "--check", str(tr))
+        self.assertEqual(code, 2, out + err)
+        self.assertIn("translation", err)
+        self.assertIn("parity_check.py", err)
+        self.assertEqual(tr.read_text(encoding="utf-8"), tr_text)
+
 
 if __name__ == "__main__":
     unittest.main()

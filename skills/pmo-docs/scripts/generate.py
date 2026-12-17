@@ -10,7 +10,7 @@ Usage:
 Exit codes:
     0 written (or printed with --stdout), or --check in sync
     1 register validation failed, or --check found generated sections that differ
-    2 usage, config error, unknown task or milestone, a stage window that is missing or too long, missing template section, or --check on a document without generated_with
+    2 usage, config error, unknown task or milestone, a stage window that is missing or too long, missing template section, or --check on a translation or a document without generated_with
     3 document already exists
 """
 import argparse
@@ -354,6 +354,14 @@ def _run_check(ap: argparse.ArgumentParser, root: Path, cfg: dict, file_arg: str
     fm, _ = pc.split_front_matter(existing_text)
     if not isinstance(fm, dict):
         print(f"ERROR {file_arg} has no YAML front matter", file=sys.stderr)
+        return 2
+
+    if tr_of := fm.get("translation_of"):
+        print(
+            f"ERROR {file_arg} is a translation (of {tr_of}); "
+            "run --check on the original draft and parity_check.py on the translation",
+            file=sys.stderr,
+        )
         return 2
 
     doc_type = fm.get("type")
