@@ -60,7 +60,7 @@ registers valid, views current
 [exit 0]
 ```
 
-`--check` writes nothing. It exits 1 when a register has an error or a view is stale.
+`--check` writes nothing. It exits 1 when a register has an error or a view is stale. When valid registers still use unquoted open text (as Acme does), it also prints a non-blocking `note:` on stderr naming `register.py requote`.
 
 ## 2. Change a register, then render
 
@@ -305,8 +305,8 @@ A type that is not translated refuses the flag. The shipped defaults translate n
 ```
 $ python3 "$SKILL/scripts/where.py" docs-audit-report --lang ar
 usage: where.py [-h] [--project PROJECT] [--week] [--as-of YYYY-MM-DD]
-                [--hashes] [--title TITLE] [--lang CODE] [--vocab] [--delta]
-                [--subproject ID]
+                [--hashes] [--title TITLE] [--lang CODE] [--template]
+                [--vocab] [--delta] [--subproject ID]
                 [type] [period]
 where.py: error: doc type 'docs-audit-report' has no translations configured
 [exit 2]
@@ -322,7 +322,7 @@ ok    pmo/documents/Decision log.ar.md
 [exit 0]
 ```
 
-The agent writes the translation with the `translate` playbook, and only when asked. `docs_audit.py` then reports a translation whose original changed afterwards (`Translation behind`) and every parity difference (`Parity`). Generators write English only.
+The agent writes the translation with the `translate` playbook, and only when asked. `docs_audit.py` then reports a translation whose original changed afterwards (`Translation behind`) and every parity difference (`Parity`). Generators write in the draft language when a strings file exists (shipped or configured via `languages.<code>.strings`).
 
 ## 7. With the agent
 

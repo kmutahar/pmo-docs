@@ -23,7 +23,8 @@ pmo/
 ├── exports/             # CSV files and workbook.xlsx from export.py, with a .generated list (created on export)
 ├── snapshots/           # Finish snapshot JSON files (<YYYY-MM-DD>.json; created on Finish)
 ├── templates/           # whole-file template overrides (created when needed)
-└── playbooks/           # whole-file playbook overrides and custom stacks/ (created when needed)
+├── playbooks/           # whole-file playbook overrides and custom stacks/ (created when needed)
+└── i18n/                # project strings files overriding or adding a language (created when needed)
 ```
 
 Outside `pmo/`, approving `setup.py --permissions --yes` creates or updates `.claude/settings.local.json` and appends `.claude/settings.local.json` to the project's root `.gitignore`.
@@ -47,6 +48,7 @@ Outside `pmo/`, approving `setup.py --permissions --yes` creates or updates `.cl
 | `pmo/data/*` | When configuring a translation language | Yes | Yes (users move glossary/names rows from Proposed to Approved) |
 | `pmo/templates/*.md` | When overriding a template | Yes | Yes (keep `based_on: <type>@<version>`) |
 | `pmo/playbooks/**/*.md` | When overriding a playbook or adding a stack | Yes | Yes (keep `based_on:` when overriding a shipped file) |
+| `pmo/i18n/*.yaml` | When overriding or adding a language's strings (`scaffold.py --strings`) | Yes | Yes (merges key by key over any shipped strings file) |
 | `.claude/settings.local.json` | Only on `setup.py --permissions --yes` | No (added to root `.gitignore`) | Yes (holds machine-specific skill paths) |
 
 ## Setup safety guarantees
