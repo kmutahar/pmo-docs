@@ -1,5 +1,7 @@
 """Tests for the plugin manifest files. Run from the repo root: python3 -m unittest tests.test_plugin"""
+import concurrent.futures
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -174,20 +176,39 @@ class Evals(unittest.TestCase):
             self.assertRegex(body, r"\d{4}-\d{2}-\d{2} as today's date|Today is \d{4}-\d{2}-\d{2}", prompt.parent.name)
 
     def test_every_scaffold_builds_a_valid_acme(self):
-        for scaffold in sorted((REPO / "evals").glob("*/scaffold.sh")):
-            with self.subTest(scaffold.parent.name):
-                self.check_scaffold(scaffold)
+        scaffolds = sorted((REPO / "evals").glob("*/scaffold.sh"))
+        items = []
+        for scaffold in scaffolds:
+            tmp = Path(tempfile.mkdtemp())
+            self.addCleanup(shutil.rmtree, tmp)
+            items.append((scaffold, tmp))
 
-    def check_scaffold(self, scaffold):
-        tmp = Path(tempfile.mkdtemp())
-        self.addCleanup(shutil.rmtree, tmp)
-        subprocess.run(["bash", str(scaffold)], cwd=tmp, check=True)
+        def run_one(item):
+            scaffold, tmp = item
+            build = subprocess.run(["bash", str(scaffold)], cwd=tmp, capture_output=True, text=True, encoding="utf-8")
+            if build.returncode != 0 or scaffold.parent.name == "no-pmo-no-setup":
+                return scaffold, tmp, build, None
+            check = subprocess.run(
+                [sys.executable, str(REPO / "skills/pmo-docs/scripts/render_views.py"), "--check"],
+                cwd=tmp,
+                capture_output=True,
+            )
+            return scaffold, tmp, build, check
+
+        with concurrent.futures.ThreadPoolExecutor(max_workers=min(8, os.cpu_count() or 1)) as pool:
+            results = list(pool.map(run_one, items))
+
+        for scaffold, tmp, build, check in results:
+            with self.subTest(scaffold.parent.name):
+                self.assertEqual(build.returncode, 0, build.stdout + build.stderr)
+                self.check_scaffold(scaffold, tmp, check)
+
+    def check_scaffold(self, scaffold, tmp, p):
         if scaffold.parent.name == "status-report-from-acme":
             self.assertFalse((tmp / "pmo/documents/2026-03 - Status report.md").exists())
         if scaffold.parent.name == "no-pmo-no-setup":
             self.assertFalse((tmp / "pmo").exists())
             return
-        p = subprocess.run([sys.executable, str(REPO / "skills/pmo-docs/scripts/render_views.py"), "--check"], cwd=tmp, capture_output=True)
         if scaffold.parent.name in ("renumber-batch-confirm", "renumber-no-references"):
             self.assertEqual(p.returncode, 1)
             self.assertIn("duplicate id T-005", p.stdout.decode("utf-8"))
