@@ -30,9 +30,6 @@ rules:
     reason: "Template section-guidance HTML comments shown in drafts and stripped on Finish; not hidden instructions"
 
   # --- references/ ---
-  - id: "SQP-3"
-    path: "*references/draft.md"
-    reason: "Documented limit: generators write English only; other draft languages use the playbook and translate.md"
   - id: "EA3"
     path: "*references/schedule.md"
     reason: "Warns that the scheduled run's Write and Edit grants are not limited to pmo/ so the user can decide; the skill installs nothing"
@@ -53,9 +50,6 @@ rules:
   - id: "LP1"
     path: "*scripts/docs_audit.py"
     reason: "Reads the project's documents to audit them; reading files is the job, and allowed-tools must not be widened to silence it"
-  - id: "SQP-3"
-    path: "*scripts/generate.py"
-    reason: "Documented limit: generators write English only; the script exits 2 with the workaround instead of writing wrong-language text"
   - id: "EA2"
     path: "*scripts/migrate/*"
     reason: "Migrations run only after the user's yes (references/setup.md); --yes passes that yes on a non-interactive shell; writes stay inside the project and git holds the undo"
