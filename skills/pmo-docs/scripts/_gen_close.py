@@ -1,8 +1,9 @@
-"""Closing and quality document generators (defect-gap-report, lessons-learned, benefits-review, test-acceptance, functional-requirements, handover-plan, project-closure)."""
+"""Closing and quality document generators (defect-gap-report, lessons-learned, benefits-review, test-acceptance, functional-requirements, handover-plan, project-closure, retrospective)."""
+import datetime
 import math
 
 import pmo_common as pc
-from _gen_common import Ctx, Filled, _id_cell, _open_entries, format_id_list, generator, id_number
+from _gen_common import Ctx, Filled, _id_cell, _open_entries, format_id_list, generator, id_number, period_tasks
 
 
 @generator("defect-gap-report")
@@ -588,6 +589,49 @@ def generate_project_closure(ctx: Ctx) -> Filled:
             "Dropped or deferred": ctx.md_table(["Item", "Reason", "Disposition"], dd_rows).strip(),
             "Residual risks and issues": ctx.md_table(["ID", "Risk or issue", "Status", "Handed to"], res_rows).strip(),
             "Team and environments": ctx.md_table(["Person, environment or scheduled run", "Released, retired, kept, stopped or paused", "Date"], te_rows).strip(),
+        },
+        slots={},
+        notes=notes,
+    )
+
+
+@generator("retrospective")
+def generate_retrospective(ctx: Ctx) -> Filled:
+    w_start, w_end = ctx.window
+    months = None
+    if (w_end - w_start).days > 7:  # a week keeps its one month; a longer window takes every month it touches
+        months = {(w_start + datetime.timedelta(days=n)).strftime("%Y-%m") for n in range((w_end - w_start).days + 1)}
+    tasks, notes = period_tasks(ctx, months)
+    task_done = set(pc.statuses(ctx.cfg, "tasks", "done"))
+    task_dropped = set(pc.statuses(ctx.cfg, "tasks", "closed")) - task_done
+    tasks = [t for t in tasks if t.get("status") not in task_dropped]
+    delivered = sum(1 for t in tasks if t.get("status") in task_done)
+
+    chgs = []
+    for c in sorted(ctx.data.get("changes", []), key=lambda x: id_number(x.get("id"))):
+        cd = pc.to_date(c.get("decided_on") or c.get("date"))
+        if cd is not None and w_start <= cd <= w_end:
+            chgs.append(c)
+
+    iss = []
+    for i in sorted(ctx.data.get("issues", []), key=lambda x: id_number(x.get("id"))):
+        rd = pc.to_date(i.get("raised"))
+        resd = pc.to_date(i.get("resolved"))
+        if (rd is not None and w_start <= rd <= w_end) or (resd is not None and w_start <= resd <= w_end):
+            iss.append(i)
+
+    chg_ids = f" ({format_id_list([c.get('id') for c in chgs], ctx.i18n)})" if chgs else ""
+    iss_ids = f" ({format_id_list([i.get('id') for i in iss], ctx.i18n)})" if iss else ""
+    facts_lines = [
+        ctx.t("- Planned vs delivered: {delivered} of {planned} tasks", delivered=ctx.num(delivered), planned=ctx.num(len(tasks))),
+        ctx.t("- Changes during the period: {count}", count=ctx.num(len(chgs))) + chg_ids,
+        ctx.t("- Issues and incidents: {count}", count=ctx.num(len(iss))) + iss_ids,
+    ]
+
+    return Filled(
+        values={},
+        sections={
+            "Facts": "\n".join(facts_lines),
         },
         slots={},
         notes=notes,

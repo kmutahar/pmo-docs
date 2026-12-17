@@ -428,6 +428,7 @@ doc_types:
     family: Initiating
     template: project-charter.md
     name: "{title}.md"
+    generator: true
     generated_from: [objectives, goals, budget, assumptions, roster]
     stale_days: 90
     when: at project kickoff
@@ -446,6 +447,8 @@ doc_types:
     family: Monitoring and Controlling
     template: change-request.md
     name: "{date} - {title}.md"
+    generator: true
+    entry: changes
     generated_from: [changes]
     when: whenever a scope or schedule change is proposed
     regenerate: never; edit the finished document
@@ -454,6 +457,8 @@ doc_types:
     family: Monitoring and Controlling
     template: meeting-minutes.md
     name: "{date} - {title}.md"
+    generator: true
+    entry: meetings
     generated_from: [meetings, actions, decisions]
     when: after governance and sync meetings
     regenerate: never; edit the finished document
@@ -492,6 +497,7 @@ doc_types:
     family: Closing
     template: retrospective.md
     name: "{period} - {title}.md"
+    generator: true
     generated_from: [tasks, issues, changes, actions]
     when: end of each period or major delivery phase
     regenerate: never; edit the finished document
@@ -676,6 +682,7 @@ doc_types:
     family: Executing
     template: client-questions.md
     name: "{date} - {title}.md"
+    generator: true
     # empty on purpose: a sent message must not turn stale when its questions are answered
     generated_from: []
     when: when open questions go to the client
@@ -840,6 +847,7 @@ doc_types:
     family: Initiating
     template: benefits-management-plan.md
     name: "{title}.md"
+    generator: true
     generated_from: [benefits, objectives, risks, assumptions]
     stale_days: 90
     when: after the business case is approved, before delivery starts
@@ -849,6 +857,8 @@ doc_types:
     family: Planning
     template: statement-of-work.md
     name: "{title}.md"
+    generator: true
+    entry: vendors
     generated_from: [vendors, requirements, milestones, budget, goals]
     stale_days: 90
     when: when a defined piece of work is scoped for an external vendor
@@ -858,6 +868,8 @@ doc_types:
     family: Planning
     template: product-description.md
     name: "{title}.md"
+    generator: true
+    entry: goals
     generated_from: [goals, tasks, requirements, tests, roster]
     stale_days: 90
     when: before building a deliverable, one per goal

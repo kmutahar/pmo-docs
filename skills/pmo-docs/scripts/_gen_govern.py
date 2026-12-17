@@ -1,4 +1,4 @@
-"""Governance document generators (decision-log, stakeholder-plan, raci-matrix, gate-review, acceptance-certificate, meeting-agenda)."""
+"""Governance document generators (decision-log, stakeholder-plan, raci-matrix, gate-review, acceptance-certificate, meeting-agenda, meeting-minutes, change-request, client-questions)."""
 import pmo_common as pc
 from _gen_common import (
     Ctx,
@@ -9,6 +9,7 @@ from _gen_common import (
     _open_entries,
     _risk_issue_tables,
     _window_months,
+    format_id_list,
     generator,
     id_number,
 )
@@ -367,5 +368,130 @@ def generate_meeting_agenda(ctx: Ctx) -> Filled:
             "High risks": ctx.md_table(["ID", "Risk", "Owner", "Mitigation", "Minutes"], risk_rows).strip(),
         },
         slots={},
+        notes=[],
+    )
+
+
+@generator("meeting-minutes")
+def generate_meeting_minutes(ctx: Ctx) -> Filled:
+    mtg = next(e for e in ctx.data.get("meetings", []) if e.get("id") == ctx.entry)
+    m_title = mtg.get("title") or ctx.t("not recorded")
+    m_date = str(mtg.get("date")) if mtg.get("date") else str(ctx.as_of)
+    raw_att = mtg.get("attendees") or []
+    att_list = raw_att if isinstance(raw_att, list) else [raw_att]
+    attendees = ", ".join(ctx.person(a) for a in att_list if a) or ctx.t("not recorded")
+
+    dec_by_id = {d.get("id"): d for d in ctx.data.get("decisions", []) if d.get("id")}
+    raw_decs = mtg.get("decisions") or []
+    dec_ids = raw_decs if isinstance(raw_decs, list) else [raw_decs]
+    dec_rows = []
+    for did in dec_ids:
+        d = dec_by_id.get(did)
+        if d:
+            dec_rows.append([
+                _id_cell(d, ctx),
+                d.get("decision") or d.get("title") or ctx.t("not recorded"),
+                ctx.person(d.get("decided_by")),
+            ])
+        elif did:
+            dec_rows.append([f"`{did}`", ctx.t("not recorded"), ctx.t("not set")])
+
+    act_by_id = {a.get("id"): a for a in ctx.data.get("actions", []) if a.get("id")}
+    raw_acts = mtg.get("actions") or []
+    act_ids = [x for x in (raw_acts if isinstance(raw_acts, list) else [raw_acts]) if x]
+    for a in sorted(ctx.data.get("actions", []), key=lambda x: id_number(x.get("id"))):
+        if a.get("source") == ctx.entry and a.get("id") and a.get("id") not in act_ids:
+            act_ids.append(a.get("id"))
+    act_rows = []
+    for aid in act_ids:
+        a = act_by_id.get(aid)
+        if a:
+            act_rows.append([
+                _id_cell(a, ctx),
+                a.get("text") or ctx.t("not recorded"),
+                ctx.person(a.get("owner")),
+                str(a.get("due")) if a.get("due") else ctx.t("not set"),
+            ])
+        elif aid:
+            act_rows.append([f"`{aid}`", ctx.t("not recorded"), ctx.t("not set"), ctx.t("not set")])
+
+    return Filled(
+        values={
+            "title": m_title,
+            "date": m_date,
+            "id": f"`{ctx.entry}`",
+            "attendees": attendees,
+        },
+        sections={
+            "Decisions": ctx.md_table(["ID", "Decision", "Decided by"], dec_rows).strip(),
+            "Actions": ctx.md_table(["ID", "Action", "Owner", "Due"], act_rows).strip(),
+        },
+        slots={},
+        notes=[],
+    )
+
+
+@generator("change-request")
+def generate_change_request(ctx: Ctx) -> Filled:
+    cr = next(e for e in ctx.data.get("changes", []) if e.get("id") == ctx.entry)
+    cr_title = cr.get("title") or ctx.t("not recorded")
+    cr_date = str(cr.get("date")) if cr.get("date") else str(ctx.as_of)
+    cr_status = ctx.enum("change_status", cr.get("status"), "not recorded")
+
+    dec_rows = [[
+        ctx.person(cr.get("decided_by")),
+        str(cr.get("decided_on")) if cr.get("decided_on") else ctx.t("not set"),
+        cr_status,
+    ]]
+
+    return Filled(
+        values={
+            "id": ctx.entry,
+            "title": cr_title,
+            "requested_by": ctx.person(cr.get("requested_by")),
+            "date": cr_date,
+            "status": cr_status,
+            "related_tasks": format_id_list(cr.get("related_tasks"), ctx.i18n),
+        },
+        sections={
+            "Change requested": pc.inline(cr.get("description") or ctx.t("not recorded")),
+            "Decision": ctx.md_table(["Decided by", "Date", "Outcome"], dec_rows).strip(),
+        },
+        slots={},
+        notes=[],
+    )
+
+
+@generator("client-questions")
+def generate_client_questions(ctx: Ctx) -> Filled:
+    open_qs = sorted(
+        (q for q in ctx.data.get("questions", []) if q.get("status") == "open"),
+        key=lambda q: id_number(q.get("id")),
+    )
+    if not open_qs:
+        slot_body = f"## {ctx.t('General')}\n\n- {ctx.t('None')}"
+    else:
+        grouped: dict[str, list[dict]] = {}
+        order: list[str] = []
+        for q in open_qs:
+            topic = str(q.get("topic") or "").strip() or ctx.t("General")
+            if topic not in grouped:
+                order.append(topic)
+                grouped[topic] = []
+            grouped[topic].append(q)
+        blocks = []
+        num = 1
+        for topic in order:
+            lines = [f"## {pc.inline(topic)}", ""]
+            for q in grouped[topic]:
+                lines.append(f"{num}. {pc.inline(q.get('text') or ctx.t('not recorded'))}")
+                num += 1
+            blocks.append("\n".join(lines))
+        slot_body = "\n\n".join(blocks)
+
+    return Filled(
+        values={},
+        sections={},
+        slots={"{{topic}}": slot_body},
         notes=[],
     )

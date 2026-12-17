@@ -999,3 +999,343 @@ def generate_quality_plan(ctx: Ctx) -> Filled:
         slots={},
         notes=notes,
     )
+
+
+@generator("project-charter")
+def generate_project_charter(ctx: Ctx) -> Filled:
+    goals_by_obj: dict[str, list[str]] = {}
+    goals_dropped = set(pc.statuses(ctx.cfg, "goals", "closed")) - set(pc.statuses(ctx.cfg, "goals", "done") or pc.statuses(ctx.cfg, "tasks", "done"))
+    goals = sorted((g for g in ctx.data.get("goals", []) if g.get("status") not in goals_dropped), key=lambda g: id_number(g.get("id")))
+    for g in goals:
+        gid = g.get("id")
+        objs = g.get("objectives") or []
+        for oid in (objs if isinstance(objs, list) else [objs]):
+            if oid and gid:
+                goals_by_obj.setdefault(str(oid), []).append(str(gid))
+
+    obj_rows = []
+    for o in sorted(ctx.data.get("objectives", []), key=lambda x: id_number(x.get("id"))):
+        oid = o.get("id")
+        title = pc.inline(o.get("title") or ctx.t("not recorded"))
+        gids = goals_by_obj.get(str(oid), []) if oid else []
+        measure = o.get("measure")
+        target = o.get("target")
+        if measure and target not in (None, ""):
+            mt = f"{measure}: {target}"
+        elif measure:
+            mt = str(measure)
+        elif target not in (None, ""):
+            mt = str(target)
+        else:
+            mt = ctx.t("not recorded")
+        obj_rows.append([
+            f"`{oid}` {title}" if oid else title,
+            format_id_list(gids, ctx.i18n) if gids else ctx.t("not set"),
+            mt,
+            str(o.get("due")) if o.get("due") else ctx.t("not set"),
+        ])
+
+    deliv_rows = [
+        [
+            g.get("output") or g.get("title") or ctx.t("not recorded"),
+            ctx.person(g.get("owner")),
+            _id_cell(g, ctx),
+        ]
+        for g in goals
+    ]
+
+    role_rows = [
+        [
+            r.get("role") or ctx.t("not set"),
+            r.get("name") or r.get("slug") or ctx.t("not set"),
+            "{{responsibility}}",
+        ]
+        for r in ctx.data.get("roster", [])
+    ]
+
+    asm_lines = [
+        f"- {pc.inline(a.get('text') or ctx.t('not recorded'))} `{a.get('id', '')}`"
+        for a in sorted(ctx.data.get("assumptions", []), key=lambda x: id_number(x.get("id")))
+    ]
+    asm_body = "\n".join(asm_lines) if asm_lines else f"- {ctx.t('None')}"
+
+    budget_closed = set(pc.statuses(ctx.cfg, "budget", "closed"))
+    proj_cur = (ctx.cfg.get("project") or {}).get("currency")
+    budget_rows = []
+    for b in sorted(ctx.data.get("budget", []), key=lambda x: id_number(x.get("id"))):
+        if b.get("status") in budget_closed:
+            continue
+        cur = b.get("currency") or proj_cur
+        cur_sfx = f" {cur}" if cur and b.get("currency") and b.get("currency") != proj_cur else ""
+        amt = lambda v: (ctx.fmt_amount(v) + cur_sfx) if pc.is_number(v) else ctx.t("not provided")  # noqa: E731
+        budget_rows.append([
+            b.get("item") or ctx.t("not recorded"),
+            amt(b.get("low")),
+            amt(b.get("medium")),
+            amt(b.get("high")),
+            b.get("note") or ctx.t("not recorded"),
+        ])
+    cur_note = ctx.t("Amounts in {currency}.", currency=proj_cur) if proj_cur else ctx.t("currency not provided")
+    budget_body = ctx.md_table(["Item", "Low", "Medium", "High", "Note"], budget_rows).strip() + "\n\n" + cur_note
+
+    return Filled(
+        values={},
+        sections={
+            "Objectives and success measures": ctx.md_table(["Objective", "Goal", "Measure of success", "Target date"], obj_rows).strip(),
+            "Deliverables": ctx.md_table(["Deliverable", "Owner", "Goal"], deliv_rows).strip(),
+            "Stakeholders and roles": ctx.md_table(["Role", "Name", "Responsibility"], role_rows).strip(),
+            "Constraints and assumptions": asm_body,
+            "Budget": budget_body,
+        },
+        slots={},
+        notes=[],
+    )
+
+
+@generator("benefits-management-plan")
+def generate_benefits_management_plan(ctx: Ctx) -> Filled:
+    notes = []
+    objectives = sorted(ctx.data.get("objectives", []), key=lambda x: id_number(x.get("id")))
+    align_lines = []
+    for o in objectives:
+        oid = o.get("id")
+        title = pc.inline(o.get("title") or ctx.t("not recorded"))
+        measure = o.get("measure")
+        target = o.get("target")
+        detail = f" ({measure}: {target})" if measure and target not in (None, "") else ""
+        align_lines.append(f"- `{oid}` {title}{detail}" if oid else f"- {title}{detail}")
+    align_body = "\n".join(align_lines) if align_lines else f"- {ctx.t('not recorded')}"
+
+    entries = sorted((b for b in ctx.data.get("benefits", []) if b.get("status") != "dropped"), key=lambda x: id_number(x.get("id")))
+    pos = [b for b in entries if b.get("effect") != "disbenefit"]
+    dis = [b for b in entries if b.get("effect") == "disbenefit"]
+
+    ben_rows = []
+    for b in pos:
+        bid = b.get("id")
+        if b.get("baseline") in (None, ""):
+            notes.append(f"benefit {bid} has no baseline")
+        if b.get("target") in (None, ""):
+            notes.append(f"benefit {bid} has no target")
+        if not b.get("metric"):
+            notes.append(f"benefit {bid} has no metric")
+        if not b.get("owner"):
+            notes.append(f"benefit {bid} has no owner")
+        ben_rows.append([
+            _id_cell(b, ctx),
+            b.get("title") or ctx.t("not recorded"),
+            ctx.enum("benefit_kind", b.get("kind"), "not set"),
+            b.get("metric") or ctx.t("not set"),
+            str(b.get("baseline")) if b.get("baseline") not in (None, "") else ctx.t("not set"),
+            str(b.get("target")) if b.get("target") not in (None, "") else ctx.t("not set"),
+            ctx.person(b.get("owner")),
+        ])
+
+    sched_rows = [
+        [
+            _id_cell(b, ctx),
+            str(b.get("review_date")) if b.get("review_date") else ctx.t("not set"),
+            ctx.t("not set"),
+            ctx.t("not set"),
+        ]
+        for b in entries
+    ]
+
+    asm_lines = []
+    for a in sorted(ctx.data.get("assumptions", []), key=lambda x: id_number(x.get("id"))):
+        aid = a.get("id")
+        txt = pc.inline(a.get("text") or ctx.t("not recorded"))
+        vb = f" ({a['validate_by']})" if a.get("validate_by") else ""
+        asm_lines.append(f"- `{aid}` {txt}{vb}" if aid else f"- {txt}{vb}")
+    asm_body = "\n".join(asm_lines) if asm_lines else f"- {ctx.t('not recorded')}"
+
+    dis_lines = []
+    for b in dis:
+        bid = b.get("id")
+        title = pc.inline(b.get("title") or ctx.t("not recorded"))
+        metric = b.get("metric") or ctx.t("not set")
+        base = b.get("baseline") if b.get("baseline") not in (None, "") else ctx.t("not set")
+        tgt = b.get("target") if b.get("target") not in (None, "") else ctx.t("not set")
+        owner = ctx.person(b.get("owner"))
+        dis_lines.append(f"- `{bid}` {title} - {pc.inline(metric)} ({base} -> {tgt}, {pc.inline(owner)})")
+    dis_body = "\n".join(dis_lines) if dis_lines else f"- {ctx.t('not recorded')}"
+
+    risk_lines = []
+    for r in _open_entries(ctx, "risks"):
+        rid = r.get("id")
+        title = pc.inline(r.get("title") or ctx.t("not recorded"))
+        owner = ctx.person(r.get("owner"))
+        mit = pc.inline(r.get("mitigation") or ctx.t("not recorded"))
+        risk_lines.append(f"- `{rid}` {title} ({pc.inline(owner)}) - {mit}")
+    risk_body = "\n".join(risk_lines) if risk_lines else f"- {ctx.t('not recorded')}"
+
+    return Filled(
+        values={},
+        sections={
+            "Strategic alignment": align_body,
+            "Benefits": ctx.md_table(["ID", "Benefit", "Kind", "Metric", "Baseline", "Target", "Owner"], ben_rows).strip(),
+            "Measurement and review schedule": ctx.md_table(["Benefit", "Review date", "Method", "Data source"], sched_rows).strip(),
+            "Dependencies and assumptions": asm_body,
+            "Dis-benefits": dis_body,
+            "Risks to the benefits": risk_body,
+        },
+        slots={},
+        notes=notes,
+    )
+
+
+@generator("statement-of-work")
+def generate_statement_of_work(ctx: Ctx) -> Filled:
+    v = next(e for e in ctx.data.get("vendors", []) if e.get("id") == ctx.entry)
+    vendor_name = v.get("vendor") or v.get("item") or ctx.entry
+    item = v.get("item") or ctx.t("not recorded")
+    ref = v.get("contract_ref") or ctx.t("not recorded")
+
+    purpose_line = ctx.t(
+        "Statement of work for {vendor} (`{id}`, contract reference: {ref}); this document is not a legal contract.",
+        vendor=pc.inline(vendor_name),
+        id=ctx.entry,
+        ref=pc.inline(ref),
+    )
+
+    notes = []
+    sched_rows = []
+    if v.get("start") or v.get("end") or v.get("renewal"):
+        renewal = ctx.t("Renewal: {date}", date=str(v["renewal"])) if v.get("renewal") else ctx.t("not set")
+        sched_rows.append([
+            f"`{ctx.entry}` {pc.inline(item)}",
+            str(v.get("start")) if v.get("start") else ctx.t("not set"),
+            str(v.get("end")) if v.get("end") else ctx.t("not set"),
+            renewal,
+        ])
+    notes.append(f"confirm which goals, requirements and milestones belong to vendor {ctx.entry}")
+
+    proj_cur = (ctx.cfg.get("project") or {}).get("currency") or ""
+    v_cur = v.get("currency") or proj_cur
+    v_cur_sfx = f" {v_cur}" if v_cur else ""
+    pay_lines = []
+    if pc.is_number(v.get("value")):
+        pay_lines.append("- " + ctx.t("Contract value: {value}", value=f"{ctx.fmt_amount(v['value'])}{v_cur_sfx}"))
+    budget_closed = set(pc.statuses(ctx.cfg, "budget", "closed"))
+    linked_budget = sorted(
+        (b for b in ctx.data.get("budget", []) if b.get("vendor") == ctx.entry and b.get("status") not in budget_closed),
+        key=lambda b: id_number(b.get("id")),
+    )
+    for b in linked_budget:
+        bid = b.get("id")
+        bitem = pc.inline(b.get("item") or ctx.t("not recorded"))
+        bcur = b.get("currency") or proj_cur
+        bsfx = f" {bcur}" if bcur else ""
+        appr = f"{ctx.fmt_amount(b['approved'])}{bsfx}" if pc.is_number(b.get("approved")) else ctx.t("not provided")
+        pay_lines.append(f"- `{bid}` {bitem}: {appr}")
+    if not linked_budget:
+        notes.append(f"no budget lines have vendor `{ctx.entry}`; do not attach unlinked budget lines without confirmation")
+    pay_body = "\n".join(pay_lines) if pay_lines else f"- {ctx.t('not provided')}"
+
+    roster_roles = {r.get("slug"): r.get("role") for r in ctx.data.get("roster", []) if isinstance(r, dict) and r.get("slug")}
+    owner = v.get("owner")
+    owner_role = roster_roles.get(owner) if isinstance(owner, str) else None
+    role_rows = [[owner_role or ctx.t("not set"), ctx.person(owner), "{{responsibility}}"]]
+
+    return Filled(
+        values={"title": vendor_name},
+        sections={
+            "Purpose": purpose_line + "\n\n{{purpose}}",
+            "Schedule": ctx.md_table(["Milestone", "Start", "Due", "Exit criteria"], sched_rows).strip(),
+            "Payment": pay_body,
+            "Roles": ctx.md_table(["Role", "Name", "Responsibility"], role_rows).strip(),
+        },
+        slots={},
+        notes=notes,
+    )
+
+
+@generator("product-description")
+def generate_product_description(ctx: Ctx) -> Filled:
+    g = next(e for e in ctx.data.get("goals", []) if e.get("id") == ctx.entry)
+    title = g.get("title") or ctx.entry
+    output = g.get("output") or ctx.t("not recorded")
+    objs_str = format_id_list(g.get("objectives"), ctx.i18n)
+
+    purpose_body = ctx.t(
+        "Deliverable `{id}` ({title}): output {output}; objectives {objectives}.",
+        id=ctx.entry,
+        title=pc.inline(title),
+        output=pc.inline(output),
+        objectives=objs_str,
+    )
+
+    task_done = set(pc.statuses(ctx.cfg, "tasks", "done"))
+    task_dropped = set(pc.statuses(ctx.cfg, "tasks", "closed")) - task_done
+    goals_dropped = set(pc.statuses(ctx.cfg, "goals", "closed")) - set(pc.statuses(ctx.cfg, "goals", "done") or task_done)
+    child_goals = sorted(
+        (cg for cg in ctx.data.get("goals", []) if cg.get("parent") == ctx.entry and cg.get("status") not in goals_dropped),
+        key=lambda x: id_number(x.get("id")),
+    )
+    linked_tasks = sorted(
+        (t for t in ctx.data.get("tasks", []) if t.get("goal") == ctx.entry and t.get("status") not in task_dropped),
+        key=lambda x: id_number(x.get("id")),
+    )
+    task_ids = {t.get("id") for t in linked_tasks if t.get("id")}
+    linked_reqs = []
+    for r in sorted(ctx.data.get("requirements", []), key=lambda x: id_number(x.get("id"))):
+        rt = r.get("related_tasks") or []
+        rt_list = rt if isinstance(rt, list) else [rt]
+        if r.get("status") != "dropped" and any(tid in task_ids for tid in rt_list):
+            linked_reqs.append(r)
+
+    parts_lines = []
+    for cg in child_goals:
+        parts_lines.append(f"- `{cg.get('id')}` {pc.inline(cg.get('title') or ctx.t('not recorded'))}")
+    for t in linked_tasks:
+        parts_lines.append(f"- `{t.get('id')}` {pc.inline(t.get('title') or ctx.t('not recorded'))}")
+    for r in linked_reqs:
+        parts_lines.append(f"- `{r.get('id')}` {pc.inline(r.get('title') or ctx.t('not recorded'))}")
+    parts_body = "\n".join(parts_lines) if parts_lines else f"- {ctx.t('not recorded')}"
+
+    crit_lines = []
+    if g.get("acceptance"):
+        crit_lines.append(f"- `{ctx.entry}` {pc.inline(g['acceptance'])}")
+    for r in linked_reqs:
+        if r.get("acceptance"):
+            crit_lines.append(f"- `{r.get('id')}` {pc.inline(r['acceptance'])}")
+    crit_body = "\n".join(crit_lines) if crit_lines else f"- {ctx.t('not recorded')}"
+
+    linked_tests = []
+    seen_tids = set()
+    for tst in sorted(ctx.data.get("tests", []), key=lambda x: id_number(x.get("id"))):
+        tst_id = tst.get("id")
+        raw_task = tst.get("task")
+        tlist = raw_task if isinstance(raw_task, list) else [raw_task]
+        matched = any(x in task_ids for x in tlist if x)
+        if not matched:
+            for t in linked_tasks:
+                tt = t.get("tests") or []
+                if tst_id in (tt if isinstance(tt, list) else [tt]):
+                    matched = True
+                    break
+        if matched and tst_id not in seen_tids:
+            seen_tids.add(tst_id)
+            linked_tests.append(tst)
+
+    check_lines = [
+        f"- `{tst.get('id')}` {pc.inline(tst.get('title') or ctx.t('not recorded'))}"
+        for tst in linked_tests
+    ]
+    check_body = "\n".join(check_lines) if check_lines else f"- {ctx.t('not recorded')}"
+
+    resp_rows = [[ctx.person(g.get("owner")), ctx.t("not set"), ctx.person(g.get("accepted_by"))]]
+    notes = [f"product-description `{ctx.entry}`: Reviewer is not set (no register field holds reviewer)"]
+
+    return Filled(
+        values={"title": title},
+        sections={
+            "Purpose": purpose_body,
+            "Parts": parts_body,
+            "Quality criteria": crit_body,
+            "Check method": check_body,
+            "Responsibilities": ctx.md_table(["Producer", "Reviewer", "Approver"], resp_rows).strip(),
+        },
+        slots={},
+        notes=notes,
+    )

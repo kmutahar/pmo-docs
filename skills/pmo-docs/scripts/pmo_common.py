@@ -207,6 +207,14 @@ def config_type_errors(cfg) -> list[str]:
                 errors.append(f"doc_types.{dtype}.quoted_settings must be a list of dotted config paths (for example vocab.risk_level)")
             else:
                 errors.extend(f"doc_types.{dtype}.quoted_settings: unknown config section in {x}" for x in val if x.split(".")[0] not in cfg)
+        if "entry" in dt and dt["entry"] is not None:
+            val = dt["entry"]
+            if not isinstance(val, str) or not val.strip():
+                errors.append(f"doc_types.{dtype}.entry must be a register name")
+            elif val not in cfg.get("registers", {}):
+                default_regs = yaml.safe_load(read(SKILL / "assets" / "config.default.yaml")).get("registers", {})
+                if val not in default_regs:
+                    errors.append(f"doc_types.{dtype}.entry: unknown register `{val}`")
 
     langs = cfg.get("languages")
     if isinstance(langs, dict):
@@ -1114,6 +1122,15 @@ CODE_STRINGS = (
     "- **Source:** {source}",
     "- **Linked tasks:** {tasks}",
     "objective", "met", "not verified", "none yet", "dropped", "deferred", "not assigned",
+    "General", "currency not provided",
+    "**Decisions:**", "**Changes:**", "**Reporting:**", "**Definition of done:**",  # bullet labels localized in the change-request and project-charter templates
+    "Registers updated", "Documents regenerated", "Decision logged", "Team informed",
+    "- Planned vs delivered: {delivered} of {planned} tasks",
+    "- Changes during the period: {count}",
+    "- Issues and incidents: {count}",
+    "Statement of work for {vendor} (`{id}`, contract reference: {ref}); this document is not a legal contract.",
+    "Contract value: {value}", "Renewal: {date}",
+    "Deliverable `{id}` ({title}): output {output}; objectives {objectives}.",
     # Views (render_views.py)
     "_No entries._", "_No dated entries._",
     "**Progress:** {done}/{total} closed ({pct}%). {counts}",
@@ -1187,21 +1204,35 @@ def template_english_keys(text: str) -> tuple[set[str], set[str]]:
                     other.add(col)
     clean = re.sub(r"<!--.*?-->", "", _TPL_FENCE.sub("", body), flags=re.S)
     lines = clean.splitlines()
+    in_table = False
     for i, line in enumerate(lines):
         m = re.match(r"^(#{1,6})\s+(.+?)\s*$", line)
         if m:
+            in_table = False
             h = re.sub(r"\s+#+\s*$", "", m.group(2))
             if not _is_pure_slot(h):
                 (headings if len(m.group(1)) >= 2 else other).add(h)
         elif i + 1 < len(lines) and line.lstrip().startswith("|") and re.match(r"^\s*\|[\s:|-]+\|\s*$", lines[i + 1]):
+            in_table = True
             s = line.strip()[1:]
             if s.endswith("|") and not s.endswith("\\|"):
                 s = s[:-1]
             for col in (c.strip() for c in re.split(r"(?<!\\)\|", s)):
                 if col and not _is_pure_slot(col):
                     other.add(col)
+        elif in_table and line.lstrip().startswith("|"):
+            if not re.match(r"^\s*\|[\s:|-]+\|\s*$", line):
+                s = line.strip()[1:]
+                if s.endswith("|") and not s.endswith("\\|"):
+                    s = s[:-1]
+                for cell in (c.strip() for c in re.split(r"(?<!\\)\|", s)):
+                    if cell and "{{" not in cell:
+                        other.add(cell)
         elif re.match(r"^\*\*[^*]+:\*\*", line):
+            in_table = False
             other.add(line.strip())
+        else:
+            in_table = False
     return headings, other
 
 
@@ -1445,6 +1476,7 @@ def localize_template(cfg, doc_type: str, lang: str, *, root=None, i18n: I18n | 
     out = []
     in_fence = None
     in_comment = False
+    in_table = False
     i = 0
     while i < len(lines):
         line = lines[i]
@@ -1456,6 +1488,7 @@ def localize_template(cfg, doc_type: str, lang: str, *, root=None, i18n: I18n | 
             i += 1
             continue
         if line.lstrip().startswith("<!--"):
+            in_table = False
             out.append(line)
             if "-->" not in line:
                 in_comment = True
@@ -1464,6 +1497,7 @@ def localize_template(cfg, doc_type: str, lang: str, *, root=None, i18n: I18n | 
         # Track fenced code blocks (keep verbatim)
         fm_fence = re.match(r"^ {0,3}(```|~~~)", line)
         if fm_fence:
+            in_table = False
             marker = fm_fence.group(1)
             if in_fence is None:
                 in_fence = marker
@@ -1480,6 +1514,7 @@ def localize_template(cfg, doc_type: str, lang: str, *, root=None, i18n: I18n | 
         # Headings
         mh = re.match(r"^(#{1,6})\s+(.+?)\s*$", line)
         if mh:
+            in_table = False
             hashes, title = mh.group(1), re.sub(r"\s+#+\s*$", "", mh.group(2))
             if not _is_pure_slot(title):
                 out.append(f"{hashes} {i18n.t(title)}")
@@ -1490,12 +1525,35 @@ def localize_template(cfg, doc_type: str, lang: str, *, root=None, i18n: I18n | 
 
         # Table header row (followed by |---| separator)
         if i + 1 < len(lines) and line.lstrip().startswith("|") and re.match(r"^\s*\|[\s:|-]+\|\s*$", lines[i + 1]):
+            in_table = True
             s = line.strip()[1:]
             if s.endswith("|") and not s.endswith("\\|"):
                 s = s[:-1]
             cols = [c.strip() for c in re.split(r"(?<!\\)\|", s)]
             new_cols = [c if _is_pure_slot(c) else i18n.t(c) for c in cols]
             out.append("| " + " | ".join(new_cols) + " |")
+            i += 1
+            continue
+
+        # Table body rows (localize fixed non-placeholder cell labels)
+        if in_table and line.lstrip().startswith("|"):
+            if re.match(r"^\s*\|[\s:|-]+\|\s*$", line):
+                out.append(line)
+            else:
+                s = line.strip()[1:]
+                if s.endswith("|") and not s.endswith("\\|"):
+                    s = s[:-1]
+                cells = [c.strip() for c in re.split(r"(?<!\\)\|", s)]
+                new_cells = [i18n.t(c) if (c and "{{" not in c) else c for c in cells]
+                out.append("| " + " | ".join(new_cells) + " |")
+            i += 1
+            continue
+        in_table = False
+
+        # Bullet labels and checklist items: only those the strings file names (the rest stay as written)
+        mb = re.match(r"^(\s*- (?:\[ \] )?)(\*\*[^*]+:\*\*|[^{*|]+?)(\s*(?:\{\{.*)?)$", line)
+        if mb and mb.group(2) in i18n.strings:
+            out.append(mb.group(1) + i18n.t(mb.group(2)) + mb.group(3))
             i += 1
             continue
 

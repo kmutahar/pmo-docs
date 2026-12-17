@@ -30,6 +30,7 @@ class Ctx:
     names: dict[str, str]
     tasks: tuple = ()  # --task ids (work-order only)
     milestone: str | None = None  # --milestone id (stage-plan and gate-review only)
+    entry: str | None = None  # --entry id (one-per-entry types)
     i18n: pc.I18n | None = None
 
     def t(self, key: str, **kwargs) -> str:
@@ -130,7 +131,7 @@ def format_id_list(val, i18n=None):
     return ", ".join(f"`{pc.inline(x)}`" for x in items)
 
 
-def period_tasks(ctx: Ctx) -> tuple[list[dict], list[str]]:
+def period_tasks(ctx: Ctx, months=None) -> tuple[list[dict], list[str]]:
     """Tasks belonging to the period, and notes for tasks without period/due."""
     window_month = majority_month(ctx.window) if ctx.window else ctx.period
     all_tasks = ctx.data.get("tasks", [])
@@ -140,7 +141,7 @@ def period_tasks(ctx: Ctx) -> tuple[list[dict], list[str]]:
         p = t.get("period")
         due = t.get("due")
         if p:
-            if p == window_month:
+            if p in (months or (window_month,)):
                 matching.append(t)
         elif due:
             d = pc.to_date(due)

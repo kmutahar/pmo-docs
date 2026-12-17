@@ -12,14 +12,14 @@
 | project-proposal | Project proposal | Initiating | agent | when an idea needs a decision on spending time on a feasibility study or business case | never; edit the finished document | not set | yes |
 | feasibility-study | Feasibility study | Initiating | agent | before a business case commits money | never; edit the finished document | not set | yes |
 | business-case | Business case | Initiating | agent | before funding is decided | never; edit the finished document | not set | yes |
-| project-charter | Project charter | Initiating | agent | at project kickoff | never; edit the finished document | 90 days | yes |
+| project-charter | Project charter | Initiating | generator | at project kickoff | never; edit the finished document | 90 days | yes |
 | project-closure | Project closure | Closing | generator | when the project ends, before handover | never; edit the finished document | not set | yes |
-| change-request | Change request | Monitoring and Controlling | agent | whenever a scope or schedule change is proposed | never; edit the finished document | not set | yes |
-| meeting-minutes | Meeting minutes | Monitoring and Controlling | agent | after governance and sync meetings | never; edit the finished document | not set | yes |
+| change-request | Change request | Monitoring and Controlling | generator | whenever a scope or schedule change is proposed | never; edit the finished document | not set | yes |
+| meeting-minutes | Meeting minutes | Monitoring and Controlling | generator | after governance and sync meetings | never; edit the finished document | not set | yes |
 | meeting-agenda | Meeting agenda | Executing | generator | before governance and sync meetings | never; make a new one for the next meeting | not set | no |
 | team-checklist | Team checklist | Planning | generator | start of each period | when period tasks change | 14 days | yes |
 | roadmap | Roadmap | Planning | generator | quarterly or upon milestone reviews | when milestones or goals shift | 30 days | yes |
-| retrospective | Retrospective | Closing | agent | end of each period or major delivery phase | never; edit the finished document | not set | yes |
+| retrospective | Retrospective | Closing | generator | end of each period or major delivery phase | never; edit the finished document | not set | yes |
 | lessons-learned | Lessons learned | Closing | generator | when the project ends, alongside project closure | when lessons are added or updated | not set | yes |
 | handover-plan | Handover plan | Closing | generator | before the project closes, to hand it to operations | never; edit the finished document | not set | yes |
 | quality-plan | Quality plan | Planning | generator | before the build starts, and when requirements or acceptance criteria change | when requirements, tests, environments or goals change | 90 days | yes |
@@ -38,7 +38,7 @@
 | defect-gap-report | Defect and gap report | Product | generator | At the end of a test round, and before a release decision. | A test result, an issue or a requirement changes. | 30 days | yes |
 | entity-lifecycle | Entity lifecycle | Product | agent | After the first release that changes the entity, and when its rules are disputed. | A state, transition or permission changes in the code or the permissions register. | 60 days | yes |
 | client-summary | Client summary | Monitoring and Controlling | generator | each period, for a client who does not read the status report | when milestones, decisions or changes move | 30 days | yes |
-| client-questions | Client questions | Executing | agent | when open questions go to the client | never; draft a new one for the next round | not set | no |
+| client-questions | Client questions | Executing | generator | when open questions go to the client | never; draft a new one for the next round | not set | no |
 | scope-wbs | Scope and work breakdown | Planning | generator | at kickoff, and when the scope changes | when requirements or milestones change | 90 days | yes |
 | work-order | Work order | Executing | generator | when a defined piece of work is handed to a team or person | when its tasks change before it is accepted | 30 days | yes |
 | api-reference | API reference | Product | agent | When the API has a first consumer, and before each release that changes an endpoint. | An endpoint, a permission or an environment changes. | 30 days | yes |
@@ -55,9 +55,9 @@
 | procurement-management-plan | Procurement management plan | Planning | agent | at project planning, before external suppliers are engaged | when supplier selection, contract kinds or renewal tracking rules change | 90 days | yes |
 | change-management-plan | Change management plan | Planning | agent | at project planning, before the first baseline is set | when change approval authority, change steps or change statuses change | 90 days | yes |
 | configuration-management-plan | Configuration management plan | Planning | agent | at project planning, before code or documents are baselined | when version control, naming, versioning or environment rules change | 90 days | yes |
-| benefits-management-plan | Benefits management plan | Initiating | agent | after the business case is approved, before delivery starts | when benefits, objectives, risks or assumptions change | 90 days | yes |
-| statement-of-work | Statement of work | Planning | agent | when a defined piece of work is scoped for an external vendor | when the vendor's goals, requirements, milestones or budget lines change | 90 days | yes |
-| product-description | Product description | Planning | agent | before building a deliverable, one per goal | when the goal's acceptance criteria, linked tasks, requirements or tests change | 90 days | yes |
+| benefits-management-plan | Benefits management plan | Initiating | generator | after the business case is approved, before delivery starts | when benefits, objectives, risks or assumptions change | 90 days | yes |
+| statement-of-work | Statement of work | Planning | generator | when a defined piece of work is scoped for an external vendor | when the vendor's goals, requirements, milestones or budget lines change | 90 days | yes |
+| product-description | Product description | Planning | generator | before building a deliverable, one per goal | when the goal's acceptance criteria, linked tasks, requirements or tests change | 90 days | yes |
 | development-approach | Development approach | Planning | agent | at project planning, before delivery starts | when the delivery approach, phases or milestone exit criteria change | 90 days | yes |
 | stage-plan | Stage plan | Planning | generator | before each delivery stage starts | when tasks, milestones, capacity, budget or tests in the stage change | 30 days | yes |
 | gate-review | Gate review | Monitoring and Controlling | generator | at the end of each delivery stage, before the next stage starts (also the end-stage report) | when milestones, tasks, budget, risks or issues in the stage change | 30 days | yes |

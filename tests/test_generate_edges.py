@@ -184,8 +184,8 @@ class Cli(unittest.TestCase):
         self.assertIn("decision-log", err)
 
     def test_a_type_with_generator_true_but_no_generator_function_exits_2(self):
-        self.add_config("\ndoc_types:\n  project-charter:\n    generator: true\n")
-        code, _, err = run(self.root, "project-charter")
+        self.add_config("\ndoc_types:\n  business-case:\n    generator: true\n")
+        code, _, err = run(self.root, "business-case")
         self.assertEqual(code, 2)
         self.assertIn("no generator configured", err)
 
@@ -226,7 +226,7 @@ class Cli(unittest.TestCase):
     def test_every_generator_runs_with_no_entries_in_any_register(self):
         for f in (self.root / "pmo/registers").glob("*.yaml"):
             f.write_text("", encoding="utf-8")
-        for t in ("status-report", "project-plan", "team-checklist", "decision-log", "scope-wbs", "work-order", "delivery-report", "budget-report", "defect-gap-report", "lessons-learned", "benefits-review", "stakeholder-plan", "raci-matrix", "stage-plan", "gate-review", "exception-report", "acceptance-certificate", "capacity-plan", "go-live-plan", "sprint-review", "weekly-plan", "roadmap", "quality-plan", "meeting-agenda", "test-acceptance", "functional-requirements", "handover-plan", "project-closure", "client-summary", "stakeholder-update"):
+        for t in ("status-report", "project-plan", "team-checklist", "decision-log", "scope-wbs", "work-order", "delivery-report", "budget-report", "defect-gap-report", "lessons-learned", "benefits-review", "stakeholder-plan", "raci-matrix", "stage-plan", "gate-review", "exception-report", "acceptance-certificate", "capacity-plan", "go-live-plan", "sprint-review", "weekly-plan", "roadmap", "quality-plan", "meeting-agenda", "test-acceptance", "functional-requirements", "handover-plan", "project-closure", "client-summary", "stakeholder-update", "project-charter", "retrospective", "client-questions", "benefits-management-plan"):
             extra = ("--from", "2026-03-01", "--to", "2026-03-31") if t in ("stage-plan", "gate-review") else ()
             code, out, err = run(self.root, t, *extra, "--stdout")
             self.assertEqual(code, 0, (t, err))

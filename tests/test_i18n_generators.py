@@ -46,6 +46,9 @@ class I18nGeneratorsTests(unittest.TestCase):
             return (doc_type, "2026-03", "--as-of", "2026-03-15")
         if doc_type in ("stage-plan", "gate-review"):
             return (doc_type, "--from", "2026-03-01", "--to", "2026-03-31", "--as-of", "2026-03-15")
+        entry_ids = {"statement-of-work": "VND-001", "product-description": "GL-001", "change-request": "CR-001", "meeting-minutes": "MTG-001"}
+        if doc_type in entry_ids:
+            return (doc_type, "--entry", entry_ids[doc_type], "--as-of", "2026-03-15")
         return (doc_type, "--as-of", "2026-03-15")
 
     def test_en_generators_keep_english_output(self):

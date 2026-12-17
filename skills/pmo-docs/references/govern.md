@@ -15,7 +15,7 @@ Trigger: anything that changes the scope, priority, owner or date of committed w
 1. **Record it**
    Add a `CR-` entry to `changes` with `status: proposed`, `title`, `requested_by`, `date`, `description`, `impact` and `related_tasks` (`references/track.md`).
 2. **Draft it**
-   Draft `change-request` (`where.py change-request --as-of <date> --title "Change request <CR-id>"` gives the path (the id keeps two requests of one day apart)). Fill the impact from the registers, offer one to three options including "do not change", and give a recommendation.
+   Draft `change-request` (`generate.py change-request --entry <CR-id> --as-of <date>` pre-fills the header table, `Change requested` and `Decision`, naming the file `<date> - Change request <CR-id>.md` so two requests of one day stay apart; pass `--title "Change request <CR-id>"` with `where.py` and at Finish). Fill `Reason`, `Impact` from the registers, one to three `Options considered` including "do not change", and `Recommendation`.
 3. **Wait for the decision**
    The user, or the person they name, decides. Never mark a request approved or rejected yourself. When told the outcome: set `status`, `decided_by` and `decided_on`; add a `DEC-` entry with the request id in `related_change`; apply the change in the registers (a task the change adds gets the id in `related_change` too); then set the request to `implemented`.
 4. **List stale documents**
@@ -49,7 +49,7 @@ A goal's acceptance criteria are in `goals` (`acceptance`, `accepted_by`, `accep
 
 1. Take the notes or transcript the user gives. Extract decisions, actions (owner and due) and open questions. Mark a missing owner or date and ask; never guess.
 2. Register them: a `MTG-` entry, the `DEC-` entries and the `ACT-` entries (`references/track.md`). Link the minutes in `minutes_doc` once drafted.
-3. Draft `meeting-minutes` (`references/draft.md`; `where.py meeting-minutes --as-of <meeting date> --title "Meeting minutes <MTG-id>"` gives the path). Every decision and action carries its id.
+3. Draft `meeting-minutes` (`references/draft.md`): `generate.py meeting-minutes --entry <MTG-id> --as-of <meeting date>` pre-fills the meeting header, `Decisions` and `Actions` (default file name `<date> - Meeting minutes <MTG-id>.md`; pass `--title "Meeting minutes <MTG-id>"` with `where.py` and at Finish); fill `Absent`, `Purpose`, `Discussion summary` and `Next meeting`. Every decision and action carries its id.
 
 ## Sprint review
 
@@ -60,7 +60,7 @@ A goal's acceptance criteria are in `goals` (`acceptance`, `accepted_by`, `accep
 
 1. Start from facts. Offer to draft `delivery-report` first.
 2. Ask what went well, what did not and what was learned, unless the user has given it. Write it blameless.
-3. Add each improvement as an `ACT-` entry with an owner and a due date, then draft `retrospective`.
+3. Add each improvement as an `ACT-` entry with an owner and a due date, then draft `retrospective` (`generate.py retrospective <period>` or `--from YYYY-MM-DD --to YYYY-MM-DD` pre-fills `Facts`; fill `What went well`, `What did not go well`, `What we learned`, `Improvements` (one row per `ACT-` entry you just added; the register cannot tell improvements from other open actions) and `Carry forward to the next plan`).
 
 ## Project closure
 

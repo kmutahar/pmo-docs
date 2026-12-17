@@ -55,8 +55,65 @@ class TestGenerate(unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertIn("unknown doc type", err)
 
+    def test_entry_flag_validation_and_default_filename(self):
+        # Missing --entry on a one-per-entry type exits 2
+        code, _, err = tool("generate.py", self.root, "statement-of-work", "--stdout")
+        self.assertEqual(code, 2)
+        self.assertIn("needs --entry", err)
+        # --entry on a type without entry: exits 2
+        code, _, err = tool("generate.py", self.root, "decision-log", "--entry", "DEC-001", "--stdout")
+        self.assertEqual(code, 2)
+        self.assertIn("--entry is not used", err)
+        # Wrong register id exits 2 with a clear message
+        code, _, err = tool("generate.py", self.root, "statement-of-work", "--entry", "GL-001", "--stdout")
+        self.assertEqual(code, 2)
+        self.assertIn("needs a vendors id", err)
+        # Invalid entry register in config exits 2
+        cfg_file = self.root / "pmo/config.yaml"
+        orig_cfg = cfg_file.read_text(encoding="utf-8")
+        cfg_file.write_text(orig_cfg + "\ndoc_types:\n  statement-of-work:\n    entry: nope\n", encoding="utf-8")
+        code, _, err = tool("generate.py", self.root, "statement-of-work", "--entry", "VND-001", "--stdout")
+        self.assertEqual(code, 2)
+        self.assertIn("unknown register", err)
+        cfg_file.write_text(orig_cfg, encoding="utf-8")
+        # Default filename uses "<title> <ID>.md" and records --entry in generated_with
+        code, out, err = tool("generate.py", self.root, "statement-of-work", "--entry", "VND-001", "--as-of", "2026-03-15")
+        self.assertEqual(code, 0, err)
+        doc = self.root / "pmo/documents/Statement of work VND-001.md"
+        self.assertTrue(doc.exists(), out)
+        self.assertIn('generated_with: "--entry VND-001 --as-of 2026-03-15"', doc.read_text(encoding="utf-8"))
+
+    def test_dropped_entries_and_dates(self):
+        reg = self.root / "pmo/registers"
+        for name, row in (
+            ("budget", "{id: B-090, item: XCANCELLED, vendor: VND-001, approved: 9, status: cancelled}"),
+            ("benefits", "{id: BEN-090, title: XBENEFIT, status: dropped}"),
+            ("tasks", "{id: T-090, title: XTASK, goal: GL-001, period: 2026-03, status: dropped}"),
+            ("goals", "{id: GL-090, title: XGOAL, parent: GL-001, output: XOUTPUT, status: dropped}"),
+            ("requirements", "{id: REQ-090, title: XREQ, acceptance: XCRIT, related_tasks: [T-001], status: dropped}"),
+        ):
+            with (reg / f"{name}.yaml").open("a", encoding="utf-8") as f:
+                f.write(f"  - {row}\n")
+
+        def gen(*args):
+            code, out, err = tool("generate.py", self.root, *args, "--stdout")
+            self.assertEqual(code, 0, err)
+            return out
+
+        for args in (("statement-of-work", "--entry", "VND-001"), ("benefits-management-plan",), ("project-charter",), ("product-description", "--entry", "GL-001")):
+            out = gen(*args)
+            for marker in ("XCANCELLED", "XBENEFIT", "XTASK", "XGOAL", "XOUTPUT", "XREQ", "XCRIT", "GL-090"):
+                self.assertNotIn(marker, out, args)
+        self.assertIn("1 of 4 tasks", gen("retrospective", "2026-03"))
+        out = gen("retrospective", "--from", "2026-02-01", "--to", "2026-03-15", "--as-of", "2026-04-02")
+        self.assertIn('period: "2026-03"', out)
+        self.assertIn("**Period:** 2026-02-01..2026-03-15", out)
+        self.assertIn("1 of 4 tasks", out)
+        for args in (("change-request", "--entry", "CR-001"), ("meeting-minutes", "--entry", "MTG-001")):
+            self.assertIn('last_updated: "2026-04-02"', gen(*args, "--as-of", "2026-04-02"))
+
     def test_type_without_generator_exits_2(self):
-        code, _, err = tool("generate.py", self.root, "project-charter")
+        code, _, err = tool("generate.py", self.root, "business-case")
         self.assertEqual(code, 2)
         self.assertIn("no generator configured", err)
         self.assertIn("references/draft.md", err)

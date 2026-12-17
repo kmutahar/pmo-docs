@@ -121,7 +121,7 @@ class Templates(unittest.TestCase):
         info = CFG["doc_types"]["benefits-management-plan"]
         self.assertEqual(info["family"], "Initiating")
         self.assertEqual(info["generated_from"], ["benefits", "objectives", "risks", "assumptions"])
-        self.assertNotIn("generator", info)
+        self.assertIs(info["generator"], True)
 
         good = (
             '---\n'
@@ -178,7 +178,8 @@ class Templates(unittest.TestCase):
         self.assertEqual(info["family"], "Planning")
         self.assertEqual(info["name"], "{title}.md")
         self.assertEqual(info["generated_from"], ["vendors", "requirements", "milestones", "budget", "goals"])
-        self.assertNotIn("generator", info)
+        self.assertIs(info["generator"], True)
+        self.assertEqual(info["entry"], "vendors")
 
         good = (
             '---\n'
@@ -238,7 +239,8 @@ class Templates(unittest.TestCase):
         self.assertEqual(info["family"], "Planning")
         self.assertEqual(info["name"], "{title}.md")
         self.assertEqual(info["generated_from"], ["goals", "tasks", "requirements", "tests", "roster"])
-        self.assertNotIn("generator", info)
+        self.assertIs(info["generator"], True)
+        self.assertEqual(info["entry"], "goals")
 
         good = (
             '---\n'

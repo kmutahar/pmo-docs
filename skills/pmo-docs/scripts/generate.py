@@ -2,7 +2,7 @@
 """Generate a document from templates and registers.
 
 Usage:
-    python3 generate.py <type> [period] [--week] [--as-of YYYY-MM-DD] [--subproject ID] [--title TEXT] [--task ID] [--milestone ID] [--from YYYY-MM-DD] [--to YYYY-MM-DD] [--stdout] [--project ROOT]
+    python3 generate.py <type> [period] [--week] [--as-of YYYY-MM-DD] [--subproject ID] [--title TEXT] [--task ID] [--milestone ID] [--entry ID] [--from YYYY-MM-DD] [--to YYYY-MM-DD] [--stdout] [--project ROOT]
     python3 generate.py --check FILE [--project ROOT]
 
 --subproject is for a doc type with per_subproject: true: it fills {subproject} in the name and keeps only the register entries whose `subproject` field matches.
@@ -66,6 +66,8 @@ def _format_generated_with(args) -> str:
         parts.extend(["--task", shlex.quote(t)])
     if args.milestone is not None:
         parts.extend(["--milestone", shlex.quote(args.milestone.strip())])
+    if args.entry is not None:
+        parts.extend(["--entry", shlex.quote(args.entry.strip())])
     if args.from_date is not None:
         parts.extend(["--from", str(args.from_date)])
     if args.to_date is not None:
@@ -97,8 +99,9 @@ def _add_gen_flags(ap: argparse.ArgumentParser) -> None:
     ap.add_argument("--title", help="file name title, as for where.py --title (a second document of one type, e.g. another work order)")
     ap.add_argument("--task", action="append", default=[], metavar="ID", help="work-order only: list just this task (repeatable)")
     ap.add_argument("--milestone", metavar="ID", help="stage-plan and gate-review only: end milestone id whose start..due sets the stage window")
-    ap.add_argument("--from", dest="from_date", type=pc.as_of, metavar="YYYY-MM-DD", help="stage-plan and gate-review only: stage start date (YYYY-MM-DD)")
-    ap.add_argument("--to", dest="to_date", type=pc.as_of, metavar="YYYY-MM-DD", help="stage-plan and gate-review only: stage end date (YYYY-MM-DD)")
+    ap.add_argument("--entry", metavar="ID", help="one-per-entry doc types only (doc_types.<type>.entry): the register entry id")
+    ap.add_argument("--from", dest="from_date", type=pc.as_of, metavar="YYYY-MM-DD", help="stage-plan, gate-review and retrospective: window start date (YYYY-MM-DD)")
+    ap.add_argument("--to", dest="to_date", type=pc.as_of, metavar="YYYY-MM-DD", help="stage-plan, gate-review and retrospective: window end date (YYYY-MM-DD)")
 
 
 def _build_doc(ap: argparse.ArgumentParser, root: Path, cfg: dict, args):
@@ -116,13 +119,34 @@ def _build_doc(ap: argparse.ArgumentParser, root: Path, cfg: dict, args):
 
     if args.task and args.type != "work-order":
         ap.error("--task is for work-order only")
-    if args.type not in STAGE_TYPES and (args.milestone is not None or args.from_date is not None or args.to_date is not None):
-        ap.error("--milestone, --from and --to are for stage-plan and gate-review only")
+    if args.type not in STAGE_TYPES and args.milestone is not None:
+        ap.error("--milestone is for stage-plan and gate-review only")
+    if args.type not in (*STAGE_TYPES, "retrospective") and (args.from_date is not None or args.to_date is not None):
+        ap.error("--from and --to are for stage-plan, gate-review and retrospective only")
 
     info = doc_types[args.type]
     if info.get("generator") is not True or args.type not in GENERATORS:
         print(f"ERROR doc type `{args.type}` has no generator configured; the agent drafts this document from its template (references/draft.md)", file=sys.stderr)
         return 2, None, None, None, None
+
+    entry_reg = info.get("entry")
+    if args.entry is not None and not entry_reg:
+        print(f"ERROR --entry is not used for `{args.type}`", file=sys.stderr)
+        return 2, None, None, None, None
+    if entry_reg and (args.entry is None or not args.entry.strip()):
+        prefix = cfg.get("registers", {}).get(entry_reg, {}).get("prefix", "")
+        hint = f" ({prefix}...)" if prefix else ""
+        print(f"ERROR `{args.type}` needs --entry ID from `{entry_reg}`{hint}", file=sys.stderr)
+        return 2, None, None, None, None
+    entry_id = args.entry.strip() if args.entry is not None else None
+
+    if args.type == "retrospective" and (args.from_date is not None or args.to_date is not None):
+        if args.from_date is None:
+            ap.error("--to requires --from")
+        if args.to_date is None:
+            ap.error("--from requires --to")
+        if args.from_date > args.to_date:
+            ap.error(f"start {args.from_date} is after end {args.to_date}")
 
     if args.type in STAGE_TYPES:
         if args.milestone is not None and not args.milestone.strip():
@@ -147,6 +171,9 @@ def _build_doc(ap: argparse.ArgumentParser, root: Path, cfg: dict, args):
         period = pc.resolve_period(args.period, args.week, args.as_of, w_start)
     except ValueError as e:
         ap.error(str(e))
+    retro_range = args.type == "retrospective" and args.from_date is not None
+    if retro_range and not args.period:
+        period = args.to_date.strftime("%Y-%m")
 
     pattern = info.get("name", "{title}.md")
     if "{period}" in pattern or args.period or args.week:
@@ -180,6 +207,14 @@ def _build_doc(ap: argparse.ArgumentParser, root: Path, cfg: dict, args):
         print(f"ERROR unknown task {', '.join(map(repr, unknown))}" + (f" in sub-project {args.subproject}" if args.subproject else ""), file=sys.stderr)
         return 2, None, None, None, None
 
+    if entry_reg and entry_id is not None:
+        valid_ids = {e.get("id") for e in data.get(entry_reg, []) if e.get("id")}
+        if entry_id not in valid_ids:
+            prefix = cfg.get("registers", {}).get(entry_reg, {}).get("prefix", "")
+            hint = f" ({prefix}...)" if prefix else ""
+            print(f"ERROR `{args.type}`: unknown entry {entry_id!r}; needs a {entry_reg} id{hint}", file=sys.stderr)
+            return 2, None, None, None, None
+
     milestone_id = args.milestone.strip() if args.milestone is not None else None
     if args.type in STAGE_TYPES:
         stage_window, stage_err = resolve_stage_window(data, milestone_id, args.from_date, args.to_date, args.type)
@@ -187,6 +222,8 @@ def _build_doc(ap: argparse.ArgumentParser, root: Path, cfg: dict, args):
             print(f"ERROR {stage_err}", file=sys.stderr)
             return 2, None, None, None, None
         window = stage_window
+    elif args.type == "retrospective" and args.from_date is not None and args.to_date is not None:
+        window = (args.from_date, args.to_date)
 
     tpl_name = info.get("template", f"{args.type}.md")
     try:
@@ -202,6 +239,8 @@ def _build_doc(ap: argparse.ArgumentParser, root: Path, cfg: dict, args):
         template_text = pc.localize_template(cfg, args.type, draft_lang, root=root, i18n=i18n)
     else:
         template_text = pc.read(tpl_path)
+    if retro_range:  # the body line only; front matter `period` stays a value --check can read back
+        template_text = re.sub(r"(?m)^(\*\*[^\n]*\*\*) \{\{period\}\}$", rf"\g<1> {args.from_date}..{args.to_date}", template_text)
     names = pc.roster_names(root, cfg)
 
     ctx = Ctx(
@@ -215,6 +254,7 @@ def _build_doc(ap: argparse.ArgumentParser, root: Path, cfg: dict, args):
         names=names,
         tasks=tuple(args.task),
         milestone=milestone_id,
+        entry=entry_id,
         i18n=i18n,
     )
 
@@ -239,6 +279,8 @@ def _build_doc(ap: argparse.ArgumentParser, root: Path, cfg: dict, args):
         if str(e) == "Risks and issues: changes since last report" and re.search(r"^## Risks and issues[ \t]*$", template_text, re.M):
             print("the template still has the old heading `## Risks and issues`; rename it to `## Risks and issues: changes since last report` (scripts/migrate/0003_status_report_heading.py does it)", file=sys.stderr)
         return 2, None, None, None, None
+
+    doc_text = re.sub(r"(?m)^last_updated:.*$", f'last_updated: "{args.as_of}"', doc_text, count=1)
 
     if not i18n.english:
         lang_dir = i18n.meta.get("dir") or "ltr"
@@ -387,7 +429,7 @@ def main(argv=None) -> int:
     cfg = pc.load_config(root)
 
     if args.check:
-        if args.type or args.period or args.stdout or args.week or args.subproject or args.title is not None or args.task or args.milestone is not None or args.from_date is not None or args.to_date is not None:
+        if args.type or args.period or args.stdout or args.week or args.subproject or args.title is not None or args.task or args.milestone is not None or args.entry is not None or args.from_date is not None or args.to_date is not None:
             ap.error("--check takes only a file path (and --project); flags come from the document's generated_with")
         return _run_check(ap, root, cfg, args.check)
 
@@ -405,7 +447,11 @@ def main(argv=None) -> int:
     if code != 0:
         return code
 
-    rel_path = pc.doc_rel_path(cfg, args.type, period, args.as_of, title=args.title, subproject=args.subproject)
+    info = cfg.get("doc_types", {}).get(args.type, {})
+    eff_title = args.title
+    if eff_title is None and info.get("entry") and args.entry:
+        eff_title = f"{info.get('title', args.type)} {args.entry.strip()}"
+    rel_path = pc.doc_rel_path(cfg, args.type, period, args.as_of, title=eff_title, subproject=args.subproject)
     pc.check_inside(root, rel_path)
     docs_root = (root / cfg["paths"]["documents"]).resolve()
     if pc.outside(docs_root, (root / rel_path).resolve()):

@@ -637,6 +637,33 @@ class WhereTranslations(unittest.TestCase):
         headings = lambda t: [line for line in t.splitlines() if line.startswith("## ")]
         self.assertEqual(headings(template), headings(gen.stdout))
 
+    def test_arabic_templates_localize_fixed_table_row_labels(self):
+        import re
+        import structure_check
+        cfg_file = self.root / "pmo/config.yaml"
+        base = tf.strip_languages_block(cfg_file.read_text(encoding="utf-8"))
+        cfg_file.write_text(base + "\nlanguages:\n  draft: ar\n", encoding="utf-8")
+        cfg = pc.load_config(self.root)
+        checks = {
+            "change-request": (["Requested by", "Related tasks", "Owner / capacity", "Other priorities", "Registers updated", "Documents regenerated", "Decision logged", "Team informed"], ["مقدّم الطلب", "المهام المرتبطة", "المسؤول / السعة", "الأولويات الأخرى", "تم تحديث السجلات", "تم تسجيل القرار"]),
+            "project-proposal": (["Effort", "Cost band"], ["الجهد", "نطاق التكلفة"]),
+            "docs-audit-report": (["Register validity", "Structure vs template", "Document vs register", "Commits behind"], ["صحة السجلات", "البنية مقابل القالب", "المستند مقابل السجل", "التزامات متأخرة"]),
+            "test-acceptance": (["| not set |"], ["| غير محدد |"]),
+            "project-charter": (["**Decisions:**", "**Changes:**", "**Reporting:**", "**Definition of done:**"], ["**القرارات:**", "**تعريف الإنجاز:**"]),
+        }
+        for doc_type, (forbidden, expected) in checks.items():
+            with self.subTest(doc_type=doc_type):
+                code, out, err = run(self.root, doc_type, "--template", "--lang", "ar")
+                self.assertEqual(code, 0, err)
+                visible = re.sub(r"<!--.*?-->", "", out, flags=re.S)
+                for bad in forbidden:
+                    self.assertNotIn(bad, visible, f"{doc_type} still has English row label {bad!r}")
+                for good in expected:
+                    self.assertIn(good, visible, f"{doc_type} missing Arabic row label {good!r}")
+                filled = re.sub(r"\{\{[^{}\n]+\}\}", "قيمة", out)
+                errs, _ = structure_check.check(self.root, cfg, filled)
+                self.assertEqual(errs, [], f"{doc_type} failed structure_check: {errs}")
+
 
 if __name__ == "__main__":
     unittest.main()
