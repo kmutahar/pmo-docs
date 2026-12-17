@@ -218,7 +218,7 @@ def config_errors(cfg, root=None):
 
     subs = cfg.get("subprojects")
     if subs is not None and not isinstance(subs, dict):
-        errors.append("config: subprojects must be a map of id to {name, kind, stack, docs_dir}")
+        errors.append("config: subprojects must be a map of id to {name, kind, stack, docs_dir, repo}")
     for sid, sp in (subs.items() if isinstance(subs, dict) else ()):
         if not isinstance(sid, str) or not re.fullmatch(r"[a-z0-9][a-z0-9-]*", sid):
             errors.append(f"config: subprojects id `{sid}` must be lowercase, matching [a-z0-9][a-z0-9-]*; put a capitalised display form in `name`")
@@ -226,8 +226,8 @@ def config_errors(cfg, root=None):
             errors.append(f"config: subprojects.{sid} must be a map")
             continue
         for k in sp:
-            if k not in ("name", "kind", "stack", "docs_dir"):
-                errors.append(f"config: subprojects.{sid} has unknown key `{k}` (name, kind, stack, docs_dir)")
+            if k not in ("name", "kind", "stack", "docs_dir", "repo"):
+                errors.append(f"config: subprojects.{sid} has unknown key `{k}` (name, kind, stack, docs_dir, repo)")
             elif not isinstance(sp[k], str) or not sp[k].strip():
                 errors.append(f"config: subprojects.{sid}.{k} must be non-empty text")
         d = sp.get("docs_dir")

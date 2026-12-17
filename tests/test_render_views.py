@@ -548,7 +548,7 @@ class LanguageConfig(unittest.TestCase):
         self.assertTrue(any("must be a string ending in .yaml" in e for e in e2))
 
     def test_subprojects_checked_and_used_as_enum(self):
-        ok = {"subprojects": {"api": {"kind": "backend", "stack": "laravel", "docs_dir": "docs/api"}, "web": {}}}
+        ok = {"subprojects": {"api": {"kind": "backend", "stack": "laravel", "docs_dir": "docs/api", "repo": "services/api"}, "web": {}}}
         self.assertEqual(render_views.config_errors(pc.merge(self.defaults, ok), root=self.root), [])
         bad = {"subprojects": {"API": {}, "web": {"size": "x"}, "app": {"docs_dir": "../x"}, "cli": "go"}}
         errs = " | ".join(render_views.config_errors(pc.merge(self.defaults, bad), root=self.root))
