@@ -11,7 +11,7 @@ Turn a raw brief or conversation into proposed register entries by asking analys
 ## Steps
 
 1. **Read what is there**
-   Read the brief and the registers above, so nothing already recorded is asked or proposed again.
+   Read the brief and the registers above, so nothing already recorded is asked or proposed again. Open each register file that exists, `benefits.yaml` included; never say a register is missing without looking for its file.
 
 2. **Ask, one short group at a time**
    Groups in this order: purpose, users, constraints, success measures, known risks, assumptions. Skip what the brief already answers, and ask only the next one short group in a single reply (at most 2 to 3 short questions). Stop asking when the user has nothing more. When the brief already supports entries, the same reply shows their table (step 3) above the questions.

@@ -21,11 +21,11 @@ Write one draft of one document from its template and the registers. Rules for f
    - Document exists and is finished: say so. If the user wants a new draft, set it back to `status: draft`, keep its `source_hashes` (Finish rewrites them) and continue as for a draft.
 
 3. **Check the registers**
-   If scripts cannot run (`where.py`, `render_views.py`, `generate.py`, `structure_check.py`): do not stop. Read the registers (`pmo/registers/`) and the template file directly, compute counts and lists by hand from the entries, write the document, and say in the reply that the script checks were not run.
+   If scripts cannot run (`where.py`, `render_views.py`, `generate.py`, `structure_check.py`): do not stop. Read the registers (`pmo/registers/`) and the template file directly, compute counts and lists by hand from the entries, write the document, and say in the reply that the script checks were not run. Fill each column only from the register field it stands for: never borrow another field (`requested_by` is not an owner), and write an empty value when the entry has none.
    Run `python3 ${CLAUDE_SKILL_DIR}/scripts/render_views.py --check`. Stop on validation errors and report them. If only the views differ from the registers, say so, offer to render them, and carry on.
 
 4. **Read the template**
-   When `languages.draft` is not `en`, run `python3 ${CLAUDE_SKILL_DIR}/scripts/where.py <type> --template` and read its output (it localizes the default template, prints a project override as written, and adds `lang` and `dir`); otherwise read the template file `where.py` printed. Read the whole template, including its comments and `checks:`. The comments say how to fill each section; the checks say what will be verified.
+   When `languages.draft` is not `en`, run `python3 ${CLAUDE_SKILL_DIR}/scripts/where.py <type> --template` and read its output (it localizes the default template, prints a project override as written, and adds `lang` and `dir`); otherwise read the template file `where.py` printed. If that command cannot run, take every heading, column name and empty-value word from the `strings:` of `${CLAUDE_SKILL_DIR}/assets/i18n/<code>.yaml` (or the project's strings file) exactly; do not translate them yourself. Read the whole template, including its comments and `checks:`. The comments say how to fill each section; the checks say what will be verified.
 
 5. **Gather the content**
    - For documents written from code (`entity-lifecycle`, `api-reference`, `integration-guide`, `architecture-overview`, `user-guide`), follow `references/draft-technical.md` to gather content from the codebase and stack files.

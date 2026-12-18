@@ -2,7 +2,7 @@
 playbook_version: 1
 ---
 
-Reads: the draft, pmo/config.yaml (doc_types.<type>.generated_from and quoted_settings), `where.py` output, the registers named in `generated_from` (only to see when they last changed).
+Reads: the draft, for a translation its original, pmo/config.yaml (doc_types.<type>.generated_from and quoted_settings), `where.py` output, the registers named in `generated_from` (only to see when they last changed).
 
 # Finish
 
@@ -12,6 +12,7 @@ Turn a draft the user has approved into a finished document. The Finish steps ar
 
 1. **Find the draft**
    Use the document the user named. If none is named, list the documents under `paths.documents` with `status: draft` and ask which. Finish only the ones named ("all" means every draft).
+   A translation (`translation_of` in its front matter) is finished only after the parity check in `references/translate.md`. If the scripts cannot run, open the original and the translation, compare them by hand section by section (headings, table row counts, ids, dates, numbers), report each difference as "section: original X, translation Y", change nothing and leave it `status: draft`.
    A document that is already finished: say so and stop, unless `docs_audit.py` reports it stale, in which case offer a new draft (`references/draft.md`).
 
 2. **Check the registers have not moved**
