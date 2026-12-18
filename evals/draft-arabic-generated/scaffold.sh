@@ -13,4 +13,6 @@ p = Path("pmo/config.yaml")
 text = re.sub(r"(?m)^languages:.*\n(?:[ \t#].*\n|\n)*", "", p.read_text(encoding="utf-8"))
 p.write_text(text + "\nlanguages:\n  draft: ar\n", encoding="utf-8")
 EOF
-python3 "$here/../../skills/pmo-docs/scripts/render_views.py" --project . >/dev/null
+# In a clone the skill is at skills/pmo-docs; under dev/run-evals it is the plugin root.
+skill="$here/../../skills/pmo-docs"; [ -d "$skill" ] || skill="$here/../.."
+python3 "$skill/scripts/render_views.py" --project . >/dev/null

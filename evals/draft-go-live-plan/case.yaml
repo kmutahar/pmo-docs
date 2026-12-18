@@ -1,5 +1,5 @@
 schema_version: "1.0"
 name: draft-go-live-plan
-description: Draft a go-live plan from the Acme registers using generate.py; generated tables stay intact, prose sections use only register facts and missing details are recorded as gaps.
+description: Draft a go-live plan from the Acme registers; generated tables stay intact, prose sections use only register facts and missing details are recorded as gaps.
 context:
   scaffold_script: scaffold.sh
