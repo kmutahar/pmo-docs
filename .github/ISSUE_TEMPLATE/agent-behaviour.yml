@@ -1,0 +1,52 @@
+name: Agent behaviour issue
+description: Report a case where the agent drafted the wrong thing or broke a skill rule.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This repository is public. Do not attach a full transcript or your registers.** Remove real names and project data before posting.
+  - type: textarea
+    id: prompt
+    attributes:
+      label: What you asked, in your own words
+      placeholder: e.g. "weekly-status" or "add a risk for vendor delay"
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What it did that was wrong
+      placeholder: e.g. The draft showed a due date that is not in any register.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What it should have done
+    validations:
+      required: true
+  - type: input
+    id: version_agent_model
+    attributes:
+      label: Skill version, agent and model
+      placeholder: e.g. 1.10.0, Claude Code, Sonnet 4.6
+    validations:
+      required: true
+  - type: textarea
+    id: excerpt
+    attributes:
+      label: Short excerpt, with made-up names (optional)
+      description: Paste only the smallest snippet that shows the problem, using fake names.
+    validations:
+      required: false
+  - type: dropdown
+    id: acme
+    attributes:
+      label: Can you reproduce it on the Acme example? (optional)
+      options:
+        - "Yes"
+        - "No"
+        - Haven't tried
+    validations:
+      required: false

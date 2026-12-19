@@ -160,9 +160,7 @@ For the full consent model and data boundaries, see [About safety, consent and d
 
 ## Contributing
 
-Pull requests are welcome — open them against `dev` (PRs targeting `main` are retargeted to `dev`; `main` moves on release). Check an issue's status before starting: `Backlog` is open to pick up, `In progress` has an open PR, and `In review` is already built on `dev` waiting for the next release. Reference the issue in your PR description with `Closes #N` or `Implements #N` so its status can be tracked. Only a closing keyword such as `Closes #N` in a commit message closes the issue at release; `Implements #N` does not.
-
-Run the tests with `python3 -m unittest discover tests`. To run the evals on your own agent or judge, see [Evals on another agent or judge](dev/maintaining.md#evals-on-another-agent-or-judge). CI runs the tests and a privacy scrub on every pull request and every push to `dev` or `main`. The local commit gate (`.githooks/`) needs a list of names that only the maintainer has, so contributors leave it off and rely on CI. Repository layout, rules for working on this repo and the maintainer's procedures (evals, security scan, releases) are in [`AGENTS.md`](AGENTS.md) and [`dev/maintaining.md`](dev/maintaining.md).
+Pull requests are welcome against `dev`. See [`CONTRIBUTING.md`](CONTRIBUTING.md) for how to pick up an issue, run tests and open a PR, and [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) for community standards.
 
 ## License
 

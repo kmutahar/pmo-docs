@@ -85,6 +85,16 @@ Rules in [`AGENTS.md`](../AGENTS.md) apply in full.
 
 Real names and roster slugs (including `owner:` values in templates and fixtures); private repo URLs and machine paths; emails, phone numbers and contact details; contents of scratch folders or private notes. `dev/scrub.sh` catches patterns only: read each file when generalising.
 
+## Community handling
+
+- **Security or privacy report posted publicly:** copy the details into a private GitHub security advisory, delete the public issue, and reply privately.
+- **Real names or project data posted in public:** comment once (`"Deleted because it had real names or project data — please repost with made-up names."`) and click **Delete issue**. For a commit in a PR, close the PR and ask for a clean branch.
+- **Usage questions:** Discussions stays off. Ready reply: `"You can ask your coding agent directly with pmo-docs loaded — it reads the playbooks and docs and can walk you through this step by step. If the docs are missing or unclear on this, let me know what was confusing and I'll fix the page."` Turn repeated questions into a docs fix.
+- **Squash-merging PRs:** check the squash commit description box in GitHub before confirming and remove any AI tool attribution lines (`Co-authored-by:` for tools, `Generated with ...`); keep human co-authors.
+- **Quiet, failing or conflicting PRs:** ask once; after 14 days with no reply, close politely (reopen any time; you may finish it and credit the author).
+- **Dependabot PRs:** merge when CI passes.
+- **Duplicates, out-of-scope and old issues:** close duplicates with a link to the original, close out-of-scope issues with one sentence, and never close an issue only for age.
+
 ## Platform limits
 
 - **Verified:**

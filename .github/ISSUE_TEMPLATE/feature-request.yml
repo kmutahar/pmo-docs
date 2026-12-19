@@ -1,0 +1,30 @@
+name: Feature request
+description: Suggest a new feature, doc type, register, stack file or agent support.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This repository is public.** Remove any real names or project data before posting.
+
+        Use this form for new features, doc types, registers, stack files and agent-support requests (most agents that read `~/.agents/skills` work via `npx skills add kmutahar/pmo-docs -g`). Changes that rename or remove existing config keys, register fields or template sections wait for `v2.0`.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem do you have?
+      description: Describe the need first rather than only one design.
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: What would solve it? (optional)
+    validations:
+      required: false
+  - type: textarea
+    id: example
+    attributes:
+      label: An example of the output (optional)
+      description: Use made-up names and sample data only.
+    validations:
+      required: false

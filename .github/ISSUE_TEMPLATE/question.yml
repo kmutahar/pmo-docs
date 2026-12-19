@@ -1,0 +1,16 @@
+name: Usage question
+description: Ask how to use pmo-docs when the docs do not answer it.
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This repository is public.** Remove any real names or project data before posting.
+
+        Check the [docs index](https://github.com/kmutahar/pmo-docs/blob/main/docs/README.md) first, or ask your coding agent with `pmo-docs` loaded — it can answer most usage questions directly from the skill.
+  - type: textarea
+    id: question
+    attributes:
+      label: Your question
+    validations:
+      required: true

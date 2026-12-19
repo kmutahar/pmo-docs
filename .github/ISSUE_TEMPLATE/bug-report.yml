@@ -1,0 +1,68 @@
+name: Bug report (script, install or update)
+description: Report a broken script or an install/update problem.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This repository is public.** Remove real names, project data, machine paths and contact details before posting.
+
+        For install or update problems, check the [installation steps](https://github.com/kmutahar/pmo-docs#installation) and the [update guide](https://github.com/kmutahar/pmo-docs/blob/main/docs/how-to/update.md) first.
+  - type: textarea
+    id: command
+    attributes:
+      label: What you ran or asked for
+      placeholder: e.g. pmo/bin/pmo generate --type status-report --period 2026-W10
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened, with the error text
+      placeholder: Paste the error output (with any private paths or names removed).
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Skill version
+      placeholder: e.g. 1.10.0
+    validations:
+      required: true
+  - type: dropdown
+    id: agent
+    attributes:
+      label: Agent
+      options:
+        - Claude Code
+        - Codex
+        - Antigravity (agy)
+        - Without an agent (scripts directly)
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: install_method
+    attributes:
+      label: How you installed it (optional)
+      options:
+        - Claude Code plugin
+        - npx skills
+        - Manual copy
+        - Release zip
+        - Other
+    validations:
+      required: false
+  - type: input
+    id: env
+    attributes:
+      label: Operating system and Python version (optional)
+      placeholder: e.g. Ubuntu 24.04 (WSL), Python 3.12.3
+    validations:
+      required: false

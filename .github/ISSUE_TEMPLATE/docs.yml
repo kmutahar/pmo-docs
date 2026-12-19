@@ -1,0 +1,29 @@
+name: Documentation issue
+description: Report a page that is wrong, outdated or unclear.
+labels: ["documentation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This repository is public.** Remove any real names or project data before posting.
+
+        For a small fix (typo, broken link or short wording edit), you can also open a pull request directly against `dev`.
+  - type: input
+    id: page
+    attributes:
+      label: Which page (link or file name)
+      placeholder: e.g. docs/how-to/update.md
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong or unclear
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Suggested wording (optional)
+    validations:
+      required: false
