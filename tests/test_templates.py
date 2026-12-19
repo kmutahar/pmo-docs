@@ -377,6 +377,17 @@ class Templates(unittest.TestCase):
                         self.assertIn(part, node, f"{t}: missing config path {path}")
                         node = node[part]
 
+    def test_release_notes_v2_has_corrections_in_en_and_ar(self):
+        text = (TEMPLATES / "release-notes.md").read_text(encoding="utf-8")
+        fm, body = pc.split_front_matter(text, strict=True)
+        self.assertEqual(fm.get("template_version"), 2)
+        h2 = [title for lv, title, _ in sc.sections(body) if lv == 2]
+        self.assertIn("Corrections", h2)
+        self.assertLess(h2.index("Internal"), h2.index("Corrections"))
+        self.assertLess(h2.index("Corrections"), h2.index("Docs to update"))
+        ar = pc.localize_template(CFG, "release-notes", "ar")
+        self.assertIn("## التصحيحات", ar)
+
 
 if __name__ == "__main__":
     unittest.main()

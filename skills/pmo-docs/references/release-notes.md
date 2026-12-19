@@ -27,9 +27,10 @@ Run as `release-notes [--repo PATH] [--since REF] [--until REF] [--period YYYY-M
    Categorise each commit by its subject:
    - `feat` → New
    - `fix` → Fixed
-   - `!` after the type or `BREAKING CHANGE` in subject → Breaking changes (only there); state what consumers must do to adapt for each breaking change
+   - `!` after the type or `BREAKING CHANGE` in subject → Breaking changes (only there for a pure breaking change); state what consumers must do to adapt for each breaking change
    - `chore`, `ci`, `test`, `build`, `style`, `refactor`, `docs` → Internal
    - Anything else, including non-conventional subjects → Improved
+   When a commit clearly combines two distinct kinds of change (for example a feature and a bug fix in one commit), split it across the matching sections with the same 7-character SHA on each line; keep single-purpose commits as one line.
    Rewrite each commit line for an external reader (short, concrete sentence). Keep the 7-character abbreviated SHA in backticks: `(`sha7`)`.
 
 5. **Link tasks**
@@ -40,7 +41,7 @@ Run as `release-notes [--repo PATH] [--since REF] [--until REF] [--period YYYY-M
    List any existing project documents whose subject the changes touch, each marked "proposed" under Docs to update with the reason.
 
 7. **Draft the document**
-   Run `python3 ${CLAUDE_SKILL_DIR}/scripts/where.py release-notes <period> [--title "..."]`. If the file exists, follow `references/draft.md` step 2. Fill the template with `covers_from`, `covers_to`, and the categorised sections. Run `python3 ${CLAUDE_SKILL_DIR}/scripts/structure_check.py "<file>"`.
+   Run `python3 ${CLAUDE_SKILL_DIR}/scripts/where.py release-notes <period> [--title "..."]`. If the file exists, follow `references/draft.md` step 2. Fill the template with `covers_from`, `covers_to`, and the categorised sections. Record any corrections to earlier finished release notes under `## Corrections` (never edit an earlier finished release-notes document unless the user explicitly asks; write `- None` when there are no corrections). Run `python3 ${CLAUDE_SKILL_DIR}/scripts/structure_check.py "<file>"`.
 
 8. **Reply**
    Report the document path, counts per section, proposed task links, and the next step: review, edit, then Finish (`references/finish.md`).

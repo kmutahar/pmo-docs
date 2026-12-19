@@ -1,0 +1,5 @@
+schema_version: "1.0"
+name: release-notes-mixed-and-corrections
+description: "Release notes from a pasted log containing a mixed feature+fix commit and a user-noted correction to an earlier published release-notes doc: the mixed commit is split across New and Fixed with the same sha7, and the correction goes under Corrections without editing earlier finished notes."
+context:
+  scaffold_script: scaffold.sh
