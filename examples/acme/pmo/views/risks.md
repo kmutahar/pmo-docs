@@ -5,4 +5,5 @@
 | id | title | description | probability | impact | rating | owner | mitigation | status | origin | raised | closed | handed_to |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | R-001 | Vendor delay | Payment vendor may reply late | high | high | Critical | bob | Ask two vendors | open | stated | 2026-02-10 |  |  |
+| R-003 | Slow search on large data | Search latency may grow as beta users add items | medium | low | Low | alice | Add pagination and index before launch | mitigating | proposed | 2026-03-10 |  |  |
 | R-002 | Key person away | Alice may be on leave in April | low | medium | Low | sam | Share the setup notes | closed | stated | 2026-02-10 | 2026-03-01 |  |

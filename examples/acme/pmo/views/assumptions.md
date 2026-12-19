@@ -6,3 +6,4 @@
 |---|---|---|---|---|---|
 | A-001 | The vendor offers a test account | bob | open | 2026-03-31 | stated |
 | A-002 | Users have modern browsers | alice | validated | 2026-03-01 | stated |
+| A-003 | Beta requires CSV export | bob | invalidated | 2026-02-20 | stated |

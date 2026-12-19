@@ -6,3 +6,4 @@
 |---|---|---|---|---|---|---|---|---|---|
 | M-001 | Staging ready | 2026-03 |  | 2026-03-20 | in-progress | alice | Staging passes smoke tests |  |  |
 | M-002 | Beta launch | 2026-04 | 2026-03-21 | 2026-04-30 | not-started | bob | Ten users signed in | M-001 |  |
+| M-003 | Repo baseline ready | 2026-02 |  | 2026-02-28 | done | alice | CI passes on main |  |  |

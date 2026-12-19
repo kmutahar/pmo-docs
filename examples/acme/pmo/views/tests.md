@@ -6,3 +6,5 @@
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | TST-001 | API outline matches the API | acceptance |  | T-003 |  |  | The outline lists every public endpoint |  |  |  | passed | 2026-03-06 | alice | Reviewed against staging |  | stated |
 | TST-002 | Login with valid credentials | acceptance | REQ-001 | T-002 | I-003 |  | The home page opens |  |  |  | failed | 2026-03-12 | bob |  |  | stated |
+| TST-003 | HTTPS redirect smoke check | smoke | REQ-003 | T-005 |  |  | HTTP redirects to HTTPS with 301 |  |  |  | passed | 2026-02-24 | alice | Checked on staging |  | stated |
+| TST-004 | Login regression check | regression | REQ-001 |  |  |  | Existing accounts still sign in after updates |  |  |  | planned |  | dana |  |  | stated |

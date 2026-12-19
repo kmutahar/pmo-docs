@@ -1,3 +1,4 @@
 assumptions:
-  - {id: A-001, text: The vendor offers a test account, owner: bob, status: open, validate_by: 2026-03-31, origin: stated}
-  - {id: A-002, text: Users have modern browsers, owner: alice, status: validated, validate_by: 2026-03-01, origin: stated}
+  - {id: A-001, text: "The vendor offers a test account", owner: bob, status: open, validate_by: 2026-03-31, origin: stated}
+  - {id: A-002, text: "Users have modern browsers", owner: alice, status: validated, validate_by: 2026-03-01, origin: stated}
+  - {id: A-003, text: "Beta requires CSV export", owner: bob, status: invalidated, validate_by: 2026-02-20, origin: stated}

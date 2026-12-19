@@ -6,8 +6,10 @@
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | GL-001 | Launch portal beta |  |  | O-001 | Beta site |  |  | alice | Ten users sign in | sam |  | in-progress |  | 2026-04-30 |  |
 | GL-002 | Publish user guide |  |  | O-002 | Guide | GL-001 |  | bob | Guide reviewed | sam | 2026-03-01 | done |  | 2026-03-01 |  |
+| GL-003 | Run beta onboarding |  |  | O-003 | Onboarding checklist | GL-001 |  | alice | First five beta teams onboarded | sam |  | not-started |  | 2026-05-15 |  |
 
 ## Tasks by goal
 
-- GL-001: 0 of 2 tasks done (T-001, T-002)
+- GL-001: 1 of 3 tasks done (T-001, T-002, T-005)
 - GL-002: 1 of 1 tasks done (T-003)
+- GL-003: 0 of 1 tasks done (T-006)

@@ -6,14 +6,22 @@
 gantt
     dateFormat YYYY-MM-DD
     section Tasks
-    T-003 Write API outline :done, t1, 2026-03-05, 2026-03-05
-    T-001 Set up staging server :active, t2, 2026-03-10, 2026-03-10
-    T-002 Design login page :t3, 2026-03-18, 2026-03-25
-    T-004 Pick a payment vendor :t4, 2026-04-01, 2026-04-01
+    T-005 Set up project repo :done, t1, 2026-02-25, 2026-02-25
+    T-003 Write API outline :done, t2, 2026-03-05, 2026-03-05
+    T-001 Set up staging server :active, t3, 2026-03-10, 2026-03-10
+    T-002 Design login page :t4, 2026-03-18, 2026-03-25
+    T-004 Pick a payment vendor :t5, 2026-04-01, 2026-04-01
     section Milestones
-    M-001 Staging ready :milestone, m1, 2026-03-20, 0d
-    M-002 Beta launch :milestone, m2, 2026-04-30, 0d
+    M-003 Repo baseline ready :milestone, m1, 2026-02-28, 0d
+    M-001 Staging ready :milestone, m2, 2026-03-20, 0d
+    M-002 Beta launch :milestone, m3, 2026-04-30, 0d
     section Goals
     GL-002 Publish user guide :milestone, g1, 2026-03-01, 0d
     GL-001 Launch portal beta :milestone, g2, 2026-04-30, 0d
+    GL-003 Run beta onboarding :milestone, g3, 2026-05-15, 0d
 ```
+
+## Not on the chart (no due date)
+
+- Task: T-006 Draft onboarding tour
+- Task: T-007 Build CSV export page

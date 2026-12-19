@@ -1,3 +1,5 @@
 requirements:
-  - {id: REQ-001, title: Users can log in, description: A user signs in with email and password, kind: functional, priority: high, source: sam, owner: bob, acceptance: Valid credentials open the home page, status: accepted, related_tasks: [T-002], origin: stated}
-  - {id: REQ-002, title: Pages load fast, description: The home page loads in under two seconds, kind: quality, priority: medium, source: sam, owner: alice, acceptance: Median load time under 2 s on staging, status: proposed, related_tasks: [], origin: stated}
+  - {id: REQ-001, title: "Users can log in", description: "A user signs in with email and password", kind: functional, priority: high, source: sam, owner: bob, acceptance: "Valid credentials open the home page", status: accepted, related_tasks: [T-002], origin: stated}
+  - {id: REQ-002, title: "Pages load fast", description: "The home page loads in under two seconds", kind: quality, priority: medium, source: sam, owner: alice, acceptance: "Median load time under 2 s on staging", status: proposed, related_tasks: [], origin: stated}
+  - {id: REQ-003, title: "Use HTTPS everywhere", description: "All portal endpoints require TLS", kind: constraint, priority: low, source: sam, owner: alice, acceptance: "HTTP requests redirect to HTTPS", status: verified, related_tasks: [T-005], origin: stated}
+  - {id: REQ-004, title: "CSV export page", description: "Download table rows as CSV", kind: functional, priority: medium, source: bob, owner: bob, acceptance: "CSV downloads cleanly", status: dropped, related_tasks: [], origin: stated}

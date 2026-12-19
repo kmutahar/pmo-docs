@@ -1,3 +1,6 @@
 capacity:
   - {period: 2026-03, person: alice, working_days: 20, leave_days: 2, notes: ""}
   - {period: 2026-03, person: bob, working_days: 20, leave_days: 0, notes: ""}
+  - {period: 2026-04, person: alice, working_days: 20, leave_days: 3, notes: "Planned April leave"}
+  - {period: 2026-04, person: bob, working_days: 20, leave_days: 0, notes: ""}
+  - {period: 2026-04, person: dana, working_days: 15, leave_days: 0, notes: "Part-time QA"}

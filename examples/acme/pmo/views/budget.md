@@ -2,9 +2,10 @@
 
 # Budget
 
-| id | item | category | low | medium | high | approved | actual | currency | period | note | origin |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| B-001 | Hosting | opex | 100 | 150 | 250 | 150 | 120 |  | 2026-03 | Per month | stated |
-| B-002 | Payment vendor fee |  | 0 | 50 | 120 |  |  |  |  | Per month | stated |
-| B-003 | Design licence |  | 20 | 30 | 45 |  | 30 | EUR |  | Per month | stated |
-| Total (USD) |  |  | 121.6 | 232.4 | 418.6 | 150 | 152.4 |  |  |  |  |
+| id | item | category | low | medium | high | approved | actual | committed | currency | period | vendor | status | note | origin |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| B-001 | Hosting | opex | 100 | 150 | 250 | 150 | 120 |  |  | 2026-03 |  | planned | Per month | stated |
+| B-002 | Payment vendor fee |  | 0 | 50 | 120 |  |  |  |  |  |  | planned | Per month | stated |
+| B-003 | Design licence |  | 20 | 30 | 45 |  | 30 |  | EUR |  |  | planned | Per month | stated |
+| B-004 | Payment gateway contract | vendor |  |  |  | 1200 | 300 | 600 | USD | 2026-03 | VND-001 | approved | Annual contract | stated |
+| Total (USD) |  |  | 121.6 | 232.4 | 418.6 | 1350 | 452.4 | 600 |  |  |  |  |  |  |

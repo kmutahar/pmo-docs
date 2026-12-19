@@ -1,3 +1,4 @@
 actions:
-  - {id: ACT-001, text: Send vendor shortlist, owner: bob, due: 2026-03-12, status: open, source: MTG-001}
-  - {id: ACT-002, text: Book the demo room, owner: alice, due: 2026-03-08, status: done, source: MTG-001}
+  - {id: ACT-001, text: "Send vendor shortlist", owner: bob, due: 2026-03-12, status: open, source: MTG-001}
+  - {id: ACT-002, text: "Book the demo room", owner: alice, due: 2026-03-08, status: done, source: MTG-001}
+  - {id: ACT-003, text: "Draft export spec", owner: bob, due: 2026-03-05, status: dropped, source: MTG-001}

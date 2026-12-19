@@ -1,5 +1,6 @@
 issues:
-  - {id: I-001, title: Typo on home page, description: Heading is misspelled, severity: low, owner: bob, status: open, origin: stated, raised: 2026-03-02, resolved: null, related_tasks: [T-002]}
-  - {id: I-002, title: Slow search, description: Search takes seconds, severity: medium, owner: alice, status: in-progress, origin: stated, raised: 2026-03-03, resolved: null, related_tasks: []}
-  - {id: I-003, title: Login fails on staging, description: Users get an error page, severity: high, owner: alice, status: open, origin: stated, raised: 2026-03-08, resolved: null, related_tasks: [T-001]}
-  - {id: I-004, title: Staging down, description: Server crashed once, severity: critical, owner: alice, status: resolved, origin: stated, raised: 2026-03-04, resolved: 2026-03-06, related_tasks: [T-001]}
+  - {id: I-001, title: "Typo on home page", description: "Heading is misspelled", severity: low, owner: bob, status: open, origin: stated, raised: 2026-03-02, resolved: null, related_tasks: [T-002]}
+  - {id: I-002, title: "Slow search", description: "Search takes seconds", severity: medium, owner: alice, status: in-progress, origin: stated, raised: 2026-03-03, resolved: null, related_tasks: []}
+  - {id: I-003, title: "Login fails on staging", description: "Users get an error page", severity: high, owner: alice, status: open, origin: stated, raised: 2026-03-08, resolved: null, related_tasks: [T-001]}
+  - {id: I-004, title: "Staging down", description: "Server crashed once", severity: critical, owner: alice, status: resolved, origin: stated, raised: 2026-03-04, resolved: 2026-03-06, related_tasks: [T-001]}
+  - {id: I-005, title: "Broken footer link", description: "Help link returned 404", severity: low, owner: bob, status: closed, origin: stated, raised: 2026-02-18, resolved: 2026-02-20, related_tasks: []}

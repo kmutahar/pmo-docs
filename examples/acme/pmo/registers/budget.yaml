@@ -1,4 +1,5 @@
 budget:
-  - {id: B-001, item: Hosting, category: opex, low: 100, medium: 150, high: 250, approved: 150, actual: 120, period: 2026-03, note: Per month, origin: stated}
-  - {id: B-002, item: Payment vendor fee, low: 0, medium: 50, high: 120, note: Per month, origin: stated}
-  - {id: B-003, item: Design licence, low: 20, medium: 30, high: 45, actual: 30, currency: EUR, note: Per month, origin: stated}
+  - {id: B-001, item: Hosting, category: opex, low: 100, medium: 150, high: 250, approved: 150, actual: 120, period: 2026-03, note: "Per month", origin: stated}
+  - {id: B-002, item: "Payment vendor fee", low: 0, medium: 50, high: 120, note: "Per month", origin: stated}
+  - {id: B-003, item: "Design licence", low: 20, medium: 30, high: 45, actual: 30, currency: EUR, note: "Per month", origin: stated}
+  - {id: B-004, item: "Payment gateway contract", category: vendor, approved: 1200, actual: 300, committed: 600, currency: USD, period: 2026-03, vendor: VND-001, status: approved, note: "Annual contract", origin: stated}

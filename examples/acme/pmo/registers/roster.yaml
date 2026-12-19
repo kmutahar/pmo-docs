@@ -1,4 +1,5 @@
 roster:
-  - {slug: sam, name: Sam Example, role: Project manager}
-  - {slug: alice, name: Alice Example, role: Platform lead, areas: [api, infrastructure]}
-  - {slug: bob, name: Bob Example, role: Web lead, areas: [web]}
+  - {slug: sam, name: "Sam Example", role: "Project manager"}
+  - {slug: alice, name: "Alice Example", role: "Platform lead", areas: [api, infrastructure]}
+  - {slug: bob, name: "Bob Example", role: "Web lead", areas: [web]}
+  - {slug: dana, name: "Dana Example", role: "QA engineer", origin: proposed}

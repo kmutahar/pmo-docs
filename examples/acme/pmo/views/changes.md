@@ -6,3 +6,5 @@
 |---|---|---|---|---|---|---|---|---|---|---|
 | CR-001 | Add dark mode | bob | 2026-03-06 | Users asked for a dark theme | Two more days | proposed |  |  | T-002 |  |
 | CR-002 | Drop the export page | sam | 2026-02-20 | Export is not needed for beta | Saves three days | approved | sam | 2026-02-22 |  |  |
+| CR-003 | Add SMS sign-in | bob | 2026-03-02 | Allow sign-in by SMS code | Adds vendor cost and four days | rejected | sam | 2026-03-04 |  |  |
+| CR-004 | Enable CI lint check | alice | 2026-02-23 | Run linter on every pull request | No schedule impact | implemented | sam | 2026-02-25 | T-005 |  |

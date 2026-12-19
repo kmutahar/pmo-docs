@@ -6,3 +6,4 @@
 |---|---|---|---|---|---|---|---|
 | O-001 | Launch the portal | delivery | Beta users | 10 | 2026-04-30 | in-progress | stated |
 | O-002 | Keep the team informed | process | Weekly reports sent | 8 | 2026-04-30 | in-progress | stated |
+| O-003 | Smooth beta onboarding | quality | Onboarded beta teams | 5 | 2026-05-15 | open | stated |

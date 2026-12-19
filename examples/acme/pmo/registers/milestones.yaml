@@ -1,3 +1,4 @@
 milestones:
-  - {id: M-001, title: Staging ready, period: 2026-03, due: 2026-03-20, status: in-progress, owner: alice, exit_criteria: Staging passes smoke tests, depends_on: []}
-  - {id: M-002, title: Beta launch, period: 2026-04, start: 2026-03-21, due: 2026-04-30, status: not-started, owner: bob, exit_criteria: Ten users signed in, depends_on: [M-001]}
+  - {id: M-001, title: "Staging ready", period: 2026-03, due: 2026-03-20, status: in-progress, owner: alice, exit_criteria: "Staging passes smoke tests", depends_on: []}
+  - {id: M-002, title: "Beta launch", period: 2026-04, start: 2026-03-21, due: 2026-04-30, status: not-started, owner: bob, exit_criteria: "Ten users signed in", depends_on: [M-001]}
+  - {id: M-003, title: "Repo baseline ready", period: 2026-02, due: 2026-02-28, status: done, owner: alice, exit_criteria: "CI passes on main", depends_on: []}

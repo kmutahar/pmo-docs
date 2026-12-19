@@ -7,3 +7,4 @@
 | sam | Sam Example | Project manager |  |  |
 | alice | Alice Example | Platform lead | api, infrastructure |  |
 | bob | Bob Example | Web lead | web |  |
+| dana | Dana Example | QA engineer |  | proposed |

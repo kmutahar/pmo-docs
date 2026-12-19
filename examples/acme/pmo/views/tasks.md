@@ -2,7 +2,7 @@
 
 # Tasks
 
-**Progress:** 1/4 closed (25%). not-started 1, in-progress 1, blocked 1, done 1, dropped 0
+**Progress:** 3/7 closed (43%). not-started 2, in-progress 1, blocked 1, done 2, dropped 1
 
 **Done without a linked test:** none
 
@@ -10,9 +10,9 @@
 
 | priority | total | not-started | in-progress | blocked | done | dropped |
 |---|---|---|---|---|---|---|
-| high | 1 | 0 | 1 | 0 | 0 | 0 |
+| high | 2 | 0 | 1 | 0 | 1 | 0 |
 | medium | 2 | 1 | 0 | 1 | 0 | 0 |
-| low | 1 | 0 | 0 | 0 | 1 | 0 |
+| low | 3 | 1 | 0 | 0 | 1 | 1 |
 
 ## By team and group
 
@@ -20,21 +20,24 @@
 
 **docs**
 
-| id | title | priority | goal | owner | status | start | due |
-|---|---|---|---|---|---|---|---|
-| T-003 | Write API outline | low | GL-002 | alice | done |  | 2026-03-05 |
+| id | title | priority | goal | owner | status | start | due | related_change | estimate_days |
+|---|---|---|---|---|---|---|---|---|---|
+| T-003 | Write API outline | low | GL-002 | alice | done |  | 2026-03-05 |  |  |
 
 **infra**
 
-| id | title | priority | goal | owner | status | start | due |
-|---|---|---|---|---|---|---|---|
-| T-001 | Set up staging server | high | GL-001 | alice | in-progress |  | 2026-03-10 |
+| id | title | priority | goal | owner | status | start | due | related_change | estimate_days |
+|---|---|---|---|---|---|---|---|---|---|
+| T-001 | Set up staging server | high | GL-001 | alice | in-progress |  | 2026-03-10 |  |  |
+| T-005 | Set up project repo | high | GL-001 | alice | done |  | 2026-02-25 |  | 3 |
 
 ### web
 
 **ui**
 
-| id | title | priority | goal | owner | status | start | due |
-|---|---|---|---|---|---|---|---|
-| T-002 | ↳ Design login page | medium | GL-001 | bob | not-started | 2026-03-18 | 2026-03-25 |
-| T-004 | Pick a payment vendor | medium |  | bob | blocked |  | 2026-04-01 |
+| id | title | priority | goal | owner | status | start | due | related_change | estimate_days |
+|---|---|---|---|---|---|---|---|---|---|
+| T-002 | ↳ Design login page | medium | GL-001 | bob | not-started | 2026-03-18 | 2026-03-25 |  |  |
+| T-004 | Pick a payment vendor | medium |  | bob | blocked |  | 2026-04-01 |  |  |
+| T-006 | Draft onboarding tour | low | GL-003 | bob | not-started |  |  |  | 2 |
+| T-007 | Build CSV export page | low | GL-001 | bob | dropped |  |  | CR-002 |  |

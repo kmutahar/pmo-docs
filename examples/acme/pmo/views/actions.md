@@ -6,3 +6,4 @@
 |---|---|---|---|---|---|---|
 | ACT-001 | Send vendor shortlist | bob | 2026-03-12 | open | MTG-001 |  |
 | ACT-002 | Book the demo room | alice | 2026-03-08 | done | MTG-001 |  |
+| ACT-003 | Draft export spec | bob | 2026-03-05 | dropped | MTG-001 |  |

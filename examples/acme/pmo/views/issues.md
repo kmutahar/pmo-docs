@@ -8,3 +8,4 @@
 | I-002 | Slow search | Search takes seconds | medium | alice | in-progress | stated | 2026-03-03 |  |  |  |  |
 | I-003 | Login fails on staging | Users get an error page | high | alice | open | stated | 2026-03-08 |  | T-001 |  |  |
 | I-004 | Staging down | Server crashed once | critical | alice | resolved | stated | 2026-03-04 | 2026-03-06 | T-001 |  |  |
+| I-005 | Broken footer link | Help link returned 404 | low | bob | closed | stated | 2026-02-18 | 2026-02-20 |  |  |  |

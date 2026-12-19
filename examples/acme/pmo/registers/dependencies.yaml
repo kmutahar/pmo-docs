@@ -1,3 +1,4 @@
 dependencies:
-  - {id: D-001, type: internal, from: T-002, to: T-001, text: Login page needs staging, status: open}
-  - {id: D-002, type: external, from: T-004, to: vendor, text: Contract terms from vendor, status: open}
+  - {id: D-001, type: internal, from: T-002, to: T-001, text: "Login page needs staging", status: open}
+  - {id: D-002, type: external, from: T-004, to: vendor, text: "Contract terms from vendor", status: open}
+  - {id: D-003, type: external, from: T-005, to: ops, text: "TLS certificate issued", status: done}

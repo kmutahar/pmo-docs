@@ -6,3 +6,5 @@
 |---|---|---|---|---|---|---|---|---|---|---|
 | REQ-001 | Users can log in | A user signs in with email and password | functional | high | sam | bob | Valid credentials open the home page | accepted | T-002 | stated |
 | REQ-002 | Pages load fast | The home page loads in under two seconds | quality | medium | sam | alice | Median load time under 2 s on staging | proposed |  | stated |
+| REQ-003 | Use HTTPS everywhere | All portal endpoints require TLS | constraint | low | sam | alice | HTTP requests redirect to HTTPS | verified | T-005 | stated |
+| REQ-004 | CSV export page | Download table rows as CSV | functional | medium | bob | bob | CSV downloads cleanly | dropped |  | stated |

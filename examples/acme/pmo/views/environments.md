@@ -6,3 +6,5 @@
 |---|---|---|---|---|---|---|---|---|---|---|
 | ENV-001 | Staging | staging | staging.example.test | develop | Automatic on merge | DATABASE_URL, API_KEY | alice | active |  | stated |
 | ENV-002 | Production | production | portal.example.test | main | Manual release | DATABASE_URL, API_KEY | alice | planned |  | stated |
+| ENV-003 | Local dev | local | localhost | develop | Local script | DATABASE_URL | bob | active |  | stated |
+| ENV-004 | Old sandbox | test | sandbox.example.test | develop | Manual |  | alice | retired | Replaced by Staging | stated |

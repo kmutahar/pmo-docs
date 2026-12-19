@@ -1,3 +1,5 @@
 environments:
-  - {id: ENV-001, name: Staging, kind: staging, location: staging.example.test, branch: develop, deploy: Automatic on merge, variables: [DATABASE_URL, API_KEY], owner: alice, status: active, notes: "", origin: stated}
-  - {id: ENV-002, name: Production, kind: production, location: portal.example.test, branch: main, deploy: Manual release, variables: [DATABASE_URL, API_KEY], owner: alice, status: planned, notes: "", origin: stated}
+  - {id: ENV-001, name: "Staging", kind: staging, location: staging.example.test, branch: develop, deploy: "Automatic on merge", variables: [DATABASE_URL, API_KEY], owner: alice, status: active, notes: "", origin: stated}
+  - {id: ENV-002, name: "Production", kind: production, location: portal.example.test, branch: main, deploy: "Manual release", variables: [DATABASE_URL, API_KEY], owner: alice, status: planned, notes: "", origin: stated}
+  - {id: ENV-003, name: "Local dev", kind: local, location: localhost, branch: develop, deploy: "Local script", variables: [DATABASE_URL], owner: bob, status: active, notes: "", origin: stated}
+  - {id: ENV-004, name: "Old sandbox", kind: test, location: sandbox.example.test, branch: develop, deploy: Manual, variables: [], owner: alice, status: retired, notes: "Replaced by Staging", origin: stated}

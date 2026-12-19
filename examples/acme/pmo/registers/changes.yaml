@@ -1,3 +1,5 @@
 changes:
-  - {id: CR-001, title: Add dark mode, requested_by: bob, date: 2026-03-06, description: Users asked for a dark theme, impact: Two more days, status: proposed, decided_by: null, decided_on: null, related_tasks: [T-002]}
-  - {id: CR-002, title: Drop the export page, requested_by: sam, date: 2026-02-20, description: Export is not needed for beta, impact: Saves three days, status: approved, decided_by: sam, decided_on: 2026-02-22, related_tasks: []}
+  - {id: CR-001, title: "Add dark mode", requested_by: bob, date: 2026-03-06, description: "Users asked for a dark theme", impact: "Two more days", status: proposed, decided_by: null, decided_on: null, related_tasks: [T-002]}
+  - {id: CR-002, title: "Drop the export page", requested_by: sam, date: 2026-02-20, description: "Export is not needed for beta", impact: "Saves three days", status: approved, decided_by: sam, decided_on: 2026-02-22, related_tasks: []}
+  - {id: CR-003, title: "Add SMS sign-in", requested_by: bob, date: 2026-03-02, description: "Allow sign-in by SMS code", impact: "Adds vendor cost and four days", status: rejected, decided_by: sam, decided_on: 2026-03-04, related_tasks: []}
+  - {id: CR-004, title: "Enable CI lint check", requested_by: alice, date: 2026-02-23, description: "Run linter on every pull request", impact: "No schedule impact", status: implemented, decided_by: sam, decided_on: 2026-02-25, related_tasks: [T-005]}

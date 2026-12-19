@@ -6,3 +6,4 @@
 |---|---|---|---|---|---|---|
 | D-001 | internal | T-002 | T-001 | Login page needs staging | open |  |
 | D-002 | external | T-004 | vendor | Contract terms from vendor | open |  |
+| D-003 | external | T-005 | ops | TLS certificate issued | done |  |

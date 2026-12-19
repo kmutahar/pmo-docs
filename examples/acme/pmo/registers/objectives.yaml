@@ -1,3 +1,4 @@
 objectives:
-  - {id: O-001, title: Launch the portal, kind: delivery, measure: Beta users, target: 10, due: 2026-04-30, status: in-progress, origin: stated}
-  - {id: O-002, title: Keep the team informed, kind: process, measure: Weekly reports sent, target: 8, due: 2026-04-30, status: in-progress, origin: stated}
+  - {id: O-001, title: "Launch the portal", kind: delivery, measure: "Beta users", target: 10, due: 2026-04-30, status: in-progress, origin: stated}
+  - {id: O-002, title: "Keep the team informed", kind: process, measure: "Weekly reports sent", target: 8, due: 2026-04-30, status: in-progress, origin: stated}
+  - {id: O-003, title: "Smooth beta onboarding", kind: quality, measure: "Onboarded beta teams", target: 5, due: 2026-05-15, status: open, origin: stated}

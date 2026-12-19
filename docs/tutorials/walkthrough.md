@@ -1,6 +1,6 @@
 # Walkthrough: the Acme project
 
-`examples/acme` is a small made-up project, "Acme Portal", with a project manager and two team leads. The tests use the same files. This page runs the skill's scripts on a copy of it, so you can see what each one does before you use it on a real project. The date for Acme is 2026-03-15.
+`examples/acme` is a small made-up project, "Acme Portal", with a project manager, two team leads and a QA engineer. The test suite uses a frozen copy of it (`tests/fixtures/acme`). This page runs the skill's scripts on a copy of `examples/acme`, so you can see what each one does before you use it on a real project. The date for Acme is 2026-03-15.
 
 Every command and output below was run on a fresh copy. From the root of a clone of this repo, copy Acme and point `SKILL` at the skill folder:
 
@@ -28,8 +28,9 @@ The skill's behaviour rules are in [`SKILL.md`](../../skills/pmo-docs/SKILL.md);
 ```
 pmo/
   config.yaml      project name, manager, domain, stack and the Arabic translation setting
+  house-rules.md   project-specific rules added on top of SKILL.md
   inbox/           drop folder for chat exports and notes (contents ignored by git)
-  data/            the Arabic glossary
+  data/            the Arabic glossary and names map
   registers/       the registers, one entry per line
   views/           one view per register plus the catalogue, rendered from them
   documents/       a draft status report, a finished decision log and its Arabic translation
@@ -39,15 +40,16 @@ The config holds only the settings Acme changes (`schema_version`, `skill_versio
 
 ```yaml
 roster:
-  - {slug: sam, name: Sam Example, role: Project manager}
-  - {slug: alice, name: Alice Example, role: Platform lead, areas: [api, infrastructure]}
-  - {slug: bob, name: Bob Example, role: Web lead, areas: [web]}
+  - {slug: sam, name: "Sam Example", role: "Project manager"}
+  - {slug: alice, name: "Alice Example", role: "Platform lead", areas: [api, infrastructure]}
+  - {slug: bob, name: "Bob Example", role: "Web lead", areas: [web]}
+  - {slug: dana, name: "Dana Example", role: "QA engineer", origin: proposed}
 ```
 
 A task is one entry. Its `owner` is a roster slug:
 
 ```yaml
-  - {id: T-001, title: Set up staging server, team: platform, group: infra, priority: high, goal: GL-001, owner: alice, status: in-progress, due: 2026-03-10, period: 2026-03, notes: Overdue on purpose}
+  - {id: T-001, title: "Set up staging server", team: platform, group: infra, priority: high, goal: GL-001, owner: alice, status: in-progress, due: 2026-03-10, period: 2026-03, notes: "Overdue on purpose"}
 ```
 
 ## 1. Validate the registers and compare the views
@@ -57,11 +59,10 @@ A task is one entry. Its `owner` is a roster slug:
 ```
 $ python3 "$SKILL/scripts/render_views.py" --check
 registers valid, views current
-note: 57 register entries use old quoting: run register.py requote (a dry run), then --apply
 [exit 0]
 ```
 
-`--check` writes nothing. It exits 1 when a register has an error or a view is stale. The `note:` line goes to stderr and does not block: Acme's registers still use unquoted open text. Later output blocks leave it out.
+`--check` writes nothing. It exits 1 when a register has an error or a view is stale.
 
 ## 2. Change a register, then render
 
@@ -109,6 +110,7 @@ A view is plain Markdown. This is `pmo/views/risks.md`:
 | id | title | description | probability | impact | rating | owner | mitigation | status | origin | raised | closed | handed_to |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | R-001 | Vendor delay | Payment vendor may reply late | high | high | Critical | bob | Ask two vendors | open | stated | 2026-02-10 |  |  |
+| R-003 | Slow search on large data | Search latency may grow as beta users add items | medium | low | Low | alice | Add pagination and index before launch | mitigating | proposed | 2026-03-10 |  |  |
 | R-002 | Key person away | Alice may be on leave in April | low | medium | Low | sam | Share the setup notes | closed | stated | 2026-02-10 | 2026-03-01 |  |
 ```
 
@@ -120,7 +122,7 @@ A view is plain Markdown. This is `pmo/views/risks.md`:
 $ python3 "$SKILL/scripts/overdue.py" --as-of 2026-03-15
 # Overdue - as of 2026-03-15
 
-Overdue tasks: 1, open actions past due: 1, milestones due within 14 days or overdue: 1, open issues: 3, open risks: 1
+Overdue tasks: 1, open actions past due: 1, milestones due within 14 days or overdue: 1, open issues: 3, open risks: 2
 
 ## Overdue tasks
 
@@ -162,7 +164,7 @@ stale_days: 30
 window: 2026-03-01..2026-03-31
 translations: ar
 translate: in-period
-source_hashes: {tasks: "3d4faa53", milestones: "9e5026b4", risks: "35d6837e", issues: "8f2823cb", changes: "e5d40ba4", actions: "cd9638d7", decisions: "55ed11b4", teams: "b4034128"}
+source_hashes: {tasks: "7c65bade", milestones: "c0d7b340", risks: "68de66ca", issues: "4c480fa4", changes: "9be2a105", actions: "f49d51d8", decisions: "4d1628a0", teams: "597f535a"}
 [exit 0]
 ```
 
@@ -174,7 +176,7 @@ The `template` line shows the full path on your machine; it is shortened here. `
 
 ```
 $ python3 "$SKILL/scripts/structure_check.py"
-ok    pmo/documents/2026-03 - Status report.md
+warn  pmo/documents/2026-03 - Status report.md: template comments are kept in a draft; Finish removes them
 ok    pmo/documents/Decision log.ar.md
 ok    pmo/documents/Decision log.md
 
@@ -297,7 +299,7 @@ stale_days: 30
 window: none
 translations: ar
 translate: in-period
-source_hash: "01a627b2"
+source_hash: "35f296e1"
 [exit 0]
 ```
 
