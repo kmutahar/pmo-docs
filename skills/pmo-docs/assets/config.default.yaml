@@ -693,7 +693,7 @@ doc_types:
     family: Planning
     template: scope-wbs.md
     name: "{title}.md"
-    generated_from: [requirements, tasks, goals, milestones, objectives, roster]
+    generated_from: [requirements, tasks, goals, milestones, objectives, changes, roster]
     stale_days: 90
     generator: true
     when: at kickoff, and when the scope changes

@@ -335,6 +335,22 @@ def generate_scope_wbs(ctx: Ctx) -> Filled:
     goal_dropped = set(pc.statuses(ctx.cfg, "goals", "closed")) - set(pc.statuses(ctx.cfg, "tasks", "done"))  # goals use the task statuses
     tree, dictionary, tree_notes = _wbs_tree([g for g in ctx.data.get("goals", []) if g.get("status") not in goal_dropped], tasks, ctx.names, i18n=ctx.i18n)
 
+    accepted = set(pc.statuses(ctx.cfg, "changes", "accepted"))
+    agreed_changes = sorted(
+        (c for c in ctx.data.get("changes", []) if c.get("status") in accepted),
+        key=lambda c: (str(c.get("decided_on") or c.get("date") or ""), id_number(c.get("id"))),
+    )
+    change_rows = [
+        [
+            c.get("id") or ctx.t("not set"),
+            c.get("title") or ctx.t("not recorded"),
+            ctx.enum("change_status", c.get("status"), "not set"),
+            c.get("decided_on") or c.get("date") or ctx.t("not set"),
+            c.get("impact") or ctx.t("not recorded"),
+        ]
+        for c in agreed_changes
+    ]
+
     notes = ["Work breakdown: the Milestone column is not set because tasks carry no milestone link"] if rows else []
     notes += tree_notes
     if no_owner := sum(1 for t in tasks if not t.get("owner")):
@@ -346,10 +362,11 @@ def generate_scope_wbs(ctx: Ctx) -> Filled:
             "Work breakdown": ctx.md_table(["WBS", "Deliverable", "Parts", "Owner", "Milestone", "Tasks and requirements"], rows).strip(),
             "WBS tree": "\n".join(tree) or f"- {ctx.t('None')}",
             "WBS dictionary": ctx.md_table(["WBS", "Deliverable", "Description", "Acceptance", "Owner"], dictionary).strip(),
+            "Scope changes": ctx.md_table(["ID", "Change", "Status", "Date", "Impact"], change_rows).strip(),
         },
         slots={},
         notes=notes,
-        optional={"WBS tree", "WBS dictionary"},  # added in template_version 2; an older override still generates
+        optional={"WBS tree", "WBS dictionary", "Scope changes"},  # added in template_version 2/3; an older override still generates
     )
 
 

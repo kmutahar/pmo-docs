@@ -617,7 +617,7 @@ class TestGenerate(unittest.TestCase):
         code, out, err = tool("generate.py", self.root, "scope-wbs", "--stdout")
         self.assertEqual(code, 0, err)
         tree = out.split("## WBS tree")[1].split("## WBS dictionary")[0]
-        dictionary = out.split("## WBS dictionary")[1].split("## Assumptions")[0]
+        dictionary = out.split("## WBS dictionary")[1].split("## Scope changes")[0]
         return [ln for ln in tree.splitlines() if ln.startswith(" ") or ln.startswith("- ")], [ln for ln in dictionary.splitlines() if ln.startswith("| ")][1:], err
 
     def test_scope_wbs_tree_and_dictionary_on_acme(self):
@@ -900,6 +900,27 @@ class TestGenerate(unittest.TestCase):
         self.assertIn("translation", err)
         self.assertIn("parity_check.py", err)
         self.assertEqual(tr.read_text(encoding="utf-8"), tr_text)
+
+    def test_scope_wbs_lists_agreed_scope_changes_en_and_ar(self):
+        code, out, err = tool("generate.py", self.root, "scope-wbs", "--as-of", "2026-03-15", "--stdout")
+        self.assertEqual(code, 0, err)
+        sec = out.split("## Scope changes")[1].split("## Assumptions")[0]
+        self.assertIn("CR-002", sec)
+        self.assertIn("Drop the export page", sec)
+        self.assertNotIn("CR-001", sec)  # proposed, not yet agreed
+
+        # Empty changes register renders a None row
+        (self.root / "pmo/registers/changes.yaml").write_text("changes: []\n", encoding="utf-8")
+        code, empty_out, err = tool("generate.py", self.root, "scope-wbs", "--as-of", "2026-03-15", "--stdout")
+        self.assertEqual(code, 0, err)
+        self.assertIn("| None |", empty_out.split("## Scope changes")[1].split("## Assumptions")[0])
+
+        # Arabic draft localizes the heading and status
+        cfg_p = self.root / "pmo/config.yaml"
+        cfg_p.write_text(cfg_p.read_text(encoding="utf-8").split("languages:")[0] + "languages:\n  draft: ar\n", encoding="utf-8")
+        code, ar, err = tool("generate.py", self.root, "scope-wbs", "--as-of", "2026-03-15", "--stdout")
+        self.assertEqual(code, 0, err)
+        self.assertIn("## تغييرات النطاق", ar)
 
 
 if __name__ == "__main__":

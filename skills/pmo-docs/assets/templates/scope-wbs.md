@@ -3,7 +3,7 @@ title: "Scope and work breakdown - {{project}}"
 type: scope-wbs
 project: "{{project}}"
 manager: "{{manager}}"
-template_version: 2
+template_version: 3
 status: draft
 last_updated: "{{date}}"
 checks:
@@ -16,7 +16,7 @@ checks:
     rows_in: WBS dictionary
 ---
 
-<!-- Reads: requirements, tasks, goals, milestones, objectives, roster -->
+<!-- Reads: requirements, tasks, goals, milestones, objectives, changes, roster -->
 
 # Scope and work breakdown - {{project}}
 
@@ -43,6 +43,12 @@ checks:
 | WBS | Deliverable | Description | Acceptance | Owner |
 |---|---|---|---|---|
 | {{wbs}} | {{deliverable}} | {{description}} | {{criterion}} | {{lead}} |
+
+## Scope changes
+<!-- Agreed scope changes from the changes register (accepted statuses: approved, implemented). Keep one row reading "None" when no scope changes have been agreed. -->
+| ID | Change | Status | Date | Impact |
+|---|---|---|---|---|
+| {{id}} | {{title}} | {{status}} | {{date}} | {{impact}} |
 
 ## Assumptions
 <!-- What the scope relies on, one bullet each. Write "- None" when there are none. -->
