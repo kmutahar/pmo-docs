@@ -1066,5 +1066,30 @@ class Translations(unittest.TestCase):
         code, out = self.run_audit()
         self.assertEqual(code, 0, out)
 
+    def test_misnamed_file_for_type_pattern_is_flagged(self):
+        # status-report expects "{period} - {title}.md"
+        src = self.docs / "2026-03 - Status report.md"
+        bad = self.docs / "Status report.md"
+        src.rename(bad)
+        code, out = self.run_audit()
+        self.assertEqual(code, 1)
+        self.assertIn("file name does not match `status-report` name pattern `{period} - {title}.md`", out)
+
+        # Valid ISO week and date-range names match "{period} - {title}.md"
+        bad.rename(self.docs / "2026-W11 - Status report.md")
+        code, out = self.run_audit()
+        self.assertNotIn("file name does not match", out)
+
+        # meeting-minutes expects "{date} - {title}.md"
+        mm = self.docs / "Meeting minutes.md"
+        mm.write_text("---\ntype: meeting-minutes\nstatus: draft\n---\n", encoding="utf-8")
+        code, out = self.run_audit()
+        self.assertEqual(code, 1)
+        self.assertIn("file name does not match `meeting-minutes` name pattern `{date} - {title}.md`", out)
+
+        mm.rename(self.docs / "2026-03-15 - Meeting minutes.md")
+        code, out = self.run_audit()
+        self.assertNotIn("file name does not match `meeting-minutes`", out)
+
 if __name__ == "__main__":
     unittest.main()

@@ -159,6 +159,23 @@ def audit_translation(root, cfg, path, base, fm, text) -> list[tuple[str, str]]:
     return out
 
 
+_NAME_TOKENS = {
+    "{period}": r"(?:\d{4}-\d{2}|\d{4}-W\d{2}|\d{4}-\d{2}-\d{2}(?:\.\.\d{4}-\d{2}-\d{2})?)",
+    "{date}": r"\d{4}-\d{2}-\d{2}",
+    "{subproject}": r"[^/\\]+",
+    "{title}": r".+",
+}
+
+
+def _name_matches_pattern(filename: str, pattern: str) -> bool:
+    """True when `filename` matches a doc_types.<type>.name pattern (e.g. '{period} - {title}.md')."""
+    if not isinstance(pattern, str) or not pattern:
+        return True
+    parts = re.split(r"(\{period\}|\{date\}|\{subproject\}|\{title\})", pattern)
+    rx = "".join(_NAME_TOKENS.get(p, re.escape(p)) for p in parts)
+    return re.fullmatch(rx, filename) is not None
+
+
 def audit_file(root, cfg, path, base, today):
     """[(check, message)] for one document."""
     rel = path.relative_to(base)
@@ -187,6 +204,8 @@ def audit_file(root, cfg, path, base, today):
     if "translation_of" in fm:
         out.extend(audit_translation(root, cfg, path, base, fm, text))
     else:
+        if t and isinstance(t.get("name"), str) and not _name_matches_pattern(path.name, t["name"]):
+            out.append(("front matter", f"`{rel}` - file name does not match `{ty}` name pattern `{t['name']}`"))
         if "lang" in fm:
             langs = pc.languages(cfg)
             draft_lang = langs["draft"]
