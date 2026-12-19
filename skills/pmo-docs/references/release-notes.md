@@ -21,6 +21,7 @@ Run as `release-notes [--repo PATH] [--since REF] [--until REF] [--period YYYY-M
 
 3. **Read the commit log**
    Run `git log --no-merges --format='%H%x09%s' <from>..<to>` (read-only; `references/git.md`).
+   When `<from>` came from a previous release-notes document's `covers_to`, also check up to 5 commits before `<from>` (`git log --no-merges -n 5 --format='%H%x09%s' <from>`): skip any commit whose 7-character SHA is already listed in the previous notes, and include any late-merged or rebased commit that was missed. Keep `covers_from` in front matter set to the previous `covers_to`.
 
 4. **Sort and rewrite commits**
    Categorise each commit by its subject:
