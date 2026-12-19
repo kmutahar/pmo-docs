@@ -62,7 +62,7 @@ Templates live in `assets/starter/optional-registers/` and are created on first 
 
 | Register | File | Prefix | Holds |
 | --- | --- | --- | --- |
-| `requirements` | `requirements.yaml` | `REQ` | Functional, quality or constraint conditions the product must meet, with acceptance criteria and related tasks. |
+| `requirements` | `requirements.yaml` | `REQ` | Functional, quality or constraint conditions the product must meet (`description` holds the statement), with acceptance criteria, `related_tasks`, and optional `applies_to` (affected role or component) and `related` (other `REQ-` ids). The view hides `applies_to` and `related` until a requirement uses them. |
 | `tests` | `tests.yaml` | `TST` | Test cases and verification steps linked to `requirement`, `task` or `related_tasks` (one id or a list), or `issue`, with optional `scenario` and `priority`, status and evidence. The view hides `scenario`, `priority` and `related_tasks` until a test uses them, adds `## By priority` when a test has a priority and `## Regression pack` when a test has `regression: true`. |
 | `environments` | `environments.yaml` | `ENV` | Runtime environments (`local`, `test`, `staging`, `production`) with location, branch, deploy note and variable names (never secret values). |
 | `permissions` | `permissions.yaml` | `PERM` | Access rules mapping `resource` and `action` to `roles` (map of role name in `domain.roles` to condition text, or `""` for unconditional). |

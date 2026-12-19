@@ -1111,6 +1111,9 @@ def render(data, cfg, root=None, i18n=None):
             body = f"# {t('Tests')}\n\n" + view_tests(rows, cfg, i18n=i18n)
         elif name == "risks" and "probability" in fields and "impact" in fields:
             body = f"# {t('Risks')}\n\n" + view_risks(rows, cfg, i18n=i18n)
+        elif name == "requirements":
+            req_cols = [c for c in shown(reg["fields"], rows) if c not in ("applies_to", "related") or any(r.get(c) for r in rows)]
+            body = f"# {t('Requirements')}\n\n" + table(rows, req_cols, i18n=i18n, enums=reg.get("enums") or {})
         else:
             body = f"# {t(name.capitalize())}\n\n" + table(rows, shown(reg["fields"], rows), i18n=i18n, enums=reg.get("enums") or {})
         views[reg["view"]] = HEADER.format(f=f"{cfg['paths']['registers']}/{reg['file']}") + body

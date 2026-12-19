@@ -262,5 +262,50 @@ class FrontMatterInput(unittest.TestCase):
             self.assertEqual(pc.split_front_matter(pc.read(f)), ({"title": "x"}, "body\n"))
 
 
+class RequirementsAppliesToAndRelated(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tmp)
+        self.root = self.tmp / "acme"
+        shutil.copytree(REPO / "tests/fixtures/acme", self.root)
+
+    def _run(self, script, *args):
+        p = subprocess.run([sys.executable, str(SCRIPTS / script), "--project", str(self.root), *args],
+                           capture_output=True, text=True, encoding="utf-8")
+        return p.returncode, p.stdout, p.stderr
+
+    def test_applies_to_and_related_hidden_until_used_and_validated(self):
+        # Unused: columns stay hidden in requirements.md
+        code, out, err = self._run("render_views.py")
+        self.assertEqual(code, 0, out + err)
+        view = (self.root / "pmo/views/requirements.md").read_text(encoding="utf-8")
+        self.assertNotIn("applies_to", view)
+        self.assertNotIn("| related |", view)
+
+        # Used: both columns appear and valid REQ id passes
+        req_file = self.root / "pmo/registers/requirements.yaml"
+        text = req_file.read_text(encoding="utf-8")
+        req_file.write_text(
+            text.replace("origin: stated}", 'applies_to: "Web app", related: [REQ-002], origin: stated}', 1),
+            encoding="utf-8",
+        )
+        code, out, err = self._run("render_views.py")
+        self.assertEqual(code, 0, out + err)
+        view = (self.root / "pmo/views/requirements.md").read_text(encoding="utf-8")
+        self.assertIn("| applies_to |", view)
+        self.assertIn("Web app", view)
+        self.assertIn("| related |", view)
+        self.assertIn("REQ-002", view)
+
+        # Unknown requirement id in related fails validation
+        req_file.write_text(
+            text.replace("origin: stated}", "related: [REQ-999], origin: stated}", 1),
+            encoding="utf-8",
+        )
+        code, out, err = self._run("render_views.py")
+        self.assertEqual(code, 1)
+        self.assertIn("REQ-999", out + err)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -252,9 +252,9 @@ registers:
     file: requirements.yaml
     view: requirements.md
     prefix: REQ
-    fields: [id, title, description, kind, priority, source, owner, acceptance, status, related_tasks, origin, tags, subproject]
+    fields: [id, title, description, kind, priority, applies_to, source, owner, acceptance, status, related_tasks, related, origin, tags, subproject]
     enums: {kind: requirement_kind, priority: priority_order, status: requirement_status, origin: origin, subproject: subprojects}
-    refs: {related_tasks: tasks}
+    refs: {related_tasks: tasks, related: requirements}
     closed: [verified, dropped]
   tests:
     file: tests.yaml

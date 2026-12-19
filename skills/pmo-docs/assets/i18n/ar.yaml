@@ -798,6 +798,7 @@ strings:
   "recommendation": "التوصية"
   "regression": "انحدار"
   "related": "مرتبط"
+  "applies_to": "ينطبق على"
   "related_change": "التغيير المرتبط"
   "related_tasks": "المهام المرتبطة"
   "removed from the register": "أُزيل من السجل"
