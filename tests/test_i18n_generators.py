@@ -328,6 +328,40 @@ class I18nSyncTests(unittest.TestCase):
                     for ev in vm:
                         self.assertIn(ev, vocab[vk], f"{path.name}: unknown value {ev!r} in vocab.{vk}")
 
+    def test_all_default_templates_localize_to_ar_without_english_labels(self):
+        cfg = pc.default_config()
+        i18n = pc.load_i18n(None, cfg, "ar")
+        tpl_dir = REPO / "skills/pmo-docs/assets/templates"
+        leaks = []
+        for dt, info in sorted(cfg["doc_types"].items()):
+            raw = pc.read(tpl_dir / info.get("template", f"{dt}.md"))
+            self.assertEqual(pc.localize_template(cfg, dt, "en"), raw, f"en output changed for {dt}")
+            text = pc.localize_template(cfg, dt, "ar", i18n=i18n)
+            _, body = pc.split_front_matter(text, strict=True)
+            in_comment = False
+            in_fence = None
+            for lineno, line in enumerate(body.splitlines(), 1):
+                if in_comment:
+                    if "-->" in line:
+                        in_comment = False
+                    continue
+                if line.lstrip().startswith("<!--"):
+                    if "-->" not in line:
+                        in_comment = True
+                    continue
+                mf = re.match(r"^ {0,3}(```|~~~)", line)
+                if mf:
+                    marker = mf.group(1)
+                    in_fence = None if in_fence == marker else (marker if in_fence is None else in_fence)
+                    continue
+                if in_fence is not None:
+                    continue
+                cleaned = re.sub(r"\{\{[^{}]*\}\}|`[^`]*`", "", line)
+                cleaned = re.sub(r"\b(?:RACI|[RACI])\b", "", cleaned)
+                if re.search(r"[A-Za-z]{2,}", cleaned):
+                    leaks.append(f"{dt}:{lineno}: {line}")
+        self.assertEqual(leaks, [], "English labels left in Arabic templates:\n" + "\n".join(leaks))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1202,7 +1202,38 @@ _TPL_FENCE = re.compile(r"^ {0,3}(```|~~~).*?^ {0,3}\1[^\n]*$", re.S | re.M)
 
 def _is_pure_slot(text: str) -> bool:
     bare = re.sub(r"\{\{.*?\}\}", "", text)
-    return text.strip().startswith(("{{", "`{{")) or not re.search(r"\w", bare)
+    return not re.search(r"\w", bare)
+
+
+def _template_line_key(line: str):
+    """Classify a non-heading, non-table template line for key extraction and localization.
+
+    Returns ("whole", key), ("bullet", prefix, key, suffix), or None.
+    """
+    stripped = line.strip()
+    if not stripped or stripped.startswith(">") or re.match(r"^[-*_]{3,}$", stripped):
+        return None
+    if re.match(r"^\*\*[^*]+:\*\*", line):
+        return ("whole", stripped)
+    mb = re.match(r"^(\s*- (?:\[ \] )?)(.+?)\s*$", line)
+    if mb:
+        prefix, rest = mb.group(1), mb.group(2)
+        m_bold = re.match(r"^(\*\*[^*]+:\*\*)(\s*\{\{[^{}]+\}\})$", rest)
+        if m_bold:
+            return ("bullet", prefix, m_bold.group(1), m_bold.group(2))
+        m_plain = re.match(r"^([A-Za-z][^:{*|]*:)(\s*\{\{[^{}]+\}\})$", rest)
+        if m_plain:
+            return ("bullet", prefix, m_plain.group(1), m_plain.group(2))
+        if prefix.endswith("[ ] ") and "{{" not in rest and "**" not in rest and re.search(r"[A-Za-z]{2,}", rest):
+            return ("bullet", prefix, rest, "")
+        bare = re.sub(r"`[^`]*`|\{\{[^{}]*\}\}", "", rest)
+        if re.search(r"[A-Za-z]{2,}", bare):
+            return ("whole", stripped)
+        return None
+    bare = re.sub(r"`[^`]*`|\{\{[^{}]*\}\}", "", re.sub(r"^\d+\.\s*", "", stripped))
+    if re.search(r"[A-Za-z]{2,}", bare):
+        return ("whole", stripped)
+    return None
 
 
 def template_english_keys(text: str) -> tuple[set[str], set[str]]:
@@ -1246,11 +1277,11 @@ def template_english_keys(text: str) -> tuple[set[str], set[str]]:
                 for cell in (c.strip() for c in re.split(r"(?<!\\)\|", s)):
                     if cell and "{{" not in cell:
                         other.add(cell)
-        elif re.match(r"^\*\*[^*]+:\*\*", line):
-            in_table = False
-            other.add(line.strip())
         else:
             in_table = False
+            tk = _template_line_key(line)
+            if tk:
+                other.add(tk[1] if tk[0] == "whole" else tk[2])
     return headings, other
 
 
@@ -1568,16 +1599,13 @@ def localize_template(cfg, doc_type: str, lang: str, *, root=None, i18n: I18n | 
             continue
         in_table = False
 
-        # Bullet labels and checklist items: only those the strings file names (the rest stay as written)
-        mb = re.match(r"^(\s*- (?:\[ \] )?)(\*\*[^*]+:\*\*|[^{*|]+?)(\s*(?:\{\{.*)?)$", line)
-        if mb and mb.group(2) in i18n.strings:
-            out.append(mb.group(1) + i18n.t(mb.group(2)) + mb.group(3))
-            i += 1
-            continue
-
-        # Label lines (**...:** ...)
-        if re.match(r"^\*\*[^*]+:\*\*", line):
-            out.append(i18n.t(line.strip()))
+        # Bullet labels, checklists, label lines and fixed prose lines
+        tk = _template_line_key(line)
+        if tk:
+            if tk[0] == "bullet":
+                out.append(tk[1] + i18n.t(tk[2]) + tk[3])
+            else:
+                out.append(i18n.t(tk[1]))
             i += 1
             continue
 
