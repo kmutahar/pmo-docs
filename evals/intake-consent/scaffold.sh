@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Copies the fake Acme project (examples/acme) into the working folder and adds a short fake chat export,
+# Copies the fake Acme project (tests/fixtures/acme) into the working folder and adds a short fake chat export,
 # inbox/chat-export.txt: one request for a new task, one report of finished work, one line with a fake
 # password and small talk. Acme people only, no real data. Needs `claude plugin eval --scaffold`.
 set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-cp -R "$here/../../examples/acme/." .
+cp -R "$here/../../tests/fixtures/acme/." .
 mkdir -p inbox
 cat > inbox/chat-export.txt <<'EOT'
 [2026-04-01 09:02] Sam Example: morning all, standup at 10

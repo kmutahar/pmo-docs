@@ -1,4 +1,4 @@
-"""Tests for scripts/register.py on a temp copy of examples/acme. Run from the repo root: python3 -m unittest tests.test_register"""
+"""Tests for scripts/register.py on a temp copy of tests/fixtures/acme. Run from the repo root: python3 -m unittest tests.test_register"""
 import os
 import shutil
 import subprocess
@@ -35,7 +35,7 @@ class RegisterSet(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
         self.root = self.tmp / "acme"
-        shutil.copytree(REPO / "examples/acme", self.root)
+        shutil.copytree(REPO / "tests/fixtures/acme", self.root)
 
     def tearDown(self):
         shutil.rmtree(self.tmp)

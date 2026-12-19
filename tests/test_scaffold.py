@@ -49,7 +49,7 @@ class ScaffoldTest(unittest.TestCase):
         self.tmp = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.tmp)
         self.p = self.tmp / "acme"
-        shutil.copytree(ROOT / "examples/acme", self.p)
+        shutil.copytree(ROOT / "tests/fixtures/acme", self.p)
 
     def run_scaffold(self, *args: str) -> tuple[int, str, str]:
         out, err = io.StringIO(), io.StringIO()

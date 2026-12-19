@@ -1,4 +1,4 @@
-"""Edge tests for scripts/render_views.py (config checks, validation shapes, rendering, exit codes, odd files) on a temp copy of examples/acme. Run from the repo root: python3 -m unittest tests.test_render_views_edges"""
+"""Edge tests for scripts/render_views.py (config checks, validation shapes, rendering, exit codes, odd files) on a temp copy of tests/fixtures/acme. Run from the repo root: python3 -m unittest tests.test_render_views_edges"""
 import io
 import shutil
 import sys
@@ -27,7 +27,7 @@ def cli(*argv):
 class Base(unittest.TestCase):
     def setUp(self):
         self.root = Path(tempfile.mkdtemp()) / "acme"
-        shutil.copytree(REPO / "examples/acme", self.root)
+        shutil.copytree(REPO / "tests/fixtures/acme", self.root)
         self.reg = self.root / "pmo/registers"
         self.views = self.root / "pmo/views"
         self.cfg = pc.load_config(self.root)

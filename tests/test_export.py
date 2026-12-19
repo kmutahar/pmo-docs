@@ -1,4 +1,4 @@
-"""Tests for scripts/export.py --csv and the .generated manifest, on a temp copy of examples/acme. Run from the repo root: python3 -m unittest tests.test_export"""
+"""Tests for scripts/export.py --csv and the .generated manifest, on a temp copy of tests/fixtures/acme. Run from the repo root: python3 -m unittest tests.test_export"""
 import csv
 import io
 import shutil
@@ -26,7 +26,7 @@ class ExportCsv(unittest.TestCase):
         d = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, d)
         self.root = d / "acme"
-        shutil.copytree(REPO / "examples/acme", self.root)
+        shutil.copytree(REPO / "tests/fixtures/acme", self.root)
         self.out = self.root / "pmo/exports"
         self.tasks = self.root / "pmo/registers/tasks.yaml"
 

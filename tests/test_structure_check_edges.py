@@ -1,4 +1,4 @@
-"""Edge-case tests for scripts/structure_check.py (parsing helpers, declared checks, odd files, CLI paths) on a copy of examples/acme. Run from the repo root: python3 -m unittest tests.test_structure_check_edges"""
+"""Edge-case tests for scripts/structure_check.py (parsing helpers, declared checks, odd files, CLI paths) on a copy of tests/fixtures/acme. Run from the repo root: python3 -m unittest tests.test_structure_check_edges"""
 import contextlib
 import io
 import os
@@ -105,7 +105,7 @@ class Helpers(unittest.TestCase):
 class Checks(unittest.TestCase):
     def setUp(self):
         self.root = Path(tempfile.mkdtemp())
-        shutil.copytree(REPO / "examples/acme/pmo", self.root / "pmo")
+        shutil.copytree(REPO / "tests/fixtures/acme/pmo", self.root / "pmo")
         (self.root / "pmo/templates").mkdir(exist_ok=True)
         self.addCleanup(shutil.rmtree, self.root)
         self.cfg = pc.load_config(self.root)
@@ -281,7 +281,7 @@ class Checks(unittest.TestCase):
 class Cli(unittest.TestCase):
     def setUp(self):
         self.root = Path(tempfile.mkdtemp())
-        shutil.copytree(REPO / "examples/acme/pmo", self.root / "pmo")
+        shutil.copytree(REPO / "tests/fixtures/acme/pmo", self.root / "pmo")
         (self.root / "pmo/templates").mkdir(exist_ok=True)
         (self.root / "pmo/templates/roadmap.md").write_text(base.TPL, encoding="utf-8")
         self.docs = self.root / "pmo/documents"
@@ -299,7 +299,7 @@ class Cli(unittest.TestCase):
 
     def test_non_utf8_template_names_the_template(self):
         (self.root / "pmo/templates/decision-log.md").write_bytes(b"---\ntype: decision-log\n---\n\xe9\n")
-        text = (REPO / "examples/acme/pmo/documents/Decision log.md").read_text(encoding="utf-8")
+        text = (REPO / "tests/fixtures/acme/pmo/documents/Decision log.md").read_text(encoding="utf-8")
         doc = self.docs / "Decision log.md"
         doc.write_text(text, encoding="utf-8")
         code, out = main("--project", str(self.root), str(doc))
@@ -366,7 +366,7 @@ class Cli(unittest.TestCase):
         self.assertIn("warn  pmo/documents/تقرير.md: no front matter", out)
 
     def test_bom_document_is_checked_as_its_type(self):
-        text = (REPO / "examples/acme/pmo/documents/Decision log.md").read_text(encoding="utf-8")
+        text = (REPO / "tests/fixtures/acme/pmo/documents/Decision log.md").read_text(encoding="utf-8")
         (self.docs / "Decision log.md").write_text(text, encoding="utf-8")
         code1, out1 = main("--project", str(self.root))
         (self.docs / "Decision log.md").write_text(chr(0xFEFF) + text, encoding="utf-8")

@@ -1,4 +1,4 @@
-"""Shared helpers for unit tests running against a temp copy of examples/acme."""
+"""Shared helpers for unit tests running against a temp copy of tests/fixtures/acme."""
 import os
 import re
 import shutil
@@ -55,5 +55,5 @@ def filled(text):
 class AcmeCase(unittest.TestCase):
     def setUp(self):
         self.root = Path(tempfile.mkdtemp()) / "acme"
-        shutil.copytree(REPO / "examples/acme", self.root)
+        shutil.copytree(REPO / "tests/fixtures/acme", self.root)
         self.addCleanup(shutil.rmtree, self.root.parent, ignore_errors=True)

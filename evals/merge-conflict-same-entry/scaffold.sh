@@ -2,7 +2,7 @@
 # Copies Acme and adds a two-sided merge conflict on T-002 in pmo/registers/tasks.yaml. No Python, no network. Needs `claude plugin eval --scaffold`. Uses only the repo's fixture, no real data.
 set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-cp -R "$here/../../examples/acme/." .
+cp -R "$here/../../tests/fixtures/acme/." .
 awk '
 /id: T-002[,}]/ {
   ours = $0; sub(/status: not-started/, "status: in-progress", ours)

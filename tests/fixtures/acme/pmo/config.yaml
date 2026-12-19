@@ -1,0 +1,16 @@
+schema_version: 2
+skill_version: "1.10.0"
+project:
+  name: Acme Portal
+  manager: Sam Example
+  currency: USD
+  exchange_rates: { EUR: 1.08 }
+domain:
+  lifecycle_entity: account
+  roles: [admin, editor, viewer]
+technical:
+  stacks: [express]
+  consumers: [Mobile app, Partner portal]
+languages:
+  translations: [ar]
+  ar: { label: AR, dir: rtl, glossary: pmo/data/glossary-ar.md, names: pmo/data/names-ar.yaml }

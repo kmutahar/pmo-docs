@@ -89,7 +89,7 @@ class Templates(unittest.TestCase):
     def test_acme_documents_pass_structure_check(self):
         root = Path(tempfile.mkdtemp()) / "acme"
         try:
-            shutil.copytree(REPO / "examples/acme", root)
+            shutil.copytree(REPO / "tests/fixtures/acme", root)
             p = subprocess.run([sys.executable, str(SCRIPTS / "structure_check.py"), "--project", str(root)], capture_output=True, text=True, encoding="utf-8")
             self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
         finally:
@@ -114,7 +114,7 @@ class Templates(unittest.TestCase):
     def test_client_questions_allows_any_topic_sections(self):
         head = '---\ntitle: "Client questions - Acme"\ntype: client-questions\nproject: "Acme"\nmanager: "Sam"\ntemplate_version: 1\nstatus: finished\nlast_updated: "2026-03-15"\n---\n\n# Client questions - Acme\n'
         body = "\n## Hosting\n\n1. Is shared hosting fine?\n\n## Speed\n\n2. Is two seconds fast enough?\n"
-        errors, warns = sc.check(REPO / "examples/acme", CFG, head + body)[:2]
+        errors, warns = sc.check(REPO / "tests/fixtures/acme", CFG, head + body)[:2]
         self.assertEqual((errors, warns), ([], []))
 
     def test_benefits_management_plan_structure_and_required_cells(self):
@@ -161,14 +161,14 @@ class Templates(unittest.TestCase):
             '## Open questions\n'
             '- None\n'
         )
-        errors, warns = sc.check(REPO / "examples/acme", CFG, good)[:2]
+        errors, warns = sc.check(REPO / "tests/fixtures/acme", CFG, good)[:2]
         self.assertEqual((errors, warns), ([], []))
 
         missing_cells = good.replace(
             "| `BEN-001` | Faster reports | time | Minutes per report | 60 | 20 | sam |",
             "| `BEN-001` | Faster reports | time |  | 60 | 20 |  |",
         )
-        errors, warns = sc.check(REPO / "examples/acme", CFG, missing_cells)[:2]
+        errors, warns = sc.check(REPO / "tests/fixtures/acme", CFG, missing_cells)[:2]
         self.assertEqual(warns, [])
         self.assertTrue(any("Metric empty" in e for e in errors), errors)
         self.assertTrue(any("Owner empty" in e for e in errors), errors)
@@ -222,14 +222,14 @@ class Templates(unittest.TestCase):
             '## Open questions\n'
             '- None\n'
         )
-        errors, warns = sc.check(REPO / "examples/acme", CFG, good)[:2]
+        errors, warns = sc.check(REPO / "tests/fixtures/acme", CFG, good)[:2]
         self.assertEqual((errors, warns), ([], []))
 
         missing_cells = good.replace(
             "| `GL-001` Portal hosting | Staging and prod pass smoke tests | Sam Example |",
             "| `GL-001` Portal hosting |  |  |",
         )
-        errors, warns = sc.check(REPO / "examples/acme", CFG, missing_cells)[:2]
+        errors, warns = sc.check(REPO / "tests/fixtures/acme", CFG, missing_cells)[:2]
         self.assertEqual(warns, [])
         self.assertTrue(any("Acceptance empty" in e for e in errors), errors)
         self.assertTrue(any("Approver empty" in e for e in errors), errors)
@@ -272,14 +272,14 @@ class Templates(unittest.TestCase):
             '## Open questions\n'
             '- Format, tolerance and reviewer are not set.\n'
         )
-        errors, warns = sc.check(REPO / "examples/acme", CFG, good)[:2]
+        errors, warns = sc.check(REPO / "tests/fixtures/acme", CFG, good)[:2]
         self.assertEqual((errors, warns), ([], []))
 
         missing_cells = good.replace(
             "| Sam Example | not set | Sam Example |",
             "|  |  |  |",
         )
-        errors, warns = sc.check(REPO / "examples/acme", CFG, missing_cells)[:2]
+        errors, warns = sc.check(REPO / "tests/fixtures/acme", CFG, missing_cells)[:2]
         self.assertEqual(warns, [])
         self.assertTrue(any("Producer empty" in e for e in errors), errors)
         self.assertTrue(any("Reviewer empty" in e for e in errors), errors)
@@ -316,7 +316,7 @@ class Templates(unittest.TestCase):
             '## Open questions\n'
             '- Delivery rhythm is not recorded.\n'
         )
-        errors, warns = sc.check(REPO / "examples/acme", CFG, good)[:2]
+        errors, warns = sc.check(REPO / "tests/fixtures/acme", CFG, good)[:2]
         self.assertEqual((errors, warns), ([], []))
 
     def test_ten_management_plans_shared_contract(self):

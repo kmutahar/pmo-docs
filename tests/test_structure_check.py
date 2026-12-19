@@ -1,4 +1,4 @@
-"""Tests for scripts/structure_check.py on a copy of examples/acme. Run from the repo root: python3 -m unittest discover tests"""
+"""Tests for scripts/structure_check.py on a copy of tests/fixtures/acme. Run from the repo root: python3 -m unittest discover tests"""
 import contextlib
 import io
 import shutil
@@ -89,7 +89,7 @@ period: 2026-03
 class StructureCheck(unittest.TestCase):
     def setUp(self):
         self.root = Path(tempfile.mkdtemp())
-        shutil.copytree(REPO / "examples/acme/pmo", self.root / "pmo")
+        shutil.copytree(REPO / "tests/fixtures/acme/pmo", self.root / "pmo")
         (self.root / "pmo/templates").mkdir(exist_ok=True)
         (self.root / "pmo/templates/roadmap.md").write_text(TPL, encoding="utf-8")
         self.addCleanup(shutil.rmtree, self.root)
@@ -220,19 +220,19 @@ class StructureCheck(unittest.TestCase):
         self.assertEqual(cm.exception.code, 0)
 
     def test_translation_is_not_compared_with_template_headings(self):
-        dec_log = (REPO / "examples/acme/pmo/documents/Decision log.md").read_text(encoding="utf-8")
+        dec_log = (REPO / "tests/fixtures/acme/pmo/documents/Decision log.md").read_text(encoding="utf-8")
         trans_text = tf.make_translation(dec_log)
         errors, warns = self.run_check(trans_text)
         self.assertEqual(errors, [])
 
     def test_translation_with_leftover_comment_fails(self):
-        dec_log = (REPO / "examples/acme/pmo/documents/Decision log.md").read_text(encoding="utf-8")
+        dec_log = (REPO / "tests/fixtures/acme/pmo/documents/Decision log.md").read_text(encoding="utf-8")
         trans_text = tf.make_translation(dec_log).replace("status: draft", "status: finished") + "\n<!-- author comment -->\n"
         errors, warns = self.run_check(trans_text)
         self.assertTrue(any("HTML comment" in e for e in errors))
 
     def test_translation_draft_keeps_its_comments(self):
-        dec_log = (REPO / "examples/acme/pmo/documents/Decision log.md").read_text(encoding="utf-8")
+        dec_log = (REPO / "tests/fixtures/acme/pmo/documents/Decision log.md").read_text(encoding="utf-8")
         trans_text = tf.make_translation(dec_log).replace("status: finished", "status: draft") + "\n<!-- author comment -->\n"
         errors, warns = self.run_check(trans_text)
         self.assertEqual(errors, [])

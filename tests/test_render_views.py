@@ -1,4 +1,4 @@
-"""Tests for scripts/render_views.py on a temp copy of examples/acme. Run from the repo root: python3 -m unittest tests.test_render_views"""
+"""Tests for scripts/render_views.py on a temp copy of tests/fixtures/acme. Run from the repo root: python3 -m unittest tests.test_render_views"""
 import shutil
 import subprocess
 import sys
@@ -23,7 +23,7 @@ def run(project, *args):
 class RenderViews(unittest.TestCase):
     def setUp(self):
         self.root = Path(tempfile.mkdtemp()) / "acme"
-        shutil.copytree(REPO / "examples/acme", self.root)
+        shutil.copytree(REPO / "tests/fixtures/acme", self.root)
         self.reg = self.root / "pmo/registers"
         self.views = self.root / "pmo/views"
         for v in self.views.glob("*.md"):  # start with no views; the committed ones are tested below
@@ -476,7 +476,7 @@ class RenderViews(unittest.TestCase):
 class LanguageConfig(unittest.TestCase):
     def setUp(self):
         self.root = Path(tempfile.mkdtemp()) / "acme"
-        shutil.copytree(REPO / "examples/acme", self.root)
+        shutil.copytree(REPO / "tests/fixtures/acme", self.root)
         self.views = self.root / "pmo/views"
         for v in self.views.glob("*.md"):
             v.unlink()
@@ -610,7 +610,7 @@ class LanguageConfig(unittest.TestCase):
 class Credentials(unittest.TestCase):
     def setUp(self):
         self.root = Path(tempfile.mkdtemp()) / "acme"
-        shutil.copytree(REPO / "examples/acme", self.root)
+        shutil.copytree(REPO / "tests/fixtures/acme", self.root)
         self.cfg = pc.load_config(self.root)
 
     def tearDown(self):
@@ -727,7 +727,7 @@ class Credentials(unittest.TestCase):
 class RegisterLinks(unittest.TestCase):
     def setUp(self):
         self.root = Path(tempfile.mkdtemp()) / "acme"
-        shutil.copytree(REPO / "examples/acme", self.root)
+        shutil.copytree(REPO / "tests/fixtures/acme", self.root)
         self.reg = self.root / "pmo/registers"
         self.views = self.root / "pmo/views"
         self.cfg_file = self.root / "pmo/config.yaml"
@@ -880,7 +880,7 @@ class RegisterLinks(unittest.TestCase):
 class ScheduleConfig(unittest.TestCase):
     def setUp(self):
         self.root = Path(tempfile.mkdtemp()) / "acme"
-        shutil.copytree(REPO / "examples/acme", self.root)
+        shutil.copytree(REPO / "tests/fixtures/acme", self.root)
         self.defaults = pc.load_config(self.root)
 
     def tearDown(self):
@@ -990,7 +990,7 @@ class ScheduleConfig(unittest.TestCase):
 class RiskView(unittest.TestCase):
     def setUp(self):
         self.root = Path(tempfile.mkdtemp()) / "acme"
-        shutil.copytree(REPO / "examples/acme", self.root)
+        shutil.copytree(REPO / "tests/fixtures/acme", self.root)
         self.reg = self.root / "pmo/registers"
         self.views = self.root / "pmo/views"
         self.cfg_file = self.root / "pmo/config.yaml"
@@ -1140,7 +1140,7 @@ class RiskView(unittest.TestCase):
 class CrossLinks(unittest.TestCase):
     def setUp(self):
         self.root = Path(tempfile.mkdtemp()) / "acme"
-        shutil.copytree(REPO / "examples/acme", self.root)
+        shutil.copytree(REPO / "tests/fixtures/acme", self.root)
         self.addCleanup(shutil.rmtree, self.root.parent)
 
     def link(self, register, entry_id, field, value):
@@ -1231,7 +1231,7 @@ class QuotingWarning(unittest.TestCase):
 
 class CommittedViews(unittest.TestCase):
     def test_acme_views_are_current(self):
-        self.assertEqual(run(REPO / "examples/acme", "--check")[0], 0)
+        self.assertEqual(run(REPO / "tests/fixtures/acme", "--check")[0], 0)
 
 
 if __name__ == "__main__":

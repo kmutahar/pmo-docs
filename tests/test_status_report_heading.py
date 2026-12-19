@@ -22,7 +22,7 @@ class Heading(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
         self.root = self.tmp / "acme"
-        shutil.copytree(REPO / "examples/acme", self.root)
+        shutil.copytree(REPO / "tests/fixtures/acme", self.root)
         self.tpl = self.root / "pmo/templates"
         self.tpl.mkdir(parents=True, exist_ok=True)
         default = (REPO / "skills/pmo-docs/assets/templates/status-report.md").read_text(encoding="utf-8")

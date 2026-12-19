@@ -115,7 +115,7 @@ class Lookup(unittest.TestCase):
     def setUp(self):
         self.d = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.d)
-        shutil.copytree(ROOT / "examples/acme", self.d / "p")
+        shutil.copytree(ROOT / "tests/fixtures/acme", self.d / "p")
         self.p = self.d / "p"
         self.cfg = pc.load_config(self.p)
 
@@ -166,7 +166,7 @@ class Override(unittest.TestCase):
     def setUp(self):
         self.d = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.d)
-        shutil.copytree(ROOT / "examples/acme", self.d / "p")
+        shutil.copytree(ROOT / "tests/fixtures/acme", self.d / "p")
         self.p = self.d / "p"
 
     def run_audit(self):

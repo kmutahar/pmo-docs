@@ -1,4 +1,4 @@
-"""Tests for the govern document generators on a temp copy of examples/acme. Run from the repo root: python3 -m unittest tests.test_doc_gen_govern"""
+"""Tests for the govern document generators on a temp copy of tests/fixtures/acme. Run from the repo root: python3 -m unittest tests.test_doc_gen_govern"""
 import re
 import unittest
 

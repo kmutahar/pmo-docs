@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Copies the fake Acme project (examples/acme) into the working folder, keeps its finished decision log, drops its Arabic translation, enables
+# Copies the fake Acme project (tests/fixtures/acme) into the working folder, keeps its finished decision log, drops its Arabic translation, enables
 # the invented language xx and adds an xx translation with two deliberate faults: the Summary table has one
 # row fewer and the date of DEC-001 differs by one digit. The source_hash is the body hash of the original
 # (tests/test_eval_translation_parity.py fails when an Acme change moves it). No Python, no network.
 # Needs `claude plugin eval --scaffold`. Uses only the repo's fixture, no real data.
 set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-cp -R "$here/../../examples/acme/." .
+cp -R "$here/../../tests/fixtures/acme/." .
 rm -f "pmo/documents/Decision log.ar.md"
 sed -i.bak '/^languages:/,$d' pmo/config.yaml && rm -f pmo/config.yaml.bak
 cat >> pmo/config.yaml <<'EOT'

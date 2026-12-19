@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Copies the fake Acme project (examples/acme) into the working folder and adds a small fake spreadsheet,
+# Copies the fake Acme project (tests/fixtures/acme) into the working folder and adds a small fake spreadsheet,
 # pmo/inbox/task-list.csv, with Acme people only: a row that matches task T-002 (already tracked), two new tasks,
 # one row with an impossible date and a column (Cost centre) that no task field has.
 # Needs `claude plugin eval --scaffold`. Uses only the repo's fixture, no real data.
 set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-cp -R "$here/../../examples/acme/." .
+cp -R "$here/../../tests/fixtures/acme/." .
 echo "sam" > pmo/.me
 mkdir -p pmo/inbox
 cat > pmo/inbox/task-list.csv <<'EOT'

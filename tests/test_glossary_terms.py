@@ -1,4 +1,4 @@
-"""Tests for scripts/glossary_terms.py on a temp copy of examples/acme. Run: python3 -m unittest tests.test_glossary_terms"""
+"""Tests for scripts/glossary_terms.py on a temp copy of tests/fixtures/acme. Run: python3 -m unittest tests.test_glossary_terms"""
 import os
 import shutil
 import subprocess
@@ -31,7 +31,7 @@ class GlossaryTerms(unittest.TestCase):
         self.tmp = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.tmp)
         self.root = self.tmp / "acme"
-        shutil.copytree(REPO / "examples/acme", self.root)
+        shutil.copytree(REPO / "tests/fixtures/acme", self.root)
 
     def _write_doc(self, name: str, text: str) -> Path:
         p = self.root / "pmo/documents" / name

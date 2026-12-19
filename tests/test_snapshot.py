@@ -1,4 +1,4 @@
-"""Tests for scripts/snapshot.py and `where.py --delta` on a temp copy of examples/acme. Run from the repo root: python3 -m unittest tests.test_snapshot"""
+"""Tests for scripts/snapshot.py and `where.py --delta` on a temp copy of tests/fixtures/acme. Run from the repo root: python3 -m unittest tests.test_snapshot"""
 import json
 import shutil
 import subprocess
@@ -19,7 +19,7 @@ def run(tool, project, *args):
 class Snapshot(unittest.TestCase):
     def setUp(self):
         self.root = Path(tempfile.mkdtemp()) / "acme"
-        shutil.copytree(REPO / "examples/acme", self.root)
+        shutil.copytree(REPO / "tests/fixtures/acme", self.root)
         self.tasks = self.root / "pmo/registers/tasks.yaml"
 
     def tearDown(self):

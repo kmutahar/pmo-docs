@@ -8,7 +8,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 SCRIPTS = REPO / "skills/pmo-docs/scripts"
-ACME = REPO / "examples/acme"
+ACME = REPO / "tests/fixtures/acme"
 sys.path.insert(0, str(SCRIPTS))
 import render_views  # noqa: E402
 

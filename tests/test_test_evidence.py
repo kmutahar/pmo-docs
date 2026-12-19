@@ -1,4 +1,4 @@
-"""Tests for test evidence in the tasks view on a temp copy of examples/acme.
+"""Tests for test evidence in the tasks view on a temp copy of tests/fixtures/acme.
 Run from repo root: python3 -m unittest tests.test_test_evidence
 """
 import shutil
@@ -25,7 +25,7 @@ def run_render(project, *args):
 class TestEvidence(unittest.TestCase):
     def setUp(self):
         self.root = Path(tempfile.mkdtemp()) / "acme"
-        shutil.copytree(REPO / "examples/acme", self.root)
+        shutil.copytree(REPO / "tests/fixtures/acme", self.root)
         self.reg = self.root / "pmo/registers"
         self.views = self.root / "pmo/views"
         self.cfg_file = self.root / "pmo/config.yaml"

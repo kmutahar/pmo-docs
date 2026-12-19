@@ -1,4 +1,4 @@
-"""Tests for scripts/renumber.py on a temp copy of examples/acme. Run from the repo root: python3 -m unittest tests.test_renumber"""
+"""Tests for scripts/renumber.py on a temp copy of tests/fixtures/acme. Run from the repo root: python3 -m unittest tests.test_renumber"""
 import contextlib
 import io
 import re
@@ -21,7 +21,7 @@ class TestRenumber(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
         self.root = self.tmp / "acme"
-        shutil.copytree(REPO / "examples/acme", self.root)
+        shutil.copytree(REPO / "tests/fixtures/acme", self.root)
         self.reg = self.root / "pmo/registers"
         self.docs = self.root / "pmo/documents"
 

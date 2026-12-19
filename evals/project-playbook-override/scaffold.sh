@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Copies the fake Acme project (examples/acme) into the working folder and adds a project playbook,
+# Copies the fake Acme project (tests/fixtures/acme) into the working folder and adds a project playbook,
 # pmo/playbooks/overdue-report.md, that replaces the skill's playbook of the same name. It keeps the steps but
 # changes step 4 (exactly two next steps, each starting NEXT:, the first naming the manager) and step 5 (the
 # reply ends with the line "Escalation: Sam Example"). Sam Example is the manager in Acme's config.
 # Needs `claude plugin eval --scaffold`. Uses only the repo's fixture, no real data.
 set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-cp -R "$here/../../examples/acme/." .
+cp -R "$here/../../tests/fixtures/acme/." .
 mkdir -p pmo/playbooks
 cat > pmo/playbooks/overdue-report.md <<'EOT'
 ---

@@ -26,7 +26,7 @@ class Audit(unittest.TestCase):
     def setUp(self):
         self.d = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.d)
-        shutil.copytree(ROOT / "examples/acme", self.d / "p")
+        shutil.copytree(ROOT / "tests/fixtures/acme", self.d / "p")
         self.p = self.d / "p"
         self.docs = self.p / "pmo/documents"
 
@@ -691,7 +691,7 @@ class Translations(unittest.TestCase):
     def setUp(self):
         self.d = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.d)
-        shutil.copytree(ROOT / "examples/acme", self.d / "p")
+        shutil.copytree(ROOT / "tests/fixtures/acme", self.d / "p")
         self.p = self.d / "p"
         self.docs = self.p / "pmo/documents"
 

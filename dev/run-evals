@@ -35,13 +35,13 @@ tmpdir="${tmpdir%/}"
 [ -n "$tmpdir" ] || tmpdir="/"
 
 # The plugin root is skills/pmo-docs, but `claude plugin eval` needs evals/ inside the plugin and the cases copy
-# examples/acme, so the copy holds the skill folder plus evals/ and examples/acme.
+# tests/fixtures/acme, so the copy holds the skill folder plus evals/ and tests/fixtures/acme.
 plugin="$out/plugin"
-mkdir -p "$plugin/examples"
+mkdir -p "$plugin/tests/fixtures"
 cp -R "$repo/skills/pmo-docs/." "$plugin/"
 find "$plugin" -name __pycache__ -type d -prune -exec rm -rf {} +
 cp -R "$repo/evals" "$plugin/evals" && rm -rf "$plugin/evals/results"
-cp -R "$repo/examples/acme" "$plugin/examples/acme"
+cp -R "$repo/tests/fixtures/acme" "$plugin/tests/fixtures/acme"
 
 run_case() {
   local c="$1" dir="$out/cases/$1" start rc n=0 k line abort_reason failed

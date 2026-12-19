@@ -12,7 +12,7 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 REPO = Path(__file__).resolve().parents[1]
 SCRIPTS = REPO / "skills/pmo-docs/scripts"
-ACME = REPO / "examples/acme"
+ACME = REPO / "tests/fixtures/acme"
 FIXTURE_ZZ = REPO / "tests/fixtures/i18n/zz.yaml"
 sys.path.insert(0, str(SCRIPTS))
 import pmo_common as pc  # noqa: E402

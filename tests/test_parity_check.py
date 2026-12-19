@@ -1,4 +1,4 @@
-"""Tests for scripts/parity_check.py on a copy of examples/acme. Run from the repo root: python3 -m unittest discover tests"""
+"""Tests for scripts/parity_check.py on a copy of tests/fixtures/acme. Run from the repo root: python3 -m unittest discover tests"""
 import re
 import shutil
 import subprocess
@@ -27,7 +27,7 @@ def run(project, *args):
 class ParityCheck(unittest.TestCase):
     def setUp(self):
         self.root = Path(tempfile.mkdtemp())
-        shutil.copytree(REPO / "examples/acme", self.root / "acme")
+        shutil.copytree(REPO / "tests/fixtures/acme", self.root / "acme")
         self.proj = self.root / "acme"
         self.docs = self.proj / "pmo/documents"
         self.dec_log = self.docs / "Decision log.md"

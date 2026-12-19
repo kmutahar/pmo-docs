@@ -20,7 +20,7 @@ TEMPLATE = ROOT / "skills/pmo-docs/assets/templates/meeting-agenda.md"
 class MeetingAgenda(unittest.TestCase):
     def setUp(self):
         self.root = Path(tempfile.mkdtemp()) / "acme"
-        shutil.copytree(ROOT / "examples/acme", self.root)
+        shutil.copytree(ROOT / "tests/fixtures/acme", self.root)
         self.addCleanup(shutil.rmtree, self.root.parent)
 
     def test_config_block_is_internal_and_dated(self):

@@ -1,0 +1,2 @@
+benefits:
+  - {id: BEN-001, title: Less time spent writing weekly reports, kind: time, metric: hours per week, baseline: null, target: null, actual: null, owner: alice, review_date: 2026-09-30, status: planned, origin: stated}

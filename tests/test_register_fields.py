@@ -10,7 +10,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 SCRIPTS = REPO / "skills/pmo-docs/scripts"
 RENDER_VIEWS = REPO / "skills/pmo-docs/scripts/render_views.py"
-ACME = REPO / "examples/acme"
+ACME = REPO / "tests/fixtures/acme"
 sys.dont_write_bytecode = True  # importing the shipped scripts must leave no __pycache__
 sys.path.insert(0, str(REPO / "skills/pmo-docs/scripts"))
 sys.path.insert(0, str(REPO / "skills/pmo-docs/scripts/_vendor"))
@@ -85,7 +85,7 @@ class SubprojectTest(unittest.TestCase):
 class IntakeSourceField(unittest.TestCase):
     def setUp(self):
         self.root = Path(tempfile.mkdtemp()) / "acme"
-        shutil.copytree(REPO / "examples/acme", self.root)
+        shutil.copytree(REPO / "tests/fixtures/acme", self.root)
         self.reg = self.root / "pmo/registers"
 
     def tearDown(self):

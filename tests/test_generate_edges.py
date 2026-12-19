@@ -1,4 +1,4 @@
-"""Edge-case tests for scripts/generate.py (usage errors, periods, week start, helpers, odd registers) on a temp copy of examples/acme. Run from the repo root: python3 -m unittest tests.test_generate_edges"""
+"""Edge-case tests for scripts/generate.py (usage errors, periods, week start, helpers, odd registers) on a temp copy of tests/fixtures/acme. Run from the repo root: python3 -m unittest tests.test_generate_edges"""
 import contextlib
 import datetime
 import io
@@ -86,7 +86,7 @@ class Helpers(unittest.TestCase):
 class Cli(unittest.TestCase):
     def setUp(self):
         self.root = Path(tempfile.mkdtemp()) / "acme"
-        shutil.copytree(REPO / "examples/acme", self.root)
+        shutil.copytree(REPO / "tests/fixtures/acme", self.root)
         self.docs = self.root / "pmo/documents"
         self.cfg = self.root / "pmo/config.yaml"
 
@@ -315,7 +315,7 @@ class Odd(unittest.TestCase):
 
     def setUp(self):
         self.root = Path(tempfile.mkdtemp()) / "acme"
-        shutil.copytree(REPO / "examples/acme", self.root)
+        shutil.copytree(REPO / "tests/fixtures/acme", self.root)
         self.reg = self.root / "pmo/registers"
         for name in ("requirements", "tests", "questions"):  # they point at tasks or requirements, and tasks point back at tests
             self.put(name, "")

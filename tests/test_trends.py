@@ -25,7 +25,7 @@ class Trend(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
         self.root = self.tmp / "acme"
-        shutil.copytree(REPO / "examples/acme", self.root)
+        shutil.copytree(REPO / "tests/fixtures/acme", self.root)
         self.snaps = self.root / "pmo/snapshots"
         self.snaps.mkdir(parents=True, exist_ok=True)
 

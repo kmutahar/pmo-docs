@@ -1,4 +1,4 @@
-"""Tests for scripts/where.py on a temp copy of examples/acme. Run from the repo root: python3 -m unittest tests.test_where"""
+"""Tests for scripts/where.py on a temp copy of tests/fixtures/acme. Run from the repo root: python3 -m unittest tests.test_where"""
 import shutil
 import subprocess
 import sys
@@ -40,7 +40,7 @@ def make_per_subproject(root):
 class Where(unittest.TestCase):
     def setUp(self):
         self.root = Path(tempfile.mkdtemp()) / "acme"
-        shutil.copytree(REPO / "examples/acme", self.root)
+        shutil.copytree(REPO / "tests/fixtures/acme", self.root)
 
     def tearDown(self):
         shutil.rmtree(self.root.parent)
@@ -445,7 +445,7 @@ class Where(unittest.TestCase):
 class WhereTranslations(unittest.TestCase):
     def setUp(self):
         self.root = Path(tempfile.mkdtemp()) / "acme"
-        shutil.copytree(REPO / "examples/acme", self.root)
+        shutil.copytree(REPO / "tests/fixtures/acme", self.root)
 
     def tearDown(self):
         shutil.rmtree(self.root.parent)

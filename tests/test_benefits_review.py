@@ -1,4 +1,4 @@
-"""Tests for the benefits-review document type and generator on a temp copy of examples/acme. Run from the repo root: python3 -m unittest tests.test_benefits_review"""
+"""Tests for the benefits-review document type and generator on a temp copy of tests/fixtures/acme. Run from the repo root: python3 -m unittest tests.test_benefits_review"""
 import re
 import unittest
 

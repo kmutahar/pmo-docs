@@ -1,4 +1,4 @@
-"""Tests for the five management-plan generators in scripts/_gen_manage.py on a temp copy of examples/acme. Run from the repo root: python3 -m unittest tests.test_doc_gen_manage"""
+"""Tests for the five management-plan generators in scripts/_gen_manage.py on a temp copy of tests/fixtures/acme. Run from the repo root: python3 -m unittest tests.test_doc_gen_manage"""
 import re
 import shutil
 import subprocess
@@ -9,7 +9,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 SCRIPTS = REPO / "skills/pmo-docs/scripts"
-ACME = REPO / "examples/acme"
+ACME = REPO / "tests/fixtures/acme"
 MANAGE_TYPES = (
     "risk-management-plan",
     "schedule-management-plan",

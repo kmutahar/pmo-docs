@@ -1,4 +1,4 @@
-"""Tests for docs_audit.py --closing on a temp copy of examples/acme. Run from the repo root: python3 -m unittest tests.test_closing_check"""
+"""Tests for docs_audit.py --closing on a temp copy of tests/fixtures/acme. Run from the repo root: python3 -m unittest tests.test_closing_check"""
 import shutil
 import unittest
 

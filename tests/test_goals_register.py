@@ -43,7 +43,7 @@ def snapshot(root):
 
 class Defaults(unittest.TestCase):
     def test_register_is_goals_with_prefix_gl(self):
-        reg = pc.load_config(REPO / "examples/acme")["registers"]
+        reg = pc.load_config(REPO / "tests/fixtures/acme")["registers"]
         self.assertNotIn("priorities", reg)
         self.assertEqual((reg["goals"]["file"], reg["goals"]["view"], reg["goals"]["prefix"]), ("goals.yaml", "goals.md", "GL"))
         self.assertIn("objectives", reg["goals"]["fields"])
@@ -189,7 +189,7 @@ class TaskGoal(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
         self.root = self.tmp / "acme"
-        shutil.copytree(REPO / "examples/acme", self.root)
+        shutil.copytree(REPO / "tests/fixtures/acme", self.root)
 
     def tearDown(self):
         shutil.rmtree(self.tmp, ignore_errors=True)

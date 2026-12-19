@@ -1,4 +1,4 @@
-"""Tests for the close document generators on a temp copy of examples/acme. Run from the repo root: python3 -m unittest tests.test_doc_gen_close"""
+"""Tests for the close document generators on a temp copy of tests/fixtures/acme. Run from the repo root: python3 -m unittest tests.test_doc_gen_close"""
 import unittest
 
 from tests.helpers import AcmeCase, REPO, fill_prose, fill_prose_none, filled, set_draft_lang, tool

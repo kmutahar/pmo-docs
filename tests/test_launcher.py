@@ -131,7 +131,7 @@ class Launcher(unittest.TestCase):
 
     def test_acme_render_views_exits_like_script(self):
         acme = self.tmp / "acme"
-        shutil.copytree(REPO / "examples/acme", acme)
+        shutil.copytree(REPO / "tests/fixtures/acme", acme)
         launcher = acme / "pmo/bin/pmo"
         launcher.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(LAUNCHER_STARTER, launcher)
@@ -233,7 +233,7 @@ class Launcher(unittest.TestCase):
         skill_copy = self.tmp / "skill"
         shutil.copytree(REPO / "skills/pmo-docs", skill_copy, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
         acme = self.tmp / "acme"
-        shutil.copytree(REPO / "examples/acme", acme)
+        shutil.copytree(REPO / "tests/fixtures/acme", acme)
         launcher = acme / "pmo/bin/pmo"
         launcher.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(LAUNCHER_STARTER, launcher)

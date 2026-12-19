@@ -1,4 +1,4 @@
-"""Tests for scripts/generate.py on a temp copy of examples/acme. Run from the repo root: python3 -m unittest tests.test_generate"""
+"""Tests for scripts/generate.py on a temp copy of tests/fixtures/acme. Run from the repo root: python3 -m unittest tests.test_generate"""
 import re
 import shutil
 import subprocess
@@ -25,7 +25,7 @@ def tool(name, project, *args):
 class TestGenerate(unittest.TestCase):
     def setUp(self):
         self.root = Path(tempfile.mkdtemp()) / "acme"
-        shutil.copytree(REPO / "examples/acme", self.root)
+        shutil.copytree(REPO / "tests/fixtures/acme", self.root)
 
     def tearDown(self):
         shutil.rmtree(self.root.parent)

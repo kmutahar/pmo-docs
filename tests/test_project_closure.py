@@ -1,4 +1,4 @@
-"""Tests for the project-closure document type on a temp copy of examples/acme. Run from the repo root: python3 -m unittest tests.test_project_closure"""
+"""Tests for the project-closure document type on a temp copy of tests/fixtures/acme. Run from the repo root: python3 -m unittest tests.test_project_closure"""
 import re
 import shutil
 import subprocess
@@ -24,7 +24,7 @@ def run(script, root, *args):
 class ProjectClosure(unittest.TestCase):
     def setUp(self):
         self.root = Path(tempfile.mkdtemp()) / "acme"
-        shutil.copytree(REPO / "examples/acme", self.root)
+        shutil.copytree(REPO / "tests/fixtures/acme", self.root)
         self.addCleanup(shutil.rmtree, self.root.parent, ignore_errors=True)
 
     def doc(self, text):

@@ -1,4 +1,4 @@
-"""Tests for the budget-report document type and generator on a temp copy of examples/acme. Run from the repo root: python3 -m unittest tests.test_budget_report"""
+"""Tests for the budget-report document type and generator on a temp copy of tests/fixtures/acme. Run from the repo root: python3 -m unittest tests.test_budget_report"""
 import re
 import unittest
 

@@ -1,4 +1,4 @@
-"""Tests for scripts/export.py --xlsx, checked structurally (no spreadsheet program), on a temp copy of examples/acme. Run from the repo root: python3 -m unittest tests.test_export_xlsx"""
+"""Tests for scripts/export.py --xlsx, checked structurally (no spreadsheet program), on a temp copy of tests/fixtures/acme. Run from the repo root: python3 -m unittest tests.test_export_xlsx"""
 import re
 import shutil
 import subprocess
@@ -25,7 +25,7 @@ class ExportXlsx(unittest.TestCase):
         d = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, d)
         self.root = d / "acme"
-        shutil.copytree(REPO / "examples/acme", self.root)
+        shutil.copytree(REPO / "tests/fixtures/acme", self.root)
         self.regs = self.root / "pmo/registers"
         self.book = self.root / "pmo/exports/workbook.xlsx"
 

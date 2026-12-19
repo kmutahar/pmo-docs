@@ -20,7 +20,7 @@ class Overdue(unittest.TestCase):
     def setUp(self):
         self.d = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.d)
-        shutil.copytree(ROOT / "examples/acme", self.d / "p")
+        shutil.copytree(ROOT / "tests/fixtures/acme", self.d / "p")
         self.p = self.d / "p"
 
     def run_tool(self, *args):
@@ -71,7 +71,7 @@ class Overdue(unittest.TestCase):
     def test_past_limit_leaves_out_a_missing_or_bad_raised_date(self):
         path = self.p / "pmo/registers/risks.yaml"
         for value in ("null", "soon"):
-            text = (ROOT / "examples/acme/pmo/registers/risks.yaml").read_text(encoding="utf-8")
+            text = (ROOT / "tests/fixtures/acme/pmo/registers/risks.yaml").read_text(encoding="utf-8")
             path.write_text(text.replace("raised: 2026-02-10, closed: null", f"raised: {value}, closed: null"), encoding="utf-8")
             self.assertNotIn("R-001", self.past_limit_section(0))
 

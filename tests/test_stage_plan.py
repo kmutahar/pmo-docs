@@ -1,4 +1,4 @@
-"""Tests for the stage-plan generator and template on a temp copy of examples/acme. Run from the repo root: python3 -m unittest tests.test_stage_plan"""
+"""Tests for the stage-plan generator and template on a temp copy of tests/fixtures/acme. Run from the repo root: python3 -m unittest tests.test_stage_plan"""
 import os
 import re
 import shutil
@@ -38,7 +38,7 @@ def section_body(doc, heading):
 class TestStagePlan(unittest.TestCase):
     def setUp(self):
         self.root = Path(tempfile.mkdtemp()) / "acme"
-        shutil.copytree(REPO / "examples/acme", self.root)
+        shutil.copytree(REPO / "tests/fixtures/acme", self.root)
         self.reg = self.root / "pmo/registers"
 
     def tearDown(self):

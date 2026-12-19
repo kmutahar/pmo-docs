@@ -1,4 +1,4 @@
-"""Tests for the lessons-learned document type and generator on a temp copy of examples/acme. Run from the repo root: python3 -m unittest tests.test_lessons_learned"""
+"""Tests for the lessons-learned document type and generator on a temp copy of tests/fixtures/acme. Run from the repo root: python3 -m unittest tests.test_lessons_learned"""
 import os
 import re
 import shutil
@@ -40,7 +40,7 @@ def fill_agent_sections(text):
 class LessonsLearned(unittest.TestCase):
     def setUp(self):
         self.root = Path(tempfile.mkdtemp()) / "acme"
-        shutil.copytree(REPO / "examples/acme", self.root)
+        shutil.copytree(REPO / "tests/fixtures/acme", self.root)
         self.addCleanup(shutil.rmtree, self.root.parent, ignore_errors=True)
 
     def test_template_headings_in_order_and_last_is_open_questions(self):

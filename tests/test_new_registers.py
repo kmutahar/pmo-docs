@@ -1,4 +1,4 @@
-"""Tests for the requirements, tests, environments, permissions, facts, lessons, benefits, stakeholders and raci registers on a temp copy of examples/acme.
+"""Tests for the requirements, tests, environments, permissions, facts, lessons, benefits, stakeholders and raci registers on a temp copy of tests/fixtures/acme.
 Run from repo root: python3 -m unittest tests.test_new_registers
 """
 import shutil
@@ -31,7 +31,7 @@ def run_setup(project, *args):
 class NewRegisters(unittest.TestCase):
     def setUp(self):
         self.root = Path(tempfile.mkdtemp()) / "acme"
-        shutil.copytree(REPO / "examples/acme", self.root)
+        shutil.copytree(REPO / "tests/fixtures/acme", self.root)
         self.reg = self.root / "pmo/registers"
         self.views = self.root / "pmo/views"
         self.cfg_file = self.root / "pmo/config.yaml"

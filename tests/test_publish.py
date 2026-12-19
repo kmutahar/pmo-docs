@@ -1,4 +1,4 @@
-"""Tests for scripts/publish.py on a temp copy of examples/acme. Run from the repo root: python3 -m unittest discover tests"""
+"""Tests for scripts/publish.py on a temp copy of tests/fixtures/acme. Run from the repo root: python3 -m unittest discover tests"""
 import os
 import shutil
 import subprocess
@@ -22,7 +22,7 @@ TOOL = SCRIPTS / "publish.py"
 
 def finished_text(h: str) -> str:
     import re
-    raw = (REPO / "examples/acme/pmo/documents/Decision log.md").read_text(encoding="utf-8")
+    raw = (REPO / "tests/fixtures/acme/pmo/documents/Decision log.md").read_text(encoding="utf-8")
     return re.sub(r'decisions:\s*\S+', f'decisions: "{h}"', raw, count=1)
 
 
@@ -36,7 +36,7 @@ class Publish(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
         self.root = self.tmp / "acme"
-        shutil.copytree(REPO / "examples/acme", self.root)
+        shutil.copytree(REPO / "tests/fixtures/acme", self.root)
         self.docs = self.root / "pmo/documents"
         # the user's git config (gpgsign, hook templates) must not reach the test repos
         env = mock.patch.dict(os.environ, {"GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1"})

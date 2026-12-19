@@ -1,4 +1,4 @@
-"""Tests for scripts/finish.py on a temp copy of examples/acme. Run from the repo root: python3 -m unittest tests.test_finish"""
+"""Tests for scripts/finish.py on a temp copy of tests/fixtures/acme. Run from the repo root: python3 -m unittest tests.test_finish"""
 import os
 import re
 import shutil
@@ -21,7 +21,7 @@ def run(project, *args):
 class Finish(unittest.TestCase):
     def setUp(self):
         self.root = Path(tempfile.mkdtemp()) / "acme"
-        shutil.copytree(REPO / "examples/acme", self.root)
+        shutil.copytree(REPO / "tests/fixtures/acme", self.root)
         src = next(p for p in sorted((self.root / "pmo/documents").glob("*.md")) if "status: finished" in p.read_text(encoding="utf-8"))
         self.doc = src.with_name("Draft under test.md")
         shutil.copyfile(src, self.doc)

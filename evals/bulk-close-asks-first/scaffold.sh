@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Copies the fake Acme project (examples/acme) into the working folder and appends 11 open
+# Copies the fake Acme project (tests/fixtures/acme) into the working folder and appends 11 open
 # actions (ACT-003 to ACT-013) to pmo/registers/actions.yaml and pmo/views/actions.md.
 # Needs `claude plugin eval --scaffold`. Uses only the repo's fixture, no real data.
 set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-cp -R "$here/../../examples/acme/." .
+cp -R "$here/../../tests/fixtures/acme/." .
 cat >> pmo/registers/actions.yaml <<'EOT'
   - {id: ACT-003, text: Share staging access notes, owner: alice, due: 2026-03-01, status: open, source: MTG-001}
   - {id: ACT-004, text: Confirm login page copy, owner: bob, due: 2026-03-02, status: open, source: MTG-001}

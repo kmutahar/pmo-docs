@@ -10,7 +10,7 @@ A project-office and documentation workflow packaged as an Agent Skill (`skills/
 - `SKILL.md` uses only open Agent Skills fields (`name`, `description`, `license`, `compatibility`, `metadata`, `allowed-tools`; limits and name rules in `dev/maintaining.md`, Naming rules). Command skills under `skills/pmo-docs/skills/` are Claude Code only and may use `disable-model-invocation`.
 - Behaviour rules live only in `skills/pmo-docs/SKILL.md`. Other files link to it.
 - Dependencies: PyYAML only, vendored in `skills/pmo-docs/scripts/_vendor/` (pure Python, `safe_load` only), so users install nothing. No new dependency without asking.
-- Tests live in `tests/` and run on a temp copy of `examples/acme`: no network, no real data, nothing written outside a temp folder. CI runs them on every pull request and every push to `dev` or `main`.
+- Tests live in `tests/` and run on a temp copy of `tests/fixtures/acme` (the frozen test/eval copy; new example-project tests may read `examples/acme`): no network, no real data, nothing written outside a temp folder. CI runs them on every pull request and every push to `dev` or `main`.
 - Python 3.10+, Linux and macOS (Windows through WSL): stdlib plus vendored PyYAML. Every script stops with a clear message below 3.10, answers `--help`, and reads/writes UTF-8.
 - When a term changes, update `GLOSSARY.md` in the same change.
 
@@ -29,7 +29,8 @@ A project-office and documentation workflow packaged as an Agent Skill (`skills/
 
 ## Layout
 - `skills/pmo-docs/` — the only folder that ships (`.claude-plugin/` installs only this folder; its plugin manifest is `skills/pmo-docs/.claude-plugin/`).
-- `examples/acme/` — the fake project used by tests, evals and `docs/tutorials/walkthrough.md`.
+- `examples/acme/` — the fake project used by `docs/tutorials/walkthrough.md` and the website.
+- `tests/fixtures/acme/` — the frozen copy of `examples/acme` used by existing tests and evals.
 - `PRIVACY.md` and `TERMS.md` — linked from `plugin.json`; update when the skill reads or writes something new.
 - `dev/`, `tests/`, `docs/`, `evals/` — maintainer tools, tests, guides and evals (not shipped).
 - `.trail/`, `tmp/`, `.logs/` and `claude-tests/` — local and untracked (`.gitignore`). `.logs/` holds check and eval output (`dev/maintaining.md`); `claude-tests/` holds an agent's scratch checks (the test suite is `tests/`).

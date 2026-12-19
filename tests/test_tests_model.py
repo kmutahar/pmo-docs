@@ -12,7 +12,7 @@ sys.path.insert(0, str(ROOT / "skills" / "pmo-docs" / "scripts" / "_vendor"))
 import pmo_common as pc  # noqa: E402
 import render_views as rv  # noqa: E402
 
-ACME = ROOT / "examples" / "acme"
+ACME = ROOT / "tests" / "fixtures" / "acme"
 
 
 class TestsModelTest(unittest.TestCase):

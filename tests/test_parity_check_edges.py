@@ -1,4 +1,4 @@
-"""Edge-case tests for scripts/parity_check.py (helpers, odd files, usage and paths) on a copy of examples/acme. Run from the repo root: python3 -m unittest tests.test_parity_check_edges"""
+"""Edge-case tests for scripts/parity_check.py (helpers, odd files, usage and paths) on a copy of tests/fixtures/acme. Run from the repo root: python3 -m unittest tests.test_parity_check_edges"""
 import contextlib
 import io
 import os
@@ -191,7 +191,7 @@ class Compare(unittest.TestCase):
 class Files(unittest.TestCase):
     def setUp(self):
         self.root = Path(tempfile.mkdtemp())
-        shutil.copytree(REPO / "examples/acme", self.root / "acme")
+        shutil.copytree(REPO / "tests/fixtures/acme", self.root / "acme")
         self.proj = self.root / "acme"
         self.docs = self.proj / "pmo/documents"
         self.orig = (self.docs / "Decision log.md").read_text(encoding="utf-8")

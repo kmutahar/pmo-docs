@@ -1,4 +1,4 @@
-"""Tests for scripts/query.py on a temp copy of examples/acme. Run from the repo root: python3 -m unittest tests.test_query"""
+"""Tests for scripts/query.py on a temp copy of tests/fixtures/acme. Run from the repo root: python3 -m unittest tests.test_query"""
 import hashlib
 import shutil
 import subprocess
@@ -22,7 +22,7 @@ class Query(unittest.TestCase):
         self.tmp = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.tmp)
         self.d = self.tmp / "acme"
-        shutil.copytree(ROOT / "examples/acme", self.d)
+        shutil.copytree(ROOT / "tests/fixtures/acme", self.d)
 
     def run_q(self, *args, code=0):
         p = subprocess.run([sys.executable, str(SCRIPT), "--project", str(self.d), *args], capture_output=True, text=True, encoding="utf-8")

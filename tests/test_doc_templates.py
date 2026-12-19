@@ -1,4 +1,4 @@
-"""Tests for template-only document types on a temp copy of examples/acme. Run from the repo root: python3 -m unittest tests.test_doc_templates"""
+"""Tests for template-only document types on a temp copy of tests/fixtures/acme. Run from the repo root: python3 -m unittest tests.test_doc_templates"""
 import re
 import unittest
 

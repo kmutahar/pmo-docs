@@ -1,4 +1,4 @@
-"""Tests for scripts/portfolio.py on temp copies of examples/acme. Run from the repo root: python3 -m unittest tests.test_portfolio"""
+"""Tests for scripts/portfolio.py on temp copies of tests/fixtures/acme. Run from the repo root: python3 -m unittest tests.test_portfolio"""
 import datetime
 import hashlib
 import shutil
@@ -33,8 +33,8 @@ class Portfolio(unittest.TestCase):
         self.tmp = Path(tempfile.mkdtemp())
         self.alpha = self.tmp / "alpha"
         self.beta = self.tmp / "beta"
-        shutil.copytree(REPO / "examples/acme", self.alpha)
-        shutil.copytree(REPO / "examples/acme", self.beta)
+        shutil.copytree(REPO / "tests/fixtures/acme", self.alpha)
+        shutil.copytree(REPO / "tests/fixtures/acme", self.beta)
 
         # Put beta in a distinct state: closing stage, red RAG (overdue top-priority task),
         # 2 open high/critical risks (plus 1 open low risk not counted), M-001 closed so M-002 is next,

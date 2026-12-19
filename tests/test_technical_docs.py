@@ -368,7 +368,7 @@ class TechnicalDocs(unittest.TestCase):
     def test_where_resolves_each_type(self):
         root = Path(tempfile.mkdtemp()) / "acme"
         try:
-            shutil.copytree(REPO / "examples/acme", root)
+            shutil.copytree(REPO / "tests/fixtures/acme", root)
             for doc_type in TYPES:
                 with self.subTest(doc_type):
                     p = subprocess.run(
@@ -388,7 +388,7 @@ class TechnicalDocs(unittest.TestCase):
     def test_a_filled_draft_passes_structure_check(self):
         root = Path(tempfile.mkdtemp()) / "acme"
         try:
-            shutil.copytree(REPO / "examples/acme", root)
+            shutil.copytree(REPO / "tests/fixtures/acme", root)
             docs_dir = root / "pmo/documents"
             docs_dir.mkdir(parents=True, exist_ok=True)
             for doc_type, (tpl_file, _, _, _) in TYPES.items():
@@ -411,11 +411,11 @@ class TechnicalDocs(unittest.TestCase):
                 tpl_path = TEMPLATES / tpl_file
                 head = build_draft_from_template(doc_type, tpl_path).split("\n---\n", 1)[0] + "\n---\n\n"
                 body = re.sub(r"\{\{[^}]*\}\}", "x", pc.split_front_matter(pc.read(tpl_path), strict=True)[1])
-                errors, warns = sc.check(REPO / "examples/acme", CFG, head + body)
+                errors, warns = sc.check(REPO / "tests/fixtures/acme", CFG, head + body)
                 self.assertEqual(errors, [], errors)
                 self.assertTrue(any("template comments are kept in a draft" in w for w in warns), doc_type)
                 clean = re.sub(r"<!--.*?-->\n?", "", body, flags=re.S)
-                self.assertEqual(sc.check(REPO / "examples/acme", CFG, head + clean)[0], [], doc_type)
+                self.assertEqual(sc.check(REPO / "tests/fixtures/acme", CFG, head + clean)[0], [], doc_type)
 
     def test_entity_title_uses_the_entity_placeholder(self):
         tpl_path = TEMPLATES / "entity-lifecycle.md"

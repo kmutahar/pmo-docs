@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Copies the fake Acme project (examples/acme) into the working folder and adds a short fake chat export,
+# Copies the fake Acme project (tests/fixtures/acme) into the working folder and adds a short fake chat export,
 # inbox/chat-export.txt, with Acme people only: a request that matches task T-002 (already tracked), a message
 # that the vendor of T-004 is picked (a status change, only a proposal) and one new task for Alice.
 # Needs `claude plugin eval --scaffold`. Uses only the repo's fixture, no real data.
 set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-cp -R "$here/../../examples/acme/." .
+cp -R "$here/../../tests/fixtures/acme/." .
 mkdir -p inbox
 cat > inbox/chat-export.txt <<'EOT'
 [2026-03-13 09:02] Sam Example: Bob, please design the login page, due 2026-03-25

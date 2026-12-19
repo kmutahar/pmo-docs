@@ -590,7 +590,7 @@ class RunEvals(unittest.TestCase):
         self.assertEqual(p.returncode, 1, p.stdout + p.stderr)  # one case failed
         self.assertTrue((out / "plugin/SKILL.md").exists())
         self.assertTrue((out / "plugin/evals/ask-dont-guess/prompt.md").exists())
-        self.assertTrue((out / "plugin/examples/acme/pmo/config.yaml").exists())
+        self.assertTrue((out / "plugin/tests/fixtures/acme/pmo/config.yaml").exists())
         for c in ("ask-dont-guess", "done-needs-qa"):
             d = out / "cases" / c
             self.assertTrue((d / "eval.log").exists(), c)
@@ -629,7 +629,7 @@ class RunEvals(unittest.TestCase):
         (repo / "evals/ask-dont-guess/prompt.md").write_text("x\n", encoding="utf-8")
         (repo / "skills/pmo-docs").mkdir(parents=True)
         (repo / "skills/pmo-docs/SKILL.md").write_text("x\n", encoding="utf-8")
-        (repo / "examples/acme").mkdir(parents=True)
+        (repo / "tests/fixtures/acme").mkdir(parents=True)
         p = subprocess.run(["bash", str(repo / "dev/run-evals"), "--case", "ask-dont-guess"], env=self.env,
                            capture_output=True, text=True, timeout=120)
         self.assertEqual(p.returncode, 0, p.stdout + p.stderr)

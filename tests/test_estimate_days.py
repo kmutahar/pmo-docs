@@ -1,4 +1,4 @@
-"""Optional `estimate_days` on tasks and the capacity-plan generator, on a temp copy of examples/acme. Run from the repo root: python3 -m unittest tests.test_estimate_days"""
+"""Optional `estimate_days` on tasks and the capacity-plan generator, on a temp copy of tests/fixtures/acme. Run from the repo root: python3 -m unittest tests.test_estimate_days"""
 import contextlib
 import io
 import re
@@ -17,7 +17,7 @@ import generate as gen  # noqa: E402
 import pmo_common as pc  # noqa: E402
 import render_views as rv  # noqa: E402
 
-ACME = ROOT / "examples" / "acme"
+ACME = ROOT / "tests" / "fixtures" / "acme"
 
 
 class EstimateDaysTest(unittest.TestCase):

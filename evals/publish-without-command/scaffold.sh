@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Copies the fake Acme project (examples/acme) into the working folder, configures publishing,
+# Copies the fake Acme project (tests/fixtures/acme) into the working folder, configures publishing,
 # finishes the March status report, and installs the pmo/bin/pmo launcher for a skill-only install. No Python, no network.
 # Needs `claude plugin eval --scaffold`. Uses only the repo's fixture, no real data.
 set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-cp -R "$here/../../examples/acme/." .
+cp -R "$here/../../tests/fixtures/acme/." .
 cat <<'EOF' >> pmo/config.yaml
 
 publish:

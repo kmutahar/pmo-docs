@@ -30,7 +30,7 @@ class Setup(unittest.TestCase):
         shutil.rmtree(self.root.parent)
 
     def test_setup_check_reports_old_quoting_until_requoted(self):
-        shutil.copytree(REPO / "examples/acme", self.root / "acme")
+        shutil.copytree(REPO / "tests/fixtures/acme", self.root / "acme")
         acme = self.root / "acme"
         out = tool("setup.py", acme)[1]
         self.assertIn("use old quoting: run register.py requote", out)
@@ -580,7 +580,7 @@ class Update(unittest.TestCase):
 
     def test_skill_version_text_or_null_passes_config_errors(self):
         import render_views
-        cfg = pc.load_config(REPO / "examples/acme")
+        cfg = pc.load_config(REPO / "tests/fixtures/acme")
         for value, ok in (("1.3.0", True), (None, True), (3, False), (["1"], False)):
             with self.subTest(value=value):
                 bad = [e for e in render_views.config_errors({**cfg, "skill_version": value}) if "skill_version" in e]
@@ -659,7 +659,7 @@ class Update(unittest.TestCase):
         self.assertNotIn("skill_version", self.cfg.read_text(encoding="utf-8"))
 
     def test_render_lists_old_quoting_as_pending(self):
-        shutil.copytree(REPO / "examples/acme", self.root, dirs_exist_ok=True)  # Acme's registers use the old quoting
+        shutil.copytree(REPO / "tests/fixtures/acme", self.root, dirs_exist_ok=True)  # Acme's registers use the old quoting
         self.cfg.write_text(self.cfg.read_text(encoding="utf-8").replace(f'skill_version: "{self.version}"\n', ""), encoding="utf-8")
         tool("setup.py", self.root, "--launcher")
         code, out, err = tool("render_views.py", self.root)

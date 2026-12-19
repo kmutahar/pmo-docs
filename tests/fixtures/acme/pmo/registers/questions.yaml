@@ -1,0 +1,4 @@
+questions:
+  - {id: Q-001, text: "Is a two second load time for the home page enough?", topic: Speed, owner: sam, raised: 2026-03-09, status: open, origin: stated}
+  - {id: Q-002, text: "Can the portal be hosted on the shared cloud account?", topic: Hosting, owner: sam, raised: 2026-03-09, sent_on: 2026-03-10, status: sent, origin: stated}
+  - {id: Q-003, text: "Should users sign in with email and password?", topic: Sign-in, owner: sam, raised: 2026-02-10, sent_on: 2026-02-11, answered_on: 2026-02-16, answer: Yes. Email and password are enough for the first release, updates: [REQ-001], status: answered, origin: stated}

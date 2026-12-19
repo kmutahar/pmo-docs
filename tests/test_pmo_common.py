@@ -299,7 +299,7 @@ class Helpers(unittest.TestCase):
         self.assertEqual(pc.person([], names), "not set")
 
     def test_rag(self):
-        acme = Path(__file__).resolve().parents[1] / "examples/acme"
+        acme = Path(__file__).resolve().parents[1] / "tests/fixtures/acme"
         cfg = pc.load_config(acme)
         tasks = pc.load_register(acme, cfg, "tasks")
         milestones = pc.load_register(acme, cfg, "milestones")
@@ -324,7 +324,7 @@ class Helpers(unittest.TestCase):
         self.assertIn("all entries on track", reason)
 
     def test_rag_with_empty_priority_order_has_no_top_priority(self):
-        acme = Path(__file__).resolve().parents[1] / "examples/acme"
+        acme = Path(__file__).resolve().parents[1] / "tests/fixtures/acme"
         cfg = pc.load_config(acme)
         cfg["vocab"]["priority_order"] = []
         val, _ = pc.rag(cfg, datetime.date(2026, 3, 15), [{"id": "T-009", "status": "in-progress", "due": "2026-03-01"}])
@@ -420,7 +420,7 @@ class Helpers(unittest.TestCase):
             pc.split_front_matter("---\n- a\n---\n", strict=True)
 
     def test_rag_rules_each_fire_with_their_reason(self):
-        cfg = pc.load_config(Path(__file__).resolve().parents[1] / "examples/acme")
+        cfg = pc.load_config(Path(__file__).resolve().parents[1] / "tests/fixtures/acme")
         top = cfg["vocab"]["priority_order"][0]
         d = datetime.date(2026, 3, 15)
         t = lambda i, **kw: {"id": i, "priority": "low", "status": "todo", **kw}  # noqa: E731
@@ -447,7 +447,7 @@ class Helpers(unittest.TestCase):
         self.assertEqual(pc.rag(cfg, d, [t("T-001", due="2026-03-14")])[0], "amber")
 
     def test_rag_issue_severity_and_risk_impact_rules(self):
-        cfg = pc.load_config(Path(__file__).resolve().parents[1] / "examples/acme")
+        cfg = pc.load_config(Path(__file__).resolve().parents[1] / "tests/fixtures/acme")
         d = datetime.date(2026, 3, 15)
         sev = cfg["vocab"]["issue_severity"]
         impact = cfg["vocab"]["risk_level"][-1]
@@ -462,7 +462,7 @@ class Helpers(unittest.TestCase):
         self.assertEqual(pc.rag(cfg, d, [], risks=[{"id": "R-001", "status": closed_risk, "impact": impact}])[0], "green")
 
     def test_rag_milestone_due_within_seven_days_boundaries(self):
-        cfg = pc.load_config(Path(__file__).resolve().parents[1] / "examples/acme")
+        cfg = pc.load_config(Path(__file__).resolve().parents[1] / "tests/fixtures/acme")
         d = datetime.date(2026, 3, 15)
         for due, want in (("2026-03-15", "amber"), ("2026-03-22", "amber"), ("2026-03-23", "green"), ("2026-03-14", "red")):
             with self.subTest(due=due):
@@ -485,7 +485,7 @@ class Helpers(unittest.TestCase):
         self.assertEqual(pc.rag({**base, "vocab": {**base["vocab"], "rag": ["G", "A", "R"]}}, d, [])[0], "G")
 
     def test_rag_configurable_thresholds(self):
-        cfg = pc.load_config(Path(__file__).resolve().parents[1] / "examples/acme")
+        cfg = pc.load_config(Path(__file__).resolve().parents[1] / "tests/fixtures/acme")
         d = datetime.date(2026, 3, 15)
         t = lambda i, **kw: {"id": i, "priority": "low", "status": "not-started", **kw}  # noqa: E731
         late = [t(f"T-{n:03d}", due="2026-03-01") for n in range(1, 5)]
@@ -540,7 +540,7 @@ class Helpers(unittest.TestCase):
 
     def test_config_errors_reports_week_start(self):
         import render_views
-        cfg = pc.load_config(Path(__file__).resolve().parents[1] / "examples/acme")
+        cfg = pc.load_config(Path(__file__).resolve().parents[1] / "tests/fixtures/acme")
         cfg["project"]["week_start"] = "someday"
         errs = render_views.config_errors(cfg)
         self.assertTrue(any("week_start" in e and "someday" in e for e in errs))
@@ -647,7 +647,7 @@ class Helpers(unittest.TestCase):
 
 class Languages(unittest.TestCase):
     def test_missing_block_is_english_only(self):
-        acme_dir = Path(__file__).resolve().parents[1] / "examples/acme"
+        acme_dir = Path(__file__).resolve().parents[1] / "tests/fixtures/acme"
         acme = pc.load_config(acme_dir)
         with tempfile.TemporaryDirectory() as td:
             shutil.copytree(acme_dir, Path(td) / "p")
@@ -663,7 +663,7 @@ class Languages(unittest.TestCase):
         self.assertEqual(acme_info["info"]["ar"]["dir"], "rtl")
 
     def test_project_block_merges(self):
-        base = pc.load_config(Path(__file__).resolve().parents[1] / "examples/acme")
+        base = pc.load_config(Path(__file__).resolve().parents[1] / "tests/fixtures/acme")
         merged = pc.merge(base, {
             "languages": {
                 "translations": ["xx"],
@@ -674,7 +674,7 @@ class Languages(unittest.TestCase):
         self.assertEqual(info["info"]["xx"]["dir"], "rtl")
 
     def test_type_translations_and_flag(self):
-        base = pc.load_config(Path(__file__).resolve().parents[1] / "examples/acme")
+        base = pc.load_config(Path(__file__).resolve().parents[1] / "tests/fixtures/acme")
         merged = pc.merge(base, {
             "languages": {
                 "translations": ["xx"],
@@ -735,7 +735,7 @@ class Languages(unittest.TestCase):
         self.assertNotEqual(h1, pc.body_hash(different))
 
     def test_glossary_path(self):
-        base = pc.load_config(Path(__file__).resolve().parents[1] / "examples/acme")
+        base = pc.load_config(Path(__file__).resolve().parents[1] / "tests/fixtures/acme")
         cfg = pc.merge(base, {
             "languages": {
                 "xx": {"glossary": "pmo/data/glossary-xx.md"}
@@ -827,7 +827,7 @@ class EveryTool(unittest.TestCase):
     def test_as_of_rejects_compact_and_week_dates(self):
         d = Path(tempfile.mkdtemp()) / "acme"
         self.addCleanup(shutil.rmtree, d.parent)
-        shutil.copytree(Path(__file__).resolve().parents[1] / "examples/acme", d)
+        shutil.copytree(Path(__file__).resolve().parents[1] / "tests/fixtures/acme", d)
         cases = (
             ("overdue.py", ()),
             ("docs_audit.py", ()),
@@ -846,7 +846,7 @@ class EveryTool(unittest.TestCase):
     def test_null_register_file_exits_2_in_every_script_that_loads_config(self):
         d = Path(tempfile.mkdtemp()) / "acme"
         self.addCleanup(shutil.rmtree, d.parent)
-        shutil.copytree(Path(__file__).resolve().parents[1] / "examples/acme", d)
+        shutil.copytree(Path(__file__).resolve().parents[1] / "tests/fixtures/acme", d)
         cfg_file = d / "pmo/config.yaml"
         cfg_file.write_text(cfg_file.read_text(encoding="utf-8") + "\nregisters: {tasks: {file: null}}\n", encoding="utf-8")
         cases = (
@@ -875,7 +875,7 @@ class ConfigGuards(unittest.TestCase):
         self.tmp = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.tmp)
         self.root = self.tmp / "acme"
-        shutil.copytree(Path(__file__).resolve().parents[1] / "examples/acme", self.root)
+        shutil.copytree(Path(__file__).resolve().parents[1] / "tests/fixtures/acme", self.root)
         self.cfg_file = self.root / "pmo/config.yaml"
 
     def cfg_run(self, text, append=True):
@@ -980,7 +980,7 @@ class ConfigGuards(unittest.TestCase):
             ("subprojects: {api: {repo: '../outside'}}\n", "subprojects.api.repo", True),
             ("subprojects: {api: {repo: '/abs/path'}}\n", "subprojects.api.repo", True),
         ]
-        acme_text = (Path(__file__).resolve().parents[1] / "examples/acme/pmo/config.yaml").read_text(encoding="utf-8")
+        acme_text = (Path(__file__).resolve().parents[1] / "tests/fixtures/acme/pmo/config.yaml").read_text(encoding="utf-8")
         for text, key, is_type_error in cases:
             with self.subTest(snippet=text.strip()):
                 base = re.sub(r"^project:\n(?:[ \t].*\n)*", "", acme_text, flags=re.M) if text.startswith("project:") else acme_text
@@ -992,7 +992,7 @@ class ConfigGuards(unittest.TestCase):
                     self.assertIn("ERROR config:", stderr)
 
     def test_doc_type_name_outside_project_is_refused(self):
-        acme_text = (Path(__file__).resolve().parents[1] / "examples/acme/pmo/config.yaml").read_text(encoding="utf-8")
+        acme_text = (Path(__file__).resolve().parents[1] / "tests/fixtures/acme/pmo/config.yaml").read_text(encoding="utf-8")
         code, stdout, stderr = self.cfg_run(acme_text + '\ndoc_types: {decision-log: {name: "../../../escaped-{title}.md"}}\n', append=False)
         self.assertEqual(code, 2)
         self.assertIn("doc_types.decision-log.name", stderr)
@@ -1008,7 +1008,7 @@ class ConfigGuards(unittest.TestCase):
             errs = pc.config_type_errors({"project": {"id_width": bad}})
             self.assertTrue(any("project.id_width must be a whole number from 0 to 9" in e for e in errs), (bad, errs))
             self.assertEqual(pc.id_width({"project": {"id_width": bad}}), 0, bad)
-        acme_text = (Path(__file__).resolve().parents[1] / "examples/acme/pmo/config.yaml").read_text(encoding="utf-8")
+        acme_text = (Path(__file__).resolve().parents[1] / "tests/fixtures/acme/pmo/config.yaml").read_text(encoding="utf-8")
         for raw in ("true", "false", "-1"):
             with self.subTest(id_width=raw):
                 cfg_text = acme_text.replace("project:\n", f"project:\n  id_width: {raw}\n", 1)
@@ -1025,7 +1025,7 @@ class ConfigGuards(unittest.TestCase):
                     self.assertIn(f"doc_types.decision-log.{key} must not contain a slash or a backslash", errs)
 
     def test_quoted_settings_validation(self):
-        acme_text = (Path(__file__).resolve().parents[1] / "examples/acme/pmo/config.yaml").read_text(encoding="utf-8")
+        acme_text = (Path(__file__).resolve().parents[1] / "tests/fixtures/acme/pmo/config.yaml").read_text(encoding="utf-8")
         for ok in (
             "doc_types: {decision-log: {quoted_settings: [vocab.risk_level, project.currency]}}\n",
             "doc_types: {decision-log: {quoted_settings: []}}\n",
@@ -1121,7 +1121,7 @@ class ConfigGuards(unittest.TestCase):
     def test_glossary_and_names_paths_must_stay_inside(self):
         err = self.load_fails("languages:\n  ar: {glossary: ../outside.md}\n")
         self.assertIn("languages.ar.glossary", err)
-        shutil.copy(Path(__file__).resolve().parents[1] / "examples/acme/pmo/config.yaml", self.cfg_file)
+        shutil.copy(Path(__file__).resolve().parents[1] / "tests/fixtures/acme/pmo/config.yaml", self.cfg_file)
         err = self.load_fails("languages:\n  ar: {names: ../outside.yaml}\n")
         self.assertIn("languages.ar.names", err)
 
