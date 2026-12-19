@@ -49,6 +49,7 @@ from _gen_common import (  # noqa: E402, F401
 )
 import _gen_close  # noqa: E402, F401
 import _gen_govern  # noqa: E402, F401
+import _gen_manage  # noqa: E402, F401
 import _gen_plan  # noqa: E402, F401
 import _gen_status  # noqa: E402, F401
 

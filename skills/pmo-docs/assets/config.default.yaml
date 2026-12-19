@@ -752,6 +752,7 @@ doc_types:
     family: Planning
     template: risk-management-plan.md
     name: "{title}.md"
+    generator: true
     generated_from: [risks]
     quoted_settings: [vocab.risk_level, vocab.risk_status]
     stale_days: 90
@@ -780,6 +781,7 @@ doc_types:
     family: Planning
     template: schedule-management-plan.md
     name: "{title}.md"
+    generator: true
     generated_from: [milestones, dependencies]
     quoted_settings: [project.rag_amber_milestone_days, project.week_start]
     stale_days: 90
@@ -790,6 +792,7 @@ doc_types:
     family: Planning
     template: cost-management-plan.md
     name: "{title}.md"
+    generator: true
     generated_from: [budget]
     quoted_settings: [vocab.budget_category, project.currency, project.exchange_rates, project.rag_amber_budget_over_percent]
     stale_days: 90
@@ -809,6 +812,7 @@ doc_types:
     family: Planning
     template: communications-management-plan.md
     name: "{title}.md"
+    generator: true
     generated_from: [stakeholders, roster]
     quoted_settings: [project.week_start]
     stale_days: 90
@@ -828,6 +832,7 @@ doc_types:
     family: Planning
     template: change-management-plan.md
     name: "{title}.md"
+    generator: true
     generated_from: [changes]
     quoted_settings: [vocab.change_status]
     stale_days: 90

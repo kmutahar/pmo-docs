@@ -332,6 +332,13 @@ class Templates(unittest.TestCase):
             "change-management-plan",
             "configuration-management-plan",
         )
+        generated_plans = {
+            "risk-management-plan",
+            "schedule-management-plan",
+            "cost-management-plan",
+            "communications-management-plan",
+            "change-management-plan",
+        }
         prefix = ["Purpose and scope", "Approach", "Roles and responsibilities", "Records used"]
         suffix = ["Thresholds and escalation", "Reporting and review", "Changing this plan", "Approval", "Open questions"]
         for t in plans:
@@ -339,7 +346,10 @@ class Templates(unittest.TestCase):
                 info = CFG["doc_types"][t]
                 self.assertEqual(info["family"], "Planning")
                 self.assertEqual(info["name"], "{title}.md")
-                self.assertNotIn("generator", info)
+                if t in generated_plans:
+                    self.assertTrue(info.get("generator"))
+                else:
+                    self.assertNotIn("generator", info)
 
                 text = (TEMPLATES / info["template"]).read_text(encoding="utf-8")
                 fm, body = pc.split_front_matter(text, strict=True)

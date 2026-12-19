@@ -32,15 +32,15 @@ This page specifies all 61 built-in doc types grouped by `family` (the five PMI 
 | `capacity-plan` | Capacity plan | `{period} - {title}.md` | generator |
 | `quality-plan` | Quality plan | `{title}.md` | generator |
 | `team-checklist` | Team checklist | `{period} - {title}.md` | generator |
-| `risk-management-plan` | Risk management plan | `{title}.md` | agent |
+| `risk-management-plan` | Risk management plan | `{title}.md` | generator |
 | `scope-management-plan` | Scope management plan | `{title}.md` | agent |
 | `requirements-management-plan` | Requirements management plan | `{title}.md` | agent |
-| `schedule-management-plan` | Schedule management plan | `{title}.md` | agent |
-| `cost-management-plan` | Cost management plan | `{title}.md` | agent |
+| `schedule-management-plan` | Schedule management plan | `{title}.md` | generator |
+| `cost-management-plan` | Cost management plan | `{title}.md` | generator |
 | `resource-management-plan` | Resource management plan | `{title}.md` | agent |
-| `communications-management-plan` | Communications management plan | `{title}.md` | agent |
+| `communications-management-plan` | Communications management plan | `{title}.md` | generator |
 | `procurement-management-plan` | Procurement management plan | `{title}.md` | agent |
-| `change-management-plan` | Change management plan | `{title}.md` | agent |
+| `change-management-plan` | Change management plan | `{title}.md` | generator |
 | `configuration-management-plan` | Configuration management plan | `{title}.md` | agent |
 | `statement-of-work` | Statement of work | `{title}.md` | generator |
 | `product-description` | Product description | `{title}.md` | generator |

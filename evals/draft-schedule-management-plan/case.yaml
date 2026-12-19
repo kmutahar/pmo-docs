@@ -1,0 +1,5 @@
+schema_version: "1.0"
+name: draft-schedule-management-plan
+description: Draft a schedule management plan from the Acme config and registers; the draft must quote project.week_start and project.rag_amber_milestone_days, link milestones/dependencies views and roadmap rather than repeat them, invent no thresholds or frequencies and leave registers untouched.
+context:
+  scaffold_script: scaffold.sh
