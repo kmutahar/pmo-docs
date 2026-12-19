@@ -35,6 +35,7 @@ The rules for translations live in `SKILL.md` (Translations) and `references/con
 
 7. **Check**
    Run `python3 ${CLAUDE_SKILL_DIR}/scripts/parity_check.py "<file>"` and `python3 ${CLAUDE_SKILL_DIR}/scripts/structure_check.py "<file>"`. Fix every difference by changing the translation, never the original. Do not finish while parity reports anything.
+   When a glossary exists, also spot-check at least 5 translated sentences (spread across sections, or every sentence when the document is shorter) against `## Approved` and `## Do not translate`, and fix any wrong or inconsistent term before replying.
 
 8. **Finish**
    Finish only when the user says so, or says yes when you ask. Do it as `SKILL.md` defines it for a translation (Finish, step 8). The original must be finished first.
