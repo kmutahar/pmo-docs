@@ -1,5 +1,5 @@
 ---
-playbook_version: 1
+playbook_version: 2
 ---
 
 Reads: pmo/config.yaml, `assets/config.default.yaml`, `team_review.py` output, registers `tasks`, `risks`, `issues`, `actions`, `requirements`, `roster`, each translation language's glossary file and, with `--lang`, its names file.

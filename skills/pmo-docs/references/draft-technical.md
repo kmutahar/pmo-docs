@@ -1,5 +1,5 @@
 ---
-playbook_version: 1
+playbook_version: 2
 ---
 
 Reads: pmo/config.yaml (domain, technical, doc_types), the stack file for each stack, the registers named in the doc type's generated_from, the code the user names or the repository.

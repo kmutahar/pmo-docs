@@ -1,5 +1,5 @@
 ---
-playbook_version: 1
+playbook_version: 2
 ---
 
 Reads: pmo/config.yaml (paths, registers, doc_types).

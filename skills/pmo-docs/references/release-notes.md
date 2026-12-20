@@ -1,5 +1,5 @@
 ---
-playbook_version: 1
+playbook_version: 2
 ---
 
 Reads: pmo/config.yaml (doc_types.release-notes), pmo/house-rules.md, `where.py` output, registers `tasks`, `changes`; git commit log.

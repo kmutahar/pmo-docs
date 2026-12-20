@@ -315,23 +315,23 @@ class Audit(unittest.TestCase):
         pb_dir.mkdir(parents=True, exist_ok=True)
         pb = pb_dir / "draft.md"
 
-        # based_on: draft@1 -> no finding
-        pb.write_text("---\nplaybook_version: 1\nbased_on: draft@1\n---\nReads: ...\n", encoding="utf-8")
+        # based_on: draft@2 -> no finding
+        pb.write_text("---\nplaybook_version: 1\nbased_on: draft@2\n---\nReads: ...\n", encoding="utf-8")
         code, out = self.run_audit()
         self.assertEqual(code, 0, out)
         self.assertIn("## Override drift (0)", out)
 
-        # draft@0 -> finding
-        pb.write_text("---\nplaybook_version: 1\nbased_on: draft@0\n---\nReads: ...\n", encoding="utf-8")
+        # draft@1 -> finding
+        pb.write_text("---\nplaybook_version: 1\nbased_on: draft@1\n---\nReads: ...\n", encoding="utf-8")
         code, out = self.run_audit()
         self.assertEqual(code, 1)
-        self.assertIn("the default playbook moved from v0 to v1", out)
+        self.assertIn("the default playbook moved from v1 to v2", out)
 
         # no based_on -> finding
         pb.write_text("---\nplaybook_version: 1\n---\nReads: ...\n", encoding="utf-8")
         code, out = self.run_audit()
         self.assertEqual(code, 1)
-        self.assertIn("no based_on; add based_on: draft@1", out)
+        self.assertIn("no based_on; add based_on: draft@2", out)
 
         # pmo/playbooks/stacks/mystack.md with no default -> no finding
         pb.unlink()

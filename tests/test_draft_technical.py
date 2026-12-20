@@ -32,7 +32,7 @@ class DraftTechnical(unittest.TestCase):
         self.assertTrue(20 <= len(self.lines) < 80, f"line count {len(self.lines)} not in 20..80")
         fm, body = pc.split_front_matter(self.text, strict=True)
         self.assertIsNotNone(fm)
-        self.assertEqual(fm.get("playbook_version"), 1)
+        self.assertEqual(fm.get("playbook_version"), 2)
         self.assertIsInstance(fm["playbook_version"], int)
         self.assertTrue(body.lstrip().startswith("Reads:"), "Body must start with Reads:")
         self.assertIn("## Steps", body)

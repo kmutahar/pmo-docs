@@ -1,5 +1,5 @@
 ---
-playbook_version: 1
+playbook_version: 2
 ---
 
 Reads: pmo/config.yaml (project.stage, registers, vocab), `objectives`, `assumptions`, `risks`, `requirements`, `benefits` when it exists.

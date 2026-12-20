@@ -1,5 +1,5 @@
 ---
-playbook_version: 1
+playbook_version: 2
 ---
 
 Reads: the draft, for a translation its original, pmo/config.yaml (doc_types.<type>.generated_from and quoted_settings), `where.py` output, the registers named in `generated_from` (only to see when they last changed).
