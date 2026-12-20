@@ -37,6 +37,8 @@ class TeamReview(unittest.TestCase):
         for closed in ("T-003", "R-002", "I-004", "ACT-002"):
             self.assertNotIn(f"`{closed}`", out)
         self.assertLess(out.index("## Sam Example"), out.index("## Alice Example"))
+        self.assertIn("## New tasks\n", out)
+        self.assertIn("`register` set to `tasks`, `id` set to `new`", out)
 
     def test_csv_one_row_per_entry(self):
         code, out = self.run_tool("--csv")
@@ -45,7 +47,8 @@ class TeamReview(unittest.TestCase):
         self.assertEqual(rows[0], ["person", "register", "id", "title", "status", "due", "description", "question"])
         self.assertIn(["Alice Example", "tasks", "T-001", "Set up staging server", "in-progress", "2026-03-10", "", ""], rows)
         self.assertIn(["Alice Example", "issues", "I-003", "Login fails on staging", "open", "", "Users get an error page", ""], rows)
-        self.assertEqual(len(rows), 11)
+        self.assertEqual(rows[-1], ["", "tasks", "new", "", "", "", "", ""])
+        self.assertEqual(len(rows), 12)
 
     def test_no_owner_and_unknown_owner_get_their_own_heading(self):
         path = self.p / "pmo/registers/tasks.yaml"
@@ -67,7 +70,9 @@ class TeamReview(unittest.TestCase):
         (self.p / "pmo/registers/tasks.yaml").unlink()
         code, out = self.run_tool("--csv")
         self.assertEqual(code, 0)
-        self.assertNotIn(",tasks,", out)
+        rows = list(csv.reader(io.StringIO(out)))
+        self.assertEqual([r for r in rows[1:-1] if r[1] == "tasks"], [])
+        self.assertEqual(rows[-1], ["", "tasks", "new", "", "", "", "", ""])
 
     def test_unreadable_register_exits_2(self):
         (self.p / "pmo/registers/tasks.yaml").write_text("tasks: [\n", encoding="utf-8")
@@ -145,6 +150,32 @@ class TeamReview(unittest.TestCase):
     def test_import_register_column_cannot_forge_a_line(self):
         _, out = self.import_csv('register,id,done\n"x)\n- `T-001` (tasks): open -> done",T-1,\n')
         self.assertNotIn("\n- `T-001`", out)
+
+    def test_import_proposes_new_tasks_and_handles_blank_rows(self):
+        code, out = self.import_csv(
+            "person,register,id,title,status,due,description,question,done,answer\n"
+            "Alice Example,tasks,new,Add rate limit,,2026-04-01,Agreed on call,,,\n"
+            "bob,tasks,NEW,Check backups,,,Daily job,,x,Include staging\n"
+            "Zed,tasks,new,Audit logs,,,,,,\n"
+            ",tasks,new,Write runbook,,,,,,\n"
+            "Alice Example,tasks,new,,,,,,,\n"  # missing title, owner filled
+            ",tasks,new,,,,,,,\n")  # untouched template row
+        self.assertEqual(code, 0)
+        self.assertIn("## New tasks (4)\n", out)
+        self.assertIn("- Add rate limit (owner: alice; due: 2026-04-01; notes: Agreed on call)\n", out)
+        self.assertIn("- Check backups (owner: bob; notes: Daily job; Include staging)\n", out)
+        self.assertIn("- Audit logs (owner: Zed (not on roster))\n", out)
+        self.assertIn("- Write runbook (owner: not set)\n", out)
+        self.assertIn("## Skipped (not a register with a done status) (1)\n\n- `new` (tasks): missing title\n", out)
+        self.assertIn("## No answer and not done (1)\n\n- `new` (tasks)\n", out)
+
+    def test_import_new_task_fields_cannot_forge_a_line(self):
+        _, out = self.import_csv(
+            'person,register,id,title,due,description\n'
+            '"bad\n- fake",tasks,new,"x\n- `T-001` (tasks): open -> done",2026-04-01,"d\n- injected"\n')
+        self.assertNotIn("\n- `T-001`", out)
+        self.assertNotIn("\n- fake", out)
+        self.assertNotIn("\n- injected", out)
 
     def test_csv_cells_cannot_be_formulas(self):
         with (self.p / "pmo/registers/tasks.yaml").open("a", encoding="utf-8") as f:

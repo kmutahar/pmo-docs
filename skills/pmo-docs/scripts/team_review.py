@@ -10,15 +10,18 @@ requirements ("open" means the status is not one of the register's `closed` stat
 Each translation language's glossary rows under Proposed are listed for the project manager
 (`project.manager`), who moves them to Approved. Entries with no owner, or an owner who is not on
 the roster, get their own heading, so nothing is dropped. Markdown is a `- [ ]` checklist per
-person; --csv prints one row per entry: person, register, id, title, status, due (blank when the
-register has no due date), description, question; a cell that starts like a spreadsheet formula gets a leading apostrophe. A missing register counts as empty; a missing glossary file is skipped.
+person, followed by a `## New tasks` hint; --csv prints one row per entry: person, register, id, title, status, due (blank when the
+register has no due date), description, question, followed by one blank `tasks,new` template row; a cell that starts like a spreadsheet formula gets a leading apostrophe. A missing register counts as empty; a missing glossary file is skipped.
 The description is the entry's optional `description` field and the question its optional `question` field. With
 --lang CODE (a translation language) both come from that language's names file (`approved`, then `proposed`:
 register -> id -> field -> text) when it has them; the entry's own text is the fallback, and a translated title
 stands in for a missing description. Nothing is invented.
 --import FILE.csv reads a CSV like the one --csv prints, plus an `answer` and/or `done` column a reviewer filled in
 (`done` is x, yes, true or 1). It prints the proposed changes (register, id, current status, proposed status, answer)
-and writes nothing; unknown ids and ids already at the proposed status are listed apart, with counts. The status
+and any proposed new tasks (rows with `register=tasks`, `id=new`, case-insensitive, and a `title`, reading optional
+`person`, `due`, `description` and `answer` as notes) and writes nothing; unknown ids and ids already at the proposed
+status are listed apart, with counts. An untouched blank `tasks,new` template row counts as no answer and not done;
+a `tasks,new` row with other details filled in but no `title` is skipped (`missing title`). The status
 for done is the first of `registers.<name>.done`, else the first of `closed`.
 Exit codes: 0 report printed, 2 usage error, missing project folder, a missing or unreadable import file, or a register that is not valid YAML.
 """
@@ -109,6 +112,8 @@ def markdown(people):
             + (f"\n  - Question: {pc.inline(q)}" if q else "")
             for reg, i, t, s, d, desc, q in rows) or "- None")
         out.append("")
+    out.append("## New tasks\n")
+    out.append("To propose a new task, add a row to the CSV with `register` set to `tasks`, `id` set to `new`, and a `title` (optional: `person`, `due`, `description` or `answer` for notes).\n")
     return "\n".join(out)
 
 
@@ -123,6 +128,7 @@ def csv_text(people):
     w.writerow(["person", "register", "id", "title", "status", "due", "description", "question"])
     for name, rows in people.items():
         w.writerows([_csv_safe(v) for v in (name, *row)] for row in rows)
+    w.writerow(["", "tasks", "new", "", "", "", "", ""])
     return buf.getvalue()
 
 
@@ -131,15 +137,40 @@ def done_status(cfg, reg):
     return next(iter(pc.statuses(cfg, reg, "done") or pc.statuses(cfg, reg, "closed")), None)
 
 
+def _resolve_owner(raw, names):
+    """Return (slug_or_label, is_known_or_blank) for a `person` cell on a new-task row."""
+    raw = raw.strip()
+    if not raw:
+        return "not set", True
+    low = raw.lower()
+    for slug, name in names.items():
+        if slug.lower() == low or name.lower() == low:
+            return slug, True
+    return raw, False
+
+
 def proposals(root, cfg, rows):
-    """Compare the reviewer's CSV rows with the registers. Returns lists: change, answer, same, unknown, skipped, none."""
-    out = {k: [] for k in ("change", "answer", "same", "unknown", "skipped", "none")}
+    """Compare the reviewer's CSV rows with the registers. Returns lists: change, answer, new, same, unknown, skipped, none."""
+    out = {k: [] for k in ("change", "answer", "new", "same", "unknown", "skipped", "none")}
+    names = pc.roster_names(root, cfg)
     cache = {}
     for r in rows:
         reg, eid = (r.get("register") or "").strip(), (r.get("id") or "").strip()
         answer = (r.get("answer") or "").strip()
         done = (r.get("done") or "").strip().lower() in ("x", "yes", "true", "1")
-        if not done and not answer:
+        if reg == "tasks" and eid.lower() == "new":
+            title = (r.get("title") or "").strip()
+            person_raw = (r.get("person") or "").strip()
+            due = (r.get("due") or "").strip()
+            notes = "; ".join(x for x in ((r.get("description") or "").strip(), answer) if x)
+            if title:
+                owner, known = _resolve_owner(person_raw, names)
+                out["new"].append((title, owner, known, due, notes))
+            elif done or person_raw or due or notes:
+                out["skipped"].append((reg, eid, "missing title"))
+            else:
+                out["none"].append((reg, eid))
+        elif not done and not answer:
             out["none"].append((reg, eid))
         elif reg not in REGISTERS:
             out["skipped"].append((reg, eid))
@@ -163,16 +194,31 @@ def import_text(p):
     def line(t):
         reg, eid, *rest = t
         s = f"- `{pc.inline(eid)}` ({pc.inline(reg)})"
-        if rest:
+        if len(rest) == 1:
+            s += f": {pc.inline(rest[0])}"
+        elif rest:
             s += f": {pc.inline(rest[0] or 'not recorded')} -> {pc.inline(rest[1] or 'not recorded')}"
             s += f"; answer: {pc.inline(rest[2])}" if rest[2] else ""
         return s
+
+    def new_line(t):
+        title, owner, known, due, notes = t
+        owner_s = pc.inline(owner) if known else f"{pc.inline(owner)} (not on roster)"
+        parts = [f"owner: {owner_s}"]
+        if due:
+            parts.append(f"due: {pc.inline(due)}")
+        if notes:
+            parts.append(f"notes: {pc.inline(notes)}")
+        return f"- {pc.inline(title)} ({'; '.join(parts)})"
+
     out = ["# Proposed changes (nothing was written)\n"]
     for key, head in (("change", "Status changes"), ("answer", "Answers only (status unchanged)"),
+                      ("new", "New tasks"),
                       ("same", "Already at the proposed status"), ("unknown", "Unknown ids"),
                       ("skipped", "Skipped (not a register with a done status)"), ("none", "No answer and not done")):
         out.append(f"## {head} ({len(p[key])})\n")
-        out.append("\n".join(line(t) for t in p[key]) or "- None")
+        fmt = new_line if key == "new" else line
+        out.append("\n".join(fmt(t) for t in p[key]) or "- None")
         out.append("")
     return "\n".join(out)
 

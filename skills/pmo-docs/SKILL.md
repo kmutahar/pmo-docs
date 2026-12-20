@@ -187,7 +187,7 @@ The scripts are in this skill's own folder, `scripts/` next to this file. Playbo
 | `scripts/publish.py [--apply] [--only invalid]` | list finished documents not yet published, or copy them to the configured target (`references/publish.md`); `--apply` and flags always ask |
 | `scripts/read_sheet.py FILE [--sheet NAME]` | read a .csv, .tsv or .xlsx as a table, read-only, flagging bad dates and numbers (`references/intake.md`) |
 | `scripts/export.py --csv\|--xlsx [--register NAME] [--out DIR]` | write the registers as CSV files or one workbook under `paths.exports` (default `pmo/exports`; lists its files in `.generated`; never overwrites other files) |
-| `scripts/team_review.py [--csv] [--lang CODE] [--import FILE.csv]` | open entries per roster person, and Proposed glossary rows, as a Markdown checklist or CSV; `--import` shows proposed changes from a reviewer's CSV |
+| `scripts/team_review.py [--csv] [--lang CODE] [--import FILE.csv]` | open entries per roster person, and Proposed glossary rows, as a Markdown checklist or CSV (with a `tasks,new` row); `--import` shows proposed changes and new tasks from a reviewer's CSV |
 | `scripts/glossary_terms.py FILE --lang CODE [--min-count N]` | list repeated domain terms in a draft missing from the language's glossary (`count<TAB>term`); writes nothing |
 | `scripts/scaffold.py --override\|--doc-type\|--stack\|--strings [--apply]` | preview a starting template override, custom doc type, stack or strings file; always show dry run and ask before `--apply` (not pre-approved) |
 | `scripts/portfolio.py --projects DIR [DIR ...]` | read-only roll-up table across named project folders; ask before running (not pre-approved) |

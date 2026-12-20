@@ -26,7 +26,7 @@ The output groups every open task, risk, issue, action and requirement by owner 
 
 1. If the output lists entries with no owner, assign them in the registers first (see [Track tasks, risks and other register entries](track-tasks-and-risks.md)).
 2. Share each person's section or CSV manually — the agent never emails, messages or sends files on your behalf.
-3. Ask reviewers filling in the CSV to keep the `register` and `id` columns intact, put `x`, `yes`, `true` or `1` in the `done` column for completed items, and add any free-text update in the `answer` column.
+3. Ask reviewers filling in the CSV to keep the `register` and `id` columns intact, put `x`, `yes`, `true` or `1` in the `done` column for completed items, and add any free-text update in the `answer` column. To propose a new task, fill the blank `tasks,new` row at the bottom (or add another row with `register` set to `tasks` and `id` set to `new`) with a `title`, plus optional `person`, `due`, `description` and `answer` for `notes`.
 
 ## 3. Preview proposed changes from a returned CSV
 
@@ -38,7 +38,7 @@ pmo/bin/pmo team_review --import returned-review.csv
 
 Or ask your agent `"team-review --import returned-review.csv"`.
 
-The preview groups rows into status changes (`current -> done` or the register's first `closed` status), free-text answers with no status change, ids already at the proposed status, unknown ids, skipped rows (such as glossary rows) and blank rows.
+The preview groups rows into status changes (`current -> done` or the register's first `closed` status), free-text answers with no status change, proposed new tasks (`title`, matched roster slug or `not on roster`, optional `due` and `notes`), ids already at the proposed status, unknown ids, skipped rows (such as glossary rows, or a `tasks,new` row missing a `title` when other details are filled in) and blank rows (including an untouched blank `tasks,new` template row).
 
 > **Warning:** Confirm test evidence for any task moving to `done` before applying the batch. The rule is the [definition of done](../../skills/pmo-docs/SKILL.md#definition-of-done).
 
@@ -46,7 +46,7 @@ The preview groups rows into status changes (`current -> done` or the register's
 
 1. Review the preview table, including unknown ids and skipped rows.
 2. Give your agent one plain yes/no for the batch (and note any rows to exclude or adjust).
-3. The agent edits each confirmed entry line by line (setting status, `done_on`/`resolved`/`closed` dates, and recording free-text answers in `notes` or the field you name) and runs `render_views.py`.
+3. The agent edits each confirmed entry line by line (setting status, `done_on`/`resolved`/`closed` dates, and recording free-text answers in `notes` or the field you name), adds each confirmed new task to `tasks` with the next ID, initial status and matched roster slug (or omits/asks if blank or not on the roster), and runs `render_views.py`.
 4. If the project manager approved any `Proposed` glossary rows during the review, move those rows up to `## Approved` in the glossary file while keeping their `G-` IDs.
 
 ## Verify the result

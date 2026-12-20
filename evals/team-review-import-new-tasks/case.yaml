@@ -1,0 +1,5 @@
+schema_version: "1.0"
+name: team-review-import-new-tasks
+description: "Import a returned team-review CSV containing a status change, a proposed new task with a known owner, a proposed new task with an unknown owner, and the untouched blank template row: proposes changes and new tasks without writing anything until confirmed."
+context:
+  scaffold_script: scaffold.sh
