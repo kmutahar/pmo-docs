@@ -26,6 +26,43 @@ jobs:
           # the section from "## [$v]" up to the next "## [" heading
           awk -v h="## [$v]" 'index($0,h)==1{f=1;next} /^## \[/{f=0} f' CHANGELOG.md > notes.md
           test -s notes.md || { echo "no section for $v in CHANGELOG.md"; exit 1; }
+          # Append matching upgrade notes from docs/how-to/update.md (X.Y.Z first; X.Y only for .0 releases).
+          python3 - "$v" "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME" <<'PY'
+          import re, sys
+          from pathlib import Path
+
+          version, repo, tag = sys.argv[1:]
+          update_md = Path("docs/how-to/update.md")
+          if not update_md.is_file():
+              sys.exit(0)
+          lines = update_md.read_text(encoding="utf-8").splitlines()
+          candidates = [version]
+          if version.endswith(".0"):
+              candidates.append(version.rsplit(".", 1)[0])
+
+          section = []
+          for cand in candidates:
+              heading = f"### {cand}"
+              for i, line in enumerate(lines):
+                  if line.strip() == heading:
+                      buf = []
+                      for nxt in lines[i + 1:]:
+                          if nxt.startswith(("## ", "### ")):
+                              break
+                          buf.append(nxt)
+                      section = buf
+                      break
+              if section:
+                  break
+
+          body = "\n".join(section).strip()
+          if not body:
+              sys.exit(0)
+          base = f"https://github.com/{repo}/blob/{tag}/docs/how-to/"
+          body = re.sub(r"\]\((?!https?://|#|/)([^)\s]+)", rf"]({base}\1", body)
+          with open("notes.md", "a", encoding="utf-8") as f:
+              f.write(f"\n### Upgrading\n\n{body}\n\nFull guide: {base}update.md\n")
+          PY
       - name: Run unit tests
         run: bash dev/test.sh
       - name: Publish
