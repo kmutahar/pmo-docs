@@ -103,6 +103,21 @@ Expect `setup --update --dry-run` to report nothing pending, `render_views --che
 
 Read every version newer than the one you updated from.
 
+### 1.11
+
+Check these:
+
+- **You override a changed playbook in `pmo/playbooks/`:** compare it with the default, now `playbook_version: 2`, for `conventions.md`, `discover.md`, `draft.md`, `draft-technical.md`, `finish.md`, `plan.md`, `release-notes.md`, `team-review.md` and `translate.md`. See [Override templates](override-templates-and-extend-pmo.md#4-resolve-override-drift-after-a-skill-update).
+- **You override `scope-wbs` or `release-notes` (or have older documents):** `scope-wbs` is now `template_version: 3` (adds `## Scope changes`, and `generated_from` adds `changes`) and `release-notes` is now `template_version: 2` (adds `## Corrections`). Older documents warn until updated.
+- **You override a management-plan template:** `risk-management-plan`, `schedule-management-plan`, `cost-management-plan`, `communications-management-plan` and `change-management-plan` now have `generator: true`. If your override omits a section the generator fills, generation exits `2` until you add the section or set `generator: null`.
+- **You override `requirements` `fields:`:** add the new optional fields `applies_to` and `related` (linked to `requirements`).
+
+Nothing to do:
+
+- `team_review.py` adds a `## New tasks` hint in Markdown and a blank `tasks,new` template row in `--csv`; `--import` previews proposed new tasks before writing.
+- `glossary_terms.py` adds read-only `--check`, `--next-id` and `--group` modes (no `FILE`), skips roster slugs/names and common filler words, and keeps non-Arabic combining marks inside words.
+- `docs_audit.py` warns when a document file name does not match its doc type's `name` pattern.
+
 ### 1.10
 
 Check these:
@@ -140,6 +155,12 @@ Check these:
 - **A task's `depends_on` holds a `D-` id:** move it to `dependency`. `depends_on` takes task ids only (`render_views` reports `depends_on 'D-001' is not an id in tasks`).
 - **You override `status-report`:** copy the `## Trend` section from the default, then raise `template_version` to `3`. Until then it still generates, and `generate.py` notes the missing section. See [Override templates](override-templates-and-extend-pmo.md#4-resolve-override-drift-after-a-skill-update).
 - **You have your own `pmo/views/timeline.md`:** move or rename it. `render_views` now writes that file, never overwrites one it did not write, and exits `1` naming it.
+
+### 1.7
+
+Check these:
+
+- **Your config defines a custom doc type named like a new built-in (for example `stage-plan`):** rename it or check its merged keys. Upgrading adds the built-in `generator` or `quoted_settings` keys to the merged config.
 
 ## Related
 
