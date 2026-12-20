@@ -238,6 +238,94 @@ class GlossaryTerms(unittest.TestCase):
         self.assertEqual(p.returncode, 0, p.stderr)
         self.assertIn("glossary_terms.py *", p.stdout)
 
+    def test_next_id_check_clean_and_group(self):
+        before = tree(self.root)
+        code, out, err = run_tool(self.root, "--lang", "ar", "--next-id", "--check", "--group")
+        self.assertEqual(code, 0, err)
+        self.assertEqual(tree(self.root), before)
+        self.assertIn("next_id: G-019", out)
+        self.assertIn("glossary ok: no ID or term issues found", out)
+        self.assertIn("## Approved\n### Decision field label\n", out)
+        self.assertIn("- `G-010` Context -> السياق", out)
+        self.assertIn("## Proposed\n- None", out)
+
+    def test_check_flags_ids_duplicates_conflicts_and_dnt_overlap(self):
+        glossary = self.root / "pmo/data/glossary-ar.md"
+        glossary.write_text(
+            glossary.read_text(encoding="utf-8")
+            + "|  | Audit trail | مسار التدقيق | a.md | 2026-03-16 |\n"
+            + "| G-7 | Bad id term | مصطلح | a.md | 2026-03-16 |\n"
+            + "| G-018 | Duplicate id | معرف مكرر | b.md | 2026-03-16 |\n"
+            + "| G-020 | Context | السياق |  | 2026-03-16 |\n"
+            + "| G-021 | Status | الوضع | b.md | 2026-03-16 |\n"
+            + "| G-022 | Acme Portal | بوابة أكمي | a.md | 2026-03-16 |\n\n"
+            + "## Do not translate\n\n"
+            + "- Acme Portal\n",
+            encoding="utf-8",
+        )
+        before = tree(self.root)
+        code, out, err = run_tool(self.root, "--lang", "ar", "--check")
+        self.assertEqual(code, 1, err)
+        self.assertEqual(tree(self.root), before)
+        self.assertIn("MISSING_ID: Proposed row `Audit trail` has no ID", out)
+        self.assertIn("BAD_ID: Proposed row `G-7` is not an ID like G-001", out)
+        self.assertIn("DUPLICATE_ID: G-018 appears in Approved and Proposed", out)
+        self.assertIn('DUPLICATE_TERM: "context" -> "السياق" (G-010), "السياق" (G-020)', out)
+        self.assertIn('CONFLICT: "status" -> "الحالة" (G-007), "الوضع" (G-021)', out)
+        self.assertIn("DNT_OVERLAP: `Acme Portal` (G-022) is also under Do not translate", out)
+
+        code2, out2, err2 = run_tool(self.root, "--lang", "ar", "--next-id")
+        self.assertEqual(code2, 0, err2)
+        self.assertIn("next_id: G-023", out2)
+        self.assertIn("unnumbered: Audit trail -> مسار التدقيق (assign G-023)", out2)
+
+        code3, out3, err3 = run_tool(self.root, "--lang", "ar", "--group")
+        self.assertEqual(code3, 0, err3)
+        self.assertIn("## Proposed\n### (none)\n- `G-020` Context -> السياق", out3)
+        self.assertIn("### a.md\n", out3)
+        self.assertIn("### b.md\n", out3)
+
+    def test_helper_mode_argument_errors(self):
+        doc = self._write_doc("HelperArg.md", "alpha alpha alpha\n")
+        code, _, _ = run_tool(self.root, "--lang", "ar")
+        self.assertEqual(code, 2)
+        code2, _, _ = run_tool(self.root, str(doc), "--lang", "ar", "--check")
+        self.assertEqual(code2, 2)
+        code3, _, err3 = run_tool(self.root, "--lang", "fr", "--check")
+        self.assertEqual(code3, 2)
+        self.assertIn("no glossary file found", err3)
+
+    def test_noise_filtering_skips_roster_and_filler_words(self):
+        doc = self._write_doc(
+            "Noise.md",
+            "---\nstatus: draft\n---\n\n"
+            "Sam and Sam Example use settlement ledger. Sam decided to use settlement ledger.\n"
+            "Sam also decided to use settlement ledger today.\n",
+        )
+        code, out, err = run_tool(self.root, str(doc), "--lang", "ar")
+        self.assertEqual(code, 0, err)
+        terms = {line.split("\t")[1]: int(line.split("\t")[0]) for line in out.splitlines()}
+        self.assertEqual(terms.get("settlement ledger"), 3)
+        for noise in ("sam", "sam example", "use", "decided", "also"):
+            self.assertNotIn(noise, terms)
+
+    def test_devanagari_combining_marks_stay_whole(self):
+        cfg = self.root / "pmo/config.yaml"
+        text = cfg.read_text(encoding="utf-8")
+        text = text.replace("languages:\n", "languages:\n  draft: hi\n  hi: { label: HI, dir: ltr }\n")
+        cfg.write_text(text, encoding="utf-8")
+        doc = self._write_doc(
+            "Hindi.md",
+            "---\nstatus: draft\n---\n\n"
+            "हिन्दी भाषा। हिन्दी भाषा। हिन्दी भाषा।\n"
+            "खाता बही। खाता बही। खाता बही।\n",
+        )
+        code, out, err = run_tool(self.root, str(doc), "--lang", "ar")
+        self.assertEqual(code, 0, err)
+        terms = {line.split("\t")[1]: int(line.split("\t")[0]) for line in out.splitlines()}
+        self.assertEqual(terms.get("हिन्दी भाषा"), 3)
+        self.assertEqual(terms.get("खाता बही"), 3)
+
 
 if __name__ == "__main__":
     unittest.main()
