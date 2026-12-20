@@ -16,7 +16,7 @@ class ReleaseTest(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.tmp)
-        for rel in ("dev/release", "skills/pmo-docs/SKILL.md", "skills/pmo-docs/.claude-plugin/plugin.json", "README.md", "docs/INSTALL_FOR_AGENTS.md", "examples/acme/pmo/config.yaml"):
+        for rel in ("dev/release", "skills/pmo-docs/SKILL.md", "skills/pmo-docs/.claude-plugin/plugin.json", "README.md", "docs/INSTALL_FOR_AGENTS.md", "examples/acme/pmo/config.yaml", "tests/fixtures/acme/pmo/config.yaml"):
             (self.tmp / rel).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(ROOT / rel, self.tmp / rel)
         self.git("init", "-q", "-b", "dev")
@@ -127,7 +127,7 @@ class ReleaseTest(unittest.TestCase):
         for f in bin_dir.iterdir():
             f.chmod(0o755)
         (self.tmp / "dev/scrub.sh").write_text("exit 0\n", encoding="utf-8")
-        (self.tmp / "tests").mkdir()
+        (self.tmp / "tests").mkdir(exist_ok=True)
         shutil.copy(Path(__file__).resolve().parents[1] / "dev/test.sh", self.tmp / "dev/test.sh")
         (self.tmp / "tests/test_stub.py").write_text(
             "import unittest\nclass T(unittest.TestCase):\n    def test_ok(self):\n        pass\n", encoding="utf-8")
@@ -154,10 +154,11 @@ class ReleaseTest(unittest.TestCase):
         self.assertEqual((self.tmp / "CHANGELOG.md").read_text(encoding="utf-8"), "# Changelog\n\n## [9.9.9] - 2026-01-01\n\n- stub\n")
         self.assertIn("- stub", r.stdout)
         names = self.git("diff", "--name-only").stdout.split()
-        self.assertEqual(sorted(names), ["README.md", "docs/INSTALL_FOR_AGENTS.md", "examples/acme/pmo/config.yaml", "skills/pmo-docs/.claude-plugin/plugin.json", "skills/pmo-docs/SKILL.md"])
-        acme = (self.tmp / "examples/acme/pmo/config.yaml").read_text(encoding="utf-8")
-        self.assertIn('\nskill_version: "9.9.9"\n', acme)
-        self.assertEqual(acme.count("skill_version"), 1)
+        self.assertEqual(sorted(names), ["README.md", "docs/INSTALL_FOR_AGENTS.md", "examples/acme/pmo/config.yaml", "skills/pmo-docs/.claude-plugin/plugin.json", "skills/pmo-docs/SKILL.md", "tests/fixtures/acme/pmo/config.yaml"])
+        for rel in ("examples/acme/pmo/config.yaml", "tests/fixtures/acme/pmo/config.yaml"):
+            acme = (self.tmp / rel).read_text(encoding="utf-8")
+            self.assertIn('\nskill_version: "9.9.9"\n', acme)
+            self.assertEqual(acme.count("skill_version"), 1)
         for rel in ("README.md", "docs/INSTALL_FOR_AGENTS.md"):
             text = (self.tmp / rel).read_text(encoding="utf-8")
             self.assertIn("v9.9.9", text, rel)

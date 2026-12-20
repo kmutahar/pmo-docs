@@ -1,4 +1,5 @@
 """Invariant tests on both Acme fixtures (tests/fixtures/acme and examples/acme) plus coverage tests for expanded examples/acme. Run from the repo root: python3 -m unittest tests.test_acme_fixtures"""
+import json
 import shutil
 import subprocess
 import sys
@@ -24,11 +25,15 @@ def run_script(script, root, *args):
 
 class AcmeFixtureInvariants(unittest.TestCase):
     def test_both_acme_fixtures_pass_all_checks(self):
+        plugin_version = json.loads((REPO / "skills/pmo-docs/.claude-plugin/plugin.json").read_text(encoding="utf-8"))["version"]
         with tempfile.TemporaryDirectory() as td:
             for label, src in FIXTURES:
                 with self.subTest(fixture=label):
                     root = Path(td) / label
                     shutil.copytree(src, root)
+
+                    cfg = (root / "pmo/config.yaml").read_text(encoding="utf-8")
+                    self.assertIn(f'skill_version: "{plugin_version}"', cfg, f"{label} skill_version does not match plugin.json ({plugin_version})")
 
                     code, out, err = run_script("render_views.py", root, "--check")
                     self.assertEqual(code, 0, f"{label} render_views --check:\n{out}\n{err}")
