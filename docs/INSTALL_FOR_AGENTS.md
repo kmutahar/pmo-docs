@@ -41,10 +41,12 @@ Before downloading or writing anything, check for existing copies of `pmo-docs` 
    - `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/plugins/cache/pmo-docs/pmo-docs/*/` (newest semver version).
 4. **User-level skill folders:**
    - `~/.claude/skills/pmo-docs`
+   - `~/.gemini/config/skills/pmo-docs` (Antigravity App, CLI and IDE; takes precedence over `~/.agents/skills/pmo-docs`)
    - `~/.agents/skills/pmo-docs`
+   - `${CODEX_HOME:-~/.codex}/skills/pmo-docs` (Codex `$skill-installer` path)
    - `~/.copilot/skills/pmo-docs`
    - `~/.cursor/skills/pmo-docs`
-   - `~/.gemini/skills/pmo-docs`
+   - `~/.gemini/skills/pmo-docs` (Gemini CLI `gemini skills install` path)
 
 A folder counts as an existing copy only if it contains both `SKILL.md` and `scripts/`.
 
@@ -80,8 +82,9 @@ Display the findings to the user:
 1. Detected agent harness.
 2. Existing copies found (if any) and their versions.
 3. Target installation directory:
-   - For Claude Code: Managed via `/plugin` commands.
-   - For all other agents: Shared user directory `~/.agents/skills/pmo-docs/` (supported by Codex, Gemini CLI, Cursor, Copilot, and Antigravity). Do not install redundant per-agent copies.
+   - For Claude Code: Managed via `/plugin` or `claude plugin` commands.
+   - For Antigravity IDE (or if an existing copy is already in `~/.gemini/config/skills/pmo-docs`): `~/.gemini/config/skills/pmo-docs/` (shared across Antigravity App, CLI and IDE, and takes precedence over `~/.agents/skills/pmo-docs/`).
+   - For all other agents (including Antigravity CLI/App, Codex, Gemini CLI, Cursor and Copilot): Shared user directory `~/.agents/skills/pmo-docs/` unless updating an existing higher-precedence or native-installer copy (for example `${CODEX_HOME:-~/.codex}/skills/pmo-docs/` or `~/.gemini/skills/pmo-docs/`). Do not install redundant per-agent copies.
    - If the user explicitly requested a project-level install: `<project>/.agents/skills/pmo-docs/` (flag that this is outside `pmo/`).
 4. Exact shell commands you plan to execute.
 
@@ -115,7 +118,7 @@ Restart Claude Code afterwards.
 *Note:* Never touch the Claude plugin cache by hand.
 
 ### For all other agents
-Download and extract the `skills/pmo-docs` folder from the GitHub release tag `v1.11.0` (for a project-level install, replace `~/.agents/skills` with `.agents/skills`):
+Download and extract the `skills/pmo-docs` folder from the GitHub release tag `v1.11.0` into the target directory from Step 3 (replace `~/.agents/skills` with `~/.gemini/config/skills` for Antigravity IDE, `${CODEX_HOME:-~/.codex}/skills` or `~/.gemini/skills` when updating an existing native copy there, or `.agents/skills` for a project-level install):
 
 ```sh
 # Create parent directory
@@ -130,14 +133,14 @@ curl -fsSL https://github.com/kmutahar/pmo-docs/archive/refs/tags/v1.11.0.tar.gz
 rm -rf "$TMP_DIR"
 ```
 
-Verify that `~/.agents/skills/pmo-docs/SKILL.md` and `~/.agents/skills/pmo-docs/scripts/` exist.
+Verify that `<target-dir>/pmo-docs/SKILL.md` and `<target-dir>/pmo-docs/scripts/` exist.
 
 ---
 
 ## Step 5: Verification
 
 After installation, use the `<skill-dir>` you installed to (or kept) in Step 4:
-- User-level install (default for other agents): `~/.agents/skills/pmo-docs`
+- User-level install (default for other agents): `~/.agents/skills/pmo-docs` (or `~/.gemini/config/skills/pmo-docs`, `${CODEX_HOME:-~/.codex}/skills/pmo-docs`, or `~/.gemini/skills/pmo-docs` if installed there)
 - Project-level install: `<project>/.agents/skills/pmo-docs`
 - Claude Code plugin: `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/plugins/cache/pmo-docs/pmo-docs/<version>`
 

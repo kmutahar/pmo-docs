@@ -8,16 +8,20 @@ Use this guide when a new version of `pmo-docs` is released, or when a script re
 
 Update the skill using the same method you used to install it:
 
-- **Claude Code (plugin install):** run in your terminal, then restart Claude Code:
+- **Claude Code (plugin install):** run in your terminal, then restart Claude Code (or run `/plugin marketplace update pmo-docs`, update under `/plugin` > Installed, and run `/reload-plugins`):
   ```sh
   claude plugin marketplace update pmo-docs && claude plugin update pmo-docs@pmo-docs
   ```
-- **Antigravity, Codex and other agents (`npx skills`):** run:
+- **Skills CLI (`npx skills`):** run (use `-p` instead of `-g` for project installs; prefix with `DISABLE_TELEMETRY=1` to opt out of `npx skills` telemetry):
   ```sh
-  npx skills update
+  npx skills update pmo-docs -g -y
   ```
-  (Prefix with `DISABLE_TELEMETRY=1` if you opt out of `npx skills` telemetry.)
-- **Manual / curl or agent-guided install:** re-run the release download commands from [`README.md` — Installation](../../README.md#installation) with the newer release tag, or paste the agent install prompt again so the agent compares the installed copy and asks before replacing it, then restart your agent.
+- **Gemini CLI (`gemini skills`):** re-run the install command (overwrites the existing copy with the latest version on `main`; add `--scope workspace` for workspace installs):
+  ```sh
+  gemini skills install https://github.com/kmutahar/pmo-docs.git --path skills/pmo-docs
+  ```
+- **Codex (`$skill-installer`):** remove `${CODEX_HOME:-~/.codex}/skills/pmo-docs` first (`$skill-installer` stops if the target folder exists), then run `$skill-installer https://github.com/kmutahar/pmo-docs/tree/main/skills/pmo-docs` and restart Codex.
+- **Manual / curl or agent-guided install:** re-run the release download commands from [`README.md` — Installation](../../README.md#installation) with the newer release tag into the folder where `pmo-docs` is installed (for example `~/.gemini/config/skills/pmo-docs` or `~/.agents/skills/pmo-docs`), or paste the agent install prompt again so the agent compares the installed copy and asks before replacing it, then restart your agent (or run `/skills reload` in Antigravity or Gemini CLI).
 
 Updating the skill changes only the shared skill copy on your machine — it does not modify any project's `pmo/` folder yet.
 

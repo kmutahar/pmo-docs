@@ -49,24 +49,7 @@ Nothing to `pip install`: PyYAML is bundled with the skill, and the skill works 
 
 ## Installation
 
-### Claude Code
-
-Run these slash commands inside a Claude Code session (this installs the skill plus `/pmo-docs:init` and `/pmo-docs:publish`):
-
-```text
-/plugin marketplace add kmutahar/pmo-docs
-/plugin install pmo-docs@pmo-docs
-```
-
-This installs a copy of the skill folder only. The short form clones over SSH when an SSH key is set up for GitHub, and over HTTPS otherwise. To force HTTPS, use the web address:
-
-```text
-/plugin marketplace add https://github.com/kmutahar/pmo-docs.git
-```
-
-### Antigravity, Codex and other agents
-
-These agents read skills from `~/.agents/skills`. With Node.js, install with one command:
+Install across supported agents with [Skills CLI](https://github.com/vercel-labs/skills) (requires Node.js / `npx`), or open your agent's section below for native and manual install options that do not require Node.js.
 
 ```sh
 npx skills add kmutahar/pmo-docs -g
@@ -74,7 +57,108 @@ npx skills add kmutahar/pmo-docs -g
 
 Omit `-g` to install for one project only. `npx skills` is a third-party CLI with anonymous install telemetry on by default; prefix with `DISABLE_TELEMETRY=1` to opt out (`pmo-docs` itself makes no network calls).
 
-Without Node.js, copy the skill folder from the release tag:
+To install for a specific agent (native installer, `npx`, or manual release copy), open its section:
+
+<details>
+<summary><b>Claude Code</b></summary>
+
+Install as a plugin from inside a Claude Code session (adds the skill plus `/pmo-docs:init` and `/pmo-docs:publish`):
+
+```text
+/plugin marketplace add kmutahar/pmo-docs
+/plugin install pmo-docs@pmo-docs
+```
+
+Or from your terminal (add `--scope project` to install for the current repository only):
+
+```sh
+claude plugin marketplace add kmutahar/pmo-docs
+claude plugin install pmo-docs@pmo-docs
+```
+
+This installs a copy of the skill folder only. The short form clones over SSH when an SSH key is set up for GitHub, and over HTTPS otherwise. To force HTTPS, replace `kmutahar/pmo-docs` with `https://github.com/kmutahar/pmo-docs.git`.
+
+Or install the skill only (without `/pmo-docs:init` and `/pmo-docs:publish`) via `npx skills`:
+
+```sh
+npx skills add kmutahar/pmo-docs -a claude-code -g
+```
+
+Or manually copy `skills/pmo-docs/` from the release archive below into `~/.claude/skills/pmo-docs` (global) or `.claude/skills/pmo-docs` (project).
+
+</details>
+
+<details>
+<summary><b>Antigravity (<code>agy</code>)</b></summary>
+
+Install via `npx skills`:
+
+```sh
+# Antigravity App, CLI, and IDE (~/.gemini/config/skills/pmo-docs)
+npx skills add kmutahar/pmo-docs -a antigravity -g
+
+# Antigravity CLI and App via shared cross-agent path (~/.agents/skills/pmo-docs)
+npx skills add kmutahar/pmo-docs -a antigravity-cli -g
+```
+
+Without Node.js, copy `skills/pmo-docs/` from the release archive below into `~/.gemini/config/skills/pmo-docs` (global — shared across Antigravity App, CLI, and IDE; takes precedence over `~/.agents/skills/`), `~/.agents/skills/pmo-docs` (App and CLI), or `.agents/skills/pmo-docs` (workspace).
+
+In an active `agy` CLI session, run `/skills reload`, then `/skills` to confirm `pmo-docs` loaded.
+
+</details>
+
+<details>
+<summary><b>Codex</b></summary>
+
+Use Codex's built-in `$skill-installer` inside a session (installs from `main` into `$CODEX_HOME/skills/pmo-docs`, default `~/.codex/skills/pmo-docs`):
+
+```text
+$skill-installer https://github.com/kmutahar/pmo-docs/tree/main/skills/pmo-docs
+```
+
+Restart Codex if the newly installed skill does not appear automatically.
+
+Or install via `npx skills` (installs to `~/.agents/skills/pmo-docs`):
+
+```sh
+npx skills add kmutahar/pmo-docs -a codex -g
+```
+
+Or manually copy `skills/pmo-docs/` from the release archive below into `~/.agents/skills/pmo-docs` (global) or `.agents/skills/pmo-docs` (project).
+
+</details>
+
+<details>
+<summary><b>Gemini CLI</b></summary>
+
+Install directly with Gemini CLI's built-in `gemini skills` (pulls `main` into `~/.gemini/skills/pmo-docs`; pass `--scope workspace` for `.gemini/skills/pmo-docs`):
+
+```sh
+gemini skills install https://github.com/kmutahar/pmo-docs.git --path skills/pmo-docs
+```
+
+Verify with `gemini skills list` or `/skills reload` in an active session.
+
+Or install via `npx skills` (installs to `~/.agents/skills/pmo-docs`, which takes precedence over `~/.gemini/skills/`):
+
+```sh
+npx skills add kmutahar/pmo-docs -a gemini-cli -g
+```
+
+Or manually copy `skills/pmo-docs/` from the release archive below into `~/.agents/skills/pmo-docs` or `~/.gemini/skills/pmo-docs` (global), or `.agents/skills/pmo-docs` or `.gemini/skills/pmo-docs` (workspace).
+
+</details>
+
+<details>
+<summary><b>Other agents and manual release install (no Node.js)</b></summary>
+
+Install via `npx skills` (replace `<agent>` with `cursor`, `github-copilot`, `opencode`, or another [supported agent](https://github.com/vercel-labs/skills/blob/main/docs/agents.md)):
+
+```sh
+npx skills add kmutahar/pmo-docs -a <agent> -g
+```
+
+Without Node.js, copy the skill folder from the release tag into `~/.agents/skills/pmo-docs` (replace `~/.agents/skills` with `~/.gemini/config/skills` for Antigravity IDE, `.agents/skills` for one project only, or your agent's skills folder):
 
 ```sh
 mkdir -p ~/.agents/skills
@@ -87,7 +171,9 @@ rm -rf "$tmp"
 ls ~/.agents/skills/pmo-docs/SKILL.md ~/.agents/skills/pmo-docs/scripts
 ```
 
-Restart the agent or open a new session and ask it to list its skills. `pmo-docs` should appear. For one project only, copy the folder to `.agents/skills/pmo-docs` in that project. You can also download `pmo-docs-<version>.zip` from the [GitHub release](https://github.com/kmutahar/pmo-docs/releases) and unzip it into `~/.agents/skills/`.
+Restart the agent or open a new session and ask it to list its skills. `pmo-docs` should appear. You can also download `pmo-docs-<version>.zip` from the [GitHub release](https://github.com/kmutahar/pmo-docs/releases) and unzip it into `~/.agents/skills/`.
+
+</details>
 
 | Agent | Status |
 | --- | --- |
