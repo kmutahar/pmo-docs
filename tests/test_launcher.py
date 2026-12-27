@@ -94,6 +94,35 @@ class Launcher(unittest.TestCase):
         self.assertEqual(code, 0, err)
         self.assertIn("version=0.1.0", out)
 
+    def test_user_skill_antigravity_and_codex_paths(self):
+        agents_skill = make_fake_skill(self.home / ".agents/skills/pmo-docs", "0.1.0")
+        agy_skill = make_fake_skill(self.home / ".gemini/config/skills/pmo-docs", "0.2.0")
+
+        # ~/.gemini/config/skills/pmo-docs takes precedence over ~/.agents/skills/pmo-docs
+        code, out, err = self.run_launcher("where")
+        self.assertEqual(code, 0, err)
+        self.assertIn("version=0.2.0", out)
+
+        # Removing Antigravity global dir falls back to ~/.agents/skills/pmo-docs
+        shutil.rmtree(agy_skill)
+        code, out, err = self.run_launcher("where")
+        self.assertEqual(code, 0, err)
+        self.assertIn("version=0.1.0", out)
+
+        # Removing ~/.agents/skills/pmo-docs falls back to ~/.codex/skills/pmo-docs
+        shutil.rmtree(agents_skill)
+        make_fake_skill(self.home / ".codex/skills/pmo-docs", "0.3.0")
+        code, out, err = self.run_launcher("where")
+        self.assertEqual(code, 0, err)
+        self.assertIn("version=0.3.0", out)
+
+        # CODEX_HOME overrides default ~/.codex
+        custom_codex = self.tmp / "custom_codex"
+        make_fake_skill(custom_codex / "skills/pmo-docs", "0.4.0")
+        code, out, err = self.run_launcher("where", env={"CODEX_HOME": str(custom_codex)})
+        self.assertEqual(code, 0, err)
+        self.assertIn("version=0.4.0", out)
+
     def test_missing_python3_stops_with_a_message(self):
         make_fake_skill(self.home / ".claude/skills/pmo-docs", "0.1.0")
         bin_dir = self.tmp / "nobin"

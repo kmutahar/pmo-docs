@@ -213,7 +213,7 @@ Lookup order:
 1. `$PMO_DOCS_SKILL` environment variable if set. Must contain `SKILL.md` and `scripts/`; exits 2 if set but invalid.
 2. Project skill folders: `.claude/skills/pmo-docs`, `.agents/skills/pmo-docs`, `.github/skills/pmo-docs`, `.cursor/skills/pmo-docs`, `.gemini/skills/pmo-docs`.
 3. Claude plugin cache: newest version under `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/plugins/cache/` (compared by `plugin.json` semver version).
-4. User skill folders: `~/.claude/skills/pmo-docs`, `~/.agents/skills/pmo-docs`, `~/.copilot/skills/pmo-docs`, `~/.cursor/skills/pmo-docs`, `~/.gemini/skills/pmo-docs`.
+4. User skill folders: `~/.claude/skills/pmo-docs`, `~/.gemini/config/skills/pmo-docs`, `~/.agents/skills/pmo-docs`, `${CODEX_HOME:-~/.codex}/skills/pmo-docs`, `~/.copilot/skills/pmo-docs`, `~/.cursor/skills/pmo-docs`, `~/.gemini/skills/pmo-docs`.
 
 A candidate folder counts only when it contains `SKILL.md` and `scripts/`. If none is found, the launcher prints `pmo-docs not found: set PMO_DOCS_SKILL` to stderr and exits 2.
 

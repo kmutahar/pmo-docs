@@ -85,7 +85,7 @@ pmo/bin/pmo docs_audit --help
 - **Script name:** stem of a Python file in `skills/pmo-docs/scripts/` matching `[a-z_]+` (without `.py`), for example `render_views`, `where`, `overdue`, `docs_audit`.
 - **Behaviour:** resolves the project root from its own path, passes `--project <root>`, locates the installed skill folder, and executes `<skill>/scripts/<script>.py`.
 - **Skill lookup order:** `$PMO_DOCS_SKILL` environment variable, then project skill folders, then Claude plugin cache (newest semantic version), then user skill folders. Exact candidate paths are listed in [`conventions.md`](../../skills/pmo-docs/references/conventions.md) (Launcher).
-- **Environment variables read:** `PMO_DOCS_SKILL`, `HOME`, `CLAUDE_CONFIG_DIR`.
+- **Environment variables read:** `PMO_DOCS_SKILL`, `HOME`, `CLAUDE_CONFIG_DIR`, `CODEX_HOME`.
 - **Exit codes:** `2` if `<script>` is invalid, `$PMO_DOCS_SKILL` is set to a folder lacking `SKILL.md` and `scripts/`, or no installed skill is found; otherwise the underlying script's exit code passes through.
 - **Warning:** Do not grant an agent a wildcard allow rule such as `Bash(pmo/bin/pmo:*)`; that would pre-approve destructive or write-capable invocations (`publish --apply`, `setup`, `renumber`). Use `setup.py --permissions` for scoped rules.
 

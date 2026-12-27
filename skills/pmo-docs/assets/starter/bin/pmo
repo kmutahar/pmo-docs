@@ -84,15 +84,18 @@ sys.exit(1)
     fi
 fi
 
-if [ -z "$SKILL_DIR" ] && [ -n "${HOME:-}" ]; then
+if [ -z "$SKILL_DIR" ]; then
+    CODEX_DIR="${CODEX_HOME:-${HOME:+$HOME/.codex}}"
     for dir in \
-        "$HOME/.claude/skills/pmo-docs" \
-        "$HOME/.agents/skills/pmo-docs" \
-        "$HOME/.copilot/skills/pmo-docs" \
-        "$HOME/.cursor/skills/pmo-docs" \
-        "$HOME/.gemini/skills/pmo-docs"
+        "${HOME:+$HOME/.claude/skills/pmo-docs}" \
+        "${HOME:+$HOME/.gemini/config/skills/pmo-docs}" \
+        "${HOME:+$HOME/.agents/skills/pmo-docs}" \
+        "${CODEX_DIR:+$CODEX_DIR/skills/pmo-docs}" \
+        "${HOME:+$HOME/.copilot/skills/pmo-docs}" \
+        "${HOME:+$HOME/.cursor/skills/pmo-docs}" \
+        "${HOME:+$HOME/.gemini/skills/pmo-docs}"
     do
-        if [ -f "$dir/SKILL.md" ] && [ -d "$dir/scripts" ]; then
+        if [ -n "$dir" ] && [ -f "$dir/SKILL.md" ] && [ -d "$dir/scripts" ]; then
             SKILL_DIR="$dir"
             break
         fi

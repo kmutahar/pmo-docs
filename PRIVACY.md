@@ -1,6 +1,6 @@
 # Privacy Policy
 
-Last updated: 2026-12-16 (UTC)
+Last updated: 2026-12-27 (UTC)
 
 pmo-docs is a project-office and documentation workflow packaged as an Agent Skill. It is a folder of instructions, templates and Python scripts. An AI agent that you run (for example Claude Code) reads the instructions and runs the scripts on your own machine. This page explains what that means for your data.
 
@@ -30,7 +30,7 @@ pmo-docs does not read your browser data, contacts, calendar, mailbox or keychai
 - **Environment variables:** the Python scripts read only `PMO_DEBUG` (which only shows a full error trace).
 - **Project-folder boundary:** the Python scripts refuse config and project paths that leave the project folder (absolute paths, `..`, symlinks out of the project and `.git`), with two exceptions: publishing in `repo` mode (writes finished documents into another local repository after confirmation; see section 7), and paths you pass on the command line (`team_review.py --import`, `read_sheet.py FILE`, which is pre-approved and reads a spreadsheet or CSV anywhere you point it unless run through `pmo/bin/pmo`, `structure_check.py`, `parity_check.py`, and `portfolio.py --projects`, which is not pre-approved, reads only the named project folders, never scans parent folders and writes nothing).
 - **History from another repo or folder (`--repo`, `weekly-status.md`):** for release notes (`--repo`) or status reports across folders you name, the agent reads the git history of another local repository with read-only `git -C`, and asks before each such command.
-- **Project launcher (`pmo/bin/pmo`):** reads only `PMO_DOCS_SKILL`, `HOME` and `CLAUDE_CONFIG_DIR` to locate the installed skill across project skill folders, the Claude plugin cache and user skill folders (full lookup order in [`skills/pmo-docs/references/conventions.md`](skills/pmo-docs/references/conventions.md), Launcher), and reads nothing else.
+- **Project launcher (`pmo/bin/pmo`):** reads only `PMO_DOCS_SKILL`, `HOME`, `CLAUDE_CONFIG_DIR` and `CODEX_HOME` to locate the installed skill across project skill folders, the Claude plugin cache and user skill folders (full lookup order in [`skills/pmo-docs/references/conventions.md`](skills/pmo-docs/references/conventions.md), Launcher), and reads nothing else.
 
 ## 3. What pmo-docs does not do
 
